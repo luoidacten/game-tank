@@ -44,8 +44,8 @@ const BODY_GUIDES = {
         tag: 'Mỗi phát tỏa 5 viên', diff: 1,
         controls: [{ input: 'TAP', name: 'Bắn Tỏa', what: '5 viên xòe quạt, bay nhanh' }],
         passive: ['Đứng thẳng hàng địch để trúng nhiều viên'],
-        evo: { e1: '6 viên + đợt 3 viên bồi', e2: 'Băng 4 phát', full: 'Mưa đạn dày đặc' },
-        tips: ['Áp sát cột địch rồi bắn']
+        evo: { e1: '6 viên + đợt 3 viên bồi', e2: 'Băng 4 phát', e3: 'Song Phát: giữ 0.4s (2 đạn) -> 10 viên một phát + trượt ngang 60px theo hướng đang bấm', e4: 'Giật Báng Áp Sát (CD 8s): lao lên 120px, tự bắn 1 phát miễn phí rồi về làn. Nộ từ viên trúng. MIỆNG RỒNG: phun nón lửa 2s, đẩy địch vào tường, kết liễu ≤25% khi bị ép sát tường', full: 'Mưa đạn dày đặc' },
+        tips: ['Áp sát cột địch rồi bắn', 'Song Phát vừa bắn vừa né: giữ Bắn + giữ hướng muốn trượt']
     },
     overload: {
         tag: 'Tự tụ điện, phát sạc nổ to', diff: 1,

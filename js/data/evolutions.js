@@ -554,3 +554,10 @@ addPilotEvos('money_tank',
     { id: 'evo_money_4', name: 'Mua Chuộc', cost: 170, desc: 'Skill (CD 16s): tiêu $30 -> mọi đạn địch đang ở nửa sân bạn hoá đồng xu bay về xe ($1/viên). Nộ: +1/$ tiêu, +0.5/$ nhặt, +1.5/dame gây. Tuyệt Kỹ THU MUA THÙ ĐỊCH: 4s trời trút bao tiền xuống làn địch (cảnh báo 0.8s), mỗi bao 1 dame + cướp $5 (tổng tối đa 60% Max HP địch).', skill: { name: 'Mua Chuộc', cooldown: 16, ultimateName: 'THU MUA THÙ ĐỊCH', ultimateTicks: 250, rageTime: 0.8, rageDamage: 0 } },
     { '1+3': { desc: 'Đạn vàng chỉ tốn $0.5/phát.' }, '2+4': { desc: 'Mua Chuộc miễn phí khi đang có ≥ $300.' }, '3+4': { desc: 'Đạn vàng trúng địch +4 Nộ.' }, '1+2+3+4': { desc: 'Suốt Tuyệt Kỹ, 3 xe tiền Evo 1 lao kèm (có cảnh báo).' } });
 // LÔ A money_tank END
+
+// LÔ A shotgun BEGIN
+addPilotEvos('shotgun',
+    { id: 'evo_shot_3', name: 'Song Phát', cost: 120, desc: 'Giữ Bắn 0.4s (cần 2 đạn): nạp cả 2 đạn vào 1 phát 10 viên, lực giật đẩy xe trượt ngang 60px theo hướng đang bấm (vừa bắn vừa né). Nhấp vẫn bắn thường.' },
+    { id: 'evo_shot_4', name: 'Giật Báng Áp Sát', cost: 140, desc: 'Skill (CD 8s): bắn 1 phát ra sau, lực giật phóng xe lao lên 120px, tới đỉnh tự khai hỏa 1 phát miễn phí rồi về làn. Nộ: +3/viên trúng, +6 khi ≥3 viên cùng loạt trúng, + sát thương nhận. Tuyệt Kỹ MIỆNG RỒNG: lao lên, đầu rồng phun nón chì-lửa 2s, đẩy địch dạt vào tường, đốt đạn địch trong nón (trần 60% Max HP); kết liễu địch ≤25% máu đang bị ép sát tường.', skill: { name: 'Giật Báng Áp Sát', cooldown: 8, ultimateName: 'MIỆNG RỒNG', ultimateTicks: 162, rageTime: 1, rageDamage: 6 } },
+    { '1+3': { desc: 'Song Phát 12 viên.' }, '2+4': { desc: 'Giật Báng Áp Sát nạp đầy băng.' }, '3+4': { desc: 'Mỗi Song Phát giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Miệng Rồng hút địch vào tâm nón, nhịp cuối thổi bay.' } });
+// LÔ A shotgun END
