@@ -547,3 +547,10 @@ if (FEATURE_EVO34) {
     EVOLUTIONS.big_bullet.find(e => e.evoSlot === 4).desc += ' Full Evo 3+4: sút cầu đã nuốt đạn giảm CD Skill (tối đa 1.5s).';
 }
 // PILOT big_bullet END
+
+// LÔ A money_tank BEGIN
+addPilotEvos('money_tank',
+    { id: 'evo_money_3', name: 'Bắn Bằng Vàng', cost: 110, desc: 'Giữ Bắn 0.5s: bật/tắt ĐẠN VÀNG — mỗi phát tốn $1, +40% dame; đạn vàng phá xe tiền rơi gấp đôi tiền. Hết tiền tự tắt.' },
+    { id: 'evo_money_4', name: 'Mua Chuộc', cost: 170, desc: 'Skill (CD 16s): tiêu $30 -> mọi đạn địch đang ở nửa sân bạn hoá đồng xu bay về xe ($1/viên). Nộ: +1/$ tiêu, +0.5/$ nhặt, +1.5/dame gây. Tuyệt Kỹ THU MUA THÙ ĐỊCH: 4s trời trút bao tiền xuống làn địch (cảnh báo 0.8s), mỗi bao 1 dame + cướp $5 (tổng tối đa 60% Max HP địch).', skill: { name: 'Mua Chuộc', cooldown: 16, ultimateName: 'THU MUA THÙ ĐỊCH', ultimateTicks: 250, rageTime: 0.8, rageDamage: 0 } },
+    { '1+3': { desc: 'Đạn vàng chỉ tốn $0.5/phát.' }, '2+4': { desc: 'Mua Chuộc miễn phí khi đang có ≥ $300.' }, '3+4': { desc: 'Đạn vàng trúng địch +4 Nộ.' }, '1+2+3+4': { desc: 'Suốt Tuyệt Kỹ, 3 xe tiền Evo 1 lao kèm (có cảnh báo).' } });
+// LÔ A money_tank END

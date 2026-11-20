@@ -16,8 +16,8 @@ const BODY_GUIDES = {
         tag: 'Farm tiền, càng giàu càng mạnh', diff: 2,
         controls: [{ input: 'TAP', name: 'Bắn thường', what: '2 viên, mạnh dần theo Cấp Độ' }],
         passive: ['Tiền nhặt & Lợi Tức x2', 'Mua CẤP ĐỘ trong shop: +HP, khiên, xuyên, nổ'],
-        evo: { e1: 'Mỗi 8s phóng xe tiền húc địch', e2: 'Mọi nâng cấp rẻ 25%, tiêu tiền thành buff', full: 'Giảm giá 50%, 3 xe tiền lao liên tục' },
-        tips: ['Đầu game rất yếu (2 HP) — ưu tiên né & nhặt tiền', 'Mua Cấp Độ sớm']
+        evo: { e1: 'Mỗi 8s phóng xe tiền húc địch', e2: 'Mọi nâng cấp rẻ 25%, tiêu tiền thành buff', e3: 'Bắn Bằng Vàng: giữ 0.5s bật/tắt đạn vàng — $1/phát, +40% dame, phá xe tiền rơi x2', e4: 'Mua Chuộc (CD 16s, $30): đạn địch ở nửa sân mình hoá xu. Nộ từ tiền tiêu/nhặt + dame. THU MUA THÙ ĐỊCH: mưa bao tiền lên làn địch, mỗi bao 1 dame + cướp $5', full: 'Giảm giá 50%, 3 xe tiền lao liên tục' },
+        tips: ['Đầu game rất yếu (2 HP) — ưu tiên né & nhặt tiền', 'Mua Cấp Độ sớm', 'Evo 4: bấm Skill khi địch xả nhiều đạn sang sân mình — vừa đỡ đòn vừa có tiền']
     },
     tank: {
         tag: 'Lao húc cận chiến, tự hồi khiên', diff: 1,
