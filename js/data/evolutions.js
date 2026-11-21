@@ -575,3 +575,10 @@ addPilotEvos('smg',
     { id: 'evo_smg_4', name: 'Ném Băng Rỗng', cost: 130, desc: 'Skill (CD 9s): ném băng đang dùng như lựu đạn về cột địch (vòng cảnh báo 0.6s): 1.2 dame + choáng 0.4s, và nạp đầy băng ngay. Nộ: +1 mỗi 2 viên trúng, +10 mỗi lần thay đúng lúc. Tuyệt Kỹ SẤY KHÔNG NGHỈ: 5s băng vô hạn, không lắc, tốc bắn tăng dần tới x2.5, đạn xuyên (trần 60% Max HP địch).', skill: { name: 'Ném Băng Rỗng', cooldown: 9, ultimateName: 'SẤY KHÔNG NGHỈ', ultimateTicks: 300, rageTime: 1.5, rageDamage: 4 } },
     { '1+3': { desc: 'Thay đúng lúc còn +20% tốc bắn 3s.' }, '2+3': { desc: 'Băng Đạn X: 10 viên đầu nổ thay vì 6.' }, '3+4': { desc: 'Thay đúng lúc giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Hết Sấy Không Nghỉ tự ném 3 băng rỗng.' } });
 // LÔ A smg END
+
+// LÔ A lazer_charge BEGIN
+addPilotEvos('lazer_charge',
+    { id: 'evo_lazer_c_3', name: 'Tách Tia', cost: 150, desc: 'Năng lượng đầy: GIỮ 0.4s rồi nhả -> lăng kính tách thành 3 tia song song cách 64px, mỗi tia cảnh báo riêng 0.3s, 35% dame (trần 60% Max HP). Khi đầy, giữ dùng để tách tia (tắt Tự Nạp bằng cách giữ lúc chưa đầy).' },
+    { id: 'evo_lazer_c_4', name: 'Nạp Khẩn Cấp', cost: 200, desc: 'Skill (CD 18s): đổi 0.5 HP lấy năng lượng đầy ngay (không dùng trong 5s đầu hiệp); tia kế tiếp có cảnh báo 0.5s. Nộ: +25/Tia Xuyên Phá trúng, +10/tia tách trúng, nền +0.5/s. Tuyệt Kỹ ĐƯỜNG CHÂN TRỜI: màn tối, vạch chân trời cảnh báo 0.6s rồi tia trắng quét ngang làn địch trái -> phải 1.2s (xe đứng yên): 2.2 dame (trần 60%); kết liễu địch ≤30% máu.', skill: { name: 'Nạp Khẩn Cấp', cooldown: 18, ultimateName: 'ĐƯỜNG CHÂN TRỜI', ultimateTicks: 114, rageTime: 0.5, rageDamage: 0 } },
+    { '1+3': { desc: 'Mỗi tia tách gây 50% dame.' }, '1+4': { desc: 'Nạp Khẩn Cấp chỉ tốn 0.25 HP.' }, '2+3': { desc: 'Sau Tách Tia năng lượng còn lại 30%.' }, '2+4': { desc: 'Cột trúng Đường Chân Trời lưu ảnh 2s: đứng trong mỗi 0.5s nhận 0.5 dame.' }, '3+4': { desc: 'Mỗi tia tách trúng giảm 3s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Đường Chân Trời quét 2 lượt (đi + về), mỗi lượt 1.4 dame.' } });
+// LÔ A lazer_charge END

@@ -71,8 +71,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Bật/Tắt Tự Nạp', what: 'Tắt: bắn đạn thường yếu' }
         ],
         passive: ['Năng lượng tự nạp đầy sau 5s'],
-        evo: { e1: 'Tia to gấp 3, lưu 2s', e2: 'Tự nạp nhanh hơn (4s)', full: 'Tia hạ gục ngay, xuyên khiên' },
-        tips: ['Chỉ 1 phát — đợi địch đứng yên hoặc kẹt']
+        evo: { e3: 'Tách Tia: đầy năng lượng, giữ 0.4s rồi nhả -> 3 tia song song (mỗi tia 35%) có cảnh báo', e4: 'Nạp Khẩn Cấp (CD 18s): -0.5 HP, năng lượng đầy, tia kế cảnh báo 0.5s, khoá 5s đầu hiệp. Nộ từ tia trúng. ĐƯỜNG CHÂN TRỜI: cảnh báo 0.6s rồi quét ngang làn địch 2.2 dame, kết liễu ≤30%', e1: 'Tia to gấp 3, lưu 2s', e2: 'Tự nạp nhanh hơn (4s)', full: 'Tia hạ gục ngay, xuyên khiên' },
+        tips: ['Địch chạy nhiều -> Tách Tia; địch đứng yên -> tia chính', 'Chỉ 1 phát — đợi địch đứng yên hoặc kẹt']
     },
     lazer_auto: {
         tag: 'Giữ xả laser, coi chừng quá nhiệt', diff: 2,
