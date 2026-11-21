@@ -596,3 +596,10 @@ addPilotEvos('rocket',
     { id: 'evo_rocket_4', name: 'Kích Nổ Từ Xa', cost: 140, desc: 'Skill (CD 6s): mọi tên lửa đang bay nổ ngay tại chỗ, bán kính ×1.3 (không có tên lửa thì không tốn CD). Nộ: +12 mỗi vụ nổ trúng địch. Tuyệt Kỹ TÊN LỬA LIÊN LỤC ĐỊA: tên lửa khổng lồ bay khỏi màn, 2s lái điểm rơi bằng ←/→ (vòng cảnh báo co dần), khoá đỏ 0.5s rồi rơi: 3 dame ở tâm, giảm dần ra mép (trần 60% Max HP địch).', skill: { name: 'Kích Nổ Từ Xa', cooldown: 6, ultimateName: 'TÊN LỬA LIÊN LỤC ĐỊA', ultimateTicks: 180, rageTime: 0.5, rageDamage: 4 } },
     { '1+3': { desc: 'Tên lửa đang lái +50% dame.' }, '2+4': { desc: 'Tâm nổ Tên Lửa Liên Lục Địa để lại phóng xạ.' }, '3+4': { desc: 'Kích nổ tên lửa đang lái: bán kính ×1.6.' }, '1+2+3+4': { desc: 'Tên Lửa Liên Lục Địa tách 3 đầu đạn.' } });
 // LÔ A rocket END
+
+// LÔ A wind_slash BEGIN
+addPilotEvos('wind_slash',
+    { id: 'evo_wind_3', name: 'Tra Kiếm Vào Vỏ', cost: 120, desc: 'GIỮ Bắn: đứng yên tra kiếm, thanh tụ nhanh gấp 3; nhả = Bạt Đao chém ngay (nhấp vẫn chém thường).' },
+    { id: 'evo_wind_4', name: 'Nhất Thiểm', cost: 150, desc: 'Skill (CD 14s): tung ngay một nhát kiếm khí lực tối đa mà không tiêu thanh tụ / đạn đang có. Nộ: +2 mỗi đạn bị kiếm khí phá/phản, +15 mỗi nhát lực tối đa (trừ Nhất Thiểm). Tuyệt Kỹ VẠN PHONG TRẢM: 8 kiếm khí full lực đan chéo từ hai biên, xoá mọi đạn địch trên sân, mỗi nhát 0.8 dame (trần 60% Max HP); nhát cuối kết liễu địch ≤20% máu.', skill: { name: 'Nhất Thiểm', cooldown: 14, ultimateName: 'VẠN PHONG TRẢM', ultimateTicks: 150, rageTime: 0.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Bạt Đao giữ ≥1s luôn Full Lực.' }, '2+3': { desc: 'Bạt Đao phản cả đạn xuyên thấu.' }, '2+4': { desc: 'Kiếm khí Vạn Phong Trảm phản đạn bị chém về địch.' }, '3+4': { desc: 'Mỗi nhát lực tối đa giảm 4s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Vạn Phong Trảm 12 nhát.' } });
+// LÔ A wind_slash END

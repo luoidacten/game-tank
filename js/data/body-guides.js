@@ -101,8 +101,8 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Kiếm Khí', what: 'Chờ càng lâu (tối đa 8s) chém càng mạnh' }
         ],
         passive: ['Kiếm khí phá đạn địch trên đường bay'],
-        evo: { e1: 'Mỗi phát thứ 5 tự Full Lực', e2: 'Chém đạn địch -> phản lại', full: 'Phản đạn + Full Lực liên tục' },
-        tips: ['Đừng bắn vội — nghỉ lâu thì phát chém to']
+        evo: { e3: 'Tra Kiếm Vào Vỏ: giữ Bắn đứng yên tụ nhanh x3, nhả = Bạt Đao', e4: 'Nhất Thiểm (CD 14s): 1 nhát lực tối đa không tốn thanh tụ. Nộ từ phá đạn & nhát tối đa. VẠN PHONG TRẢM: xoá đạn, 8 kiếm khí đan chéo 0.8 dame/nhát, kết liễu ≤20%', e1: 'Mỗi phát thứ 5 tự Full Lực', e2: 'Chém đạn địch -> phản lại', full: 'Phản đạn + Full Lực liên tục' },
+        tips: ['Evo 3: tra kiếm khi địch lệch cột, nhả khi thẳng hàng', 'Đừng bắn vội — nghỉ lâu thì phát chém to']
     },
     storm: {
         tag: 'Tụ lực lao lên làn địch chém', diff: 3,
