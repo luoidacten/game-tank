@@ -141,8 +141,8 @@ const BODY_GUIDES = {
         tag: 'Siêu nhanh, tàng hình theo chu kỳ', diff: 2,
         controls: [{ input: 'TAP', name: 'Bắn thường', what: '4 viên, dame cao' }],
         passive: ['Vô Ảnh 2s (hồi 3s) — địch khó nhắm', 'Tàn Ảnh phân thân đánh lừa'],
-        evo: { e1: 'Đạn tàng hình khi đang buff', e2: 'Mỗi 12s gọi Hư Ảnh bắn phụ', full: 'Gần như luôn vô hình' },
-        tips: ['Máu ít (2.5) — chạy liên tục, đừng đứng yên']
+        evo: { e3: 'Nhập Hồn: Vô Ảnh bật/tắt để lại Ấn Hồn; nhấp đúp đổi chỗ với tàn ảnh gần nhất + Vô Ảnh 0.5s (hồi 3s); 1+3 Vô Ảnh 1s.', e4: 'Vô Ảnh Tức Thì (CD 9s), phát kế xuyên +30%; QUỶ NHẬP TRÀNG đảo trái/phải địch 2.5s, kết liễu ≤20% (1234: 3.5s); 2+4 Tàn Ảnh nã đạn.', e1: 'Đạn tàng hình khi đang buff', e2: 'Mỗi 12s gọi Hư Ảnh bắn phụ', full: 'Gần như luôn vô hình' },
+        tips: ['Máu ít (2.5) — chạy liên tục, đừng đứng yên', 'Evo 3: nhấp đúp để nhảy vào Ấn Hồn khi đạn sắp trúng. Evo 4: Q hoặc / để tàng hình ngay; đầy Nộ: QUỶ NHẬP TRÀNG — xác đứng yên, chọn lúc an toàn.']
     },
     aaa: {
         tag: 'Pháo kích tự rơi trúng địch', diff: 2,

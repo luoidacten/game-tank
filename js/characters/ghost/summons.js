@@ -23,6 +23,7 @@ class GhostDecoy {
         if (this.lifeTime === 60 || this.lifeTime === 30) this.fire();
     }
     fire() {
+        if (this.mute) return; // Ấn Hồn (Evo 3 Nhập Hồn): tàn ảnh câm, không bắn
         const o = this.owner;
         if (!o || !o.bullets) return;
         const dirY = (o.id === 1) ? -1 : 1;

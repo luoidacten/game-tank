@@ -555,3 +555,11 @@ addPilotEvos('acid',
       skill: { name: 'Rút Tinh Chất', cooldown: 14, ultimateName: 'MƯA AXIT', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Hũ vỡ thành vũng cỡ Bào Mòn, ăn mòn gấp đôi.' }, '2+4': { desc: 'Độc Hại: ngưỡng tan chảy của Mưa Axit thành 2.5 Max HP.' }, '3+4': { desc: 'Hũ vỡ trúng địch giảm 4s hồi Skill.' }, '1+2+3+4': { desc: 'Mưa Axit kéo dài 6s.' } });
 // EVO34 acid END
+
+// EVO34 ghost BEGIN
+addPilotEvos('ghost',
+    { id: 'evo_ghost_3', name: 'Nhập Hồn', cost: 110, desc: 'Mỗi lần Vô Ảnh bật/tắt để lại 1 Ấn Hồn (tàn ảnh câm 2.5s). NHẤP ĐÚP: đổi chỗ tức thì với tàn ảnh gần nhất (hồi 3s) và Vô Ảnh 0.5s, chỗ cũ hóa tàn ảnh.' },
+    { id: 'evo_ghost_4', name: 'Vô Ảnh Tức Thì', cost: 140, desc: 'Skill (CD 9s): vào Vô Ảnh ngay 1.5s bất kể chu kỳ; phát kế tiếp xuyên và +30% dame. Nộ: +10 mỗi phát trúng khi vô hình, +5 mỗi đạn địch sượt qua trong 30px. Tuyệt Kỹ QUỶ NHẬP TRÀNG 2.5s: hồn nhập bóng xe địch — địch bị đảo trái/phải (Juggernaut miễn), mất 0.4 dame mỗi 0.5s; thoát ra nổ đẩy lùi, kết liễu địch ≤ 20%. Xác Ghost đứng yên, chỉ Vô Ảnh 1.5s đầu.',
+      skill: { name: 'Vô Ảnh Tức Thì', cooldown: 9, ultimateName: 'QUỶ NHẬP TRÀNG', ultimateTicks: 168, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Nhập Hồn kích Vô Ảnh 1s sau khi đổi chỗ.' }, '2+4': { desc: 'Ảo Ảnh: 2 Tàn Ảnh hiện dưới xe địch bị nhập và nã đạn vào nó.' }, '3+4': { desc: 'Đổi chỗ bằng Nhập Hồn +12 Nộ.' }, '1+2+3+4': { desc: 'Quỷ Nhập Tràng kéo dài 3.5s.' } });
+// EVO34 ghost END
