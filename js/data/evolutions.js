@@ -563,3 +563,11 @@ addPilotEvos('ghost',
       skill: { name: 'Vô Ảnh Tức Thì', cooldown: 9, ultimateName: 'QUỶ NHẬP TRÀNG', ultimateTicks: 168, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Nhập Hồn kích Vô Ảnh 1s sau khi đổi chỗ.' }, '2+4': { desc: 'Ảo Ảnh: 2 Tàn Ảnh hiện dưới xe địch bị nhập và nã đạn vào nó.' }, '3+4': { desc: 'Đổi chỗ bằng Nhập Hồn +12 Nộ.' }, '1+2+3+4': { desc: 'Quỷ Nhập Tràng kéo dài 3.5s.' } });
 // EVO34 ghost END
+
+// EVO34 aaa BEGIN
+addPilotEvos('aaa',
+    { id: 'evo_aaa_3', name: 'Hiệu Chỉnh Toạ Độ', cost: 130, desc: 'GIỮ Bắn: thả vòng pháo kích lên làn địch, vòng bám theo trục X của BẠN tối đa 1.5s; NHẢ: vòng khoá đỏ 0.35s rồi nổ (thay cho pháo kích tự nhắm).' },
+    { id: 'evo_aaa_4', name: 'Khai Hoả Ngay', cost: 140, desc: 'Skill (CD 8s): kích ngay chu kỳ tự bắn 4s, loạt này x1.5 dame, vòng đếm bắt đầu lại. Nộ: +6 mỗi đòn trúng, +4 mỗi vật thể bay bị bắn hạ. Tuyệt Kỹ LƯỚI PHÒNG KHÔNG 4s: lưới cao xạ tự bắn hạ đạn & drone địch, 8 quả pháo kích (cảnh báo 0.9s) rơi theo địch.',
+      skill: { name: 'Khai Hoả Ngay', cooldown: 8, ultimateName: 'LƯỚI PHÒNG KHÔNG', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Vòng hiệu chỉnh nổ to hơn 30%.' }, '2+4': { desc: 'Lưới Phòng Không kèm 2 đợt Mưa Tên Lửa (3 quả mỗi đợt).' }, '1+2+3+4': { desc: 'Mỗi vật thể bị bắn hạ rơi thành 1 quả pháo kích lên địch (tối đa 6).' } });
+// EVO34 aaa END

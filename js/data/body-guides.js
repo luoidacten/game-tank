@@ -151,8 +151,8 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Pháo Kích', what: 'Mỗi 4s tự bắn, 1.5s sau nổ' }
         ],
         passive: ['Vòng đếm ngược quanh xe báo lúc pháo tự bắn'],
-        evo: { e1: 'Pháo ghim mục tiêu, 3 tia liên tiếp', e2: 'Rơi thêm 3 bom, nổ bồi', full: 'Thêm 2 quả phụ, nổ nhanh 0.8s' },
-        tips: ['Xe chậm — dựa vào máu dày và pháo tự động']
+        evo: { e3: 'Hiệu Chỉnh Toạ Độ: giữ Bắn dời vòng pháo theo trục X của bạn (1.5s), nhả để khoá 0.35s rồi nổ; 1+3 nổ to hơn 30%.', e4: 'Khai Hoả Ngay (CD 8s): tự bắn ngay x1.5; LƯỚI PHÒNG KHÔNG 4s bắn hạ đạn/drone + 8 quả pháo kích; 2+4 kèm Mưa Tên Lửa; 1234 vật bị hạ thành pháo kích.', e1: 'Pháo ghim mục tiêu, 3 tia liên tiếp', e2: 'Rơi thêm 3 bom, nổ bồi', full: 'Thêm 2 quả phụ, nổ nhanh 0.8s' },
+        tips: ['Xe chậm — dựa vào máu dày và pháo tự động', 'Evo 3: giữ Bắn rồi đứng dưới đường địch sẽ chạy tới, nhả để chốt. Evo 4: Q hoặc / ngay khi địch thẳng hàng; đầy Nộ: LƯỚI PHÒNG KHÔNG khi địch xả đạn.']
     },
     blade_god: {
         tag: 'Luân phiên Quang Kiếm & Ám Kiếm', diff: 2,
