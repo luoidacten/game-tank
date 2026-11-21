@@ -819,8 +819,8 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Song Xạ', what: '2 viên trái/phải, cách 24px' },
         ],
         passive: ['Trúng cả 2 viên: phát kế +25% tốc đạn, +0.3 Dame'],
-        evo: { e1: '+2 đạn, nạp nhanh 30%', e2: 'Trúng 1 viên: hút địch về làn viên kia', full: 'Mỗi phát thứ 3: +1 viên giữa xuyên vật cản' },
-        tips: ['Căn giữa xe địch để trúng cả 2 viên và nhận thưởng phát kế']
+        evo: { e3: 'Khép Nòng: giữ 0.4s bật/tắt — 1 viên giữa x2.2 (1+3: x2.5); nhấp để bắn.', e4: 'Gọng Kìm (CD 8s): 2 viên xoè rồi cắt nhau tại địch, trúng cả 2 choáng 0.4s; SONG LONG 4s (2+4 hút địch, 1234: 6s).', e1: '+2 đạn, nạp nhanh 30%', e2: 'Trúng 1 viên: hút địch về làn viên kia', full: 'Mỗi phát thứ 3: +1 viên giữa xuyên vật cản' },
+        tips: ['Căn giữa xe địch để trúng cả 2 viên và nhận thưởng phát kế', 'Evo 3: khép nòng khi địch đứng yên, mở khi địch chạy. Evo 4: Q hoặc / bắn Gọng Kìm khi địch né ngang; đầy Nộ: SONG LONG (tự xả đạn rồng).']
     },
     mortar: {
         tag: 'Pháo kích từ trời, vượt mọi vật cản', diff: 1,

@@ -595,3 +595,11 @@ addPilotEvos('fire_cannon',
       skill: { name: 'Tường Lửa Phòng Thủ', cooldown: 12, ultimateName: 'HOẢ NGỤC TRẬN', ultimateTicks: 252, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Hoả Cầu chủ động luôn tạo vùng ĐẠI HỎA.' }, '2+3': { desc: 'Hoả Cầu chủ động trúng địch đang cháy +1 tầng Đốt trước khi kích nổ.' }, '1+2+3+4': { desc: 'Kết thúc Hoả Ngục Trận dựng TƯỜNG LỬA chắn ngang làn địch.' } });
 // EVO34 fire_cannon END
+
+// EVO34 twin_gun BEGIN
+addPilotEvos('twin_gun',
+    { id: 'evo_twin_3', name: 'Khép Nòng', cost: 120, desc: 'GIỮ Bắn 0.4s: bật/tắt khép nòng — 2 viên chồng thành 1 viên giữa x2.2 dame (mất kẹp hai bên, không Song Trúng). Có Evo 3 thì giữ nút không tự xả liên tục: nhấp để bắn.' },
+    { id: 'evo_twin_4', name: 'Gọng Kìm', cost: 150, desc: 'Skill (CD 8s): 2 viên xoè chéo rồi khép lại cắt nhau đúng vị trí địch lúc bắn; trúng cả 2 → choáng 0.4s. Nộ: +10 mỗi lần cả 2 viên trúng. Tuyệt Kỹ SONG LONG 4s: 2 dòng đạn rồng xanh – rồng hồng uốn lượn quấn nhau, kẹp địch từ hai phía (trần dame 60% Max HP địch).',
+      skill: { name: 'Gọng Kìm', cooldown: 8, ultimateName: 'SONG LONG', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Nòng Xoay: khép nòng x2.5.' }, '2+4': { desc: 'Từ Tính: Song Long hút địch về giữa hai dòng rồng.' }, '1+2+3+4': { desc: 'Song Long kéo dài 6s.' } });
+// EVO34 twin_gun END

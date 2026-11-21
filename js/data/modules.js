@@ -508,7 +508,7 @@ const MODULES = {
         {
             id: 'twin_gun',
             name: 'Hai Nòng',
-            desc: '"Hai viên song song, lách đi đâu?" HP:5.5 | Dame:0.75 (×2 viên = 1.5) | Đạn:6 | Tốc:3.6. NHẤP: 2 viên bay dọc — viên trái trước rồi viên phải (phát sau đảo lại), cách nhau 24px (vừa khít thân xe). Cả 2 viên cùng 1 phát đều trúng -> phát kế +25% tốc đạn & +0.3 Dame. ',
+            desc: '"Hai viên song song, lách đi đâu?" HP:5.5 | Dame:0.75 (×2 viên = 1.5) | Đạn:6 | Tốc:3.6. NHẤP: 2 viên bay dọc — viên trái trước rồi viên phải (phát sau đảo lại), cách nhau 24px (vừa khít thân xe). Cả 2 viên cùng 1 phát đều trúng -> phát kế +25% tốc đạn & +0.3 Dame. Evo 3 Khép Nòng (giữ 0.4s: 1 viên x2.2), Evo 4 Gọng Kìm + Tuyệt Kỹ SONG LONG.',
             type: 'body', role: ['Đối Đầu'],
             size: { w: 30, h: 30 },
             stats: { hp: 5.5, dmg: 0.75, ammo: 6, speedMult: 1.0286 }
