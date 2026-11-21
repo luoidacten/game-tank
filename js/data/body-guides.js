@@ -54,8 +54,8 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Đạn Sạc', what: 'Thanh đầy 2.4s -> phát kế nổ điện' }
         ],
         passive: ['Thanh năng lượng tự tụ, không cần giữ'],
-        evo: { e1: 'Thêm thanh phụ, trữ 2 Đạn Sạc', e2: 'Đạn Sạc nổ EMP câm lặng 2s', full: '5 thanh nạp cùng lúc, nổ cực to' },
-        tips: ['Chờ thanh đầy rồi mới bắn phát quan trọng']
+        evo: { e3: 'Trữ Áp: thanh đầy, giữ Bắn đẩy 100% -> 200% rồi nhả; >150% tự giật 0.2 HP/s', e4: 'Đoản Mạch (CD 10s): vòng điện xoá đạn quanh xe + sét có cảnh báo vào cột địch. Nộ từ Đạn Sạc trúng/quá áp. SIÊU TÂN TINH ĐIỆN: 4s giữ Bắn xả Đạn Sạc không tốn đạn', e1: 'Thêm thanh phụ, trữ 2 Đạn Sạc', e2: 'Đạn Sạc nổ EMP câm lặng 2s', full: '5 thanh nạp cùng lúc, nổ cực to' },
+        tips: ['Trữ Áp: giữ tới ~150% là an toàn, quá thì tự mất máu', 'Chờ thanh đầy rồi mới bắn phát quan trọng']
     },
     smg: {
         tag: 'Giữ nút sấy đạn liên thanh', diff: 1,

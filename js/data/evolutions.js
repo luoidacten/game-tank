@@ -561,3 +561,10 @@ addPilotEvos('shotgun',
     { id: 'evo_shot_4', name: 'Giật Báng Áp Sát', cost: 140, desc: 'Skill (CD 8s): bắn 1 phát ra sau, lực giật phóng xe lao lên 120px, tới đỉnh tự khai hỏa 1 phát miễn phí rồi về làn. Nộ: +3/viên trúng, +6 khi ≥3 viên cùng loạt trúng, + sát thương nhận. Tuyệt Kỹ MIỆNG RỒNG: lao lên, đầu rồng phun nón chì-lửa 2s, đẩy địch dạt vào tường, đốt đạn địch trong nón (trần 60% Max HP); kết liễu địch ≤25% máu đang bị ép sát tường.', skill: { name: 'Giật Báng Áp Sát', cooldown: 8, ultimateName: 'MIỆNG RỒNG', ultimateTicks: 162, rageTime: 1, rageDamage: 6 } },
     { '1+3': { desc: 'Song Phát 12 viên.' }, '2+4': { desc: 'Giật Báng Áp Sát nạp đầy băng.' }, '3+4': { desc: 'Mỗi Song Phát giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Miệng Rồng hút địch vào tâm nón, nhịp cuối thổi bay.' } });
 // LÔ A shotgun END
+
+// LÔ A overload BEGIN
+addPilotEvos('overload',
+    { id: 'evo_over_3', name: 'Trữ Áp', cost: 150, desc: 'Thanh chính đầy: GIỮ Bắn đẩy điện áp 100% -> 200% (1.5s), nhả bắn Đạn Sạc quá áp to hơn, nổ thêm vòng xung kích theo điện áp. Trên 150% xe tự giật 0.2 HP/s (không tự hạ dưới 0.6 HP). Giữ tụ áp chạy chậm 45%.' },
+    { id: 'evo_over_4', name: 'Đoản Mạch', cost: 160, desc: 'Skill (CD 10s): xả toàn bộ năng lượng đang có thành vòng điện quanh xe (xoá đạn địch trong 130px), 0.4s sau sét giáng cột địch (có cảnh báo) 0.4 + 1.1 × % năng lượng dame. Nộ: +12/Đạn Sạc trúng, +6/s khi quá áp > 150%. Tuyệt Kỹ SIÊU TÂN TINH ĐIỆN: 4s thanh luôn đầy, giữ Bắn xả Đạn Sạc liên tục không tốn đạn, các vụ nổ nối nhau bằng tia sét (trần 60% Max HP địch).', skill: { name: 'Đoản Mạch', cooldown: 10, ultimateName: 'SIÊU TÂN TINH ĐIỆN', ultimateTicks: 240, rageTime: 1.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Trữ Áp nhanh gấp đôi (0.75s lên 200%).' }, '2+4': { desc: 'Sét Đoản Mạch câm lặng địch 1s.' }, '3+4': { desc: 'Giữ quá áp > 150% hồi Skill nhanh gấp đôi.' }, '1+2+3+4': { desc: 'Mỗi Đạn Sạc nổ dây chuyền thêm 1 lần về phía địch.' } });
+// LÔ A overload END
