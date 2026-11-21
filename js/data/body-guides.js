@@ -61,8 +61,8 @@ const BODY_GUIDES = {
         tag: 'Giữ nút sấy đạn liên thanh', diff: 1,
         controls: [{ input: 'HOLD', name: 'Sấy Đạn', what: 'Giữ để xả băng 18 viên' }],
         passive: ['Hết băng nạp 1.8s', 'Nghỉ bắn 2.5s tự thay băng'],
-        evo: { e1: 'Sấy càng lâu càng mạnh & nhanh', e2: 'Băng 30 viên, nạp 1.2s', full: 'Nạp 0.8s, 6 viên đầu xuyên' },
-        tips: ['Nhả nút khi địch núp, đừng phí băng']
+        evo: { e3: 'Thay Băng Chiến Thuật: nhấp đúp thay sớm; còn ≤3 viên = ĐÚNG LÚC, 6 viên đầu nổ + 10 Nộ', e4: 'Ném Băng Rỗng (CD 9s): lựu đạn 1.2 dame + choáng 0.4s, nạp đầy ngay. Nộ từ viên trúng & thay đúng lúc. SẤY KHÔNG NGHỈ: 5s băng vô hạn, tốc bắn tới x2.5, xuyên', e1: 'Sấy càng lâu càng mạnh & nhanh', e2: 'Băng 30 viên, nạp 1.2s', full: 'Nạp 0.8s, 6 viên đầu xuyên' },
+        tips: ['Evo 3: sấy tới còn 2-3 viên rồi nhấp đúp để có đầu đạn nổ', 'Nhả nút khi địch núp, đừng phí băng']
     },
     lazer_charge: {
         tag: 'Một tia xuyên phá 20 dame', diff: 2,

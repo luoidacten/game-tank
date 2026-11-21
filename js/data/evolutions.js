@@ -568,3 +568,10 @@ addPilotEvos('overload',
     { id: 'evo_over_4', name: 'Đoản Mạch', cost: 160, desc: 'Skill (CD 10s): xả toàn bộ năng lượng đang có thành vòng điện quanh xe (xoá đạn địch trong 130px), 0.4s sau sét giáng cột địch (có cảnh báo) 0.4 + 1.1 × % năng lượng dame. Nộ: +12/Đạn Sạc trúng, +6/s khi quá áp > 150%. Tuyệt Kỹ SIÊU TÂN TINH ĐIỆN: 4s thanh luôn đầy, giữ Bắn xả Đạn Sạc liên tục không tốn đạn, các vụ nổ nối nhau bằng tia sét (trần 60% Max HP địch).', skill: { name: 'Đoản Mạch', cooldown: 10, ultimateName: 'SIÊU TÂN TINH ĐIỆN', ultimateTicks: 240, rageTime: 1.5, rageDamage: 4 } },
     { '1+3': { desc: 'Trữ Áp nhanh gấp đôi (0.75s lên 200%).' }, '2+4': { desc: 'Sét Đoản Mạch câm lặng địch 1s.' }, '3+4': { desc: 'Giữ quá áp > 150% hồi Skill nhanh gấp đôi.' }, '1+2+3+4': { desc: 'Mỗi Đạn Sạc nổ dây chuyền thêm 1 lần về phía địch.' } });
 // LÔ A overload END
+
+// LÔ A smg BEGIN
+addPilotEvos('smg',
+    { id: 'evo_smg_3', name: 'Thay Băng Chiến Thuật', cost: 100, desc: 'Nhấp nhanh 2 lần để thay băng sớm. Thay khi còn ≤3 viên = ĐÚNG LÚC: băng mới có 6 viên đầu đạn nổ nhỏ (0.3 dame lan) và +10 Nộ.' },
+    { id: 'evo_smg_4', name: 'Ném Băng Rỗng', cost: 130, desc: 'Skill (CD 9s): ném băng đang dùng như lựu đạn về cột địch (vòng cảnh báo 0.6s): 1.2 dame + choáng 0.4s, và nạp đầy băng ngay. Nộ: +1 mỗi 2 viên trúng, +10 mỗi lần thay đúng lúc. Tuyệt Kỹ SẤY KHÔNG NGHỈ: 5s băng vô hạn, không lắc, tốc bắn tăng dần tới x2.5, đạn xuyên (trần 60% Max HP địch).', skill: { name: 'Ném Băng Rỗng', cooldown: 9, ultimateName: 'SẤY KHÔNG NGHỈ', ultimateTicks: 300, rageTime: 1.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Thay đúng lúc còn +20% tốc bắn 3s.' }, '2+3': { desc: 'Băng Đạn X: 10 viên đầu nổ thay vì 6.' }, '3+4': { desc: 'Thay đúng lúc giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Hết Sấy Không Nghỉ tự ném 3 băng rỗng.' } });
+// LÔ A smg END
