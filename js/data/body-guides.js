@@ -205,8 +205,8 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Bắn tiếp', what: 'Nòng đã quay thì nhấp vẫn bắn' }
         ],
         passive: ['Bắn tăng Nhiệt, đi chậm', 'Quá nhiệt -> câm lặng'],
-        evo: { e1: 'Nhiệt >50% bắn 2 viên, >75% 3 viên', e2: 'Nhiệt >50% gây Đốt', full: 'Bão đạn cháy' },
-        tips: ['Ngắt quãng để không quá nhiệt']
+        evo: { e3: 'Quay Không Tải: nhấp đúp rồi giữ để quay nòng không Nhiệt, lá chắn gạt đạn nhỏ (chậm 30%); 1+3 hất đạn ngược.', e4: 'Xả Nhiệt Thành Đạn (CD 10s): Nhiệt ≥20% → quạt đạn nóng chảy; BÃO KIM LOẠI 5s 3 hướng không Nhiệt (1234: 4 hướng); 2+4 đạn gây Đốt.', e1: 'Nhiệt >50% bắn 2 viên, >75% 3 viên', e2: 'Nhiệt >50% gây Đốt', full: 'Bão đạn cháy' },
+        tips: ['Ngắt quãng để không quá nhiệt', 'Evo 3: nhấp đúp rồi giữ để chắn đạn mà vẫn giữ nòng quay. Evo 4: sắp quá nhiệt thì bấm Q hoặc / để xả; đầy Nộ: BÃO KIM LOẠI rồi giữ Bắn.']
     },
     the_strongest: {
         tag: '1 HP, Chú Lực chặn mọi sát thương', diff: 4,

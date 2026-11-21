@@ -579,3 +579,11 @@ addPilotEvos('furnace',
       skill: { name: 'Mở Cửa Lò', cooldown: 10, ultimateName: 'LÒ LUYỆN NGỤC', ultimateTicks: 300, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Than hồng cháy 5s.' }, '2+3': { desc: 'Tích Tụ: bãi than to hơn 40% và cháy 4s.' }, '3+4': { desc: 'Mở Cửa Lò cũng để lại bãi than.' }, '1+2+3+4': { desc: 'Lò Luyện Ngục kéo dài 7s.' } });
 // EVO34 furnace END
+
+// EVO34 six_barrel BEGIN
+addPilotEvos('six_barrel',
+    { id: 'evo_six_3', name: 'Quay Không Tải', cost: 120, desc: 'NHẤP ĐÚP RỒI GIỮ: nòng quay sẵn mà không bắn, không tăng Nhiệt, tạo lá chắn quay gạt đạn nhỏ trước mũi xe (đi chậm 30%). Nhả ra là bắn ngay không cần khởi động.' },
+    { id: 'evo_six_4', name: 'Xả Nhiệt Thành Đạn', cost: 150, desc: 'Skill (CD 10s): cần Nhiệt ≥ 20% — tiêu toàn bộ Nhiệt bắn 1 quạt đạn nóng chảy (Nhiệt/8 viên, tối đa 12), Nhiệt về 0, không câm lặng. Nộ: +1 mỗi 0.5s bắn liên tục, nhận sát thương. Tuyệt Kỹ BÃO KIM LOẠI 5s: không sinh Nhiệt, đi tốc thường, 6 nòng tách 3 hướng quạt (trần dame 60% Max HP địch).',
+      skill: { name: 'Xả Nhiệt Thành Đạn', cooldown: 10, ultimateName: 'BÃO KIM LOẠI', ultimateTicks: 300, rageTime: 0.5, rageDamage: 8 } },
+    { '1+3': { desc: 'Lá chắn quay hất đạn bị gạt ngược thành mảnh 0.2 dame.' }, '2+4': { desc: 'Quá Nhiệt: đạn nóng chảy gây Đốt.' }, '1+2+3+4': { desc: 'Bão Kim Loại bắn 4 hướng.' } });
+// EVO34 six_barrel END
