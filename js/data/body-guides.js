@@ -78,8 +78,8 @@ const BODY_GUIDES = {
         tag: 'Giữ xả laser, coi chừng quá nhiệt', diff: 2,
         controls: [{ input: 'HOLD', name: 'Xả Laser', what: 'Giữ để bắn liên tục, càng lúc càng nhanh' }],
         passive: ['Nhiệt ≥60%: tia Nóng Đỏ +35% dame', 'Nhiệt 100% -> khóa bắn 1.5s'],
-        evo: { e1: 'Laser cực nhanh, nhịp 0.13s', e2: 'Dame x1.5, laser to hơn', full: 'Ít nóng hơn, quá nhiệt 0.8s' },
-        tips: ['Nhả nút trước khi đầy nhiệt', 'Nhặt hòm đạn để xả nhiệt']
+        evo: { e3: 'Xả Van: nhả nút khi Nhiệt ở vùng vàng 80–95% -> sóng hơi 0.8 dame, Nhiệt về 0', e4: 'Quá Nhiệt Có Chủ Đích (CD 14s): 3s Nóng Trắng +70% dame không khoá, rồi khoá 1.5s. Nộ từ tia nóng & Xả Van. LÕI NÓNG CHẢY: 4s tia đỏ dày, rãnh nham thạch bỏng + chậm', e1: 'Laser cực nhanh, nhịp 0.13s', e2: 'Dame x1.5, laser to hơn', full: 'Ít nóng hơn, quá nhiệt 0.8s' },
+        tips: ['Evo 3: nhìn vòng Nhiệt quanh xe, chữ NHẢ! hiện là lúc Xả Van', 'Nhả nút trước khi đầy nhiệt', 'Nhặt hòm đạn để xả nhiệt']
     },
     rocket: {
         tag: 'Tên lửa nổ lan', diff: 1,

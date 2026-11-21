@@ -582,3 +582,10 @@ addPilotEvos('lazer_charge',
     { id: 'evo_lazer_c_4', name: 'Nạp Khẩn Cấp', cost: 200, desc: 'Skill (CD 18s): đổi 0.5 HP lấy năng lượng đầy ngay (không dùng trong 5s đầu hiệp); tia kế tiếp có cảnh báo 0.5s. Nộ: +25/Tia Xuyên Phá trúng, +10/tia tách trúng, nền +0.5/s. Tuyệt Kỹ ĐƯỜNG CHÂN TRỜI: màn tối, vạch chân trời cảnh báo 0.6s rồi tia trắng quét ngang làn địch trái -> phải 1.2s (xe đứng yên): 2.2 dame (trần 60%); kết liễu địch ≤30% máu.', skill: { name: 'Nạp Khẩn Cấp', cooldown: 18, ultimateName: 'ĐƯỜNG CHÂN TRỜI', ultimateTicks: 114, rageTime: 0.5, rageDamage: 0 } },
     { '1+3': { desc: 'Mỗi tia tách gây 50% dame.' }, '1+4': { desc: 'Nạp Khẩn Cấp chỉ tốn 0.25 HP.' }, '2+3': { desc: 'Sau Tách Tia năng lượng còn lại 30%.' }, '2+4': { desc: 'Cột trúng Đường Chân Trời lưu ảnh 2s: đứng trong mỗi 0.5s nhận 0.5 dame.' }, '3+4': { desc: 'Mỗi tia tách trúng giảm 3s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Đường Chân Trời quét 2 lượt (đi + về), mỗi lượt 1.4 dame.' } });
 // LÔ A lazer_charge END
+
+// LÔ A lazer_auto BEGIN
+addPilotEvos('lazer_auto',
+    { id: 'evo_lazer_a_3', name: 'Xả Van', cost: 110, desc: 'Nhả nút khi Nhiệt ở 80–95% (vùng vàng quanh xe): phun sóng hơi nóng rộng 0.8 dame xuyên thấu, Nhiệt về 0 ngay.' },
+    { id: 'evo_lazer_a_4', name: 'Quá Nhiệt Có Chủ Đích', cost: 150, desc: 'Skill (CD 14s): Nhiệt 100% mà không khoá: 3s tia Nóng Trắng +70% dame, hết giờ khoá 1.5s. Nộ: +1/tia bắn khi Nhiệt ≥ 60%, +15/lần Xả Van đúng vùng. Tuyệt Kỹ LÕI NÓNG CHẢY: 4s Nhiệt khoá 99%, giữ Bắn xả tia đỏ dày xuyên mọi thứ, để lại rãnh nham thạch trên làn địch (bỏng + chậm); trần 60% Max HP địch.', skill: { name: 'Quá Nhiệt Có Chủ Đích', cooldown: 14, ultimateName: 'LÕI NÓNG CHẢY', ultimateTicks: 240, rageTime: 0.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Sóng Xả Van đẩy địch dạt ngang và xoá đạn địch chạm phải.' }, '2+3': { desc: 'Sóng Xả Van trúng địch để lại vũng nham thạch 1.5s.' }, '2+4': { desc: 'Rãnh nham thạch của Tuyệt Kỹ rộng gần gấp đôi.' }, '3+4': { desc: 'Xả Van đúng vùng giảm 3s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Hết Lõi Nóng Chảy tự Xả Van miễn phí.' } });
+// LÔ A lazer_auto END
