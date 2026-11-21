@@ -587,3 +587,11 @@ addPilotEvos('six_barrel',
       skill: { name: 'Xả Nhiệt Thành Đạn', cooldown: 10, ultimateName: 'BÃO KIM LOẠI', ultimateTicks: 300, rageTime: 0.5, rageDamage: 8 } },
     { '1+3': { desc: 'Lá chắn quay hất đạn bị gạt ngược thành mảnh 0.2 dame.' }, '2+4': { desc: 'Quá Nhiệt: đạn nóng chảy gây Đốt.' }, '1+2+3+4': { desc: 'Bão Kim Loại bắn 4 hướng.' } });
 // EVO34 six_barrel END
+
+// EVO34 fire_cannon BEGIN
+addPilotEvos('fire_cannon',
+    { id: 'evo_fc_3', name: 'Hoả Cầu Chủ Động', cost: 120, desc: 'GIỮ Bắn 0.5s rồi nhả: bắn ngay HỎA CẦU (bỏ đếm phát thứ 3), bộ đếm về 0; giữ quá 1s tự bắn. Nhấp: bắn thường khi nhả nút.' },
+    { id: 'evo_fc_4', name: 'Tường Lửa Phòng Thủ', cost: 150, desc: 'Skill (CD 12s): dựng tường lửa ngang trước làn mình 2s — đạn thường của địch bay qua bị thiêu tan (đạn lớn/xuyên đặc biệt vẫn qua). Nộ: +1 mỗi giây địch đang cháy, +4 mỗi Hoả Cầu trúng (+8 nếu kích nổ Bạo Viêm). Tuyệt Kỹ HOẢ NGỤC TRẬN 4s: mỗi 0.5s một thiên thạch lửa rơi dưới chân địch (vòng cảnh báo 0.5s), để lại vùng Đại Hoả 1.5s.',
+      skill: { name: 'Tường Lửa Phòng Thủ', cooldown: 12, ultimateName: 'HOẢ NGỤC TRẬN', ultimateTicks: 252, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Hoả Cầu chủ động luôn tạo vùng ĐẠI HỎA.' }, '2+3': { desc: 'Hoả Cầu chủ động trúng địch đang cháy +1 tầng Đốt trước khi kích nổ.' }, '1+2+3+4': { desc: 'Kết thúc Hoả Ngục Trận dựng TƯỜNG LỬA chắn ngang làn địch.' } });
+// EVO34 fire_cannon END

@@ -839,8 +839,8 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Hỏa Cầu', what: 'Phát thứ 3: để lại Vùng Lửa trên làn địch' }
         ],
         passive: ['Đứng trong Vùng Lửa luôn bị Đốt', '3 chấm cạnh xe: đủ 2 chấm -> phát tới là Hỏa Cầu'],
-        evo: { e1: '+1 Máu, vùng to hơn, cứ 2 vùng có 1 Đại Hỏa', e2: 'x1.4 dame lên địch cháy, Đốt 3 tầng, kích nổ', full: 'Tường Lửa + Hỏa Ngục mỗi 7s' },
-        tips: ['Rải Hỏa Cầu cạnh nhau để dồn địch vào góc', 'Đốt địch trước rồi mới tung Hỏa Cầu']
+        evo: { e3: 'Hoả Cầu Chủ Động: giữ 0.5s rồi nhả bắn Hoả Cầu ngay, bộ đếm về 0; 1+3 luôn Đại Hỏa, 2+3 +1 tầng trước khi kích nổ.', e4: 'Tường Lửa Phòng Thủ (CD 12s) thiêu đạn thường 2s; HOẢ NGỤC TRẬN 4s: 8 thiên thạch có cảnh báo 0.5s; 1234 kết bằng Tường Lửa.', e1: '+1 Máu, vùng to hơn, cứ 2 vùng có 1 Đại Hỏa', e2: 'x1.4 dame lên địch cháy, Đốt 3 tầng, kích nổ', full: 'Tường Lửa + Hỏa Ngục mỗi 7s' },
+        tips: ['Rải Hỏa Cầu cạnh nhau để dồn địch vào góc', 'Đốt địch trước rồi mới tung Hỏa Cầu', 'Evo 4: bấm Q hoặc / khi địch xả loạt đạn để dựng Tường Lửa; đầy Nộ: HOẢ NGỤC TRẬN ép địch chạy liên tục.']
     },
     batter: {
         tag: 'Phản đạn địch bằng gậy, hồi máu', diff: 1,
