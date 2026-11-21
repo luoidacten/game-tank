@@ -603,3 +603,11 @@ addPilotEvos('twin_gun',
       skill: { name: 'Gọng Kìm', cooldown: 8, ultimateName: 'SONG LONG', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Nòng Xoay: khép nòng x2.5.' }, '2+4': { desc: 'Từ Tính: Song Long hút địch về giữa hai dòng rồng.' }, '1+2+3+4': { desc: 'Song Long kéo dài 6s.' } });
 // EVO34 twin_gun END
+
+// EVO34 revolver BEGIN
+addPilotEvos('revolver',
+    { id: 'evo_rev_3', name: 'Xoay Ổ', cost: 110, desc: 'NHẤP ĐÚP: xoay ổ — viên kế tiếp nhảy thẳng tới viên thứ 6 (đạn đồng x2, xuyên khiên), bỏ các viên giữa.' },
+    { id: 'evo_rev_4', name: 'Nạp Một Tay', cost: 150, desc: 'Skill (CD 9s): nạp đầy ổ ngay không cần bắn cạn; viên đầu của ổ mới cũng là đạn đồng. Nộ: +5 mỗi viên trúng, +15 mỗi lần trúng 6/6. Tuyệt Kỹ GIỜ NGỌ (cần ổ đầy 6 viên): thời gian chậm 1.5s, 6 hồng tâm khắc lên địch rồi 6 phát đạn đồng tự trúng (trần 60% Max HP địch); sau phát 6 địch ≤ 35% → kết liễu. Tiêu cả ổ.',
+      skill: { name: 'Nạp Một Tay', cooldown: 9, ultimateName: 'GIỜ NGỌ', ultimateTicks: 146, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Đạn Độc Đắc: viên 6 nhảy tới bằng Xoay Ổ nổ lớn và choáng 0.6s.' }, '2+4': { desc: 'Rút Súng: Giờ Ngọ xong hồi đầy ổ.' }, '1+2+3+4': { desc: 'Giờ Ngọ 12 hồng tâm, kết liễu khi địch ≤ 40%.' } });
+// EVO34 revolver END

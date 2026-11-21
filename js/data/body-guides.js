@@ -420,8 +420,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Quạt Cò', what: 'Khóa 1s rồi xả hết ổ' }
         ],
         passive: ['Chỉ nạp khi bắn cạn ổ (1.8s)'],
-        evo: { e1: 'Đạn có thể nổ, viên 6 nổ choáng', e2: 'Nạp 0.9s, trúng 6/6 hồi ổ', full: 'Ổ Ngũ Sắc, Quạt Cò gấp đôi' },
-        tips: ['Đếm đạn — giữ viên 6 cho lúc chắc trúng']
+        evo: { e3: 'Xoay Ổ: nhấp đúp nhảy thẳng tới viên 6 (đạn đồng); 1+3 viên nhảy tới nổ lớn + choáng.', e4: 'Nạp Một Tay (CD 9s), viên đầu là đạn đồng; GIỜ NGỌ cần ổ đầy: 6 hồng tâm tự trúng, kết liễu ≤35% (2+4 hồi ổ, 1234: 12 hồng tâm, ≤40%).', e1: 'Đạn có thể nổ, viên 6 nổ choáng', e2: 'Nạp 0.9s, trúng 6/6 hồi ổ', full: 'Ổ Ngũ Sắc, Quạt Cò gấp đôi' },
+        tips: ['Đếm đạn — giữ viên 6 cho lúc chắc trúng', 'Evo 3: nhấp đúp khi địch đứng yên để lấy ngay đạn đồng. Evo 4: Q hoặc / nạp lại ổ; đầy Nộ và ổ đầy: GIỜ NGỌ.']
     },
     dj: {
         tag: 'Bấm theo nhịp nhạc', diff: 4,

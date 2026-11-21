@@ -188,7 +188,7 @@ const MODULES = {
         {
             id: 'revolver',
             name: 'Cao Bồi',
-            desc: 'HP:3.5 | Dame:1.25 | Đạn:6 (ổ cố định) | Tốc: 1.2x. "6 viên là đủ!" Chỉ nạp khi bắn cạn cả ổ (1.8s). Nhấp: đạn xuyên thủng; viên thứ 6 là đạn đồng x2 dame, xuyên khiên. Giữ 0.4s: Quạt Cò — khóa hồng tâm 1s rồi xả hết ổ (0.1s/viên).',
+            desc: 'HP:3.5 | Dame:1.25 | Đạn:6 (ổ cố định) | Tốc: 1.2x. "6 viên là đủ!" Chỉ nạp khi bắn cạn cả ổ (1.8s). Nhấp: đạn xuyên thủng; viên thứ 6 là đạn đồng x2 dame, xuyên khiên. Giữ 0.4s: Quạt Cò — khóa hồng tâm 1s rồi xả hết ổ (0.1s/viên). Evo 3 Xoay Ổ (nhấp đúp nhảy tới viên 6), Evo 4 Nạp Một Tay + Tuyệt Kỹ GIỜ NGỌ.',
             type: 'body',
             role: ['Đối Đầu', 'Cơ Động'],
             size: { w: 26, h: 26 },
