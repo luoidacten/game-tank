@@ -20,11 +20,13 @@ if (FEATURE_EVO34) (function () {
 
     K.register('furnace', {
         balance: {
-            '1+2': { hp: 0.85, taken: 1.2 },
-            '1+3': { hp: 0.9 },
-            '2+3': { hp: 0.9, taken: 1.1 },
-            '2+4': { hp: 0.9, taken: 1.1 },
-            '1+2+3+4': { hp: 0.7, taken: 1.3 },
+            '1+2': { hp: 0.8, taken: 1.25 },
+            '1+3': { hp: 0.85, taken: 1.2 },
+            '1+4': { hp: 0.65, taken: 1.45 },
+            '2+3': { hp: 1.5 },
+            '2+4': { hp: 1.15 },
+            '3+4': { hp: 1.6 },
+            '1+2+3+4': { hp: 0.6, taken: 1.6 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { boom: 0, boomX: 0, lastSt: 0, ultExtend: 0, budget: 0 });

@@ -44,9 +44,9 @@ if (FEATURE_EVO34) (function () {
         balance: {
             '1+2': { hp: 0.7, taken: 1.3 },
             '1+3': { hp: 0.75, taken: 1.3 },
-            '1+4': { hp: 0.55, taken: 1.6 },
+            '1+4': { hp: 0.45, taken: 1.8 },
             '2+3': { hp: 0.65, taken: 1.4 },
-            '1+2+3+4': { hp: 0.4, taken: 2.2 },
+            '1+2+3+4': { hp: 0.2, taken: 3.5 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { hold: 0, jarCd: 0, log: new Array(BUCKETS).fill(0), logAt: undefined, lastMax: 0, ultExtend: 0, rageAcc: 0 });

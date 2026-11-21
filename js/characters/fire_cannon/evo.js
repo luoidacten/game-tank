@@ -34,11 +34,11 @@ if (FEATURE_EVO34) (function () {
 
     K.register('fire_cannon', {
         balance: {
-            '1+2': { damage: 0.8, taken: 1.15 },
-            '1+3': { damage: 0.85 },
-            '2+3': { damage: 0.85 },
-            '2+4': { damage: 0.85 },
-            '1+2+3+4': { damage: 0.7, taken: 1.3 },
+            '1+2': { damage: 0.7, taken: 1.2 },
+            '2+3': { damage: 0.75 },
+            '2+4': { damage: 0.7, taken: 1.2 },
+            '3+4': { damage: 0.7, taken: 1.2 },
+            '1+2+3+4': { hp: 0.6, damage: 0.45, taken: 1.8 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { hold: 0, burnT: 0, ult: 0, wall: 0 });

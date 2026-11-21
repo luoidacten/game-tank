@@ -41,11 +41,12 @@ if (FEATURE_EVO34) (function () {
     K.register('twin_gun', {
         balance: {
             '1+2': { hp: 1.3, damage: 1.25 },
-            '1+3': { hp: 1.3, damage: 1.2 },
-            '1+4': { hp: 1.3, damage: 1.2 },
-            '2+3': { hp: 1.3, damage: 1.2 },
-            '2+4': { hp: 1.2, damage: 1.15 },
+            '1+3': { hp: 1.4, damage: 1.3 },
+            '1+4': { hp: 1, damage: 1 },
+            '2+3': { hp: 1.4, damage: 1.3 },
+            '2+4': { hp: 1.35, damage: 1.25 },
             '3+4': { hp: 1.3, damage: 1.2 },
+            '1+2+3+4': { hp: 0.5, damage: 0.5, taken: 1.6 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { closed: 0, hold: 0, pid: 0, pinId: 0, pinHits: 0, ult: 0, ultDealt: 0, drg: 0, ultExtend: 0 });

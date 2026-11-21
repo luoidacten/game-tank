@@ -40,10 +40,11 @@ if (FEATURE_EVO34) (function () {
     K.register('ghost', {
         balance: {
             '1+3': { hp: 2, damage: 1.3 },
-            '3+4': { hp: 1.4, damage: 1.15 },
             '1+4': { hp: 1.2 },
-            '2+3': { damage: 0.85 },
+            '2+3': { hp: 0.7, damage: 0.55, taken: 1.5 },
             '2+4': { damage: 0.85, taken: 1.1 },
+            '3+4': { hp: 1.4, damage: 1.15 },
+            '1+2+3+4': { hp: 0.35, damage: 0.35, taken: 2 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { ultExtend: 0, swapCd: 0, lastPress: -99, wasActive: false, pierce: 0, nb: 0, poss: 0, bot: 0 });

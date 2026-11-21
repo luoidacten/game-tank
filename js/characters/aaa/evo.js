@@ -31,13 +31,13 @@ if (FEATURE_EVO34) (function () {
 
     K.register('aaa', {
         balance: {
-            '1+2': { damage: 0.55, hp: 0.8, taken: 1.3 },
-            '1+3': { damage: 0.75 },
-            '1+4': { damage: 0.7 },
-            '2+3': { damage: 0.7 },
-            '2+4': { damage: 0.65 },
-            '3+4': { damage: 0.8 },
-            '1+2+3+4': { damage: 0.5, taken: 1.3 },
+            '1+2': { hp: 0.5, damage: 0.22, taken: 2 },
+            '1+3': { hp: 0.6, damage: 0.35, taken: 1.6 },
+            '1+4': { hp: 0.4, damage: 0.15, taken: 2.4 },
+            '2+3': { hp: 0.55, damage: 0.25, taken: 1.9 },
+            '2+4': { hp: 0.5, damage: 0.22, taken: 2 },
+            '3+4': { hp: 0.6, damage: 0.35, taken: 1.6 },
+            '1+2+3+4': { hp: 0.3, damage: 0.15, taken: 2.8 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { calib: 0, held: 0, mid: 0, hot: 0, downs: 0, holdUsed: 0 });

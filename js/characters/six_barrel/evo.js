@@ -16,12 +16,12 @@ if (FEATURE_EVO34) (function () {
 
     K.register('six_barrel', {
         balance: {
-            '1+2': { damage: 0.75, taken: 1.2 },
-            '1+3': { damage: 0.85 },
+            '1+2': { damage: 0.85, taken: 1.1 },
             '1+4': { damage: 0.8 },
-            '2+3': { damage: 0.85 },
+            '2+3': { damage: 0.7, taken: 1.3 },
             '2+4': { damage: 0.8 },
-            '1+2+3+4': { damage: 0.7, taken: 1.3 },
+            '3+4': { damage: 0.6, taken: 1.35 },
+            '1+2+3+4': { hp: 0.6, damage: 0.5, taken: 1.7 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { idle: 0, lastRel: -99, fireT: 0, ult: 0, ultDealt: 0, ultExtend: 0, shieldT: 0, bot: 0 });
