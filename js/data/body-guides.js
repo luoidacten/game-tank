@@ -123,8 +123,8 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Vùng Ăn Mòn', what: 'Mỗi viên thứ 5 tạo vùng tím' }
         ],
         passive: ['Địch còn ≤1 Max HP nhận 4 dame', 'x10 dame lên vật cản, triệu hồi, xe tiền'],
-        evo: { e1: 'Vùng ăn mòn to, lâu, rút x2', e2: 'Kết liễu khi địch ≤2 Max HP', full: 'Ăn mòn cực nhanh' },
-        tips: ['Trận càng dài càng có lợi']
+        evo: { e3: 'Hũ Axit: giữ Bắn 0.5s ném hũ vòng cung vỡ thành vũng ăn mòn 3s (hồi 4s); 1+3 vũng cỡ Bào Mòn.', e4: 'Rút Tinh Chất (CD 14s): Max HP địch bị ăn mòn 6s qua thành Max HP tạm; MƯA AXIT 4s, có Evo 2 thì tan chảy khi Max HP địch ≤2 (2+4: 2.5); 1234 mưa 6s.', e1: 'Vùng ăn mòn to, lâu, rút x2', e2: 'Kết liễu khi địch ≤2 Max HP', full: 'Ăn mòn cực nhanh' },
+        tips: ['Trận càng dài càng có lợi', 'Evo 3: giữ Bắn để ném hũ qua vật cản. Evo 4: Q hoặc / ngay sau loạt ăn mòn để hút Max HP; đầy Nộ: MƯA AXIT phủ cả làn địch.']
     },
     engineer: {
         tag: 'Dựng ụ súng tự bắn', diff: 2,

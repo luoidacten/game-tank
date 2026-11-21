@@ -3219,3 +3219,15 @@ body.online-active .ns-hud-btn { display: flex !important; }
 .netmode-btn { flex: 1; padding: 8px 4px; border-radius: 8px; border: 2px solid #334155; background: #0f172a; color: #94a3b8; font-weight: 800; font-size: 12px; cursor: pointer; }
 .netmode-btn.active { border-color: #22d3ee; color: #e0f2fe; background: #0e3a4a; box-shadow: 0 0 10px rgba(34, 211, 238, .35); }
 .netmode-hint { font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.35; }
+
+/* Evo 3/4 lô B (acid, ghost, aaa, furnace, six_barrel, fire_cannon, twin_gun, revolver): băng tên màu riêng + khẩu hiệu — js/game/evo-scene.js */
+.evo-banner.evo-bb { height: 46px; padding-top: 5px; letter-spacing: 2px; color: #fff; background: linear-gradient(90deg, transparent, var(--bb1) 22%, var(--bb2) 50%, var(--bb1) 78%, transparent); text-shadow: 0 0 12px var(--bb1), 0 2px 0 #000; border-top: 1px solid rgba(255,255,255,.25); border-bottom: 1px solid rgba(255,255,255,.25); }
+.evo-banner-1.evo-bb { animation: evo-bb-in-1 .15s ease-out; }
+.evo-banner-2.evo-bb { animation: evo-bb-in-2 .15s ease-out; }
+.evo-slogan[hidden] { display: none !important; }
+.evo-slogan { position: absolute; left: 10%; right: 10%; text-align: center; pointer-events: none; z-index: 26; font: 700 10px Arial, sans-serif; letter-spacing: 1px; color: #fff7d6; opacity: .92; text-shadow: 0 0 6px var(--bb1, #000), 0 1px 0 #000; }
+.evo-slogan-1 { bottom: 4px; animation: evo-bb-in-1 .2s ease-out; }
+.evo-slogan-2 { top: 4px; transform: rotate(180deg); animation: evo-bb-in-2 .2s ease-out; }
+@keyframes evo-bb-in-1 { from { transform: translateX(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes evo-bb-in-2 { from { transform: rotate(180deg) translateX(-60%); opacity: 0; } to { transform: rotate(180deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .evo-banner.evo-bb, .evo-slogan { animation: none; } }

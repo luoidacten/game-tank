@@ -547,3 +547,11 @@ if (FEATURE_EVO34) {
     EVOLUTIONS.big_bullet.find(e => e.evoSlot === 4).desc += ' Full Evo 3+4: sút cầu đã nuốt đạn giảm CD Skill (tối đa 1.5s).';
 }
 // PILOT big_bullet END
+
+// EVO34 acid BEGIN
+addPilotEvos('acid',
+    { id: 'evo_acid_3', name: 'Hũ Axit', cost: 110, desc: 'Giữ Bắn 0.5s: ném hũ axit vòng cung (bay qua vật cản) vào làn địch, vỡ thành vũng ăn mòn 3s (−0.25 Max HP/s, chậm, tan khiên). Hồi hũ 4s; nhấp vẫn bắn thường.' },
+    { id: 'evo_acid_4', name: 'Rút Tinh Chất', cost: 160, desc: 'Skill (CD 14s): hút 75% Max HP địch bị ăn mòn trong 6s gần nhất thành Max HP tạm cho bạn (tối đa +1.5, hồi một phần tư; hết hiệp mất). Nộ: +3 mỗi 0.25 Max HP ăn mòn. Tuyệt Kỹ MƯA AXIT 4s: mây độc phủ làn địch −0.2 Max HP/s, khiên tan, chậm 12%; có Độc Hại (Evo 2) và Max HP địch còn ≤ 2 → TAN CHẢY (kết liễu); không có Độc Hại thì Max HP ≤ 2 chỉ bị thiêu máu nhanh hơn.',
+      skill: { name: 'Rút Tinh Chất', cooldown: 14, ultimateName: 'MƯA AXIT', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Hũ vỡ thành vũng cỡ Bào Mòn, ăn mòn gấp đôi.' }, '2+4': { desc: 'Độc Hại: ngưỡng tan chảy của Mưa Axit thành 2.5 Max HP.' }, '3+4': { desc: 'Hũ vỡ trúng địch giảm 4s hồi Skill.' }, '1+2+3+4': { desc: 'Mưa Axit kéo dài 6s.' } });
+// EVO34 acid END
