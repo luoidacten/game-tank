@@ -589,3 +589,10 @@ addPilotEvos('lazer_auto',
     { id: 'evo_lazer_a_4', name: 'Quá Nhiệt Có Chủ Đích', cost: 150, desc: 'Skill (CD 14s): Nhiệt 100% mà không khoá: 3s tia Nóng Trắng +70% dame, hết giờ khoá 1.5s. Nộ: +1/tia bắn khi Nhiệt ≥ 60%, +15/lần Xả Van đúng vùng. Tuyệt Kỹ LÕI NÓNG CHẢY: 4s Nhiệt khoá 99%, giữ Bắn xả tia đỏ dày xuyên mọi thứ, để lại rãnh nham thạch trên làn địch (bỏng + chậm); trần 60% Max HP địch.', skill: { name: 'Quá Nhiệt Có Chủ Đích', cooldown: 14, ultimateName: 'LÕI NÓNG CHẢY', ultimateTicks: 240, rageTime: 0.5, rageDamage: 4 } },
     { '1+3': { desc: 'Sóng Xả Van đẩy địch dạt ngang và xoá đạn địch chạm phải.' }, '2+3': { desc: 'Sóng Xả Van trúng địch để lại vũng nham thạch 1.5s.' }, '2+4': { desc: 'Rãnh nham thạch của Tuyệt Kỹ rộng gần gấp đôi.' }, '3+4': { desc: 'Xả Van đúng vùng giảm 3s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Hết Lõi Nóng Chảy tự Xả Van miễn phí.' } });
 // LÔ A lazer_auto END
+
+// LÔ A rocket BEGIN
+addPilotEvos('rocket',
+    { id: 'evo_rocket_3', name: 'Đầu Dò Lái Tay', cost: 130, desc: 'Giữ Bắn sau khi phóng: lái tên lửa vừa phóng bằng ←/→ (xe đứng yên khi lái); nhả là bay thẳng tiếp.' },
+    { id: 'evo_rocket_4', name: 'Kích Nổ Từ Xa', cost: 140, desc: 'Skill (CD 6s): mọi tên lửa đang bay nổ ngay tại chỗ, bán kính ×1.3 (không có tên lửa thì không tốn CD). Nộ: +12 mỗi vụ nổ trúng địch. Tuyệt Kỹ TÊN LỬA LIÊN LỤC ĐỊA: tên lửa khổng lồ bay khỏi màn, 2s lái điểm rơi bằng ←/→ (vòng cảnh báo co dần), khoá đỏ 0.5s rồi rơi: 3 dame ở tâm, giảm dần ra mép (trần 60% Max HP địch).', skill: { name: 'Kích Nổ Từ Xa', cooldown: 6, ultimateName: 'TÊN LỬA LIÊN LỤC ĐỊA', ultimateTicks: 180, rageTime: 0.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Tên lửa đang lái +50% dame.' }, '2+4': { desc: 'Tâm nổ Tên Lửa Liên Lục Địa để lại phóng xạ.' }, '3+4': { desc: 'Kích nổ tên lửa đang lái: bán kính ×1.6.' }, '1+2+3+4': { desc: 'Tên Lửa Liên Lục Địa tách 3 đầu đạn.' } });
+// LÔ A rocket END

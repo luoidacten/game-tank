@@ -85,8 +85,8 @@ const BODY_GUIDES = {
         tag: 'Tên lửa nổ lan', diff: 1,
         controls: [{ input: 'TAP', name: 'Tên Lửa', what: 'Nổ lan, trúng gần cũng mất máu' }],
         passive: ['Nổ trúng cả mục tiêu đứng cạnh'],
-        evo: { e1: 'Nổ siêu rộng + phóng xạ', e2: 'Nổ mạnh & rộng hơn', full: 'Bom hạt nhân thật sự' },
-        tips: ['Bắn vào chỗ địch sắp chạy tới']
+        evo: { e3: 'Đầu Dò Lái Tay: giữ Bắn sau khi phóng, ←/→ lái tên lửa (xe đứng yên)', e4: 'Kích Nổ Từ Xa (CD 6s): mọi tên lửa nổ ngay, bán kính ×1.3. Nộ từ nổ trúng. TÊN LỬA LIÊN LỤC ĐỊA: 2s lái vòng điểm rơi, khoá đỏ 0.5s, nổ 3 dame ở tâm', e1: 'Nổ siêu rộng + phóng xạ', e2: 'Nổ mạnh & rộng hơn', full: 'Bom hạt nhân thật sự' },
+        tips: ['Lái tên lửa sát địch rồi bấm Skill kích nổ', 'Bắn vào chỗ địch sắp chạy tới']
     },
     portal: {
         tag: 'Dịch chuyển đạn & cổng bắn', diff: 2,
