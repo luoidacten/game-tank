@@ -571,3 +571,11 @@ addPilotEvos('aaa',
       skill: { name: 'Khai Hoả Ngay', cooldown: 8, ultimateName: 'LƯỚI PHÒNG KHÔNG', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Vòng hiệu chỉnh nổ to hơn 30%.' }, '2+4': { desc: 'Lưới Phòng Không kèm 2 đợt Mưa Tên Lửa (3 quả mỗi đợt).' }, '1+2+3+4': { desc: 'Mỗi vật thể bị bắn hạ rơi thành 1 quả pháo kích lên địch (tối đa 6).' } });
 // EVO34 aaa END
+
+// EVO34 furnace BEGIN
+addPilotEvos('furnace',
+    { id: 'evo_furnace_3', name: 'Than Hồng', cost: 120, desc: 'Mỗi vụ NỔ tầng Đốt để lại bãi than hồng 3s trên làn địch: đứng trên than +1 tầng Đốt mỗi giây (tối đa 2 tầng — vẫn cần 1 phát trúng để nổ).' },
+    { id: 'evo_furnace_4', name: 'Mở Cửa Lò', cost: 150, desc: 'Skill (CD 10s): địch có ≥ 2 tầng Đốt → kích nổ ngay, 1 dame mỗi tầng rồi xoá tầng. Nộ: +10 mỗi vụ Nổ, +1 mỗi tầng Đốt. Tuyệt Kỹ LÒ LUYỆN NGỤC 5s: nội năng vô hạn, mỗi đòn +2 tầng Đốt, địch trong 200px bị kéo về trục X của bạn; Nổ trong Tuyệt Kỹ 3 dame (trần 60% Max HP địch), Nổ lên địch ≤ 25% máu → kết liễu.',
+      skill: { name: 'Mở Cửa Lò', cooldown: 10, ultimateName: 'LÒ LUYỆN NGỤC', ultimateTicks: 300, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Than hồng cháy 5s.' }, '2+3': { desc: 'Tích Tụ: bãi than to hơn 40% và cháy 4s.' }, '3+4': { desc: 'Mở Cửa Lò cũng để lại bãi than.' }, '1+2+3+4': { desc: 'Lò Luyện Ngục kéo dài 7s.' } });
+// EVO34 furnace END

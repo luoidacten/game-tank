@@ -188,8 +188,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Tia Lửa', what: '(Evo 1) Phun lửa liên tục' }
         ],
         passive: ['Xe to, máu dày, chậm'],
-        evo: { e1: 'Giữ 1s phun lửa liên tục', e2: 'Đốt 6s, tiêu 30% NL -> vùng lửa', full: 'Lò lửa bất tận' },
-        tips: ['Bắn dồn để chồng đủ 5 tầng Đốt']
+        evo: { e3: 'Than Hồng: mỗi vụ Nổ để lại bãi than 3s, +1 tầng Đốt/giây khi đứng trên (tối đa 2); 1+3 than 5s, 2+3 bãi to hơn.', e4: 'Mở Cửa Lò (CD 10s): kích nổ địch ≥2 tầng (1 dame/tầng); LÒ LUYỆN NGỤC 5s: +2 tầng mỗi đòn, kéo địch, Nổ kết liễu ≤25% (1234: 7s).', e1: 'Giữ 1s phun lửa liên tục', e2: 'Đốt 6s, tiêu 30% NL -> vùng lửa', full: 'Lò lửa bất tận' },
+        tips: ['Bắn dồn để chồng đủ 5 tầng Đốt', 'Evo 4: thấy địch 2 tầng Đốt mà né được phát kế thì bấm Q hoặc / để mở cửa lò; đầy Nộ: LÒ LUYỆN NGỤC khi địch ở gần trục X của bạn.']
     },
     am_duong_su: {
         tag: 'Bùa Âm Dương nổ & choáng', diff: 2,
