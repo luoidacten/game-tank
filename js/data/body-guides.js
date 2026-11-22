@@ -125,8 +125,8 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Vùng Ăn Mòn', what: 'Mỗi viên thứ 5 tạo vùng tím' }
         ],
         passive: ['Địch còn ≤1 Max HP nhận 4 dame', 'x10 dame lên vật cản, triệu hồi, xe tiền'],
-        evo: { e1: 'Vùng ăn mòn to, lâu, rút x2', e2: 'Kết liễu khi địch ≤2 Max HP', full: 'Ăn mòn cực nhanh' },
-        tips: ['Trận càng dài càng có lợi']
+        evo: { e3: 'Hũ Axit: giữ Bắn 0.5s ném hũ vòng cung vỡ thành vũng ăn mòn 3s (hồi 4s); 1+3 vũng cỡ Bào Mòn.', e4: 'Rút Tinh Chất (CD 14s): Max HP địch bị ăn mòn 6s qua thành Max HP tạm; MƯA AXIT 4s, có Evo 2 thì tan chảy khi Max HP địch ≤2 (2+4: 2.5); 1234 mưa 6s.', e1: 'Vùng ăn mòn to, lâu, rút x2', e2: 'Kết liễu khi địch ≤2 Max HP', full: 'Ăn mòn cực nhanh' },
+        tips: ['Trận càng dài càng có lợi', 'Evo 3: giữ Bắn để ném hũ qua vật cản. Evo 4: Q hoặc / ngay sau loạt ăn mòn để hút Max HP; đầy Nộ: MƯA AXIT phủ cả làn địch.']
     },
     engineer: {
         tag: 'Dựng ụ súng tự bắn', diff: 2,
@@ -143,8 +143,8 @@ const BODY_GUIDES = {
         tag: 'Siêu nhanh, tàng hình theo chu kỳ', diff: 2,
         controls: [{ input: 'TAP', name: 'Bắn thường', what: '4 viên, dame cao' }],
         passive: ['Vô Ảnh 2s (hồi 3s) — địch khó nhắm', 'Tàn Ảnh phân thân đánh lừa'],
-        evo: { e1: 'Đạn tàng hình khi đang buff', e2: 'Mỗi 12s gọi Hư Ảnh bắn phụ', full: 'Gần như luôn vô hình' },
-        tips: ['Máu ít (2.5) — chạy liên tục, đừng đứng yên']
+        evo: { e3: 'Nhập Hồn: Vô Ảnh bật/tắt để lại Ấn Hồn; nhấp đúp đổi chỗ với tàn ảnh gần nhất + Vô Ảnh 0.5s (hồi 3s); 1+3 Vô Ảnh 1s.', e4: 'Vô Ảnh Tức Thì (CD 9s), phát kế xuyên +30%; QUỶ NHẬP TRÀNG đảo trái/phải địch 2.5s, kết liễu ≤20% (1234: 3.5s); 2+4 Tàn Ảnh nã đạn.', e1: 'Đạn tàng hình khi đang buff', e2: 'Mỗi 12s gọi Hư Ảnh bắn phụ', full: 'Gần như luôn vô hình' },
+        tips: ['Máu ít (2.5) — chạy liên tục, đừng đứng yên', 'Evo 3: nhấp đúp để nhảy vào Ấn Hồn khi đạn sắp trúng. Evo 4: Q hoặc / để tàng hình ngay; đầy Nộ: QUỶ NHẬP TRÀNG — xác đứng yên, chọn lúc an toàn.']
     },
     aaa: {
         tag: 'Pháo kích tự rơi trúng địch', diff: 2,
@@ -153,8 +153,8 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Pháo Kích', what: 'Mỗi 4s tự bắn, 1.5s sau nổ' }
         ],
         passive: ['Vòng đếm ngược quanh xe báo lúc pháo tự bắn'],
-        evo: { e1: 'Pháo ghim mục tiêu, 3 tia liên tiếp', e2: 'Rơi thêm 3 bom, nổ bồi', full: 'Thêm 2 quả phụ, nổ nhanh 0.8s' },
-        tips: ['Xe chậm — dựa vào máu dày và pháo tự động']
+        evo: { e3: 'Hiệu Chỉnh Toạ Độ: giữ Bắn dời vòng pháo theo trục X của bạn (1.5s), nhả để khoá 0.35s rồi nổ; 1+3 nổ to hơn 30%.', e4: 'Khai Hoả Ngay (CD 8s): tự bắn ngay x1.5; LƯỚI PHÒNG KHÔNG 4s bắn hạ đạn/drone + 8 quả pháo kích; 2+4 kèm Mưa Tên Lửa; 1234 vật bị hạ thành pháo kích.', e1: 'Pháo ghim mục tiêu, 3 tia liên tiếp', e2: 'Rơi thêm 3 bom, nổ bồi', full: 'Thêm 2 quả phụ, nổ nhanh 0.8s' },
+        tips: ['Xe chậm — dựa vào máu dày và pháo tự động', 'Evo 3: giữ Bắn rồi đứng dưới đường địch sẽ chạy tới, nhả để chốt. Evo 4: Q hoặc / ngay khi địch thẳng hàng; đầy Nộ: LƯỚI PHÒNG KHÔNG khi địch xả đạn.']
     },
     blade_god: {
         tag: 'Luân phiên Quang Kiếm & Ám Kiếm', diff: 2,
@@ -190,8 +190,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Tia Lửa', what: '(Evo 1) Phun lửa liên tục' }
         ],
         passive: ['Xe to, máu dày, chậm'],
-        evo: { e1: 'Giữ 1s phun lửa liên tục', e2: 'Đốt 6s, tiêu 30% NL -> vùng lửa', full: 'Lò lửa bất tận' },
-        tips: ['Bắn dồn để chồng đủ 5 tầng Đốt']
+        evo: { e3: 'Than Hồng: mỗi vụ Nổ để lại bãi than 3s, +1 tầng Đốt/giây khi đứng trên (tối đa 2); 1+3 than 5s, 2+3 bãi to hơn.', e4: 'Mở Cửa Lò (CD 10s): kích nổ địch ≥2 tầng (1 dame/tầng); LÒ LUYỆN NGỤC 5s: +2 tầng mỗi đòn, kéo địch, Nổ kết liễu ≤25% (1234: 7s).', e1: 'Giữ 1s phun lửa liên tục', e2: 'Đốt 6s, tiêu 30% NL -> vùng lửa', full: 'Lò lửa bất tận' },
+        tips: ['Bắn dồn để chồng đủ 5 tầng Đốt', 'Evo 4: thấy địch 2 tầng Đốt mà né được phát kế thì bấm Q hoặc / để mở cửa lò; đầy Nộ: LÒ LUYỆN NGỤC khi địch ở gần trục X của bạn.']
     },
     am_duong_su: {
         tag: 'Bùa Âm Dương nổ & choáng', diff: 2,
@@ -207,8 +207,8 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Bắn tiếp', what: 'Nòng đã quay thì nhấp vẫn bắn' }
         ],
         passive: ['Bắn tăng Nhiệt, đi chậm', 'Quá nhiệt -> câm lặng'],
-        evo: { e1: 'Nhiệt >50% bắn 2 viên, >75% 3 viên', e2: 'Nhiệt >50% gây Đốt', full: 'Bão đạn cháy' },
-        tips: ['Ngắt quãng để không quá nhiệt']
+        evo: { e3: 'Quay Không Tải: nhấp đúp rồi giữ để quay nòng không Nhiệt, lá chắn gạt đạn nhỏ (chậm 30%); 1+3 hất đạn ngược.', e4: 'Xả Nhiệt Thành Đạn (CD 10s): Nhiệt ≥20% → quạt đạn nóng chảy; BÃO KIM LOẠI 5s 3 hướng không Nhiệt (1234: 4 hướng); 2+4 đạn gây Đốt.', e1: 'Nhiệt >50% bắn 2 viên, >75% 3 viên', e2: 'Nhiệt >50% gây Đốt', full: 'Bão đạn cháy' },
+        tips: ['Ngắt quãng để không quá nhiệt', 'Evo 3: nhấp đúp rồi giữ để chắn đạn mà vẫn giữ nòng quay. Evo 4: sắp quá nhiệt thì bấm Q hoặc / để xả; đầy Nộ: BÃO KIM LOẠI rồi giữ Bắn.']
     },
     the_strongest: {
         tag: '1 HP, Chú Lực chặn mọi sát thương', diff: 4,
@@ -422,8 +422,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Quạt Cò', what: 'Khóa 1s rồi xả hết ổ' }
         ],
         passive: ['Chỉ nạp khi bắn cạn ổ (1.8s)'],
-        evo: { e1: 'Đạn có thể nổ, viên 6 nổ choáng', e2: 'Nạp 0.9s, trúng 6/6 hồi ổ', full: 'Ổ Ngũ Sắc, Quạt Cò gấp đôi' },
-        tips: ['Đếm đạn — giữ viên 6 cho lúc chắc trúng']
+        evo: { e3: 'Xoay Ổ: nhấp đúp nhảy thẳng tới viên 6 (đạn đồng); 1+3 viên nhảy tới nổ lớn + choáng.', e4: 'Nạp Một Tay (CD 9s), viên đầu là đạn đồng; GIỜ NGỌ cần ổ đầy: 6 hồng tâm tự trúng, kết liễu ≤35% (2+4 hồi ổ, 1234: 12 hồng tâm, ≤40%).', e1: 'Đạn có thể nổ, viên 6 nổ choáng', e2: 'Nạp 0.9s, trúng 6/6 hồi ổ', full: 'Ổ Ngũ Sắc, Quạt Cò gấp đôi' },
+        tips: ['Đếm đạn — giữ viên 6 cho lúc chắc trúng', 'Evo 3: nhấp đúp khi địch đứng yên để lấy ngay đạn đồng. Evo 4: Q hoặc / nạp lại ổ; đầy Nộ và ổ đầy: GIỜ NGỌ.']
     },
     dj: {
         tag: 'Bấm theo nhịp nhạc', diff: 4,
@@ -821,8 +821,8 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Song Xạ', what: '2 viên trái/phải, cách 24px' },
         ],
         passive: ['Trúng cả 2 viên: phát kế +25% tốc đạn, +0.3 Dame'],
-        evo: { e1: '+2 đạn, nạp nhanh 30%', e2: 'Trúng 1 viên: hút địch về làn viên kia', full: 'Mỗi phát thứ 3: +1 viên giữa xuyên vật cản' },
-        tips: ['Căn giữa xe địch để trúng cả 2 viên và nhận thưởng phát kế']
+        evo: { e3: 'Khép Nòng: giữ 0.4s bật/tắt — 1 viên giữa x2.2 (1+3: x2.5); nhấp để bắn.', e4: 'Gọng Kìm (CD 8s): 2 viên xoè rồi cắt nhau tại địch, trúng cả 2 choáng 0.4s; SONG LONG 4s (2+4 hút địch, 1234: 6s).', e1: '+2 đạn, nạp nhanh 30%', e2: 'Trúng 1 viên: hút địch về làn viên kia', full: 'Mỗi phát thứ 3: +1 viên giữa xuyên vật cản' },
+        tips: ['Căn giữa xe địch để trúng cả 2 viên và nhận thưởng phát kế', 'Evo 3: khép nòng khi địch đứng yên, mở khi địch chạy. Evo 4: Q hoặc / bắn Gọng Kìm khi địch né ngang; đầy Nộ: SONG LONG (tự xả đạn rồng).']
     },
     mortar: {
         tag: 'Pháo kích từ trời, vượt mọi vật cản', diff: 1,
@@ -841,8 +841,8 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Hỏa Cầu', what: 'Phát thứ 3: để lại Vùng Lửa trên làn địch' }
         ],
         passive: ['Đứng trong Vùng Lửa luôn bị Đốt', '3 chấm cạnh xe: đủ 2 chấm -> phát tới là Hỏa Cầu'],
-        evo: { e1: '+1 Máu, vùng to hơn, cứ 2 vùng có 1 Đại Hỏa', e2: 'x1.4 dame lên địch cháy, Đốt 3 tầng, kích nổ', full: 'Tường Lửa + Hỏa Ngục mỗi 7s' },
-        tips: ['Rải Hỏa Cầu cạnh nhau để dồn địch vào góc', 'Đốt địch trước rồi mới tung Hỏa Cầu']
+        evo: { e3: 'Hoả Cầu Chủ Động: giữ 0.5s rồi nhả bắn Hoả Cầu ngay, bộ đếm về 0; 1+3 luôn Đại Hỏa, 2+3 +1 tầng trước khi kích nổ.', e4: 'Tường Lửa Phòng Thủ (CD 12s) thiêu đạn thường 2s; HOẢ NGỤC TRẬN 4s: 8 thiên thạch có cảnh báo 0.5s; 1234 kết bằng Tường Lửa.', e1: '+1 Máu, vùng to hơn, cứ 2 vùng có 1 Đại Hỏa', e2: 'x1.4 dame lên địch cháy, Đốt 3 tầng, kích nổ', full: 'Tường Lửa + Hỏa Ngục mỗi 7s' },
+        tips: ['Rải Hỏa Cầu cạnh nhau để dồn địch vào góc', 'Đốt địch trước rồi mới tung Hỏa Cầu', 'Evo 4: bấm Q hoặc / khi địch xả loạt đạn để dựng Tường Lửa; đầy Nộ: HOẢ NGỤC TRẬN ép địch chạy liên tục.']
     },
     batter: {
         tag: 'Phản đạn địch bằng gậy, hồi máu', diff: 1,

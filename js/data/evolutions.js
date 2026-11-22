@@ -626,3 +626,66 @@ addPilotEvos('wind_slash',
     { id: 'evo_wind_4', name: 'Nhất Thiểm', cost: 150, desc: 'Skill (CD 14s): tung ngay một nhát kiếm khí lực tối đa mà không tiêu thanh tụ / đạn đang có. Nộ: +2 mỗi đạn bị kiếm khí phá/phản, +15 mỗi nhát lực tối đa (trừ Nhất Thiểm). Tuyệt Kỹ VẠN PHONG TRẢM: 8 kiếm khí full lực đan chéo từ hai biên, xoá mọi đạn địch trên sân, mỗi nhát 0.8 dame (trần 60% Max HP); nhát cuối kết liễu địch ≤20% máu.', skill: { name: 'Nhất Thiểm', cooldown: 14, ultimateName: 'VẠN PHONG TRẢM', ultimateTicks: 150, rageTime: 0.5, rageDamage: 4 } },
     { '1+3': { desc: 'Bạt Đao giữ ≥1s luôn Full Lực.' }, '2+3': { desc: 'Bạt Đao phản cả đạn xuyên thấu.' }, '2+4': { desc: 'Kiếm khí Vạn Phong Trảm phản đạn bị chém về địch.' }, '3+4': { desc: 'Mỗi nhát lực tối đa giảm 4s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Vạn Phong Trảm 12 nhát.' } });
 // LÔ A wind_slash END
+// EVO34 acid BEGIN
+addPilotEvos('acid',
+    { id: 'evo_acid_3', name: 'Hũ Axit', cost: 110, desc: 'Giữ Bắn 0.5s: ném hũ axit vòng cung (bay qua vật cản) vào làn địch, vỡ thành vũng ăn mòn 3s (−0.25 Max HP/s, chậm, tan khiên). Hồi hũ 4s; nhấp vẫn bắn thường.' },
+    { id: 'evo_acid_4', name: 'Rút Tinh Chất', cost: 160, desc: 'Skill (CD 14s): hút 75% Max HP địch bị ăn mòn trong 6s gần nhất thành Max HP tạm cho bạn (tối đa +1.5, hồi một phần tư; hết hiệp mất). Nộ: +3 mỗi 0.25 Max HP ăn mòn. Tuyệt Kỹ MƯA AXIT 4s: mây độc phủ làn địch −0.2 Max HP/s, khiên tan, chậm 12%; có Độc Hại (Evo 2) và Max HP địch còn ≤ 2 → TAN CHẢY (kết liễu); không có Độc Hại thì Max HP ≤ 2 chỉ bị thiêu máu nhanh hơn.',
+      skill: { name: 'Rút Tinh Chất', cooldown: 14, ultimateName: 'MƯA AXIT', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Hũ vỡ thành vũng cỡ Bào Mòn, ăn mòn gấp đôi.' }, '2+4': { desc: 'Độc Hại: ngưỡng tan chảy của Mưa Axit thành 2.5 Max HP.' }, '3+4': { desc: 'Hũ vỡ trúng địch giảm 4s hồi Skill.' }, '1+2+3+4': { desc: 'Mưa Axit kéo dài 6s.' } });
+// EVO34 acid END
+
+// EVO34 ghost BEGIN
+addPilotEvos('ghost',
+    { id: 'evo_ghost_3', name: 'Nhập Hồn', cost: 110, desc: 'Mỗi lần Vô Ảnh bật/tắt để lại 1 Ấn Hồn (tàn ảnh câm 2.5s). NHẤP ĐÚP: đổi chỗ tức thì với tàn ảnh gần nhất (hồi 3s) và Vô Ảnh 0.5s, chỗ cũ hóa tàn ảnh.' },
+    { id: 'evo_ghost_4', name: 'Vô Ảnh Tức Thì', cost: 140, desc: 'Skill (CD 9s): vào Vô Ảnh ngay 1.5s bất kể chu kỳ; phát kế tiếp xuyên và +30% dame. Nộ: +10 mỗi phát trúng khi vô hình, +5 mỗi đạn địch sượt qua trong 30px. Tuyệt Kỹ QUỶ NHẬP TRÀNG 2.5s: hồn nhập bóng xe địch — địch bị đảo trái/phải (Juggernaut miễn), mất 0.4 dame mỗi 0.5s; thoát ra nổ đẩy lùi, kết liễu địch ≤ 20%. Xác Ghost đứng yên, chỉ Vô Ảnh 1.5s đầu.',
+      skill: { name: 'Vô Ảnh Tức Thì', cooldown: 9, ultimateName: 'QUỶ NHẬP TRÀNG', ultimateTicks: 168, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Nhập Hồn kích Vô Ảnh 1s sau khi đổi chỗ.' }, '2+4': { desc: 'Ảo Ảnh: 2 Tàn Ảnh hiện dưới xe địch bị nhập và nã đạn vào nó.' }, '3+4': { desc: 'Đổi chỗ bằng Nhập Hồn +12 Nộ.' }, '1+2+3+4': { desc: 'Quỷ Nhập Tràng kéo dài 3.5s.' } });
+// EVO34 ghost END
+
+// EVO34 aaa BEGIN
+addPilotEvos('aaa',
+    { id: 'evo_aaa_3', name: 'Hiệu Chỉnh Toạ Độ', cost: 130, desc: 'GIỮ Bắn: thả vòng pháo kích lên làn địch, vòng bám theo trục X của BẠN tối đa 1.5s; NHẢ: vòng khoá đỏ 0.35s rồi nổ (thay cho pháo kích tự nhắm).' },
+    { id: 'evo_aaa_4', name: 'Khai Hoả Ngay', cost: 140, desc: 'Skill (CD 8s): kích ngay chu kỳ tự bắn 4s, loạt này x1.5 dame, vòng đếm bắt đầu lại. Nộ: +6 mỗi đòn trúng, +4 mỗi vật thể bay bị bắn hạ. Tuyệt Kỹ LƯỚI PHÒNG KHÔNG 4s: lưới cao xạ tự bắn hạ đạn & drone địch, 8 quả pháo kích (cảnh báo 0.9s) rơi theo địch.',
+      skill: { name: 'Khai Hoả Ngay', cooldown: 8, ultimateName: 'LƯỚI PHÒNG KHÔNG', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Vòng hiệu chỉnh nổ to hơn 30%.' }, '2+4': { desc: 'Lưới Phòng Không kèm 2 đợt Mưa Tên Lửa (3 quả mỗi đợt).' }, '1+2+3+4': { desc: 'Mỗi vật thể bị bắn hạ rơi thành 1 quả pháo kích lên địch (tối đa 6).' } });
+// EVO34 aaa END
+
+// EVO34 furnace BEGIN
+addPilotEvos('furnace',
+    { id: 'evo_furnace_3', name: 'Than Hồng', cost: 120, desc: 'Mỗi vụ NỔ tầng Đốt để lại bãi than hồng 3s trên làn địch: đứng trên than +1 tầng Đốt mỗi giây (tối đa 2 tầng — vẫn cần 1 phát trúng để nổ).' },
+    { id: 'evo_furnace_4', name: 'Mở Cửa Lò', cost: 150, desc: 'Skill (CD 10s): địch có ≥ 2 tầng Đốt → kích nổ ngay, 1 dame mỗi tầng rồi xoá tầng. Nộ: +10 mỗi vụ Nổ, +1 mỗi tầng Đốt. Tuyệt Kỹ LÒ LUYỆN NGỤC 5s: nội năng vô hạn, mỗi đòn +2 tầng Đốt, địch trong 200px bị kéo về trục X của bạn; Nổ trong Tuyệt Kỹ 3 dame (trần 60% Max HP địch), Nổ lên địch ≤ 25% máu → kết liễu.',
+      skill: { name: 'Mở Cửa Lò', cooldown: 10, ultimateName: 'LÒ LUYỆN NGỤC', ultimateTicks: 300, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Than hồng cháy 5s.' }, '2+3': { desc: 'Tích Tụ: bãi than to hơn 40% và cháy 4s.' }, '3+4': { desc: 'Mở Cửa Lò cũng để lại bãi than.' }, '1+2+3+4': { desc: 'Lò Luyện Ngục kéo dài 7s.' } });
+// EVO34 furnace END
+
+// EVO34 six_barrel BEGIN
+addPilotEvos('six_barrel',
+    { id: 'evo_six_3', name: 'Quay Không Tải', cost: 120, desc: 'NHẤP ĐÚP RỒI GIỮ: nòng quay sẵn mà không bắn, không tăng Nhiệt, tạo lá chắn quay gạt đạn nhỏ trước mũi xe (đi chậm 30%). Nhả ra là bắn ngay không cần khởi động.' },
+    { id: 'evo_six_4', name: 'Xả Nhiệt Thành Đạn', cost: 150, desc: 'Skill (CD 10s): cần Nhiệt ≥ 20% — tiêu toàn bộ Nhiệt bắn 1 quạt đạn nóng chảy (Nhiệt/8 viên, tối đa 12), Nhiệt về 0, không câm lặng. Nộ: +1 mỗi 0.5s bắn liên tục, nhận sát thương. Tuyệt Kỹ BÃO KIM LOẠI 5s: không sinh Nhiệt, đi tốc thường, 6 nòng tách 3 hướng quạt (trần dame 60% Max HP địch).',
+      skill: { name: 'Xả Nhiệt Thành Đạn', cooldown: 10, ultimateName: 'BÃO KIM LOẠI', ultimateTicks: 300, rageTime: 0.5, rageDamage: 8 } },
+    { '1+3': { desc: 'Lá chắn quay hất đạn bị gạt ngược thành mảnh 0.2 dame.' }, '2+4': { desc: 'Quá Nhiệt: đạn nóng chảy gây Đốt.' }, '1+2+3+4': { desc: 'Bão Kim Loại bắn 4 hướng.' } });
+// EVO34 six_barrel END
+
+// EVO34 fire_cannon BEGIN
+addPilotEvos('fire_cannon',
+    { id: 'evo_fc_3', name: 'Hoả Cầu Chủ Động', cost: 120, desc: 'GIỮ Bắn 0.5s rồi nhả: bắn ngay HỎA CẦU (bỏ đếm phát thứ 3), bộ đếm về 0; giữ quá 1s tự bắn. Nhấp: bắn thường khi nhả nút.' },
+    { id: 'evo_fc_4', name: 'Tường Lửa Phòng Thủ', cost: 150, desc: 'Skill (CD 12s): dựng tường lửa ngang trước làn mình 2s — đạn thường của địch bay qua bị thiêu tan (đạn lớn/xuyên đặc biệt vẫn qua). Nộ: +1 mỗi giây địch đang cháy, +4 mỗi Hoả Cầu trúng (+8 nếu kích nổ Bạo Viêm). Tuyệt Kỹ HOẢ NGỤC TRẬN 4s: mỗi 0.5s một thiên thạch lửa rơi dưới chân địch (vòng cảnh báo 0.5s), để lại vùng Đại Hoả 1.5s.',
+      skill: { name: 'Tường Lửa Phòng Thủ', cooldown: 12, ultimateName: 'HOẢ NGỤC TRẬN', ultimateTicks: 252, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Hoả Cầu chủ động luôn tạo vùng ĐẠI HỎA.' }, '2+3': { desc: 'Hoả Cầu chủ động trúng địch đang cháy +1 tầng Đốt trước khi kích nổ.' }, '1+2+3+4': { desc: 'Kết thúc Hoả Ngục Trận dựng TƯỜNG LỬA chắn ngang làn địch.' } });
+// EVO34 fire_cannon END
+
+// EVO34 twin_gun BEGIN
+addPilotEvos('twin_gun',
+    { id: 'evo_twin_3', name: 'Khép Nòng', cost: 120, desc: 'GIỮ Bắn 0.4s: bật/tắt khép nòng — 2 viên chồng thành 1 viên giữa x2.2 dame (mất kẹp hai bên, không Song Trúng). Có Evo 3 thì giữ nút không tự xả liên tục: nhấp để bắn.' },
+    { id: 'evo_twin_4', name: 'Gọng Kìm', cost: 150, desc: 'Skill (CD 8s): 2 viên xoè chéo rồi khép lại cắt nhau đúng vị trí địch lúc bắn; trúng cả 2 → choáng 0.4s. Nộ: +10 mỗi lần cả 2 viên trúng. Tuyệt Kỹ SONG LONG 4s: 2 dòng đạn rồng xanh – rồng hồng uốn lượn quấn nhau, kẹp địch từ hai phía (trần dame 60% Max HP địch).',
+      skill: { name: 'Gọng Kìm', cooldown: 8, ultimateName: 'SONG LONG', ultimateTicks: 240, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Nòng Xoay: khép nòng x2.5.' }, '2+4': { desc: 'Từ Tính: Song Long hút địch về giữa hai dòng rồng.' }, '1+2+3+4': { desc: 'Song Long kéo dài 6s.' } });
+// EVO34 twin_gun END
+
+// EVO34 revolver BEGIN
+addPilotEvos('revolver',
+    { id: 'evo_rev_3', name: 'Xoay Ổ', cost: 110, desc: 'NHẤP ĐÚP: xoay ổ — viên kế tiếp nhảy thẳng tới viên thứ 6 (đạn đồng x2, xuyên khiên), bỏ các viên giữa.' },
+    { id: 'evo_rev_4', name: 'Nạp Một Tay', cost: 150, desc: 'Skill (CD 9s): nạp đầy ổ ngay không cần bắn cạn; viên đầu của ổ mới cũng là đạn đồng. Nộ: +5 mỗi viên trúng, +15 mỗi lần trúng 6/6. Tuyệt Kỹ GIỜ NGỌ (cần ổ đầy 6 viên): thời gian chậm 1.5s, 6 hồng tâm khắc lên địch rồi 6 phát đạn đồng tự trúng (trần 60% Max HP địch); sau phát 6 địch ≤ 35% → kết liễu. Tiêu cả ổ.',
+      skill: { name: 'Nạp Một Tay', cooldown: 9, ultimateName: 'GIỜ NGỌ', ultimateTicks: 146, rageTime: 0.5, rageDamage: 6 } },
+    { '1+3': { desc: 'Đạn Độc Đắc: viên 6 nhảy tới bằng Xoay Ổ nổ lớn và choáng 0.6s.' }, '2+4': { desc: 'Rút Súng: Giờ Ngọ xong hồi đầy ổ.' }, '1+2+3+4': { desc: 'Giờ Ngọ 12 hồng tâm, kết liễu khi địch ≤ 40%.' } });
+// EVO34 revolver END
