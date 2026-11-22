@@ -570,3 +570,59 @@ if (FEATURE_EVO34) {
     EVOLUTIONS.big_bullet.find(e => e.evoSlot === 4).desc += ' Full Evo 3+4: sút cầu đã nuốt đạn giảm CD Skill (tối đa 1.5s).';
 }
 // PILOT big_bullet END
+
+// LÔ A money_tank BEGIN
+addPilotEvos('money_tank',
+    { id: 'evo_money_3', name: 'Bắn Bằng Vàng', cost: 110, desc: 'Giữ Bắn 0.5s: bật/tắt ĐẠN VÀNG — mỗi phát tốn $1, +40% dame; đạn vàng phá xe tiền rơi gấp đôi tiền. Hết tiền tự tắt.' },
+    { id: 'evo_money_4', name: 'Mua Chuộc', cost: 170, desc: 'Skill (CD 16s): tiêu $30 -> mọi đạn địch đang ở nửa sân bạn hoá đồng xu bay về xe ($1/viên). Nộ: +1/$ tiêu, +0.5/$ nhặt, +1.5/dame gây. Tuyệt Kỹ THU MUA THÙ ĐỊCH: 4s trời trút bao tiền xuống làn địch (cảnh báo 0.8s), mỗi bao 1 dame + cướp $5 (tổng tối đa 60% Max HP địch).', skill: { name: 'Mua Chuộc', cooldown: 16, ultimateName: 'THU MUA THÙ ĐỊCH', ultimateTicks: 250, rageTime: 0.8, rageDamage: 0 } },
+    { '1+3': { desc: 'Đạn vàng chỉ tốn $0.5/phát.' }, '2+4': { desc: 'Mua Chuộc miễn phí khi đang có ≥ $300.' }, '3+4': { desc: 'Đạn vàng trúng địch +4 Nộ.' }, '1+2+3+4': { desc: 'Suốt Tuyệt Kỹ, 3 xe tiền Evo 1 lao kèm (có cảnh báo).' } });
+// LÔ A money_tank END
+
+// LÔ A shotgun BEGIN
+addPilotEvos('shotgun',
+    { id: 'evo_shot_3', name: 'Song Phát', cost: 120, desc: 'Giữ Bắn 0.4s (cần 2 đạn): nạp cả 2 đạn vào 1 phát 10 viên, lực giật đẩy xe trượt ngang 60px theo hướng đang bấm (vừa bắn vừa né). Nhấp vẫn bắn thường.' },
+    { id: 'evo_shot_4', name: 'Giật Báng Áp Sát', cost: 140, desc: 'Skill (CD 8s): bắn 1 phát ra sau, lực giật phóng xe lao lên 120px, tới đỉnh tự khai hỏa 1 phát miễn phí rồi về làn. Nộ: +3/viên trúng, +6 khi ≥3 viên cùng loạt trúng, + sát thương nhận. Tuyệt Kỹ MIỆNG RỒNG: lao lên, đầu rồng phun nón chì-lửa 2s, đẩy địch dạt vào tường, đốt đạn địch trong nón (trần 60% Max HP); kết liễu địch ≤25% máu đang bị ép sát tường.', skill: { name: 'Giật Báng Áp Sát', cooldown: 8, ultimateName: 'MIỆNG RỒNG', ultimateTicks: 162, rageTime: 1, rageDamage: 6 } },
+    { '1+3': { desc: 'Song Phát 12 viên.' }, '2+4': { desc: 'Giật Báng Áp Sát nạp đầy băng.' }, '3+4': { desc: 'Mỗi Song Phát giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Miệng Rồng hút địch vào tâm nón, nhịp cuối thổi bay.' } });
+// LÔ A shotgun END
+
+// LÔ A overload BEGIN
+addPilotEvos('overload',
+    { id: 'evo_over_3', name: 'Trữ Áp', cost: 150, desc: 'Thanh chính đầy: GIỮ Bắn đẩy điện áp 100% -> 200% (1.5s), nhả bắn Đạn Sạc quá áp to hơn, nổ thêm vòng xung kích theo điện áp. Trên 150% xe tự giật 0.2 HP/s (không tự hạ dưới 0.6 HP). Giữ tụ áp chạy chậm 45%.' },
+    { id: 'evo_over_4', name: 'Đoản Mạch', cost: 160, desc: 'Skill (CD 10s): xả toàn bộ năng lượng đang có thành vòng điện quanh xe (xoá đạn địch trong 130px), 0.4s sau sét giáng cột địch (có cảnh báo) 0.4 + 1.1 × % năng lượng dame. Nộ: +12/Đạn Sạc trúng, +6/s khi quá áp > 150%. Tuyệt Kỹ SIÊU TÂN TINH ĐIỆN: 4s thanh luôn đầy, giữ Bắn xả Đạn Sạc liên tục không tốn đạn, các vụ nổ nối nhau bằng tia sét (trần 60% Max HP địch).', skill: { name: 'Đoản Mạch', cooldown: 10, ultimateName: 'SIÊU TÂN TINH ĐIỆN', ultimateTicks: 240, rageTime: 1.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Trữ Áp nhanh gấp đôi (0.75s lên 200%).' }, '2+4': { desc: 'Sét Đoản Mạch câm lặng địch 1s.' }, '3+4': { desc: 'Giữ quá áp > 150% hồi Skill nhanh gấp đôi.' }, '1+2+3+4': { desc: 'Mỗi Đạn Sạc nổ dây chuyền thêm 1 lần về phía địch.' } });
+// LÔ A overload END
+
+// LÔ A smg BEGIN
+addPilotEvos('smg',
+    { id: 'evo_smg_3', name: 'Thay Băng Chiến Thuật', cost: 100, desc: 'Nhấp nhanh 2 lần để thay băng sớm. Thay khi còn ≤3 viên = ĐÚNG LÚC: băng mới có 6 viên đầu đạn nổ nhỏ (0.3 dame lan) và +10 Nộ.' },
+    { id: 'evo_smg_4', name: 'Ném Băng Rỗng', cost: 130, desc: 'Skill (CD 9s): ném băng đang dùng như lựu đạn về cột địch (vòng cảnh báo 0.6s): 1.2 dame + choáng 0.4s, và nạp đầy băng ngay. Nộ: +1 mỗi 2 viên trúng, +10 mỗi lần thay đúng lúc. Tuyệt Kỹ SẤY KHÔNG NGHỈ: 5s băng vô hạn, không lắc, tốc bắn tăng dần tới x2.5, đạn xuyên (trần 60% Max HP địch).', skill: { name: 'Ném Băng Rỗng', cooldown: 9, ultimateName: 'SẤY KHÔNG NGHỈ', ultimateTicks: 300, rageTime: 1.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Thay đúng lúc còn +20% tốc bắn 3s.' }, '2+3': { desc: 'Băng Đạn X: 10 viên đầu nổ thay vì 6.' }, '3+4': { desc: 'Thay đúng lúc giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Hết Sấy Không Nghỉ tự ném 3 băng rỗng.' } });
+// LÔ A smg END
+
+// LÔ A lazer_charge BEGIN
+addPilotEvos('lazer_charge',
+    { id: 'evo_lazer_c_3', name: 'Tách Tia', cost: 150, desc: 'Năng lượng đầy: GIỮ 0.4s rồi nhả -> lăng kính tách thành 3 tia song song cách 64px, mỗi tia cảnh báo riêng 0.3s, 35% dame (trần 60% Max HP). Khi đầy, giữ dùng để tách tia (tắt Tự Nạp bằng cách giữ lúc chưa đầy).' },
+    { id: 'evo_lazer_c_4', name: 'Nạp Khẩn Cấp', cost: 200, desc: 'Skill (CD 18s): đổi 0.5 HP lấy năng lượng đầy ngay (không dùng trong 5s đầu hiệp); tia kế tiếp có cảnh báo 0.5s. Nộ: +25/Tia Xuyên Phá trúng, +10/tia tách trúng, nền +0.5/s. Tuyệt Kỹ ĐƯỜNG CHÂN TRỜI: màn tối, vạch chân trời cảnh báo 0.6s rồi tia trắng quét ngang làn địch trái -> phải 1.2s (xe đứng yên): 2.2 dame (trần 60%); kết liễu địch ≤30% máu.', skill: { name: 'Nạp Khẩn Cấp', cooldown: 18, ultimateName: 'ĐƯỜNG CHÂN TRỜI', ultimateTicks: 114, rageTime: 0.5, rageDamage: 0 } },
+    { '1+3': { desc: 'Mỗi tia tách gây 50% dame.' }, '1+4': { desc: 'Nạp Khẩn Cấp chỉ tốn 0.25 HP.' }, '2+3': { desc: 'Sau Tách Tia năng lượng còn lại 30%.' }, '2+4': { desc: 'Cột trúng Đường Chân Trời lưu ảnh 2s: đứng trong mỗi 0.5s nhận 0.5 dame.' }, '3+4': { desc: 'Mỗi tia tách trúng giảm 3s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Đường Chân Trời quét 2 lượt (đi + về), mỗi lượt 1.4 dame.' } });
+// LÔ A lazer_charge END
+
+// LÔ A lazer_auto BEGIN
+addPilotEvos('lazer_auto',
+    { id: 'evo_lazer_a_3', name: 'Xả Van', cost: 110, desc: 'Nhả nút khi Nhiệt ở 80–95% (vùng vàng quanh xe): phun sóng hơi nóng rộng 0.8 dame xuyên thấu, Nhiệt về 0 ngay.' },
+    { id: 'evo_lazer_a_4', name: 'Quá Nhiệt Có Chủ Đích', cost: 150, desc: 'Skill (CD 14s): Nhiệt 100% mà không khoá: 3s tia Nóng Trắng +70% dame, hết giờ khoá 1.5s. Nộ: +1/tia bắn khi Nhiệt ≥ 60%, +15/lần Xả Van đúng vùng. Tuyệt Kỹ LÕI NÓNG CHẢY: 4s Nhiệt khoá 99%, giữ Bắn xả tia đỏ dày xuyên mọi thứ, để lại rãnh nham thạch trên làn địch (bỏng + chậm); trần 60% Max HP địch.', skill: { name: 'Quá Nhiệt Có Chủ Đích', cooldown: 14, ultimateName: 'LÕI NÓNG CHẢY', ultimateTicks: 240, rageTime: 0.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Sóng Xả Van đẩy địch dạt ngang và xoá đạn địch chạm phải.' }, '2+3': { desc: 'Sóng Xả Van trúng địch để lại vũng nham thạch 1.5s.' }, '2+4': { desc: 'Rãnh nham thạch của Tuyệt Kỹ rộng gần gấp đôi.' }, '3+4': { desc: 'Xả Van đúng vùng giảm 3s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Hết Lõi Nóng Chảy tự Xả Van miễn phí.' } });
+// LÔ A lazer_auto END
+
+// LÔ A rocket BEGIN
+addPilotEvos('rocket',
+    { id: 'evo_rocket_3', name: 'Đầu Dò Lái Tay', cost: 130, desc: 'Giữ Bắn sau khi phóng: lái tên lửa vừa phóng bằng ←/→ (xe đứng yên khi lái); nhả là bay thẳng tiếp.' },
+    { id: 'evo_rocket_4', name: 'Kích Nổ Từ Xa', cost: 140, desc: 'Skill (CD 6s): mọi tên lửa đang bay nổ ngay tại chỗ, bán kính ×1.3 (không có tên lửa thì không tốn CD). Nộ: +12 mỗi vụ nổ trúng địch. Tuyệt Kỹ TÊN LỬA LIÊN LỤC ĐỊA: tên lửa khổng lồ bay khỏi màn, 2s lái điểm rơi bằng ←/→ (vòng cảnh báo co dần), khoá đỏ 0.5s rồi rơi: 3 dame ở tâm, giảm dần ra mép (trần 60% Max HP địch).', skill: { name: 'Kích Nổ Từ Xa', cooldown: 6, ultimateName: 'TÊN LỬA LIÊN LỤC ĐỊA', ultimateTicks: 180, rageTime: 0.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Tên lửa đang lái +50% dame.' }, '2+4': { desc: 'Tâm nổ Tên Lửa Liên Lục Địa để lại phóng xạ.' }, '3+4': { desc: 'Kích nổ tên lửa đang lái: bán kính ×1.6.' }, '1+2+3+4': { desc: 'Tên Lửa Liên Lục Địa tách 3 đầu đạn.' } });
+// LÔ A rocket END
+
+// LÔ A wind_slash BEGIN
+addPilotEvos('wind_slash',
+    { id: 'evo_wind_3', name: 'Tra Kiếm Vào Vỏ', cost: 120, desc: 'GIỮ Bắn: đứng yên tra kiếm, thanh tụ nhanh gấp 3; nhả = Bạt Đao chém ngay (nhấp vẫn chém thường).' },
+    { id: 'evo_wind_4', name: 'Nhất Thiểm', cost: 150, desc: 'Skill (CD 14s): tung ngay một nhát kiếm khí lực tối đa mà không tiêu thanh tụ / đạn đang có. Nộ: +2 mỗi đạn bị kiếm khí phá/phản, +15 mỗi nhát lực tối đa (trừ Nhất Thiểm). Tuyệt Kỹ VẠN PHONG TRẢM: 8 kiếm khí full lực đan chéo từ hai biên, xoá mọi đạn địch trên sân, mỗi nhát 0.8 dame (trần 60% Max HP); nhát cuối kết liễu địch ≤20% máu.', skill: { name: 'Nhất Thiểm', cooldown: 14, ultimateName: 'VẠN PHONG TRẢM', ultimateTicks: 150, rageTime: 0.5, rageDamage: 4 } },
+    { '1+3': { desc: 'Bạt Đao giữ ≥1s luôn Full Lực.' }, '2+3': { desc: 'Bạt Đao phản cả đạn xuyên thấu.' }, '2+4': { desc: 'Kiếm khí Vạn Phong Trảm phản đạn bị chém về địch.' }, '3+4': { desc: 'Mỗi nhát lực tối đa giảm 4s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Vạn Phong Trảm 12 nhát.' } });
+// LÔ A wind_slash END

@@ -18,8 +18,8 @@ const BODY_GUIDES = {
         tag: 'Farm tiền, càng giàu càng mạnh', diff: 2,
         controls: [{ input: 'TAP', name: 'Bắn thường', what: '2 viên, mạnh dần theo Cấp Độ' }],
         passive: ['Tiền nhặt & Lợi Tức x2', 'Mua CẤP ĐỘ trong shop: +HP, khiên, xuyên, nổ'],
-        evo: { e1: 'Mỗi 8s phóng xe tiền húc địch', e2: 'Mọi nâng cấp rẻ 25%, tiêu tiền thành buff', full: 'Giảm giá 50%, 3 xe tiền lao liên tục' },
-        tips: ['Đầu game rất yếu (2 HP) — ưu tiên né & nhặt tiền', 'Mua Cấp Độ sớm']
+        evo: { e1: 'Mỗi 8s phóng xe tiền húc địch', e2: 'Mọi nâng cấp rẻ 25%, tiêu tiền thành buff', e3: 'Bắn Bằng Vàng: giữ 0.5s bật/tắt đạn vàng — $1/phát, +40% dame, phá xe tiền rơi x2', e4: 'Mua Chuộc (CD 16s, $30): đạn địch ở nửa sân mình hoá xu. Nộ từ tiền tiêu/nhặt + dame. THU MUA THÙ ĐỊCH: mưa bao tiền lên làn địch, mỗi bao 1 dame + cướp $5', full: 'Giảm giá 50%, 3 xe tiền lao liên tục' },
+        tips: ['Đầu game rất yếu (2 HP) — ưu tiên né & nhặt tiền', 'Mua Cấp Độ sớm', 'Evo 4: bấm Skill khi địch xả nhiều đạn sang sân mình — vừa đỡ đòn vừa có tiền']
     },
     tank: {
         tag: 'Lao húc cận chiến, tự hồi khiên', diff: 1,
@@ -46,8 +46,8 @@ const BODY_GUIDES = {
         tag: 'Mỗi phát tỏa 5 viên', diff: 1,
         controls: [{ input: 'TAP', name: 'Bắn Tỏa', what: '5 viên xòe quạt, bay nhanh' }],
         passive: ['Đứng thẳng hàng địch để trúng nhiều viên'],
-        evo: { e1: '6 viên + đợt 3 viên bồi', e2: 'Băng 4 phát', full: 'Mưa đạn dày đặc' },
-        tips: ['Áp sát cột địch rồi bắn']
+        evo: { e1: '6 viên + đợt 3 viên bồi', e2: 'Băng 4 phát', e3: 'Song Phát: giữ 0.4s (2 đạn) -> 10 viên một phát + trượt ngang 60px theo hướng đang bấm', e4: 'Giật Báng Áp Sát (CD 8s): lao lên 120px, tự bắn 1 phát miễn phí rồi về làn. Nộ từ viên trúng. MIỆNG RỒNG: phun nón lửa 2s, đẩy địch vào tường, kết liễu ≤25% khi bị ép sát tường', full: 'Mưa đạn dày đặc' },
+        tips: ['Áp sát cột địch rồi bắn', 'Song Phát vừa bắn vừa né: giữ Bắn + giữ hướng muốn trượt']
     },
     overload: {
         tag: 'Tự tụ điện, phát sạc nổ to', diff: 1,
@@ -56,15 +56,15 @@ const BODY_GUIDES = {
             { input: 'AUTO', name: 'Đạn Sạc', what: 'Thanh đầy 2.4s -> phát kế nổ điện' }
         ],
         passive: ['Thanh năng lượng tự tụ, không cần giữ'],
-        evo: { e1: 'Thêm thanh phụ, trữ 2 Đạn Sạc', e2: 'Đạn Sạc nổ EMP câm lặng 2s', full: '5 thanh nạp cùng lúc, nổ cực to' },
-        tips: ['Chờ thanh đầy rồi mới bắn phát quan trọng']
+        evo: { e3: 'Trữ Áp: thanh đầy, giữ Bắn đẩy 100% -> 200% rồi nhả; >150% tự giật 0.2 HP/s', e4: 'Đoản Mạch (CD 10s): vòng điện xoá đạn quanh xe + sét có cảnh báo vào cột địch. Nộ từ Đạn Sạc trúng/quá áp. SIÊU TÂN TINH ĐIỆN: 4s giữ Bắn xả Đạn Sạc không tốn đạn', e1: 'Thêm thanh phụ, trữ 2 Đạn Sạc', e2: 'Đạn Sạc nổ EMP câm lặng 2s', full: '5 thanh nạp cùng lúc, nổ cực to' },
+        tips: ['Trữ Áp: giữ tới ~150% là an toàn, quá thì tự mất máu', 'Chờ thanh đầy rồi mới bắn phát quan trọng']
     },
     smg: {
         tag: 'Giữ nút sấy đạn liên thanh', diff: 1,
         controls: [{ input: 'HOLD', name: 'Sấy Đạn', what: 'Giữ để xả băng 18 viên' }],
         passive: ['Hết băng nạp 1.8s', 'Nghỉ bắn 2.5s tự thay băng'],
-        evo: { e1: 'Sấy càng lâu càng mạnh & nhanh', e2: 'Băng 30 viên, nạp 1.2s', full: 'Nạp 0.8s, 6 viên đầu xuyên' },
-        tips: ['Nhả nút khi địch núp, đừng phí băng']
+        evo: { e3: 'Thay Băng Chiến Thuật: nhấp đúp thay sớm; còn ≤3 viên = ĐÚNG LÚC, 6 viên đầu nổ + 10 Nộ', e4: 'Ném Băng Rỗng (CD 9s): lựu đạn 1.2 dame + choáng 0.4s, nạp đầy ngay. Nộ từ viên trúng & thay đúng lúc. SẤY KHÔNG NGHỈ: 5s băng vô hạn, tốc bắn tới x2.5, xuyên', e1: 'Sấy càng lâu càng mạnh & nhanh', e2: 'Băng 30 viên, nạp 1.2s', full: 'Nạp 0.8s, 6 viên đầu xuyên' },
+        tips: ['Evo 3: sấy tới còn 2-3 viên rồi nhấp đúp để có đầu đạn nổ', 'Nhả nút khi địch núp, đừng phí băng']
     },
     lazer_charge: {
         tag: 'Một tia xuyên phá 20 dame', diff: 2,
@@ -73,22 +73,22 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Bật/Tắt Tự Nạp', what: 'Tắt: bắn đạn thường yếu' }
         ],
         passive: ['Năng lượng tự nạp đầy sau 5s'],
-        evo: { e1: 'Tia to gấp 3, lưu 2s', e2: 'Tự nạp nhanh hơn (4s)', full: 'Tia hạ gục ngay, xuyên khiên' },
-        tips: ['Chỉ 1 phát — đợi địch đứng yên hoặc kẹt']
+        evo: { e3: 'Tách Tia: đầy năng lượng, giữ 0.4s rồi nhả -> 3 tia song song (mỗi tia 35%) có cảnh báo', e4: 'Nạp Khẩn Cấp (CD 18s): -0.5 HP, năng lượng đầy, tia kế cảnh báo 0.5s, khoá 5s đầu hiệp. Nộ từ tia trúng. ĐƯỜNG CHÂN TRỜI: cảnh báo 0.6s rồi quét ngang làn địch 2.2 dame, kết liễu ≤30%', e1: 'Tia to gấp 3, lưu 2s', e2: 'Tự nạp nhanh hơn (4s)', full: 'Tia hạ gục ngay, xuyên khiên' },
+        tips: ['Địch chạy nhiều -> Tách Tia; địch đứng yên -> tia chính', 'Chỉ 1 phát — đợi địch đứng yên hoặc kẹt']
     },
     lazer_auto: {
         tag: 'Giữ xả laser, coi chừng quá nhiệt', diff: 2,
         controls: [{ input: 'HOLD', name: 'Xả Laser', what: 'Giữ để bắn liên tục, càng lúc càng nhanh' }],
         passive: ['Nhiệt ≥60%: tia Nóng Đỏ +35% dame', 'Nhiệt 100% -> khóa bắn 1.5s'],
-        evo: { e1: 'Laser cực nhanh, nhịp 0.13s', e2: 'Dame x1.5, laser to hơn', full: 'Ít nóng hơn, quá nhiệt 0.8s' },
-        tips: ['Nhả nút trước khi đầy nhiệt', 'Nhặt hòm đạn để xả nhiệt']
+        evo: { e3: 'Xả Van: nhả nút khi Nhiệt ở vùng vàng 80–95% -> sóng hơi 0.8 dame, Nhiệt về 0', e4: 'Quá Nhiệt Có Chủ Đích (CD 14s): 3s Nóng Trắng +70% dame không khoá, rồi khoá 1.5s. Nộ từ tia nóng & Xả Van. LÕI NÓNG CHẢY: 4s tia đỏ dày, rãnh nham thạch bỏng + chậm', e1: 'Laser cực nhanh, nhịp 0.13s', e2: 'Dame x1.5, laser to hơn', full: 'Ít nóng hơn, quá nhiệt 0.8s' },
+        tips: ['Evo 3: nhìn vòng Nhiệt quanh xe, chữ NHẢ! hiện là lúc Xả Van', 'Nhả nút trước khi đầy nhiệt', 'Nhặt hòm đạn để xả nhiệt']
     },
     rocket: {
         tag: 'Tên lửa nổ lan', diff: 1,
         controls: [{ input: 'TAP', name: 'Tên Lửa', what: 'Nổ lan, trúng gần cũng mất máu' }],
         passive: ['Nổ trúng cả mục tiêu đứng cạnh'],
-        evo: { e1: 'Nổ siêu rộng + phóng xạ', e2: 'Nổ mạnh & rộng hơn', full: 'Bom hạt nhân thật sự' },
-        tips: ['Bắn vào chỗ địch sắp chạy tới']
+        evo: { e3: 'Đầu Dò Lái Tay: giữ Bắn sau khi phóng, ←/→ lái tên lửa (xe đứng yên)', e4: 'Kích Nổ Từ Xa (CD 6s): mọi tên lửa nổ ngay, bán kính ×1.3. Nộ từ nổ trúng. TÊN LỬA LIÊN LỤC ĐỊA: 2s lái vòng điểm rơi, khoá đỏ 0.5s, nổ 3 dame ở tâm', e1: 'Nổ siêu rộng + phóng xạ', e2: 'Nổ mạnh & rộng hơn', full: 'Bom hạt nhân thật sự' },
+        tips: ['Lái tên lửa sát địch rồi bấm Skill kích nổ', 'Bắn vào chỗ địch sắp chạy tới']
     },
     portal: {
         tag: 'Dịch chuyển đạn & cổng bắn', diff: 2,
@@ -103,8 +103,8 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Kiếm Khí', what: 'Chờ càng lâu (tối đa 8s) chém càng mạnh' }
         ],
         passive: ['Kiếm khí phá đạn địch trên đường bay'],
-        evo: { e1: 'Mỗi phát thứ 5 tự Full Lực', e2: 'Chém đạn địch -> phản lại', full: 'Phản đạn + Full Lực liên tục' },
-        tips: ['Đừng bắn vội — nghỉ lâu thì phát chém to']
+        evo: { e3: 'Tra Kiếm Vào Vỏ: giữ Bắn đứng yên tụ nhanh x3, nhả = Bạt Đao', e4: 'Nhất Thiểm (CD 14s): 1 nhát lực tối đa không tốn thanh tụ. Nộ từ phá đạn & nhát tối đa. VẠN PHONG TRẢM: xoá đạn, 8 kiếm khí đan chéo 0.8 dame/nhát, kết liễu ≤20%', e1: 'Mỗi phát thứ 5 tự Full Lực', e2: 'Chém đạn địch -> phản lại', full: 'Phản đạn + Full Lực liên tục' },
+        tips: ['Evo 3: tra kiếm khi địch lệch cột, nhả khi thẳng hàng', 'Đừng bắn vội — nghỉ lâu thì phát chém to']
     },
     storm: {
         tag: 'Tụ lực lao lên làn địch chém', diff: 3,
