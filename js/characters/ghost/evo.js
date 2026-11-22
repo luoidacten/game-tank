@@ -40,9 +40,9 @@ if (FEATURE_EVO34) (function () {
     K.register('ghost', {
         balance: {
             '1+3': { hp: 2, damage: 1.3 },
-            '1+4': { hp: 1.2 },
+            '1+4': { hp: 1 },
             '2+3': { hp: 0.7, damage: 0.55, taken: 1.5 },
-            '2+4': { damage: 0.85, taken: 1.1 },
+            '2+4': { damage: 0.7, taken: 1.3 },
             '3+4': { hp: 1.4, damage: 1.15 },
             '1+2+3+4': { hp: 0.35, damage: 0.35, taken: 2 },
         },

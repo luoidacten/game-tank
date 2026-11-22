@@ -52,8 +52,8 @@ if (FEATURE_EVO34) (function () {
 
     K.register('revolver', {
         balance: {
-            '1+2': { damage: 0.55, taken: 1.4 },
-            '1+3': { damage: 1.1 },
+            '1+2': { damage: 0.45, taken: 1.55 },
+            '1+3': { hp: 1.3, damage: 1.3 },
             '1+4': { damage: 0.65, taken: 1.3 },
             '2+3': { damage: 0.9 },
             '2+4': { damage: 0.9 },

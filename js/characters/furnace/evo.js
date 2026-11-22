@@ -25,8 +25,8 @@ if (FEATURE_EVO34) (function () {
             '1+4': { hp: 0.65, taken: 1.45 },
             '2+3': { hp: 1.5 },
             '2+4': { hp: 1.15 },
-            '3+4': { hp: 1.6 },
-            '1+2+3+4': { hp: 0.6, taken: 1.6 },
+            '3+4': { hp: 1.45 },
+            '1+2+3+4': { hp: 0.45, taken: 2 },
         },
         setup(p) {
             Object.assign(p.evoPilot, { boom: 0, boomX: 0, lastSt: 0, ultExtend: 0, budget: 0 });

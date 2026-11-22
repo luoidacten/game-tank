@@ -20,7 +20,7 @@ if (FEATURE_EVO34) (function () {
             '1+4': { damage: 0.8 },
             '2+3': { damage: 0.7, taken: 1.3 },
             '2+4': { damage: 0.8 },
-            '3+4': { damage: 0.6, taken: 1.35 },
+            '3+4': { damage: 0.5, taken: 1.5 },
             '1+2+3+4': { hp: 0.6, damage: 0.5, taken: 1.7 },
         },
         setup(p) {
