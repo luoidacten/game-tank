@@ -1,3 +1,4 @@
+const SB_EVO_LABELS = { '0': 'CƠ BẢN', '1': 'EVO 1', '2': 'EVO 2', 'full': 'FULL EVO ⭐', '3': 'EVO 3', '4': 'EVO 4', 'full34': 'FULL 3+4 ⭐', 'all': '1+2+3+4 ✦' };
 // ==========================================
 // AI Bot & Hệ Thống Sandbox / Phòng Tập Nâng Cao
 // ==========================================
@@ -58,6 +59,7 @@ class BotAIController {
         this.isGodMode = false;
         this.isPlayerGodMode = false;
         this.infiniteAmmo = false;
+        this.noSkillCd = false;
         this.freezeNaturalSpawns = false;
         this.timer = 0;
         this.shootCycle = 0;
@@ -107,6 +109,21 @@ class BotAIController {
         if (p1) {
             addFloatingText(p1.x + p1.w / 2, p1.y - 16, this.isPlayerGodMode ? "BẠN BẤT TỬ: BẬT 🛡️" : "BẠN BẤT TỬ: TẮT", this.isPlayerGodMode ? "#4ade80" : "#ef4444", 14);
         }
+    }
+
+    // Test Skill / Tuyệt Kỹ (Evo 3/4)
+    fillRage() {
+        if (!p1) return;
+        p1.rageUnits = 10000; p1.rage = 100; p1.skillCd = 0;
+        if (soundSystem && !soundSystem.muted) soundSystem.playPowerup();
+        const has = typeof EvoSystem !== 'undefined' && EvoSystem.config(p1);
+        addFloatingText(p1.x + p1.w / 2, p1.y - 16, has ? 'NỘ ĐẦY ⚡ BẤM SKILL ĐỂ TUNG TUYỆT KỸ' : 'CHƯA CÓ EVO 4 (bấm 🧬 EVO tới EVO 4)', has ? '#facc15' : '#f87171', 13);
+    }
+    toggleNoSkillCd() {
+        this.noSkillCd = !this.noSkillCd;
+        this.updateToolbarUI();
+        if (soundSystem && !soundSystem.muted) soundSystem.playClick();
+        if (p1) addFloatingText(p1.x + p1.w / 2, p1.y - 16, this.noSkillCd ? 'SKILL KHÔNG HỒI CHIÊU ⏱' : 'SKILL HỒI CHIÊU: BÌNH THƯỜNG', '#38bdf8', 13);
     }
 
     toggleInfiniteAmmo() {
@@ -161,27 +178,49 @@ class BotAIController {
         if (p1) addFloatingText(p1.x + p1.w / 2, p1.y - 16, `ĐỔI MAP: ${next.name} 🗺️`, "#38bdf8", 14);
     }
 
+    // Phòng Tập: các mốc Evo. Body có Evo 3/4 (khung bật) thêm: Evo 3, Evo 4, Full 3+4, 1+2+3+4 (kèm Con Đường Tiến Hóa)
+    sbEvoParts(p) {
+        const all = (typeof EVOLUTIONS !== 'undefined' && EVOLUTIONS[p.weapon]) ? EVOLUTIONS[p.weapon] : [];
+        const list = typeof bodyEvos === 'function' ? bodyEvos(p.weapon) : all;
+        const slot = n => list.find(e => (e.evoSlot || (list.indexOf(e) + 1)) === n);
+        return { all, e: [null, slot(1), slot(2), slot(3), slot(4)], gate: all.find(e => e.fullEvoGate) };
+    }
+    sbEvoOrder(p) {
+        const { e } = this.sbEvoParts(p);
+        const has34 = typeof FEATURE_EVO34 !== 'undefined' && FEATURE_EVO34 && e[3] && e[4];
+        return has34 ? ['0', '1', '2', 'full', '3', '4', 'full34', 'all'] : ['0', '1', '2', 'full'];
+    }
     getPlayerEvoStage(p) {
         if (!p) return '0';
-        const evos = (typeof EVOLUTIONS !== 'undefined' && EVOLUTIONS[p.weapon]) ? EVOLUTIONS[p.weapon] : [];
-        if (evos.length === 0) return '0';
-        const has1 = evos[0] && p.hasUpgrade(evos[0].id);
-        const has2 = evos[1] && p.hasUpgrade(evos[1].id);
-        if (has1 && has2) return (typeof hasFullEvo !== 'function' || hasFullEvo(p)) ? 'full' : '2';
-        if (has2) return '2';
-        if (has1) return '1';
+        const { e } = this.sbEvoParts(p);
+        if (!e[1] && !e[2]) return '0';
+        const h = [0, 1, 2, 3, 4].map(i => !!(e[i] && p.hasUpgrade(e[i].id)));
+        const full = typeof hasFullEvo !== 'function' || hasFullEvo(p);
+        if (h[1] && h[2] && h[3] && h[4]) return 'all';
+        if (h[3] && h[4]) return full ? 'full34' : '4';
+        if (h[1] && h[2]) return full ? 'full' : '2';
+        if (h[4]) return '4';
+        if (h[3]) return '3';
+        if (h[2]) return '2';
+        if (h[1]) return '1';
         return '0';
     }
 
     applyPlayerEvoStage(p, stage) {
         if (!p) return;
-        const evos = (typeof EVOLUTIONS !== 'undefined' && EVOLUTIONS[p.weapon]) ? EVOLUTIONS[p.weapon] : [];
-        const evoIds = evos.map(e => e.id);
+        const { all, e, gate } = this.sbEvoParts(p);
+        const evoIds = all.map(x => x.id);
         p.upgrades = (p.upgrades || []).filter(u => !evoIds.includes(u));
-        if (stage === '1' && evos[0]) p.upgrades.push(evos[0].id);
-        else if (stage === '2' && evos[1]) p.upgrades.push(evos[1].id);
-        else if (stage === 'full') {
-            evos.forEach(e => { if (!p.upgrades.includes(e.id)) p.upgrades.push(e.id); });
+        // Con Đường Tiến Hóa do Phòng Tập lắp thì gỡ khi rời mốc 1+2+3+4
+        if (p._sbPathGear && Array.isArray(p.equippedGears)) { p.equippedGears = p.equippedGears.filter(g => g !== 'gear_evo_path_p'); p._sbPathGear = false; }
+        const pick = { '1': [1], '2': [2], 'full': [1, 2], '3': [3], '4': [4], 'full34': [3, 4], 'all': [1, 2, 3, 4] }[stage] || [];
+        const ids = pick.map(i => e[i] && e[i].id).filter(Boolean);
+        p.upgrades.push(...ids);
+        p.evoOrder = ids.slice();
+        if ((stage === 'full' || stage === 'full34' || stage === 'all') && gate) p.upgrades.push(gate.id);
+        if (stage === 'all') {
+            if (!Array.isArray(p.equippedGears)) p.equippedGears = [];
+            if (!p.equippedGears.includes('gear_evo_path_p')) { p.equippedGears.push('gear_evo_path_p'); p._sbPathGear = true; }
         }
         if (p.weapon === 'inventor') {
             p.isFullEvoInventor = (stage === 'full');
@@ -203,11 +242,11 @@ class BotAIController {
     cyclePlayerEvo(pid) {
         const p = pid === 'p1' ? p1 : p2;
         if (!p) return;
-        const order = ['0', '1', '2', 'full'];
+        const order = this.sbEvoOrder(p);
         const cur = this.getPlayerEvoStage(p);
         const next = order[(order.indexOf(cur) + 1) % order.length];
         this.applyPlayerEvoStage(p, next);
-        const labels = { '0': 'CƠ BẢN', '1': 'EVO 1', '2': 'EVO 2', 'full': 'FULL EVO ⭐' };
+        const labels = SB_EVO_LABELS;
         if (soundSystem && !soundSystem.muted) soundSystem.playPowerup();
         addFloatingText(p.x + p.w / 2, p.id === 1 ? p.y - 18 : p.y + p.h + 16, `TIẾN HÓA: ${labels[next]}`, "#e879f9", 14);
     }
@@ -381,6 +420,7 @@ class BotAIController {
         if (this.infiniteAmmo && player) {
             this.refillPlayerResources(player);
         }
+        if (this.noSkillCd && player && player.skillCd > 0) player.skillCd = 0;
 
         // 1. Chế độ Dummy (Đứng yên làm bao cát)
         if (this.mode === 'dummy') {
@@ -423,7 +463,14 @@ class BotAIController {
         const btnCombat = document.getElementById('btnBotCombat');
         const btnGod = document.getElementById('btnBotGodMode');
         const btnP1God = document.getElementById('btnPlayerGodMode');
+        const btnNoCd = document.getElementById('btnNoSkillCd');
+        if (btnNoCd) { btnNoCd.classList.toggle('active', !!this.noSkillCd); btnNoCd.innerText = this.noSkillCd ? '⏱ SKILL KHÔNG HỒI: BẬT' : '⏱ SKILL KHÔNG HỒI: TẮT'; }
         const btnInfAmmo = document.getElementById('btnInfiniteAmmo');
+        const btnFillRage = document.getElementById('btnFillRage');
+        if (btnFillRage) btnFillRage.addEventListener('click', () => this.fillRage());
+        const btnNoCdT = document.getElementById('btnNoSkillCd');
+        if (btnNoCdT) btnNoCdT.addEventListener('click', () => this.toggleNoSkillCd());
+
         const btnAutoCrate = document.getElementById('btnToggleAutoCrate');
         const btnMap = document.getElementById('btnCycleSandboxMap');
         const btnP1Evo = document.getElementById('btnCycleP1Evo');
@@ -456,7 +503,7 @@ class BotAIController {
             const curMap = SANDBOX_MAPS.find(m => m.id === (gameState.currentMap || 'classic')) || SANDBOX_MAPS[0];
             btnMap.innerText = `🗺️ MAP: ${curMap.name}`;
         }
-        const evoLabels = { '0': 'CƠ BẢN', '1': 'EVO 1', '2': 'EVO 2', 'full': 'FULL EVO ⭐' };
+        const evoLabels = SB_EVO_LABELS;
         if (btnP1Evo && p1) {
             const st = this.getPlayerEvoStage(p1);
             btnP1Evo.innerText = `🧬 EVO BẠN: ${evoLabels[st]}`;
