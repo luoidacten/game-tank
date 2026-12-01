@@ -926,5 +926,40 @@ if (FEATURE_EVO34) GEARS.push(
     { num: 151, id: 'gear_evo_again_p', name: 'Tiến Hóa Lần Nữa', tier: 'PRISMATIC', stage: 'MID_LATE', familyId: 'fam_evo_slot', excludeBodies: ['basic'], desc: 'Mở ô Evo thứ 3. Full Evo giữ tổ hợp của hai Evo mua đầu tiên.' },
     { num: 152, id: 'gear_evo_path_p', name: 'Con Đường Tiến Hóa', tier: 'PRISMATIC', stage: 'MID_LATE', familyId: 'fam_evo_slot', excludeBodies: ['basic'], desc: 'Mở 4 ô Evo, đủ 4 mở tổ hợp Full Evo riêng. Mỗi Evo +12% dame, −4% sát thương nhận, +3% tốc, −7% khống chế. Max HP theo mốc +3/+5/+6/+10. Cấm mua FEET trừ Lợi Tức; đối thủ +$200 và 1 lượt chọn lõi Vàng.' }
 );
+// G.E.A.R hỗ trợ Evo 3/4 / Skill / Nộ (kế hoạch mục 2, số 3 → 18). Điều kiện xuất hiện & hiệu ứng: js/game/gear-evo34.js
+if (FEATURE_EVO34) GEARS.push(
+    { num: 153, id: 'gear_evo_map_s', name: 'Bản Đồ Tiến Hóa', tier: 'SILVER', stage: 'EARLY_MID', cond: p => gearEvo34Cond(p, 'evo2'),
+      desc: 'Thẻ Evo trong Shop (kể cả thẻ đã khoá vì hết ô) cho xem trước tổ hợp Full Evo khi ghép với Evo bạn đang có. Evo thứ 2 mua trong trận giảm 15%.' },
+    { num: 154, id: 'gear_rage_fuel_s', name: 'Bình Nhiên Liệu Nộ', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Nộ nhận được từ mọi nguồn +20%. (Cần Evo có Skill/Nộ.)' },
+    { num: 155, id: 'gear_skill_hourglass_s', name: 'Đồng Hồ Cát Chiến Thuật', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Thời gian hồi Skill giảm 15%.' },
+    { num: 156, id: 'gear_rage_bell_g', name: 'Chuông Thức Tỉnh', tier: 'GOLD', stage: 'ALL', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Mỗi khi Nộ vừa đầy: nhận ngay 1 Khiên và +20% tốc bắn trong 4s.' },
+    { num: 157, id: 'gear_evo_badge_g', name: 'Huy Hiệu Đa Năng', tier: 'GOLD', stage: 'EARLY_MID', cond: p => gearEvo34Cond(p, 'evo2'),
+      desc: 'Evo thứ 2 mua trong trận giảm 25% (1 lần, cộng dồn với Bản Đồ Tiến Hóa).' },
+    { num: 158, id: 'gear_combo_piece_g', name: 'Mảnh Ghép Tổ Hợp', tier: 'GOLD', stage: 'ALL', cond: p => gearEvo34Cond(p, 'combo'),
+      desc: 'Thẻ ★ FULL EVO ★ giảm 20%. Tổ hợp không có hiệu ứng riêng nhận phần chung ×1.5 (+1.5 Max HP, +15% sát thương, 1 Khiên + 0.5 Giáp Trắng đầu hiệp).' },
+    { num: 159, id: 'gear_rage_resonance_p', name: 'Lõi Cộng Hưởng', tier: 'PRISMATIC', stage: 'MID_LATE', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Khi có cả Evo 3 và Evo 4: mỗi lần cơ chế riêng của xe nạp Nộ (nảy tường, nuốt đạn, ụ, ấn...) nạp thêm +8 Nộ (tối đa 1 lần/giây; cộng dồn với tổ hợp 3+4).' },
+    { num: 160, id: 'gear_rage_counter_s', name: 'Hộp Sạc Phản Đòn', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Mỗi đòn trúng bạn nạp thêm +3 Nộ; Nộ theo thời gian −25%.' },
+    { num: 161, id: 'gear_double_tap_g', name: 'Cò Hai Nhịp', tier: 'GOLD', stage: 'ALL', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Sau mỗi lần dùng Skill, phát bắn kế tiếp gây +50% sát thương và nạp +5 Nộ.' },
+    { num: 162, id: 'gear_ult_chain_p', name: 'Dây Chuyền Dư Chấn', tier: 'PRISMATIC', stage: 'MID_LATE', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Khi Tuyệt Kỹ kết thúc: Skill hồi ngay 50% thời gian hồi, và hồi 1 máu trong 3s kế tiếp.' },
+    { num: 163, id: 'gear_rage_radar_s', name: 'Bản Đồ Chiến Thuật Nộ', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'radar'),
+      desc: 'Thấy Nộ của đối thủ: xe địch phát viền đỏ cam khi Nộ ≥ 80 (kèm số Nộ). Đổi lại Nộ theo thời gian của bạn −10%.' },
+    { num: 164, id: 'gear_combo_lens_s', name: 'Kính Soi Tổ Hợp', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'combo'),
+      desc: 'Thẻ Evo và thẻ ★ FULL EVO ★ hiện trước mọi tổ hợp Full Evo của xe. Thẻ Full Evo rẻ hơn $15.' },
+    { num: 165, id: 'gear_spare_heart_p', name: 'Tim Dự Phòng', tier: 'PRISMATIC', stage: 'MID_LATE', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Lần đầu mỗi hiệp HP chạm 0, nếu Nộ ≥ 50: tiêu 50 Nộ, hồi 40% Max HP và bất tử 1.5s.' },
+    { num: 166, id: 'gear_fate_scythe_g', name: 'Lưỡi Hái Định Mệnh', tier: 'GOLD', stage: 'ALL', cond: p => gearEvo34Cond(p, 'rage'),
+      desc: 'Ngưỡng kết liễu của Tuyệt Kỹ +5% Max HP địch (vd. 20% → 25%). Xe có Tuyệt Kỹ không kết liễu: Tuyệt Kỹ +15% sát thương.' },
+    { num: 167, id: 'gear_loose_cond_g', name: 'Điều Kiện Nới Lỏng', tier: 'GOLD', stage: 'ALL', cond: p => gearEvo34Cond(p, 'loose'),
+      desc: 'Điều kiện tung Tuyệt Kỹ giảm 1 nấc (Kỹ Sư 3 ụ → 2 ụ, Bắn Tỉa 2 phát trúng → 1, Cuồng Chiến ≤50% → ≤60% máu, Một Đấm Thú Vị −20, Súng Lục đủ ổ → thiếu 1 viên). Đổi lại Nộ phải nạp tới 110 mới tung được.' },
+    { num: 168, id: 'gear_anti_exec_s', name: 'Bùa Hộ Mệnh Phản Kết Liễu', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'antiExec'),
+      desc: 'Lần đầu mỗi hiệp bị Tuyệt Kỹ KẾT LIỄU: sống lại với 1 HP (miễn kết liễu thêm 1s; không chặn sát thương thường của Tuyệt Kỹ). Chỉ xuất hiện khi đối thủ có thể có Tuyệt Kỹ kết liễu.' }
+);
 const GEAR_BY_ID = {};
 GEARS.forEach(g => { GEAR_BY_ID[g.id] = g; });
