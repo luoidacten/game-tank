@@ -689,3 +689,10 @@ addPilotEvos('revolver',
       skill: { name: 'Nạp Một Tay', cooldown: 9, ultimateName: 'GIỜ NGỌ', ultimateTicks: 146, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Đạn Độc Đắc: viên 6 nhảy tới bằng Xoay Ổ nổ lớn và choáng 0.6s.' }, '2+4': { desc: 'Rút Súng: Giờ Ngọ xong hồi đầy ổ.' }, '1+2+3+4': { desc: 'Giờ Ngọ 12 hồng tâm, kết liễu khi địch ≤ 40%.' } });
 // EVO34 revolver END
+// EVO34C shadow_hunter BEGIN
+addPilotEvos('shadow_hunter',
+    { id: 'evo_sh_3', name: 'Dấu Máu', cost: 120, desc: 'Chảy Máu do bạn gây kéo dài 1.5s và rỉ vệt máu. Đòn Cường Hoá tự lái nhẹ về kẻ đang Chảy Máu và gây +30% dame lên kẻ đó.' },
+    { id: 'evo_sh_4', name: 'Màn Đêm', cost: 160, desc: 'Skill (CD 14s): 2.5s bóng tối nuốt nửa sân địch, chỉ chừa vòng sáng nhỏ quanh xe địch — đạn của bạn chìm trong bóng tối tới khi vào vòng sáng; địch bị Mù HUD 2s. Nộ: +10 mỗi Đòn Cường Hoá trúng. Tuyệt Kỹ SĂN ĐÊM 5s: Vô Hình liên tục, mỗi nhấp Bắn (0.3s) là một Đòn Cường Hoá không tốn đạn, Chảy Máu liên tục (cả máu chảy tính vào trần 60% Max HP địch); Đòn Cường Hoá trúng địch ≤ 25% máu đang Chảy Máu -> kết liễu.',
+      skill: { name: 'Màn Đêm', cooldown: 14, ultimateName: 'SĂN ĐÊM', ultimateTicks: 300, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Dấu Máu kéo dài Mù HUD đang có lên 2.5s mỗi lần gây Chảy Máu.' }, '2+4': { desc: 'Phục Kích: Săn Đêm rải 4 cạm bẫy bóng đêm.' }, '1+2+3+4': { desc: 'Săn Đêm tự bật Màn Đêm ngay khi tung.' } });
+// EVO34C shadow_hunter END

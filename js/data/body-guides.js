@@ -301,7 +301,7 @@ const BODY_GUIDES = {
             { input: 'TAP lại', name: 'Đòn Cường Hóa', what: 'Gây chảy máu & chậm' }
         ],
         passive: ['Máu thấp (2 HP) — sống nhờ tàng hình'],
-        evo: { e1: 'Đòn xuyên thấu, làm mù HUD địch', e2: 'Vào vô hình đầy đạn, rải bẫy', full: 'Sát thủ bóng đêm' },
+        evo: { e1: 'Đòn xuyên thấu, làm mù HUD địch', e2: 'Vào vô hình đầy đạn, rải bẫy', e3: "Dấu Máu: Chảy Máu 1.5s, Đòn Cường Hoá tự lái về kẻ đang chảy máu, +30% dame lên kẻ đó", e4: "Màn Đêm (CD 14s): bóng tối nửa sân địch 2.5s, đạn bạn ẩn trong đêm. Nộ từ Đòn Cường Hoá trúng. SĂN ĐÊM: 5s vô hình, nhấp = Đòn Cường Hoá, chảy máu liên tục, kết liễu ≤25% đang chảy máu", full: 'Sát thủ bóng đêm' },
         tips: ['Áp sát khi đang vô hình']
     },
     shortgunATK: {

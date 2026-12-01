@@ -84,7 +84,7 @@ const MODULES = {
         {
             id: 'shadow_hunter',
             name: 'Shadow Hunter',
-            desc: 'HP:2 | Dame:1 | Đạn:6. Vô Hình (Nhấn Bắn: +40% Tốc, +50% Dame, Đòn Cường Hóa). Chảy máu & Chậm.',
+            desc: 'HP:2 | Dame:1 | Đạn:6. Vô Hình (Nhấn Bắn: +40% Tốc, +50% Dame, Đòn Cường Hóa). Chảy máu & Chậm. Evo 3 Dấu Máu: Chảy Máu 1.5s, Đòn Cường Hoá tự lái về kẻ chảy máu (+30%). Evo 4 Màn Đêm: Skill phủ bóng tối nửa sân địch, đạn chìm trong đêm; đầy Nộ tung SĂN ĐÊM (5s Vô Hình, mọi phát là Đòn Cường Hoá, kết liễu ≤25% đang chảy máu).',
             type: 'body', role: ['Cơ Động', 'Đối Đầu'],
             size: { w: 24, h: 24 },
             stats: { hp: 2, dmg: 1, ammo: 6, speedMult: 1.3 }
