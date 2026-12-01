@@ -69,7 +69,8 @@ class TrainBoss {
     get cfg() { return TRAIN_VARIANTS[this.variant] || TRAIN_VARIANTS.p1; }
     loco() { return this.cars.find(c => c.type === 'loco'); }
     moving() { return this.state !== 'stop'; }
-    power() { return 1 + 0.15 * this.lost; } // mỗi toa mất: +15% dame & tốc bắn
+    // mỗi toa mất: +15% dame & tốc bắn; còn ≤30% máu: CUỒNG NỘ +25%
+    power() { return (1 + 0.15 * this.lost) * (this.totalHp() <= this.totalMax() * 0.3 ? 1.25 : 1); }
     totalHp() { return this.cars.reduce((s, c) => s + Math.max(0, c.hp), 0); }
     totalMax() { return this.cars.reduce((s, c) => s + c.maxHp, 0); }
     locoShielded() { return this.lost < 3; }
@@ -280,7 +281,7 @@ class TrainBoss {
             if (c.actT === 24) {
                 const alive = bodyEffects.filter(e => e instanceof TrainMinion && e.active).length;
                 const players = this.targets();
-                let n = (this.coop ? 3 : 2) + this.minionPlus;
+                let n = (this.coop ? 4 : 3) + this.minionPlus; // [BUFF] +1 lính
                 n = Math.min(n, Math.max(0, 7 - alive));
                 for (let j = 0; j < n; j++) {
                     let side = 1;

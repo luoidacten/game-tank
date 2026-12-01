@@ -15,23 +15,23 @@
 
 // Loại toa: tên hiển thị, màu chủ đạo, kỹ năng, hồi chiêu (tick, trước hệ số tốc bắn)
 const TRAIN_CAR_TYPES = {
-    loco:   { name: 'ĐẦU TÀU',       short: 'ĐẦU',   color: '#ff3b3b', icon: '🚂', skill: 'Còi Tàu · Xông Ga',   cd: 300 },
-    smg:    { name: 'TOA SMG',       short: 'SMG',   color: '#ffc531', icon: '🔫', skill: 'Xả Hai Phía',         cd: 230 },
-    mortar: { name: 'TOA PHÁO KÍCH', short: 'PHÁO',  color: '#ff7a1a', icon: '💣', skill: 'Nả Pháo',             cd: 210 },
-    laser:  { name: 'TOA LAZER',     short: 'LAZER', color: '#28e0ff', icon: '⚡', skill: 'Tia Ray',             cd: 170 },
-    summon: { name: 'TOA GỌI QUÂN',  short: 'QUÂN',  color: '#5dff7a', icon: '🪖', skill: 'Mở Cửa Toa',          cd: 300 },
+    loco:   { name: 'ĐẦU TÀU',       short: 'ĐẦU',   color: '#ff3b3b', icon: '🚂', skill: 'Còi Tàu · Xông Ga',   cd: 240 },
+    smg:    { name: 'TOA SMG',       short: 'SMG',   color: '#ffc531', icon: '🔫', skill: 'Xả Hai Phía',         cd: 180 },
+    mortar: { name: 'TOA PHÁO KÍCH', short: 'PHÁO',  color: '#ff7a1a', icon: '💣', skill: 'Nả Pháo',             cd: 165 },
+    laser:  { name: 'TOA LAZER',     short: 'LAZER', color: '#28e0ff', icon: '⚡', skill: 'Tia Ray',             cd: 135 },
+    summon: { name: 'TOA GỌI QUÂN',  short: 'QUÂN',  color: '#5dff7a', icon: '🪖', skill: 'Mở Cửa Toa',          cd: 240 },
 };
 
 // Máu gốc Phase 1 (tổng 36): Đầu Tàu 7, SMG 4.5+4.5, Pháo 4.5+4.5, Lazer 4, Gọi Quân 3.5+3.5.
 // Cân theo mô phỏng 91 body (body gốc, chưa Evo, AI đơn giản bất tử, tối đa 120s): DPS trung bình ~0.39/s.
 //   50 máu: 43/91 body qua Phase 1 (trung vị 84s) · 40 máu: 51/91 (trung vị 79s) · 36 máu: xem báo cáo.
 // TRAIN_HP_SCALE nhân toàn bộ (co-op ×1.6).
-const TRAIN_HP_SCALE = 1;
+const TRAIN_HP_SCALE = 1.6; // [BUFF] boss quá yếu: 36 -> ~58 máu Phase 1
 const TRAIN_COOP_HP_MULT = 1.6;
 
 // Sát thương gốc lên người chơi (HP xe thường 3–10)
 const TRAIN_DMG = {
-    smg: 0.3, shell: 0.9, laser: 1.2, runner: 0.8, gunner: 0.4, horn: 0.4, dash: 1.5,
+    smg: 0.4, shell: 1.2, laser: 1.6, runner: 1.0, gunner: 0.55, horn: 0.6, dash: 2.0, // [BUFF] ~+35%
 };
 
 const TRAIN_BASE_CARS = ['loco', 'smg', 'mortar', 'summon', 'laser', 'smg', 'mortar', 'summon'];
