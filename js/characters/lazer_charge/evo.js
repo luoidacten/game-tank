@@ -289,3 +289,20 @@ EvoBodyKit.effects.lcAfter = {
         ctx.restore();
     },
 };
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('lazer_charge', {
+    c1: '#ff5577', c2: '#fecdd3', dark: '#22040c', slogan: 'Một vệt sáng chia đôi chân trời',
+    sfx: [[0, 880, 'sine', 0.6, 0.08], [0, 1320, 'sine', 0.6, 0.05], [300, 110, 'sawtooth', 0.5, 0.16]],
+    icon(g, mode) {
+        if (mode === 'ult') { // mặt trời trên đường chân trời
+            g.beginPath(); g.arc(0, 2, 7, Math.PI, 0); g.fill();
+            g.fillRect(-12, 3, 24, 2.5);
+            g.lineWidth = 1.8; for (let i = 0; i < 5; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 5; g.beginPath(); g.moveTo(Math.cos(a) * 9, 2 + Math.sin(a) * 9); g.lineTo(Math.cos(a) * 12, 2 + Math.sin(a) * 12); g.stroke(); }
+            g.globalAlpha *= 0.6; g.fillRect(-9, 8, 18, 1.6);
+        } else { // pin nạp khẩn
+            EvoFx.roundRect(g, -6, -9, 12, 19, 2); g.lineWidth = 2.2; g.stroke(); g.fillRect(-3, -12, 6, 3);
+            g.beginPath(); g.moveTo(1, -6); g.lineTo(-3, 1); g.lineTo(0, 1); g.lineTo(-1, 7); g.lineTo(3, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+        }
+    },
+});

@@ -251,5 +251,20 @@ if (FEATURE_EVO34) (function () {
             if (a < 40) S.text('NẮP LÒ MỞ!', x, p.id === 1 ? p.y - 30 : p.y + p.h + 38, 13, EMBER, Math.min(1, (40 - a) / 10));
         },
     };
-    S.banner('furnace', 'Nắp lò mở — năm tầng lửa, một vụ nổ', 'rgba(124,45,18,.92)', 'rgba(234,88,12,.95)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('furnace', {
+    c1: '#ea580c', c2: '#fbbf24', dark: '#1f0c03', slogan: 'Nắp lò mở — năm tầng lửa, một vụ nổ',
+    sfx: [[0, 90, 'sawtooth', 0.7, 0.16], [150, 60, 'sawtooth', 0.6, 0.14]],
+    icon(g, mode) {
+        g.lineWidth = 2.2; EvoFx.roundRect(g, -10, -9, 20, 20, 4); g.stroke();
+        if (mode === 'ult') { // lò luyện ngục: lửa bùng khỏi cửa
+            g.beginPath(); g.moveTo(0, -13); g.bezierCurveTo(7, -5, 8, 4, 0, 8); g.bezierCurveTo(-8, 4, -7, -5, -2, -9); g.bezierCurveTo(-2, -4, 2, -4, 0, -13); g.fill();
+        } else { // cửa lò hé mở
+            g.fillRect(-6, -2, 12, 2); g.beginPath(); g.arc(0, 5, 4, Math.PI, 0); g.fill();
+            for (const x of [-5, 0, 5]) g.fillRect(x - 1, -7, 2, 3);
+        }
+    },
+});

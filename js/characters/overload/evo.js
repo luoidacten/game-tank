@@ -339,3 +339,18 @@ EvoBodyKit.effects.ovUlt = {
         if (age < 18) EvoA.ring(x, y, 20 + age * 8, '#f5d0fe', 4, 1 - age / 18, 20);
     },
 };
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('overload', {
+    c1: '#a78bfa', c2: '#67e8f9', dark: '#120a24', slogan: 'Quá áp — sấm sét nổ thành sao',
+    sfx: [[0, 1200, 'square', 0.05, 0.05], [40, 600, 'sawtooth', 0.3, 0.12], [90, 2400, 'square', 0.05, 0.04]],
+    icon(g, mode) {
+        if (mode === 'ult') { // ngôi sao điện
+            g.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 4 : 12, a = i * Math.PI / 8; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill();
+            g.save(); g.fillStyle = '#120a24'; g.beginPath(); g.moveTo(1, -6); g.lineTo(-3, 1); g.lineTo(0, 1); g.lineTo(-1, 6); g.lineTo(3, -1); g.lineTo(0, -1); g.closePath(); g.fill(); g.restore();
+        } else { // vòng điện + sét
+            g.lineWidth = 2; g.setLineDash([3, 3]); g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+            g.beginPath(); g.moveTo(2, -9); g.lineTo(-5, 1); g.lineTo(0, 1); g.lineTo(-2, 9); g.lineTo(5, -1); g.lineTo(0, -1); g.closePath(); g.fill();
+        }
+    },
+});

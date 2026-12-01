@@ -263,3 +263,17 @@ EvoBodyKit.effects.wsUltFx = {
         ctx.restore();
     },
 };
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('wind_slash', {
+    c1: '#7dd3fc', c2: '#e0f2fe', dark: '#06131f', slogan: 'Gió nổi — vạn lưỡi chém cùng rơi',
+    sfx: [[0, 2400, 'sine', 0.12, 0.06], [60, 1800, 'sine', 0.12, 0.06], [120, 1200, 'triangle', 0.3, 0.08]],
+    icon(g, mode) {
+        if (mode === 'ult') { // vạn lưỡi gió
+            for (const [a, o] of [[-0.6, -5], [0.6, 5], [0, 0]]) { g.save(); g.rotate(a); g.translate(o, 0); g.beginPath(); g.moveTo(-1, -13); g.quadraticCurveTo(4, 0, -1, 13); g.quadraticCurveTo(1.5, 0, -1, -13); g.fill(); g.restore(); }
+        } else { // nhất thiểm
+            g.save(); g.rotate(0.75); g.beginPath(); g.moveTo(0, -14); g.quadraticCurveTo(4, 0, 0, 14); g.quadraticCurveTo(1.5, 0, 0, -14); g.fill(); g.restore();
+            g.lineWidth = 1.5; g.globalAlpha *= 0.7; for (const y of [-6, 0, 6]) { g.beginPath(); g.moveTo(-11, y + 4); g.lineTo(-5, y + 4); g.stroke(); }
+        }
+    },
+});

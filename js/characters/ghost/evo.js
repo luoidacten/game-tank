@@ -289,7 +289,7 @@ if (FEATURE_EVO34) (function () {
             }
         },
     };
-    S.banner('ghost', 'Bóng ta trong bóng ngươi — trái thành phải', 'rgba(49,46,129,.92)', 'rgba(129,140,248,.95)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 
     // Ấn Hồn câm: vẽ dạng hồn xanh (không phải tàn ảnh bắn của Evo 2)
     const draw = GhostDecoy.prototype.draw;
@@ -306,3 +306,19 @@ if (FEATURE_EVO34) (function () {
         S.text('☾', x, y - this.h * 0.8, 9, ICE, 0.7 * a, 'rgba(0,0,0,0)');
     };
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('ghost', {
+    c1: '#818cf8', c2: '#e0e7ff', dark: '#0c0a24', slogan: 'Bóng ta trong bóng ngươi — trái thành phải',
+    sfx: [[0, 330, 'sine', 0.6, 0.08], [0, 349, 'sine', 0.6, 0.08], [200, 165, 'triangle', 0.6, 0.08]],
+    icon(g, mode) {
+        const body = () => { g.beginPath(); g.moveTo(-8, 11); g.lineTo(-8, -2); g.arc(0, -2, 8, Math.PI, 0); g.lineTo(8, 11); g.lineTo(5, 8); g.lineTo(2, 11); g.lineTo(-1, 8); g.lineTo(-4, 11); g.closePath(); };
+        if (mode === 'ult') { // hồn quỷ nhập tràng
+            g.save(); g.scale(1.15, 1.15); body(); g.fill();
+            g.fillStyle = '#0c0a24'; g.beginPath(); g.ellipse(-3, -2, 1.8, 2.8, 0, 0, Math.PI * 2); g.ellipse(3, -2, 1.8, 2.8, 0, 0, Math.PI * 2); g.fill(); g.restore();
+        } else { // vô ảnh
+            g.setLineDash([3, 2.5]); g.lineWidth = 2; body(); g.stroke(); g.setLineDash([]);
+            g.beginPath(); g.arc(-3, -2, 1.5, 0, Math.PI * 2); g.arc(3, -2, 1.5, 0, Math.PI * 2); g.fill();
+        }
+    },
+});

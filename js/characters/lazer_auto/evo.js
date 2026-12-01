@@ -283,3 +283,20 @@ EvoBodyKit.effects.laUlt = {
         }
     },
 };
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('lazer_auto', {
+    c1: '#fde047', c2: '#ff3b30', dark: '#1f1003', slogan: 'Lõi đỏ rực — thép chảy thành sông',
+    sfx: [[0, 140, 'sawtooth', 0.8, 0.14], [100, 70, 'sine', 0.8, 0.18]],
+    icon(g, mode) {
+        if (mode === 'ult') { // lõi nóng chảy
+            g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fill();
+            g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 9.5, 0, Math.PI * 2); g.stroke();
+            for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(a) * 11, Math.sin(a) * 11); g.lineTo(Math.cos(a) * 13.5, Math.sin(a) * 13.5); g.stroke(); }
+        } else { // nhiệt kế quá nhiệt
+            EvoFx.roundRect(g, -3, -11, 6, 15, 3); g.lineWidth = 2; g.stroke();
+            g.beginPath(); g.arc(0, 7, 4.5, 0, Math.PI * 2); g.fill(); g.fillRect(-1.2, -6, 2.4, 10);
+            g.lineWidth = 1.6; for (const y of [-7, -3, 1]) { g.beginPath(); g.moveTo(5, y); g.lineTo(8, y); g.stroke(); }
+        }
+    },
+});
