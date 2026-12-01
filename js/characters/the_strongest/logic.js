@@ -201,6 +201,7 @@ Object.assign(Player.prototype, {
             if (this.gojoDomainTimer > GOJO_DOMAIN_FREE || this.silenceTimer > 0) {
                 this.gojoChargeTimer = 0; this.gojoHeld = 0; this.gojoQueue = '';
                 this.gojoSkipRelease = !!inp.s; this.gojoPrevS = !!inp.s;
+                this.jjkShieldTick(false);
                 return true;
             }
 
@@ -215,7 +216,7 @@ Object.assign(Player.prototype, {
             this.gojoPrevS = !!inp.s;
 
             if (pressed) {
-                this.gojoChargeTimer = 0; this.gojoHeld = 0; this.gojoSkipRelease = false;
+                this.gojoChargeTimer = 0; this.gojoHeld = 0; this.gojoSkipRelease = false; this.jjkShieldTick(false);
                 // Hắc Thiểm: nhấp đúp nhanh (lần 2 trong 0.2s sau một cú nhấp)
                 if (this.jjkTryBlackFlash()) this.gojoSkipRelease = true;
             }
@@ -229,6 +230,7 @@ Object.assign(Player.prototype, {
                 this.gojoHeld++;
                 if (!this.gojoSkipRelease) {
                     this.gojoChargeTimer++;
+                    this.jjkShieldTick(true);
                     if (this.gojoChargeTimer === 60) {
                         explosions.push(new Explosion(this.x + this.w / 2, this.y + this.h / 2, 40, 'rgba(255, 0, 0, 0.4)', 0, this));
                     } else if (this.gojoChargeTimer === 300 && hasPurple) {
@@ -241,6 +243,7 @@ Object.assign(Player.prototype, {
                 this.gojoSinceRel = 0;
                 this.gojoHeld = 0;
                 this.gojoChargeTimer = 0;
+                this.jjkShieldTick(false);
                 if (!this.gojoSkipRelease && ch > 0) {
                     // 1. Bành Trướng Lãnh Địa (giữ 5s, tốn 75% Chú Lực): 4s đứng yên niệm + 1s cuối di chuyển
                     if (ch >= 300 && hasPurple && this.chuLuc >= this.maxChuLuc * 0.75) {

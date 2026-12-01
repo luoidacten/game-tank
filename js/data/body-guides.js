@@ -218,7 +218,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Đỏ', what: 'Tia đẩy mạnh, đứng yên 0.5s' },
             { input: 'HOLD 5s', name: 'Lãnh Địa', what: '(Evo 1) Địch câm lặng & chậm 5s' }
         ],
-        passive: ['Chú Lực chặn sát thương — hết CL là chết', 'Bị trúng đòn bị ngắt niệm'],
+        passive: ['Chú Lực chặn sát thương — hết CL là chết', 'Giữ niệm mọc Khiên Chú Lực (đỡ đòn, vỡ thì mất khiên)'],
         evo: { e1: 'Dùng Xanh+Đỏ -> mở Tím; mở Lãnh Địa', e2: 'Chú Lực nhiều & hồi nhanh', full: 'Xanh hút, Đỏ choáng, Tím xuyên' },
         tips: ['Giữ Chú Lực — đó là máu của bạn']
     },
@@ -261,7 +261,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1.2s', name: 'Phản Chuyển', what: 'Hồi +0.6 HP, 22 CL' },
             { input: 'HOLD 1.5s', name: 'Fuga', what: '(Evo 1, CL ≥60) mũi tên lửa 2.1' }
         ],
-        passive: ['Chú Lực là năng lượng tấn công', 'Bị trúng đòn ngắt niệm'],
+        passive: ['Chú Lực là năng lượng tấn công', 'Giữ niệm mọc Khiên Chú Lực (đỡ đòn, vỡ thì mất khiên)'],
         evo: { e1: 'Mở Fuga mũi tên lửa', e2: 'Chém to gấp đôi, phá đạn', full: 'Lãnh Địa + Nhát Chém Thế Giới' },
         tips: ['Chỉ hồi máu khi địch không bắn được bạn']
     },

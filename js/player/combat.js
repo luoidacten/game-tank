@@ -2,7 +2,21 @@
 // Player — Nhận sát thương, bắn đạn, nhặt hòm
 // ==========================================
 
+// Khiên Chú Lực: mọc dần khi Gojo / Sukuna giữ niệm (đầy sau 2s), tan khi nhả nút
+const JJK_SHIELD_MAX = 1.5;
 Object.assign(Player.prototype, {
+    jjkCharging() {
+        if (this.weapon === 'the_strongest') return (this.gojoChargeTimer || 0) > 0;
+        if (this.weapon === 'sukuna') return (this.sukunaChargeTimer || 0) > 0;
+        return false;
+    },
+    jjkShieldTick(charging) {
+        if (!charging) { this.jjkShield = 0; this.jjkShieldBroken = false; return; }
+        if (this.jjkShieldBroken) return;
+        const max = JJK_SHIELD_MAX + (this.hasUpgrade('evo_strongest_2') || this.hasUpgrade('evo_sukuna_2') ? 0.5 : 0);
+        this.jjkShield = Math.min(max, (this.jjkShield || 0) + max / 120);
+        this.jjkShieldMax = max;
+    },
     onCollectAmmoCrate(crate = null) {
         if (this.weapon === 'six_barrel') {
             this.heat = Math.max(0, (this.heat || 0) - 50);
@@ -114,19 +128,17 @@ Object.assign(Player.prototype, {
             return 0;
         }
 
-        // Chỉ đòn đánh thật mới ngắt niệm: bỏ qua sát thương môi trường / G.E.A.R / DoT nhỏ (< 0.5)
-        const jjkBreak = !options.isEnvironmental && !options.isDot && !options.isGearBonus && amount >= 0.5;
-        // Gojo: Đang gồng niệm Chú Lực / Lãnh Địa mà ăn sát thương -> Bị ngắt niệm!
-        if (jjkBreak && this.weapon === 'the_strongest' && (this.gojoChargeTimer || 0) > 0) {
-            this.gojoChargeTimer = 0;
-            addFloatingText(this.x + this.w / 2, this.y - 15, "NIỆM CHÚ BỊ NGẮT! 💥", "#00ffff", 14);
-        }
-
-        // Sukuna: Đang gồng Lãnh Địa / Phản Chuyển mà ăn sát thương -> Bị phá niệm!
-        if (jjkBreak && this.weapon === 'sukuna' && (this.sukunaChargeTimer || 0) > 0 && !this.skFugaArmed) { // Fuga đã nạp: không bị ngắt
-            this.sukunaChargeTimer = 0;
-            this.domainActive = false;
-            addFloatingText(this.x + this.w / 2, this.y - 15, "LÃNH ĐỊA BỊ PHÁ! 💥", "#e74c3c", 14);
+        // Khiên Chú Lực (Gojo / Sukuna đang niệm): đỡ sát thương trước; vỡ thì mất khiên nhưng vẫn niệm tiếp
+        if ((this.jjkShield || 0) > 0 && amount > 0 && this.jjkCharging()) {
+            const ab = Math.min(amount, this.jjkShield);
+            this.jjkShield -= ab; amount -= ab;
+            const col = this.weapon === 'sukuna' ? '#ef4444' : '#38bdf8';
+            if (this.jjkShield <= 0.001) {
+                this.jjkShield = 0; this.jjkShieldBroken = true;
+                addFloatingText(this.x + this.w / 2, this.y - 15, 'KHIÊN CHÚ LỰC VỠ! 💥', col, 13);
+                explosions.push(new Explosion(this.x + this.w / 2, this.y + this.h / 2, 34, this.weapon === 'sukuna' ? 'rgba(239, 68, 68,' : 'rgba(56, 189, 248,', 0, this));
+            } else spawnSparkParticles(this.x + this.w / 2, this.y + this.h / 2, col, 6);
+            if (amount <= 0) return 0;
         }
 
         // 3. Sword Shield (Blade God / Van Kiem)

@@ -31,7 +31,7 @@ const MODULES = {
         { id: 'furnace', name: 'Lò Nung', desc: 'HP:6 (+3 máu xe lớn) | Chậm | Dame:0.25 Đạn: Nội năng. Gây Đốt. Đủ tầng Đốt -> Nổ 5 dame. Evo 3 Than Hồng (nổ để lại bãi than), Evo 4 Mở Cửa Lò + Tuyệt Kỹ LÒ LUYỆN NGỤC.', type: 'body', role: ['Đối Đầu', 'Kiểm Soát'], size: { w: 36, h: 36 }, stats: { hp: 6, dmg: 0.25, ammo: 0 } },
         { id: 'am_duong_su', name: 'Âm Dương Sư', desc: 'HP:5 | Dame:0.5 | Đạn:4. Luân phiên Âm/Dương chú. Bùa kích nổ nhanh.', type: 'body', role: ['Kiểm Soát', 'Đối Đầu'], size: { w: 30, h: 30 }, stats: { hp: 5, dmg: 0.5, ammo: 4 } },
         { id: 'six_barrel', name: '6 Nòng', desc: 'HP:6 (+3 máu xe lớn) | Dame:0.4 | Đạn: Vô hạn. Giữ 0.5s khởi động nòng rồi mới bắn (đã quay thì nhấp vẫn bắn). Bắn liên tục tăng Nhiệt, đi chậm. Quá nhiệt gây câm lặng. Evo 3 Quay Không Tải (nhấp đúp rồi giữ: lá chắn quay), Evo 4 Xả Nhiệt Thành Đạn + Tuyệt Kỹ BÃO KIM LOẠI.', type: 'body', role: ['Đối Đầu', 'Sinh Tồn'], size: { w: 36, h: 36 }, stats: { hp: 6, dmg: 0.4, ammo: 999 } },
-        { id: 'the_strongest', name: 'Kẻ Mạnh Nhất', type: 'body', role: ['Sinh Tồn', 'Đối Đầu'], size: { w: 30, h: 30 }, desc: 'HP 1. Dùng Chú Lực vô hiệu sát thương. Nhấp: Xanh (Thương, 15 CL). Giữ 1s: tia Đỏ (Hách, 50 CL, cảnh báo 0.5s - đứng yên). Bấm lúc hồi chiêu được xếp hàng. Nhấp đúp nhanh: Hắc Thiểm (1.3 dame + choáng 0.3s, 20 CL, hồi 6s). Bị trúng đòn / câm lặng ngắt niệm (phải nhả nút).', stats: { hp: 1, dmg: 0.5, ammo: 999 } },
+        { id: 'the_strongest', name: 'Kẻ Mạnh Nhất', type: 'body', role: ['Sinh Tồn', 'Đối Đầu'], size: { w: 30, h: 30 }, desc: 'HP 1. Dùng Chú Lực vô hiệu sát thương. Nhấp: Xanh (Thương, 15 CL). Giữ 1s: tia Đỏ (Hách, 50 CL, cảnh báo 0.5s - đứng yên). Bấm lúc hồi chiêu được xếp hàng. Nhấp đúp nhanh: Hắc Thiểm (1.3 dame + choáng 0.3s, 20 CL, hồi 6s). Bị câm lặng ngắt niệm (phải nhả nút). Giữ niệm mọc Khiên Chú Lực đỡ đòn (vỡ thì mất khiên, vẫn niệm tiếp).', stats: { hp: 1, dmg: 0.5, ammo: 999 } },
         { id: 'sniper', name: 'Sniper', desc: 'HP:3 | Dame:2 | Đạn:5. Tốc chậm. Giữ bắn tạo tường chặn MỌI đòn địch (cả tia hitscan & đạn xuyên); đạn mình bay qua. Tường tự mục sau 5s. Xuyên giảm dame. Đạn bay cực nhanh, tia ngắm chỉ đúng hướng bắn. Hết đạn nạp cả băng (vòng nạp). Evo 3: Lỗ Châu Mai: Đạn qua tường mình +40% dame, +30% tốc; chỉ nhận buff một lần. Evo 4: Dời Tường: Dời tường gần nhất về trục xe (CD 6s). +12 Nộ/phát trúng, +6/đòn tường chặn. ĐIỂM ĐẦU cần trúng ≥2 lần: khóa ngắm 2.5s rồi tia xuyên tường; kết liễu khi ≤40%.', type: 'body', role: ['Đối Đầu', 'Kiểm Soát'], size: { w: 24, h: 24 }, stats: { hp: 3, dmg: 2, ammo: 5 } },
         {
             id: 'cung',
@@ -52,7 +52,7 @@ const MODULES = {
         {
             id: 'sukuna',
             name: 'Vua Đầu Bếp',
-            desc: 'HP:3.5 (+3 máu xe lớn) | Chú Lực tấn công. Nhấp: nhát Giải 0.3 dame (9 CL, hồi 0.7s). Giữ 1.2s: Phản Chuyển (+0.6 HP, 22 CL). Nhấp đúp nhanh: Hắc Thiểm (1.1 dame + choáng 0.3s, 15 CL, hồi 6s). Bị trúng đòn ngắt niệm.',
+            desc: 'HP:3.5 (+3 máu xe lớn) | Chú Lực tấn công. Nhấp: nhát Giải 0.3 dame (9 CL, hồi 0.7s). Giữ 1.2s: Phản Chuyển (+0.6 HP, 22 CL). Nhấp đúp nhanh: Hắc Thiểm (1.1 dame + choáng 0.3s, 15 CL, hồi 6s). Giữ niệm mọc Khiên Chú Lực đỡ đòn (vỡ thì mất khiên, vẫn niệm tiếp).',
             type: 'body', role: ['Đối Đầu', 'Sinh Tồn'],
             size: { w: 36, h: 36 },
             stats: { hp: 3.5, dmg: 2.0, ammo: 999 }

@@ -63,7 +63,7 @@ Object.assign(Player.prototype, {
 
             if (s) {
                 if (pressed) {
-                    this.sukunaChargeTimer = 0; this.skHeld = 0; this.skBroken = false; this.skBF = false;
+                    this.sukunaChargeTimer = 0; this.skHeld = 0; this.skBroken = false; this.skBF = false; this.jjkShieldTick(false);
                     // Hắc Thiểm: nhấp đúp nhanh
                     if (this.jjkTryBlackFlash()) this.skBF = true;
                     else {
@@ -93,6 +93,7 @@ Object.assign(Player.prototype, {
                 if (this.skBroken || this.skBF) return;
 
                 this.sukunaChargeTimer++;
+                this.jjkShieldTick(true);
                 let chargeSec = this.sukunaChargeTimer / 60;
                 if (this.skFugaArmed && this.sukunaChargeTimer === 90) {
                     addFloatingText(this.x + this.w / 2, this.y - 14, 'FUGA ✓', '#ff8a00', 13);
@@ -214,6 +215,7 @@ Object.assign(Player.prototype, {
                 this.skBroken = false; this.skBF = false;
 
                 this.sukunaChargeTimer = 0;
+                this.jjkShieldTick(false);
             }
         }
     },

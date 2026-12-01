@@ -93,3 +93,27 @@ Object.assign(Player.prototype, {
         }
     }
 });
+
+// Khiên Chú Lực (Gojo / Sukuna khi giữ niệm): vòng lục giác sáng quanh xe, dày dần theo lượng khiên
+(function () {
+    const base = Player.prototype.draw;
+    Player.prototype.draw = function () {
+        base.call(this);
+        const sh = this.jjkShield || 0;
+        if (!(sh > 0) || this.hp <= 0 || !this.jjkCharging()) return;
+        const k = Math.min(1, sh / (this.jjkShieldMax || JJK_SHIELD_MAX));
+        const cx = this.x + this.w / 2, cy = this.y + this.h / 2, r = Math.max(this.w, this.h) * 0.78 + 4;
+        const blue = this.weapon !== 'sukuna', t = Date.now() / 400;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineWidth = 1.5 + 2.5 * k;
+        ctx.strokeStyle = blue ? `rgba(96,200,255,${0.35 + 0.45 * k})` : `rgba(255,70,70,${0.35 + 0.45 * k})`;
+        ctx.beginPath();
+        for (let i = 0; i <= 6; i++) { const a = t * 0.6 + i * Math.PI / 3; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke();
+        const g = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, blue ? `rgba(56,189,248,${0.22 * k})` : `rgba(239,68,68,${0.22 * k})`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    };
+})();
