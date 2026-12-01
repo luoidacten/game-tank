@@ -703,3 +703,10 @@ addPilotEvos('kiem_su',
       skill: { name: 'Vòng Tương Sinh', cooldown: 12, ultimateName: 'NGŨ HÀNH ĐẠI TRẬN', ultimateTicks: 240, rageTime: 0.8, rageDamage: 6 } },
     { '1+3': { desc: 'Điều Tức: Khiên Ngũ Hành +2 máu.' }, '2+3': { desc: 'Giao Thoa: 5 kiếm của Vòng Tương Sinh tạo 4 phản ứng nối nhau.' }, '1+2+3+4': { desc: 'Đại Trận 2 vòng: trụ kích mỗi 0.4s.' } });
 // EVO34C kiem_su END
+// EVO34C cung BEGIN
+addPilotEvos('cung',
+    { id: 'evo_cung_3', name: 'Tên Ghim', cost: 110, desc: 'Mũi tên bay hết sân (trượt địch) ghim lại ở mép sân sau lưng địch 4s (tối đa 4 mũi). Mũi tên sau chạm mũi đã ghim -> tách 3 mũi bắn ngược về phía địch từ sau lưng (55% dame mỗi mũi).' },
+    { id: 'evo_cung_4', name: 'Lùi Bước Bắn Tỉa', cost: 140, desc: 'Skill (CD 9s): lướt ngang 80px tránh xa cột địch, bắn ngay 3 mũi nhắm địch và bật Nhạy Bén ngay (né đòn kế tiếp) dù chưa hồi. Nộ: +10 mỗi lần Nhạy Bén né, +6 mỗi mũi Tụ Lực trúng. Tuyệt Kỹ VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn liên tiếp từ lỗ mây sau lưng địch — hồng tâm bám địch rồi KHOÁ ĐỎ 0.5s trước mỗi mũi (né được), mũi sau mạnh hơn nhưng hồng tâm hẹp hơn (trần 60% Max HP địch); mũi 3 hạ địch ≤ 25% -> kết liễu.',
+      skill: { name: 'Lùi Bước Bắn Tỉa', cooldown: 9, ultimateName: 'VẠN TIỄN XUYÊN VÂN', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Mũi ghim tách 5 mũi.' }, '2+4': { desc: 'Mưa Tên trút theo cả 3 Thiên Tiễn.' }, '1+2+3+4': { desc: 'Lùi Bước không hồi chiêu trong Vạn Tiễn.' } });
+// EVO34C cung END
