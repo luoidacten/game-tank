@@ -239,3 +239,16 @@ const EvoSystem = {
         window.addEventListener('blur', () => { inputs.p1.k = inputs.p2.k = false; });
     });
 })();
+
+// Mở cửa hàng mà còn lượt chọn lõi Vàng bồi thường (vd. đối thủ là MAIN từ đầu trận) -> hiện màn chọn trước, chọn xong mới tới shop
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof renderShop !== 'function') return;
+    const orig = renderShop;
+    window.renderShop = function (pid, ...rest) {
+        const p = pid === 'p1' ? p1 : p2;
+        if (FEATURE_EVO34 && p && p.evoGoldPending > 0 && gameState.phase === 'upgrade') {
+            return EvoSystem.renderGold(pid, () => orig(pid, ...rest));
+        }
+        return orig(pid, ...rest);
+    };
+});
