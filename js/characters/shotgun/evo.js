@@ -2,13 +2,14 @@
 // Shotgun (shotgun) — Evo 3 / Evo 4 (Skill + Nộ + Tuyệt Kỹ)
 // ------------------------------------------
 // Evo 3 SONG PHÁT: giữ 0.4s nạp cả 2 đạn vào 1 phát: 10 viên (Full 1+3: 12) + lực giật trượt ngang 60px.
-// Evo 4 GIẬT BÁNG ÁP SÁT (CD 8s): bắn 1 phát ra sau -> lực giật phóng xe lao lên 120px, tới đỉnh tự khai hỏa
-//   1 phát miễn phí rồi về làn. Nộ: +3/viên trúng, +6 nếu ≥3 viên của cùng loạt trúng; + sát thương nhận.
+// Evo 4 BÃO ĐẠN TREO (CD 9s): 9 viên chì đỏ rực treo lơ lửng thành vòng cung trước mũi xe 1.2s — chặn đạn địch
+//   chạm vào (mỗi viên chặn được +50% dame, tối đa 2 lần), hết giờ cả 9 viên lao hội tụ vào địch.
+//   Nộ: +3/viên trúng, +6 nếu ≥3 viên của cùng loạt trúng, +2/đạn địch bị chặn; + sát thương nhận.
 // Tuyệt Kỹ MIỆNG RỒNG: lao lên, đầu rồng há miệng phun nón chì-lửa 2s (30 nhịp), đẩy địch dạt vào tường;
 //   kết liễu khi địch ≤25% máu đang bị ép sát tường. Sát thương thường có trần 60% Max HP địch.
 // Trạng thái thuần trên p.evoPilot; hiệu ứng EvoPilotFx kind sg*.
 // ==========================================
-const SG_HOLD = 24, SG_LUNGE = 120;
+const SG_HOLD = 24, SG_HANG = 72, SG_HANG_N = 9;
 function sgPellets(p, angles, dmgMult = 1) {
     const dir = EvoBodyKit.dir(p), spd = C.bulletSpeed * 1.4, size = 5;
     const y = p.id === 1 ? p.y - size : p.y + p.h;
@@ -35,6 +36,38 @@ function sgLungeY(p, d) {
     if (L.t >= out + hold + back) { p.y = L.base; d.lunge = null; }
 }
 
+// Chì treo: chặn đạn địch chạm vào (nung nóng viên đó), hết 1.2s lao hội tụ vào địch
+function sgHangUpdate(p, d) {
+    const h = d.hang, e = EvoBodyKit.enemy(p);
+    h.t++;
+    const k = Math.min(1, h.t / 10);
+    for (const pt of h.pts) { pt.cx = pt.sx + (pt.x - pt.sx) * k; pt.cy = pt.sy + (pt.y - pt.sy) * k; }
+    if (e && e.bullets && h.t > 4) {
+        for (let i = e.bullets.length - 1; i >= 0; i--) {
+            const b = e.bullets[i];
+            if (b.isRaycast) continue;
+            const bx = b.x + (b.w || 0) / 2, by = b.y + (b.h || 0) / 2, r = 10 + Math.max(b.w || 0, b.h || 0) / 2;
+            const pt = h.pts.find(q => q.ch < 2 && Math.hypot(q.cx - bx, q.cy - by) < r);
+            if (!pt) continue;
+            e.bullets.splice(i, 1);
+            pt.ch++; pt.hit = 8;
+            EvoSystem.gain(p, 'block', 2);
+        }
+    }
+    for (const pt of h.pts) if (pt.hit > 0) pt.hit--;
+    if (h.t < SG_HANG || !e) return;
+    // Hội tụ
+    d.volley++;
+    const tx = e.x + e.w / 2, ty = e.y + e.h / 2, spd = C.bulletSpeed * 1.5, base = (p.damage + (p.dmgBuff || 0)) * 0.3;
+    for (const pt of h.pts) {
+        const dx = tx - pt.cx, dy = ty - pt.cy, L = Math.hypot(dx, dy) || 1, sz = 6 + pt.ch * 2;
+        p.bullets.push({ x: pt.cx - sz / 2, y: pt.cy - sz / 2, w: sz, h: sz, vx: dx / L * spd, vy: dy / L * spd, dmg: base * (1 + 0.5 * pt.ch), owner: p, hitIds: [], sgVolley: d.volley, color: pt.ch ? '#fff1c2' : '#fb923c' });
+    }
+    d.hang = null;
+    triggerScreenShake(4, 8);
+    EvoA.sfx('playShoot', 'normal');
+}
+
 EvoBodyKit.register('shotgun', {
     // Hệ số lối ghép (docs/evo-pilot/shotgun.md)
     balance: {
@@ -46,11 +79,12 @@ EvoBodyKit.register('shotgun', {
         '1+2+3+4': { hp: 0.5, damage: 0.6, taken: 1.4 },
     },
     setup(p) {
-        Object.assign(p.evoPilot, { hold: 0, volley: 0, lunge: null, slide: 0, slideDir: 0, hitVolley: -1, hitN: 0, ult: 0, aimX: 0, budget: undefined });
+        Object.assign(p.evoPilot, { hold: 0, volley: 0, lunge: null, hang: null, slide: 0, slideDir: 0, hitVolley: -1, hitN: 0, ult: 0, aimX: 0, budget: undefined });
     },
     update(p, inp) {
         const d = p.evoPilot;
         sgLungeY(p, d);
+        if (d.hang) sgHangUpdate(p, d);
         if (d.slide > 0) {
             d.slide--;
             p.x = Math.max(0, Math.min(canvas.width - p.w, p.x + d.slideDir * (60 / 10)));
@@ -94,16 +128,23 @@ EvoBodyKit.register('shotgun', {
     },
     skill(p) {
         const d = p.evoPilot;
-        if (d.lunge || groundedBlock(p)) return false;
-        d.lunge = { t: 0, out: 10, hold: 6, back: 18, dist: SG_LUNGE, base: p.y, fire: true };
-        EvoA.fx(p, 'sgBack', 22, { seed: (Math.random() * 999) | 0 });
-        if (EvoBodyKit.combo(p, '2+4')) { p.ammo = p.maxAmmo; addFloatingText(EvoA.cx(p), p.id === 1 ? p.y - 16 : p.y + p.h + 20, 'NẠP ĐẦY', '#fdba74', 11); }
+        if (d.hang || d.lunge || d.ult > 0) return false;
+        // BÃO ĐẠN TREO: vòng cung 9 viên trước mũi xe (không vượt giữa sân)
+        const dir = EvoBodyKit.dir(p), cx = EvoA.cx(p), my = EvoA.muzzle(p), pts = [];
+        for (let i = 0; i < SG_HANG_N; i++) {
+            const a = -1 + 2 * i / (SG_HANG_N - 1);
+            pts.push({ x: Math.max(8, Math.min(canvas.width - 8, cx + a * 96)), y: my + dir * (34 + 46 * (1 - a * a)), sx: cx, sy: my, ch: 0 });
+        }
+        d.hang = { t: 0, pts };
+        EvoA.fx(p, 'sgHang', SG_HANG + 34, { seed: (Math.random() * 999) | 0 });
+        EvoA.fx(p, 'sgMuzzle', 18, { seed: (Math.random() * 999) | 0, big: 1 });
+        if (EvoBodyKit.combo(p, '2+4')) { p.ammo = p.maxAmmo; addFloatingText(cx, p.id === 1 ? p.y - 16 : p.y + p.h + 20, 'NẠP ĐẦY', '#fdba74', 11); }
         triggerScreenShake(3, 6);
-        EvoA.sfx('playDash');
+        EvoA.sfx('playShoot', 'normal');
     },
     ultimate(p) {
         const d = p.evoPilot;
-        if (d.lunge || groundedBlock(p)) return false;
+        if (d.lunge || d.hang || groundedBlock(p)) return false;
         const e = EvoBodyKit.enemy(p);
         EvoA.budget(p, 0.6);
         const dist = Math.abs(e.y - p.y) * 0.32;
@@ -127,7 +168,11 @@ EvoBodyKit.register('shotgun', {
         if (d.hold > 0) inp.s = p.ammo >= 2 && aligned ? d.hold < SG_HOLD + 2 : false;
         else inp.s = aligned && p.ammo > 0;
     },
-    botSkill(p, e) { return Math.abs(EvoA.cx(p) - EvoA.cx(e)) < 40 && !p.evoPilot.lunge; },
+    botSkill(p, e) { // dùng khi đạn địch đang lao tới hoặc địch thẳng hàng
+        if (p.evoPilot.lunge || p.evoPilot.hang) return false;
+        const H = canvas.height, incoming = (e.bullets || []).some(b => !b.isRaycast && Math.abs((b.y || 0) - p.y) < H * 0.45 && Math.abs((b.x || 0) - EvoA.cx(p)) < 110);
+        return incoming || Math.abs(EvoA.cx(p) - EvoA.cx(e)) < 40;
+    },
 });
 // Đứng yên khi đang phun lửa
 (function () {
@@ -325,5 +370,35 @@ EvoBodyKit.effects.sgDragon = {
         // lỗ mũi phả lửa
         ctx.globalCompositeOperation = 'lighter';
         EvoA.bloom(0, -26 - open * 4, 14 + open * 12, '255,200,80', 0.9 * open);
+    },
+};
+
+// Bão Đạn Treo: viên chì đỏ rực treo thành vòng cung, nối bằng dây nhiệt; viên đã chặn đạn nóng trắng
+EvoBodyKit.effects.sgHang = {
+    draw(f) {
+        const p = f.side === 1 ? p1 : p2, h = p && p.evoPilot && p.evoPilot.hang, age = f.maxLife - f.life;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        if (h) {
+            const pts = h.pts, warn = Math.max(0, (h.t - (SG_HANG - 18)) / 18);
+            // dây nhiệt nối các viên
+            ctx.strokeStyle = `rgba(251,146,60,${0.25 + 0.35 * warn})`; ctx.lineWidth = 1.4;
+            ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.cx, q.cy) : ctx.moveTo(q.cx, q.cy)); ctx.stroke();
+            for (let i = 0; i < pts.length; i++) {
+                const q = pts[i], hot = q.ch / 2, bob = Math.sin(age * 0.3 + i) * 1.2, r = 4 + q.ch * 1.5 + (q.hit > 0 ? 3 : 0);
+                const g = ctx.createRadialGradient(q.cx, q.cy + bob, 0, q.cx, q.cy + bob, r * 3.2);
+                g.addColorStop(0, hot ? 'rgba(255,250,230,0.95)' : 'rgba(255,190,110,0.9)');
+                g.addColorStop(0.35, `rgba(249,115,22,${0.55 + 0.3 * hot})`); g.addColorStop(1, 'rgba(180,30,0,0)');
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.cx, q.cy + bob, r * 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = hot ? '#fffbeb' : '#fed7aa'; ctx.beginPath(); ctx.arc(q.cx, q.cy + bob, r, 0, Math.PI * 2); ctx.fill();
+                if (q.hit > 0) { ctx.strokeStyle = `rgba(255,255,255,${q.hit / 8})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.cx, q.cy, r + 10 - q.hit, 0, Math.PI * 2); ctx.stroke(); }
+                // vệt ngắm về địch khi sắp phóng
+                if (warn > 0) {
+                    const e = EvoBodyKit.enemy(p);
+                    if (e) { ctx.strokeStyle = `rgba(254,215,170,${0.35 * warn})`; ctx.lineWidth = 1; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(q.cx, q.cy); ctx.lineTo(e.x + e.w / 2, e.y + e.h / 2); ctx.stroke(); ctx.setLineDash([]); }
+                }
+            }
+        }
+        ctx.restore();
     },
 };

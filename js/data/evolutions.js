@@ -581,8 +581,8 @@ addPilotEvos('money_tank',
 // LÔ A shotgun BEGIN
 addPilotEvos('shotgun',
     { id: 'evo_shot_3', name: 'Song Phát', cost: 120, desc: 'Giữ Bắn 0.4s (cần 2 đạn): nạp cả 2 đạn vào 1 phát 10 viên, lực giật đẩy xe trượt ngang 60px theo hướng đang bấm (vừa bắn vừa né). Nhấp vẫn bắn thường.' },
-    { id: 'evo_shot_4', name: 'Giật Báng Áp Sát', cost: 140, desc: 'Skill (CD 8s): bắn 1 phát ra sau, lực giật phóng xe lao lên 120px, tới đỉnh tự khai hỏa 1 phát miễn phí rồi về làn. Nộ: +3/viên trúng, +6 khi ≥3 viên cùng loạt trúng, + sát thương nhận. Tuyệt Kỹ MIỆNG RỒNG: lao lên, đầu rồng phun nón chì-lửa 2s, đẩy địch dạt vào tường, đốt đạn địch trong nón (trần 60% Max HP); kết liễu địch ≤25% máu đang bị ép sát tường.', skill: { name: 'Giật Báng Áp Sát', cooldown: 8, ultimateName: 'MIỆNG RỒNG', ultimateTicks: 162, rageTime: 1, rageDamage: 6 } },
-    { '1+3': { desc: 'Song Phát 12 viên.' }, '2+4': { desc: 'Giật Báng Áp Sát nạp đầy băng.' }, '3+4': { desc: 'Mỗi Song Phát giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Miệng Rồng hút địch vào tâm nón, nhịp cuối thổi bay.' } });
+    { id: 'evo_shot_4', name: 'Bão Đạn Treo', cost: 140, desc: 'Skill (CD 9s): bắn 9 viên chì đỏ rực treo lơ lửng thành vòng cung trước mũi xe 1.2s — chặn mọi đạn địch chạm vào (mỗi viên chặn được +50% dame, tối đa 2 lần), rồi cả 9 viên lao hội tụ vào địch. Nộ: +3/viên trúng, +6 khi ≥3 viên cùng loạt trúng, +2/đạn chặn được, + sát thương nhận. Tuyệt Kỹ MIỆNG RỒNG: lao lên, đầu rồng phun nón chì-lửa 2s, đẩy địch dạt vào tường, đốt đạn địch trong nón (trần 60% Max HP); kết liễu địch ≤25% máu đang bị ép sát tường.', skill: { name: 'Bão Đạn Treo', cooldown: 9, ultimateName: 'MIỆNG RỒNG', ultimateTicks: 162, rageTime: 1, rageDamage: 6 } },
+    { '1+3': { desc: 'Song Phát 12 viên.' }, '2+4': { desc: 'Bão Đạn Treo nạp đầy băng.' }, '3+4': { desc: 'Mỗi Song Phát giảm 2s hồi chiêu Skill.' }, '1+2+3+4': { desc: 'Miệng Rồng hút địch vào tâm nón, nhịp cuối thổi bay.' } });
 // LÔ A shotgun END
 
 // LÔ A overload BEGIN

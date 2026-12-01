@@ -6,7 +6,11 @@ Giữ Bắn 0.4s (cần 2 đạn): hai vỏ đạn sáng dần ở nòng, nhả 
 
 Điều chỉnh so với gợi ý: kế hoạch ghi "giật lùi 60px", nhưng xe chỉ đi ngang trong làn và P1 đã sát mép dưới, nên lực giật đổi thành trượt ngang — vẫn giữ ý "vừa bắn vừa lùi né".
 
-## Evo 4: Giật Báng Áp Sát ($140, CD 8s)
+## Evo 4: Bão Đạn Treo ($140, CD 9s) — thay Giật Báng Áp Sát (chủ game chê chán)
+
+9 viên chì treo thành vòng cung trước mũi xe 1.2s, chặn đạn địch (mỗi viên chặn được +50% dame, tối đa 2 lần), rồi lao hội tụ vào địch (0.3 dame gốc mỗi viên).
+
+### Bản cũ
 
 Bắn 1 phát ra sau lưng (luồng lửa sau đuôi), lực giật phóng xe lao lên 120px theo trục dọc, tới đỉnh tự khai hỏa 1 phát miễn phí rồi về đúng làn (≈0.6s). Bị Sa Lầy thì không tung, không tốn CD.
 
@@ -19,7 +23,7 @@ Bắn 1 phát ra sau lưng (luồng lửa sau đuôi), lực giật phóng xe la
 |---|---|
 | 1+2 | Full Evo nguyên bản. |
 | 1+3 | Song Phát 12 viên. |
-| 2+4 | Giật Báng Áp Sát nạp đầy băng. |
+| 2+4 | Bão Đạn Treo nạp đầy băng. |
 | 3+4 | Mỗi Song Phát giảm 2s hồi chiêu Skill. |
 | 1+2+3+4 | Miệng Rồng hút địch vào tâm nón, nhịp cuối thổi bay 26px. |
 
