@@ -93,7 +93,8 @@ function renderFrame() {
     worldViewTransform = ctx.getTransform();
 
     // NỀN SÀN ĐẤU (vẽ trong world-space để rung màn hình đồng bộ)
-    ctx.drawImage(getArenaFloor(), 0, 0, canvas.width, canvas.height);
+    const floorCv = getArenaFloor();
+    if (floorCv && floorCv.width > 0 && floorCv.height > 0) ctx.drawImage(floorCv, 0, 0, canvas.width, canvas.height);
     // Mảnh Ký Ức: đường ray + đoàn tàu nằm ngay trên nền sân (js/render/train-art.js)
     if (typeof trainDrawUnder === 'function') trainDrawUnder();
 

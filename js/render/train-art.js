@@ -528,7 +528,7 @@ function trainDrawUnder() {
     const G = trainGeom();
     const g = ctx;
     const tc = trainTrackCanvas(G.W, G);
-    g.drawImage(tc, 0, G.bandY0 - trainTrackCache.top);
+    if (tc && tc.width > 0 && tc.height > 0) g.drawImage(tc, 0, G.bandY0 - trainTrackCache.top);
     // Tàu đang chạy: dải chắn đạn đỏ mờ
     if (B.moving() && !B.dying) {
         g.save();

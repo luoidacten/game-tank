@@ -57,6 +57,8 @@ function updateCanvasDimensions() {
         canvas.width = ONLINE_ARENA_WIDTH;
         canvas.height = ONLINE_ARENA_HEIGHT;
     } else {
+        // Khung đang ẩn / co về 0 (đổi hướng màn hình, mở bảng phủ...): giữ kích thước cũ, tránh canvas 0px làm lỗi drawImage
+        if (!(container.clientWidth > 0 && container.clientHeight > 0)) return;
         canvas.width = container.clientWidth;
         canvas.height = container.clientHeight;
     }
