@@ -150,7 +150,7 @@ if (FEATURE_EVO34) (function () {
                 revSfx('copper');
                 if (f.shot === f.n) {
                     f.done = 1; p.evoPilot.noonDealt = 0;
-                    if (e.hp > 0 && e.hp / e.maxHp <= f.exec) {
+                    if (e.hp > 0 && e.hp / e.maxHp <= f.exec + gearExecBonus(p) && !gearAmuletSave(e, p)) {
                         addFloatingText(f.ex, f.ey + (e.id === 1 ? -26 : 30), 'GIỜ NGỌ ĐIỂM!', SUN, 17);
                         e.takeDamage(e.hp + (e.shield || 0) + 10, p, { unavoidable: true, bypassShield: true, ignoreInvincible: true });
                     }

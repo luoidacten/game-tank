@@ -76,8 +76,9 @@ if (FEATURE_EVO34) (function () {
                 const d = attacker.evoPilot;
                 d.boom = 1; d.boomX = this.x + this.w / 2;
                 if (attacker.ultActiveTicks > 0 && EvoSystem.config(attacker)) {
-                    if (this.hp / this.maxHp <= 0.25) {
+                    if (this.hp / this.maxHp <= 0.25 + gearExecBonus(attacker)) {
                         K.fx(attacker, 'furnaceBlast', 40, { x: d.boomX, y: this.y + this.h / 2, big: 1 });
+                        if (gearAmuletSave(this, attacker)) return 0; // G.E.A.R Bùa Hộ Mệnh
                         return take.call(this, this.hp + (this.shield || 0) + 10, attacker, { unavoidable: true, bypassShield: true, ignoreInvincible: true });
                     }
                     const cap = this.maxHp * 0.6;

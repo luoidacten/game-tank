@@ -83,9 +83,9 @@ EvoBodyKit.register('engineer', {
     },
     ultimate(p) {
         const parts = engPilotTurrets(p).slice(0, 3);
-        if (parts.length < 3) return false;
-        const x = parts.reduce((s, t) => s + t.x, 0) / 3,
-            y = parts.reduce((s, t) => s + t.y, 0) / 3;
+        if (parts.length < (gearLooseCond(p) ? 2 : 3)) return false; // G.E.A.R Điều Kiện Nới Lỏng: 2 ụ
+        const x = parts.reduce((s, t) => s + t.x, 0) / parts.length,
+            y = parts.reduce((s, t) => s + t.y, 0) / parts.length;
         for (const t of parts) t.active = false;
         EvoBodyKit.fx(p, 'engFortress', 360, {
             x,
