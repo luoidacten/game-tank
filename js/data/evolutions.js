@@ -696,3 +696,10 @@ addPilotEvos('shadow_hunter',
       skill: { name: 'Màn Đêm', cooldown: 14, ultimateName: 'SĂN ĐÊM', ultimateTicks: 300, rageTime: 0.8, rageDamage: 6 } },
     { '1+3': { desc: 'Dấu Máu kéo dài Mù HUD đang có lên 2.5s mỗi lần gây Chảy Máu.' }, '2+4': { desc: 'Phục Kích: Săn Đêm rải 4 cạm bẫy bóng đêm.' }, '1+2+3+4': { desc: 'Săn Đêm tự bật Màn Đêm ngay khi tung.' } });
 // EVO34C shadow_hunter END
+// EVO34C kiem_su BEGIN
+addPilotEvos('kiem_su',
+    { id: 'evo_ks_3', name: 'Ngũ Hành Hộ Thể', cost: 130, desc: 'Mỗi phi kiếm nguyên tố trúng địch thêm 1 hạt nguyên tố (khác loại) xoay quanh xe; đủ 5 hạt Kim-Mộc-Thủy-Hỏa-Thổ -> Khiên Ngũ Hành +1 máu, hạt làm lại từ đầu.' },
+    { id: 'evo_ks_4', name: 'Vòng Tương Sinh', cost: 160, desc: 'Skill (CD 12s): phóng 5 phi kiếm cùng lúc theo thứ tự tương sinh Mộc → Hỏa → Thổ → Kim → Thủy (60% dame mỗi kiếm), mỗi kiếm kích hiệu ứng nguyên tố. Nộ: +10 mỗi phản ứng nguyên tố, +4 mỗi hạt hộ thể, +12 khi đủ bộ 5. Tuyệt Kỹ NGŨ HÀNH ĐẠI TRẬN 4s: ngôi sao ngũ hành vẽ lên làn địch, 5 trụ dựng quanh trận (trận trôi chậm theo địch — chạy ra khỏi trận để né), mỗi 0.8s một trụ kích: Mộc trói chậm, Hỏa nổ, Thổ đá hất, Thủy hồi 0.8 HP cho bạn, Kim chém (trần 60% Max HP địch); trụ Kim hạ địch ≤ 25% -> kết liễu.',
+      skill: { name: 'Vòng Tương Sinh', cooldown: 12, ultimateName: 'NGŨ HÀNH ĐẠI TRẬN', ultimateTicks: 240, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Điều Tức: Khiên Ngũ Hành +2 máu.' }, '2+3': { desc: 'Giao Thoa: 5 kiếm của Vòng Tương Sinh tạo 4 phản ứng nối nhau.' }, '1+2+3+4': { desc: 'Đại Trận 2 vòng: trụ kích mỗi 0.4s.' } });
+// EVO34C kiem_su END

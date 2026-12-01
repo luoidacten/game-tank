@@ -180,7 +180,7 @@ const MODULES = {
         {
             id: 'kiem_su',
             name: 'Kiếm Sư',
-            desc: 'HP:4 | Dame:1 | Đạn:5 | Tốc: 1.1x. Ngũ Hành: mỗi phi kiếm mang 1 nguyên tố ngẫu nhiên (Kim tiền, Mộc trói, Hỏa nổ, Thổ dựng đá, Thủy hồi máu).',
+            desc: 'HP:4 | Dame:1 | Đạn:5 | Tốc: 1.1x. Ngũ Hành: mỗi phi kiếm mang 1 nguyên tố ngẫu nhiên (Kim tiền, Mộc trói, Hỏa nổ, Thổ dựng đá, Thủy hồi máu). Evo 3 Ngũ Hành Hộ Thể: trúng đủ 5 nguyên tố -> Khiên Ngũ Hành. Evo 4 Vòng Tương Sinh: Skill phóng 5 phi kiếm tương sinh; đầy Nộ tung NGŨ HÀNH ĐẠI TRẬN (5 trụ nguyên tố kích lần lượt, trụ Kim kết liễu ≤25%).',
             type: 'body', role: ['Đối Đầu', 'Kiểm Soát'],
             size: { w: 28, h: 28 },
             stats: { hp: 4, dmg: 1, ammo: 5, speedMult: 1.1 }

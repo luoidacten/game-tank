@@ -412,7 +412,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.25s', name: 'Đổi Kiếm', what: '(Evo 1) Đổi viên hiện tại & kế tiếp' }
         ],
         passive: ['Kim tiền, Mộc trói, Hỏa nổ, Thổ đá, Thủy hồi máu'],
-        evo: { e1: 'Nguyên tố mạnh hơn, đổi thứ tự kiếm', e2: '2 kiếm liên tiếp tạo phản ứng', full: 'Kiếm hộ tống, phản ứng mạnh' },
+        evo: { e1: 'Nguyên tố mạnh hơn, đổi thứ tự kiếm', e2: '2 kiếm liên tiếp tạo phản ứng', e3: "Ngũ Hành Hộ Thể: mỗi nguyên tố trúng thêm 1 hạt quanh xe, đủ 5 hạt -> Khiên Ngũ Hành 1 máu", e4: "Vòng Tương Sinh (CD 12s): 5 phi kiếm Mộc→Hỏa→Thổ→Kim→Thủy cùng lúc. Nộ từ phản ứng nguyên tố. NGŨ HÀNH ĐẠI TRẬN: 5 trụ quanh địch kích lần lượt 4s, trụ Kim kết liễu ≤25%", full: 'Kiếm hộ tống, phản ứng mạnh' },
         tips: ['Xem màu kiếm kế tiếp trước khi bắn']
     },
     revolver: {
