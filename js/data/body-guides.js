@@ -585,7 +585,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Giáp Phản Chấn', what: '1.5s giảm 40% st, hồi 6s' }
         ],
         passive: ['Miễn Chậm, Choáng, Trói, Câm Lặng...', 'Hấp thụ khống chế -> +HP, +tốc, +Bá Khí'],
-        evo: { e1: 'Giảm DoT 25%, miễn nhiễm nạp đạn', e2: 'Trả ngược khống chế lên địch', full: 'Đạn Bá Khí không thể cản phá' },
+        evo: { e1: 'Giảm DoT 25%, miễn nhiễm nạp đạn', e2: 'Trả ngược khống chế lên địch', e3: "Bá Khí Chồng Chất: tối đa 5 Bá Khí, từ tầng 3 Đạn Bá Khí xuyên tường", e4: "Gầm Uy (CD 12s): ngắt tụ lực/cảnh báo địch, hất đạn gần, +1 Bá Khí. Nộ từ MIỄN NHIỄM. BÁ THỂ GIÁNG LÂM: 4s khổng lồ, đạn Bá Khí tối đa, −60% st nhận, PHÁ XIỀNG ≤20%", full: 'Đạn Bá Khí không thể cản phá' },
         tips: ['Khắc chế tướng khống chế']
     },
     cluster_gun: {

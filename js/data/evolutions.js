@@ -710,3 +710,10 @@ addPilotEvos('cung',
       skill: { name: 'Lùi Bước Bắn Tỉa', cooldown: 9, ultimateName: 'VẠN TIỄN XUYÊN VÂN', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
     { '1+3': { desc: 'Mũi ghim tách 5 mũi.' }, '2+4': { desc: 'Mưa Tên trút theo cả 3 Thiên Tiễn.' }, '1+2+3+4': { desc: 'Lùi Bước không hồi chiêu trong Vạn Tiễn.' } });
 // EVO34C cung END
+// EVO34C juggernaut BEGIN
+addPilotEvos('juggernaut',
+    { id: 'evo_jug_3', name: 'Bá Khí Chồng Chất', cost: 130, desc: 'Bá Khí tối đa 5 tầng (gốc 3). Đạn Bá Khí bắn khi đang có ≥ 3 tầng xuyên tường và vật cản.' },
+    { id: 'evo_jug_4', name: 'Gầm Uy', cost: 160, desc: 'Skill (CD 12s): sóng chấn động ngắt mọi đòn tụ lực / cảnh báo tia địch đang chuẩn bị (câm 0.5s, huỷ cảnh báo), hất ngược đạn địch trong 170px, +1 Bá Khí. Nộ: +15 mỗi lần MIỄN NHIỄM hấp thụ khống chế, + sát thương nhận. Tuyệt Kỹ BÁ THỂ GIÁNG LÂM 4s: hoá khổng lồ, mọi phát là Đạn Bá Khí tối đa xuyên vật cản, sát thương nhận −60% (trần 60% Max HP địch); Đạn Bá Khí trúng địch ≤ 20% -> PHÁ XIỀNG (kết liễu).',
+      skill: { name: 'Gầm Uy', cooldown: 12, ultimateName: 'BÁ THỂ GIÁNG LÂM', ultimateTicks: 240, rageTime: 0.8, rageDamage: 8 } },
+    { '1+3': { desc: 'Kháng Thể: đủ 5 tầng Bá Khí miễn mọi sát thương theo thời gian.' }, '2+3': { desc: 'Gậy Ông: Gầm Uy trả ngược khống chế đã hấp thụ lên địch.' }, '1+2+3+4': { desc: 'Bá Thể Giáng Lâm kéo dài 6s.' } });
+// EVO34C juggernaut END
