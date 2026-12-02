@@ -324,7 +324,7 @@ const MODULES = {
         {
             id: 'juggernaut',
             name: 'Juggernaut',
-            desc: '"Đơn giản là miễn nhiễm!" HP:5.5 (+3 máu xe lớn) | Dame:1.2 | Đạn:4 | Tốc: 3.4. BÁ THỂ TUYỆT ĐỐI: miễn nhiễm 100% khống chế (Chậm, Đóng Băng, Choáng, Trói, Hút/Đẩy/Kéo, Câm Lặng, Mù HUD, Loạn Phím) và đi xuyên lồng giam / tường giới hạn. Mỗi lần hấp thụ khống chế -> MIỄN NHIỄM! (hồi 2s): +0.25 HP, +20% tốc 1.5s, +1 Bá Khí (tối đa 3). Nhấp: ĐẠN PHÁ XIỀNG 1.2 dame; có Bá Khí -> ĐẠN BÁ KHÍ (to x1.5, cực nhanh, +0.8 sát thương chuẩn xuyên khiên). Giữ 0.5s: GIÁP PHẢN CHẤN 1.5s (hồi 6s) giảm 40% st nhận; bị dính hiệu ứng xấu/DoT khi bật -> gạt phăng & phóng Sóng Phản Chấn (hồi 2s). Hạ gục địch -> kết liễu PHÁ XIỀNG.',
+            desc: '"Đơn giản là miễn nhiễm!" HP:5.5 (+3 máu xe lớn) | Dame:1.2 | Đạn:4 | Tốc: 3.4. BÁ THỂ TUYỆT ĐỐI: miễn nhiễm 100% khống chế (Chậm, Đóng Băng, Choáng, Trói, Hút/Đẩy/Kéo, Câm Lặng, Mù HUD, Loạn Phím) và đi xuyên lồng giam / tường giới hạn. Mỗi lần hấp thụ khống chế -> MIỄN NHIỄM! (hồi 2s): +0.25 HP, +20% tốc 1.5s, +1 Bá Khí (tối đa 3). Nhấp: ĐẠN PHÁ XIỀNG 1.2 dame; có Bá Khí -> ĐẠN BÁ KHÍ (to x1.5, cực nhanh, +0.8 sát thương chuẩn xuyên khiên). Giữ 0.5s: GIÁP PHẢN CHẤN 1.5s (hồi 6s) giảm 40% st nhận; bị dính hiệu ứng xấu/DoT khi bật -> gạt phăng & phóng Sóng Phản Chấn (hồi 2s). Hạ gục địch -> kết liễu PHÁ XIỀNG. Evo 3 Bá Khí Chồng Chất: tối đa 5 tầng, từ tầng 3 đạn xuyên tường. Evo 4 Gầm Uy: Skill ngắt tụ lực / cảnh báo của địch, hất đạn; đầy Nộ tung BÁ THỂ GIÁNG LÂM (4s khổng lồ, mọi phát Bá Khí tối đa, −60% st nhận, PHÁ XIỀNG ≤20%).',
             type: 'body', role: ['Sinh Tồn', 'Đối Đầu'],
             size: { w: 36, h: 36 },
             stats: { hp: 5.5, dmg: 1.2, ammo: 4, speedMult: 0.971 }
@@ -332,7 +332,7 @@ const MODULES = {
         {
             id: 'cluster_gun',
             name: 'Pháo Phân Mảnh',
-            desc: '"Đạn tách ra: 1 thành nhiều!" HP:5 | Dame:1.5 | Đạn:2 | Tốc: 3.5. Giữ Bắn 0.4s: đổi chế độ đạn. ✸ PHÂN MẢNH: đạn gốc tự tách ở giữa sân thành 3 mảnh tỏa hình nón (chia sát thương gốc); đạn đã bay 0.25s -> nhấp Bắn lần nữa để TÁCH SỚM ngay tại chỗ. ◆ DỄ VỠ (đạn trừng phạt, không thể tự tách): bay như đạn thường, chạm tường/vật cản/xe địch chỉ gây st đơn; nhưng nếu bị ĐẠN ĐỊCH bắn trúng -> nổ tung, phá đạn đó và phóng 8 mảnh văng về phía địch. Hạ gục địch -> kết liễu PHÂN MẢNH.',
+            desc: '"Đạn tách ra: 1 thành nhiều!" HP:5 | Dame:1.5 | Đạn:2 | Tốc: 3.5. Giữ Bắn 0.4s: đổi chế độ đạn. ✸ PHÂN MẢNH: đạn gốc tự tách ở giữa sân thành 3 mảnh tỏa hình nón (chia sát thương gốc); đạn đã bay 0.25s -> nhấp Bắn lần nữa để TÁCH SỚM ngay tại chỗ. ◆ DỄ VỠ (đạn trừng phạt, không thể tự tách): bay như đạn thường, chạm tường/vật cản/xe địch chỉ gây st đơn; nhưng nếu bị ĐẠN ĐỊCH bắn trúng -> nổ tung, phá đạn đó và phóng 8 mảnh văng về phía địch. Hạ gục địch -> kết liễu PHÂN MẢNH. Evo 3 Lái Mảnh: giữ Bắn khi đạn đang bay để xoay hướng toả mảnh bằng ←/→. Evo 4 Tách Dây Chuyền: Skill tách mọi mảnh đang bay thêm 1 lần; đầy Nộ tung SAO CHỔI PHÂN MẢNH (viên mẹ giữa sân nhả mảnh 360° trong 3s).',
             type: 'body', role: ['Đối Đầu', 'Kiểm Soát'],
             size: { w: 30, h: 30 },
             stats: { hp: 5, dmg: 1.5, ammo: 2, speedMult: 1 }
@@ -500,7 +500,7 @@ const MODULES = {
         {
             id: 'dynamite',
             name: 'Dynamite',
-            desc: '"Bùm! Hầm càng sâu, vàng càng sáng." HP:5 | Dame:1.5 (bom 1.8) | Đạn:1 bó TNT | Tốc:3.5. NHẤP: Ném Thẳng — nổ khi chạm xe địch / vật cản / vòng cảnh báo của bó đang nằm (1.5 dame; x3 lên mọi công trình, vật triệu hồi, thùng, xe tiền). GIỮ 0.5s THẢ: Ném Cao vòng cung trên không (không gì chặn được) rơi xuống làn địch tại vị trí X của bạn: nằm lại với vòng cảnh báo 55px, hoặc DÍNH vào xe địch nếu rơi trúng. Bó tự nổ sau 6s (1.8 dame + hất trượt ngang). Tối đa 2 bó. NỔ LAN: các bó trong 140px nối dây, 1 bó nổ kéo theo cả chuỗi — MỌI bó trúng địch đều gây sát thương nhưng giảm dần nếu trúng liên tiếp trong 0.6s (100% / 70% / 50% / 35%). ĐÀO VÀNG: phá thùng / xe tiền bằng thuốc nổ +$10; mỗi 3 lần trúng địch +1 Cục Vàng $5.',
+            desc: '"Bùm! Hầm càng sâu, vàng càng sáng." HP:5 | Dame:1.5 (bom 1.8) | Đạn:1 bó TNT | Tốc:3.5. NHẤP: Ném Thẳng — nổ khi chạm xe địch / vật cản / vòng cảnh báo của bó đang nằm (1.5 dame; x3 lên mọi công trình, vật triệu hồi, thùng, xe tiền). GIỮ 0.5s THẢ: Ném Cao vòng cung trên không (không gì chặn được) rơi xuống làn địch tại vị trí X của bạn: nằm lại với vòng cảnh báo 55px, hoặc DÍNH vào xe địch nếu rơi trúng. Bó tự nổ sau 6s (1.8 dame + hất trượt ngang). Tối đa 2 bó. NỔ LAN: các bó trong 140px nối dây, 1 bó nổ kéo theo cả chuỗi — MỌI bó trúng địch đều gây sát thương nhưng giảm dần nếu trúng liên tiếp trong 0.6s (100% / 70% / 50% / 35%). ĐÀO VÀNG: phá thùng / xe tiền bằng thuốc nổ +$10; mỗi 3 lần trúng địch +1 Cục Vàng $5. Evo 3 Mìn Chôn: bó nằm lâu chui xuống đất thành mìn, xe địch chạm là nổ. Evo 4 Đào Hầm: Skill chui đất 1.2s bất tử rồi trồi lên nổ quanh xe, xoá đạn, ném bó miễn phí; đầy Nộ tung SIÊU MỎ VÀNG (hàng bó TNT nổ chuỗi trên làn địch, +$5 mỗi bó trúng, SẬP MỎ ≤20%).',
             type: 'body', role: ['Kiểm Soát', 'Đối Đầu'],
             size: { w: 30, h: 30 },
             stats: { hp: 5.0, dmg: 1.5, ammo: 1, speedMult: 1.0 }
@@ -516,7 +516,7 @@ const MODULES = {
         {
             id: 'mortar',
             name: 'Mortar — Pháo Cối Công Thành',
-            desc: '"Đừng nhìn phía trước mặt... Hãy ngước nhìn bầu trời trên đầu ngươi kìa!" HP:5.5 | Dame:1.35 (Tâm nổ: 1.65) | Đạn:3 | Tốc:3.4. QUỸ ĐẠO VÒM TRỜI: mọi đạn cối rơi từ trên trời xuống làn địch — không bị chặn bởi Tường, Ụ súng, Búp bê, Khiên chắn, Trường Niệm Lực hay Vùng Điện Tích. HỒNG TÂM: rơi lệch tâm xe địch <= 18px -> +0.3 Dame & phá ngay 1 lớp Khiên. NHẤP: bắn 1 quả theo trục X hiện tại của bạn — Vòng Cảnh Báo đỏ 70px trên làn địch 0.85s rồi nổ 1.35 Dame & hất địch trượt ngang 50px. GIỮ 0.5s: MƯA PHÁO RẢI THẢM (hồi 10s, không tốn đạn) — 3 quả cách 0.2s vào X địch, X-85, X+85 (vòng 55px, 0.75 Dame + chậm 30% 1.5s).',
+            desc: '"Đừng nhìn phía trước mặt... Hãy ngước nhìn bầu trời trên đầu ngươi kìa!" HP:5.5 | Dame:1.35 (Tâm nổ: 1.65) | Đạn:3 | Tốc:3.4. QUỸ ĐẠO VÒM TRỜI: mọi đạn cối rơi từ trên trời xuống làn địch — không bị chặn bởi Tường, Ụ súng, Búp bê, Khiên chắn, Trường Niệm Lực hay Vùng Điện Tích. HỒNG TÂM: rơi lệch tâm xe địch <= 18px -> +0.3 Dame & phá ngay 1 lớp Khiên. NHẤP: bắn 1 quả theo trục X hiện tại của bạn — Vòng Cảnh Báo đỏ 70px trên làn địch 0.85s rồi nổ 1.35 Dame & hất địch trượt ngang 50px. GIỮ 0.5s: MƯA PHÁO RẢI THẢM (hồi 10s, không tốn đạn) — 3 quả cách 0.2s vào X địch, X-85, X+85 (vòng 55px, 0.75 Dame + chậm 30% 1.5s). Evo 3 Nã Bồi: Hồng Tâm thì rơi bồi thêm 1 quả mini. Evo 4 Bắn Đón Đầu: Skill bắn quả cối vào vị trí dự đoán của địch; đầy Nộ tung CÔNG THÀNH (lưới 9 ô, 3 đợt pháo, chừa 1 ô an toàn, SẬP THÀNH ≤15%).',
             type: 'body', role: ['Kiểm Soát', 'Đối Đầu'],
             size: { w: 32, h: 32 },
             stats: { hp: 4.5, dmg: 1.35, ammo: 3, speedMult: 0.9714 }
@@ -525,7 +525,7 @@ const MODULES = {
         {
             id: 'batter',
             name: 'Batter — Vua Bóng Chày',
-            desc: '"Home Run! Trả lại viên đạn cho ngươi này!" HP:6.0 | Dame:1.1 | Đạn:4 | Tốc:3.8. NHẤP: ném Bóng Chày; pitch thứ 4 là Bóng Lửa (x2 tốc, 1.6 dame). GIỮ 0.35s: Vung Gậy (CD 4.5s) quét cung rộng 0.45s — trúng đạn địch = HOME RUN (đập ngược x2 tốc, +0.7 dame, hồi 0.3 HP); không có đạn thì đánh ra Bóng Vàng 1.4 dame.',
+            desc: '"Home Run! Trả lại viên đạn cho ngươi này!" HP:6.0 | Dame:1.1 | Đạn:4 | Tốc:3.8. NHẤP: ném Bóng Chày; pitch thứ 4 là Bóng Lửa (x2 tốc, 1.6 dame). GIỮ 0.35s: Vung Gậy (CD 4.5s) quét cung rộng 0.45s — trúng đạn địch = HOME RUN (đập ngược x2 tốc, +0.7 dame, hồi 0.3 HP); không có đạn thì đánh ra Bóng Vàng 1.4 dame. Evo 3 Cú Vung Ngược: nhấp ngay sau cú vung để vung ngược lần 2 không tốn hồi chiêu. Evo 4 Bóng Xoáy: Skill ném curveball đuổi địch xuyên khiên; đầy Nộ tung HOME RUN DERBY (4s vung liên tục, đạn phản hoá Bóng Lửa, OUT! ≤20%).',
             type: 'body', role: ['Sinh Tồn', 'Đối Đầu'],
             size: { w: 30, h: 30 },
             stats: { hp: 6.0, dmg: 1.1, ammo: 4, speedMult: 1.0857 }

@@ -585,7 +585,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Giáp Phản Chấn', what: '1.5s giảm 40% st, hồi 6s' }
         ],
         passive: ['Miễn Chậm, Choáng, Trói, Câm Lặng...', 'Hấp thụ khống chế -> +HP, +tốc, +Bá Khí'],
-        evo: { e1: 'Giảm DoT 25%, miễn nhiễm nạp đạn', e2: 'Trả ngược khống chế lên địch', full: 'Đạn Bá Khí không thể cản phá' },
+        evo: { e1: 'Giảm DoT 25%, miễn nhiễm nạp đạn', e2: 'Trả ngược khống chế lên địch', e3: "Bá Khí Chồng Chất: tối đa 5 Bá Khí, từ tầng 3 Đạn Bá Khí xuyên tường", e4: "Gầm Uy (CD 12s): ngắt tụ lực/cảnh báo địch, hất đạn gần, +1 Bá Khí. Nộ từ MIỄN NHIỄM. BÁ THỂ GIÁNG LÂM: 4s khổng lồ, đạn Bá Khí tối đa, −60% st nhận, PHÁ XIỀNG ≤20%", full: 'Đạn Bá Khí không thể cản phá' },
         tips: ['Khắc chế tướng khống chế']
     },
     cluster_gun: {
@@ -596,7 +596,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Đổi Chế Độ', what: 'Phân Mảnh / Dễ Vỡ' }
         ],
         passive: ['Dễ Vỡ: địch bắn trúng -> nổ 8 mảnh'],
-        evo: { e1: 'Mảnh bay nhanh hơn 50%', e2: '5 / 12 mảnh, nảy tường', full: '36 mảnh 360° khắp sân' },
+        evo: { e1: 'Mảnh bay nhanh hơn 50%', e2: '5 / 12 mảnh, nảy tường', e3: "Lái Mảnh: giữ Bắn khi đạn đang bay, ←/→ chọn hướng toả, nhả = tách", e4: "Tách Dây Chuyền (CD 10s): mọi mảnh đang bay tách 3. Nộ từ mảnh trúng & Dễ Vỡ nổ. SAO CHỔI PHÂN MẢNH: viên mẹ giữa sân nhả mảnh 3s", full: '36 mảnh 360° khắp sân' },
         tips: ['Dùng Dễ Vỡ với địch hay bắn đạn']
     },
     clone: {
@@ -812,7 +812,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Ném Cao', what: 'Bay qua mọi vật cản, nằm lại làn địch hoặc DÍNH vào xe' }
         ],
         passive: ['Bom trong 140px nổ lan cả chuỗi (trúng liên tiếp 0.6s: 100/70/50/35%)', 'x3 sát thương lên công trình / vật triệu hồi', 'Phá thùng/xe tiền +$10, mỗi 3 lần trúng +$5'],
-        evo: { e1: '2 bó, bom sống 9s, tối đa 3, nổ lan xa hơn', e2: 'Kích nổ sớm 2.2 dame, bom dính bị kích -> choáng', full: '3 bó, 12s, x5 công trình, vàng + khói chậm' },
+        evo: { e1: '2 bó, bom sống 9s, tối đa 3, nổ lan xa hơn', e2: 'Kích nổ sớm 2.2 dame, bom dính bị kích -> choáng', e3: "Mìn Chôn: bó nằm > 2s chui xuống đất, mất vòng cảnh báo, xe địch chạm là nổ", e4: "Đào Hầm (CD 11s): chui đất 1.2s bất tử, trồi lên nổ + xoá đạn + ném bó. Nộ từ Nổ Lan/đào vàng. SIÊU MỎ VÀNG: hàng 8 bó nổ chuỗi trên làn địch, +$5 mỗi bó trúng, SẬP MỎ ≤20%", full: '3 bó, 12s, x5 công trình, vàng + khói chậm' },
         tips: ['Ném Cao rải bom trước, rồi Nhấp Bắn kích nổ cả chuỗi']
     },
     twin_gun: {
@@ -831,7 +831,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Rải Thảm', what: '3 quả: X địch, ±85px (hồi 10s)' }
         ],
         passive: ['Đạn rơi từ trời: không bị chặn/bắt', 'Hồng Tâm (lệch ≤18px): +0.3 Dame, phá 1 Khiên'],
-        evo: { e1: 'Rơi 0.65s, +1 đạn, nạp nhanh', e2: 'Hố lửa 2.5s, Rải Thảm hồi 7s', full: 'Phát thứ 3: Đại Pháo Cối + 2 đạn chùm' },
+        evo: { e1: 'Rơi 0.65s, +1 đạn, nạp nhanh', e2: 'Hố lửa 2.5s, Rải Thảm hồi 7s', e3: "Nã Bồi: trúng Hồng Tâm -> 0.5s sau rơi bồi 1 quả mini cùng chỗ", e4: "Bắn Đón Đầu (CD 9s): quả cối rơi vào vị trí dự đoán của địch. Nộ từ Hồng Tâm/quả trúng. CÔNG THÀNH: lưới 9 ô, 3 đợt pháo, chừa 1 ô an toàn, SẬP THÀNH ≤15%", full: 'Phát thứ 3: Đại Pháo Cối + 2 đạn chùm' },
         tips: ['Đứng đón đầu hướng chạy của địch rồi mới bắn']
     },
     fire_cannon: {
@@ -851,7 +851,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.35s', name: 'Vung Gậy', what: 'Cung rộng 0.45s, CD 4.5s: đạn địch bị đập ngược' }
         ],
         passive: ['Home Run: đạn phản x2 tốc, +0.7 dame, hồi 0.3 HP', 'Vung trượt không mất máu, ra Bóng Vàng 1.4 dame'],
-        evo: { e1: 'CD 3.0s, cung rộng, +20% tốc sau vung', e2: 'Đạn phản to x1.5, xuyên, Khiên 2s', full: 'Phản mọi đạn trong tầm, +$5 mỗi Home Run' },
+        evo: { e1: 'CD 3.0s, cung rộng, +20% tốc sau vung', e2: 'Đạn phản to x1.5, xuyên, Khiên 2s', e3: "Cú Vung Ngược: nhấp trong 0.4s sau cú vung -> vung ngược lần 2 không tốn hồi chiêu", e4: "Bóng Xoáy (CD 9s): curveball đuổi địch, 1.2 dame, xuyên khiên. Nộ từ Home Run. HOME RUN DERBY: 4s vung liên tục, đạn phản thành Bóng Lửa, hết giờ dội đạn về địch, OUT! ≤20%", full: 'Phản mọi đạn trong tầm, +$5 mỗi Home Run' },
         tips: ['Giữ nút ngay khi đạn địch sắp tới gần mũi xe']
     },
     hellrider: {

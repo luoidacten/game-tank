@@ -710,3 +710,38 @@ addPilotEvos('cung',
       skill: { name: 'Lùi Bước Bắn Tỉa', cooldown: 9, ultimateName: 'VẠN TIỄN XUYÊN VÂN', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
     { '1+3': { desc: 'Mũi ghim tách 5 mũi.' }, '2+4': { desc: 'Mưa Tên trút theo cả 3 Thiên Tiễn.' }, '1+2+3+4': { desc: 'Lùi Bước không hồi chiêu trong Vạn Tiễn.' } });
 // EVO34C cung END
+// EVO34C juggernaut BEGIN
+addPilotEvos('juggernaut',
+    { id: 'evo_jug_3', name: 'Bá Khí Chồng Chất', cost: 130, desc: 'Bá Khí tối đa 5 tầng (gốc 3). Đạn Bá Khí bắn khi đang có ≥ 3 tầng xuyên tường và vật cản.' },
+    { id: 'evo_jug_4', name: 'Gầm Uy', cost: 160, desc: 'Skill (CD 12s): sóng chấn động ngắt mọi đòn tụ lực / cảnh báo tia địch đang chuẩn bị (câm 0.5s, huỷ cảnh báo), hất ngược đạn địch trong 170px, +1 Bá Khí. Nộ: +15 mỗi lần MIỄN NHIỄM hấp thụ khống chế, + sát thương nhận. Tuyệt Kỹ BÁ THỂ GIÁNG LÂM 4s: hoá khổng lồ, mọi phát là Đạn Bá Khí tối đa xuyên vật cản, sát thương nhận −60% (trần 60% Max HP địch); Đạn Bá Khí trúng địch ≤ 20% -> PHÁ XIỀNG (kết liễu).',
+      skill: { name: 'Gầm Uy', cooldown: 12, ultimateName: 'BÁ THỂ GIÁNG LÂM', ultimateTicks: 240, rageTime: 0.8, rageDamage: 8 } },
+    { '1+3': { desc: 'Kháng Thể: đủ 5 tầng Bá Khí miễn mọi sát thương theo thời gian.' }, '2+3': { desc: 'Gậy Ông: Gầm Uy trả ngược khống chế đã hấp thụ lên địch.' }, '1+2+3+4': { desc: 'Bá Thể Giáng Lâm kéo dài 6s.' } });
+// EVO34C juggernaut END
+// EVO34C cluster_gun BEGIN
+addPilotEvos('cluster_gun',
+    { id: 'evo_frag_3', name: 'Lái Mảnh', cost: 130, desc: 'Khi có đạn Phân Mảnh đang bay: GIỮ Bắn -> vào chế độ lái (xe đứng yên), ←/→ xoay hướng toả mảnh (nón ngắm hiện trên viên đạn), NHẢ = tách theo hướng đã chọn. Nhấp nhanh vẫn tách sớm thẳng; không có đạn bay thì giữ vẫn đổi chế độ.' },
+    { id: 'evo_frag_4', name: 'Tách Dây Chuyền', cost: 160, desc: 'Skill (CD 10s): mọi mảnh đang bay tách thêm 1 lần (mỗi mảnh -> 3, mỗi mảnh con 60% dame). Không có mảnh -> không tốn hồi chiêu. Nộ: +2 mỗi mảnh trúng, +15 mỗi lần Dễ Vỡ bị kích nổ. Tuyệt Kỹ SAO CHỔI PHÂN MẢNH: viên mẹ khổng lồ treo giữa sân 3s, nứt sáng dần và liên tục nhả mảnh 360° (2/3 về phía địch; trần 60% Max HP địch).',
+      skill: { name: 'Tách Dây Chuyền', cooldown: 10, ultimateName: 'SAO CHỔI PHÂN MẢNH', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Vỡ Vụn: mảnh lái tay bay nhanh x1.4.' }, '2+3': { desc: 'Phân Chia: Tách Dây Chuyền mỗi mảnh -> 5.' }, '1+2+3+4': { desc: 'Sao Chổi vỡ tung cuối cùng thành 24 mảnh lao về địch.' } });
+// EVO34C cluster_gun END
+// EVO34C batter BEGIN
+addPilotEvos('batter',
+    { id: 'evo_bat_3', name: 'Cú Vung Ngược', cost: 130, desc: 'Trong 0.4s sau khi Vung Gậy kết thúc (vòng xanh quanh xe), NHẤP Bắn -> vung ngược chiều lần 2, không tốn hồi chiêu, vẫn Home Run được.' },
+    { id: 'evo_bat_4', name: 'Bóng Xoáy', cost: 150, desc: 'Skill (CD 9s): ném ngay 1 curveball bẻ cong đuổi theo địch, 1.2 dame, xuyên khiên. Nộ: +9 mỗi Home Run. Tuyệt Kỹ HOME RUN DERBY 4s: đèn sân vận động bật, khán đài reo ở mép màn; gậy vung liên tục không hồi chiêu, mọi đạn đập trúng hoá Bóng Lửa lao thẳng về địch; hết giờ dội tối đa 12 đạn địch trên sân về địch (trần 60% Max HP địch). Bóng Lửa trúng địch ≤ 20% -> OUT! (kết liễu).',
+      skill: { name: 'Bóng Xoáy', cooldown: 9, ultimateName: 'HOME RUN DERBY', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
+    { '1+3': { desc: 'Gậy Nhôm: cú vung ngược quét rộng hơn 40%.' }, '2+4': { desc: 'Grand Slam: Bóng Xoáy ném 2 bóng.' }, '1+2+3+4': { desc: 'Home Run Derby kéo dài 6s.' } });
+// EVO34C batter END
+// EVO34C mortar BEGIN
+addPilotEvos('mortar',
+    { id: 'evo_mortar_3', name: 'Nã Bồi', cost: 130, desc: 'Quả cối trúng Hồng Tâm (lệch ≤ 18px) -> 0.5s sau rơi bồi 1 quả mini (0.6 dame) đúng chỗ đó.' },
+    { id: 'evo_mortar_4', name: 'Bắn Đón Đầu', cost: 150, desc: 'Skill (CD 9s): bắn ngay 1 quả cối (không tốn đạn) vào VỊ TRÍ DỰ ĐOÁN của địch theo vận tốc hiện tại (vòng cảnh báo vẫn hiện). Nộ: +12 mỗi Hồng Tâm, +3 mỗi quả trúng. Tuyệt Kỹ CÔNG THÀNH: làn địch chia lưới 9 ô, 3 đợt pháo trong 3s rơi lần lượt 8 ô, chừa 1 ô AN TOÀN (viền xanh) — đọc ra thì sống (mỗi quả 14% Max HP, trần 60%). Pháo Công Thành trúng địch ≤ 15% -> SẬP THÀNH (kết liễu).',
+      skill: { name: 'Bắn Đón Đầu', cooldown: 9, ultimateName: 'CÔNG THÀNH', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
+    { '1+3': { desc: 'Áp Suất Cao: Nã Bồi rơi 2 quả.' }, '2+3': { desc: 'Nhiệt Nhôm: quả Nã Bồi để lại Hố Nóng Đỏ.' }, '1+2+3+4': { desc: 'Ô an toàn đổi chỗ 1 lần trước đợt pháo cuối (nhấp nháy báo trước).' } });
+// EVO34C mortar END
+// EVO34C dynamite BEGIN
+addPilotEvos('dynamite',
+    { id: 'evo_dyn_3', name: 'Mìn Chôn', cost: 120, desc: 'Bó TNT nằm trên sân (không dính xe) quá 2s chui xuống đất thành MÌN: mất vòng cảnh báo, chỉ còn ụ đất + đèn đỏ, sống thêm 10s; xe địch chạm vào -> nổ ngay.' },
+    { id: 'evo_dyn_4', name: 'Đào Hầm', cost: 150, desc: 'Skill (CD 11s): chui xuống đất 1.2s (bất tử, không bắn, tốc x2.2) rồi trồi lên: nổ quanh xe 70px (1.2 dame), xoá đạn địch trong 90px và ném miễn phí 1 bó Ném Cao vào X địch. Nộ: +10 mỗi Nổ Lan, +4 mỗi lần đào được vàng. Tuyệt Kỹ SIÊU MỎ VÀNG: 8 bó TNT nối dây rơi thành hàng trên làn địch, cảnh báo 1s rồi nổ chuỗi trái -> phải; mỗi bó trúng 12% Max HP và +$5 (trần 60% Max HP). Bó Siêu Mỏ trúng địch ≤ 20% -> SẬP MỎ (kết liễu).',
+      skill: { name: 'Đào Hầm', cooldown: 11, ultimateName: 'SIÊU MỎ VÀNG', ultimateTicks: 130, rageTime: 0.6, rageDamage: 6 } },
+    { '1+3': { desc: 'Kho Mở Rộng: +1 bó tối đa trên sân (thêm mìn).' }, '2+3': { desc: 'Nhiệt Nhôm: Mìn Chôn nổ trúng gây choáng 0.5s.' }, '1+2+3+4': { desc: 'Siêu Mỏ Vàng 12 bó.' } });
+// EVO34C dynamite END
