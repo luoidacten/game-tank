@@ -5,6 +5,7 @@ Game: **Cyber Tank 1v1** — HTML5 canvas, JS thuần (không build), mở `inde
 ## Đọc trước
 - `docs/HANDOVER.md` — kiến trúc, hệ thống chung, online.
 - `docs/TODO.md` — việc đang chờ.
+- `docs/TIEN_DO_CLAUDE.md` — tiến độ mới nhất, việc đang dở, luật làm việc (ĐỌC ĐẦU TIÊN khi tiếp tục).
 - `docs/KE_HOACH_EVO_3_4.md` — kế hoạch Evo 3/4, Skill, Nộ.
 - Hướng dẫn theo loại việc (đọc đúng file):
   - Thêm body mới: `tools/agents/common.md`
