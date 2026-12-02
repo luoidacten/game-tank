@@ -493,8 +493,8 @@ const BODY_GUIDES = {
         tag: 'Giữ chiếu tia laser liên tục', diff: 2,
         controls: [{ input: 'HOLD 0.5s', name: 'Chiếu Tia', what: 'Tụ 0.5s, cảnh báo 0.5s, rồi chiếu' }],
         passive: ['Chiếu tia đi chậm, tụt Năng Lượng', 'Tường Sniper chặn tia'],
-        evo: { e1: 'Khởi động chỉ 0.125s', e2: 'Tia to dần, dame tới x2.5 + Đốt', full: 'Không giảm tốc, tia bùng nổ' },
-        tips: ['Bám theo địch khi chiếu']
+        evo: { e3: "Bẻ Tia: tia tự bẻ theo địch tối đa ±22°", e4: "Tụ Quang Nổ (CD 10s): NL còn lại thành cầu sáng. NHẬT THỰC: vòng sáng bám địch, kết liễu ≤20% đứng trong 1s", e1: 'Khởi động chỉ 0.125s', e2: 'Tia to dần, dame tới x2.5 + Đốt', full: 'Không giảm tốc, tia bùng nổ' },
+        tips: ['Bám theo địch khi chiếu', "Evo 4: chiếu tia tới khi còn ~50% NL rồi bấm Q hoặc / để xả cầu sáng; đầy Nộ: NHẬT THỰC buộc địch chạy khỏi vòng sáng."]
     },
     healer: {
         tag: 'Tự hồi máu, máu thành đạn mạnh', diff: 2,

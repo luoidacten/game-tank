@@ -745,3 +745,9 @@ addPilotEvos('dynamite',
       skill: { name: 'Đào Hầm', cooldown: 11, ultimateName: 'SIÊU MỎ VÀNG', ultimateTicks: 130, rageTime: 0.6, rageDamage: 6 } },
     { '1+3': { desc: 'Kho Mở Rộng: +1 bó tối đa trên sân (thêm mìn).' }, '2+3': { desc: 'Nhiệt Nhôm: Mìn Chôn nổ trúng gây choáng 0.5s.' }, '1+2+3+4': { desc: 'Siêu Mỏ Vàng 12 bó.' } });
 // EVO34C dynamite END
+// EVO34E lazer_beam BEGIN
+addPilotEvos('lazer_beam',
+    {"id": "evo_beam_3", "name": "Bẻ Tia", "cost": 130, "desc": "Đang chiếu, tia TỰ BẺ theo địch tối đa ±22° (xoay có giới hạn tốc độ) — địch chạy ngang vẫn bị tia bám theo."},
+    {"id": "evo_beam_4", "name": "Tụ Quang Nổ", "cost": 150, "desc": "Skill (CD 10s, cần ⚡ ≥ 20%): ngắt tia, TOÀN BỘ Năng Lượng còn lại nén thành 1 cầu sáng (0.5 + 1.3 × %NL dame, to theo NL) nổ khi trúng. Nộ: ~+2/giây tia trúng, +8 mỗi cầu sáng trúng. Tuyệt Kỹ NHẬT THỰC 3.5s: sân tối lại, vòng sáng từ trời bám theo địch (cảnh báo co lại 0.5s rồi mới đốt), trúng liên tục vòng nở to; mỗi nhịp 3.5% Max HP địch (trần 60%). Địch ≤ 20% đứng trong vòng 1s liên tục -> NHẬT THỰC TOÀN PHẦN (kết liễu).", "skill": {"name": "Tụ Quang Nổ", "cooldown": 10, "ultimateName": "NHẬT THỰC", "ultimateTicks": 210, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Năng Lượng Xanh: chiếu tia không còn giảm tốc."}, "2+4": {"desc": "Khuếch Đại: cầu sáng Thiêu Đốt địch 3s."}, "1+2+3+4": {"desc": "Nhật Thực kéo dài 5s."}});
+// EVO34E lazer_beam END

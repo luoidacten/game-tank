@@ -251,7 +251,7 @@ const MODULES = {
         {
             id: 'lazer_beam',
             name: 'Tia Lazer',
-            desc: 'HP:3 | Dame:0.2/tick (6 tick/s) | Năng Lượng | Tốc: 3.8. Giữ Bắn: tích tụ 0.5s -> cảnh báo 0.5s -> chiếu tia liên tục (chậm khi chiếu, tụt Năng Lượng; nghỉ 0.5s mới hồi). Tường Sniper địch chặn tia.',
+            desc: 'HP:3 | Dame:0.2/tick (6 tick/s) | Năng Lượng | Tốc: 3.8. Giữ Bắn: tích tụ 0.5s -> cảnh báo 0.5s -> chiếu tia liên tục (chậm khi chiếu, tụt Năng Lượng; nghỉ 0.5s mới hồi). Tường Sniper địch chặn tia. Evo 3 Bẻ Tia: tia tự bẻ theo địch ±22°. Evo 4 Tụ Quang Nổ: Skill nén toàn bộ Năng Lượng thành cầu sáng; đầy Nộ tung NHẬT THỰC (vòng sáng từ trời bám địch, kết liễu ≤20% đứng trong vòng 1s).',
             type: 'body', role: ['Đối Đầu'],
             size: { w: 28, h: 28 },
             stats: { hp: 3, dmg: 0.2, ammo: 0, speedMult: 1.086 }
