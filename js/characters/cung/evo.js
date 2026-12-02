@@ -1,19 +1,22 @@
 // ==========================================
 // Cung (cung) — Evo 3 / Evo 4 (Skill + Nộ + Tuyệt Kỹ)
 // ------------------------------------------
-// Evo 3 TÊN GHIM: mũi tên bay hết sân (trượt địch) ghim lại ở mép sân sau lưng địch 4s (tối đa 4 mũi);
-//   mũi tên sau chạm mũi đã ghim -> tách 3 mũi (1+3: 5) bắn NGƯỢC về phía địch từ sau lưng.
+// Evo 3 CHUYỂN THẾ (buff cơ chế 3 kiểu bắn): đổi kiểu (giữ 0.5s rồi nhả) sau khi đã bắn ở kiểu cũ ->
+//   tung ĐÒN ĐẶC BIỆT của kiểu vừa rời + 3 phát kế tiếp được CƯỜNG HOÁ (1+3: đòn đặc biệt +30%, 5 phát). Hồi 3s.
+//   Rời Tụ Lực   -> PHÁ GIÁP TIỄN: mũi khổng lồ căng tối đa, xuyên thủng, x3 dame.
+//   Rời Liên Hoàn -> LIÊN CHÂU: 8 mũi tự nhắm vào địch liên tiếp (35% dame/mũi).
+//   Rời 3 Mũi    -> QUẠT TIỄN: 9 mũi quạt rộng bay nhanh (50–70% dame/mũi).
+//   Phát cường hoá: +30% dame; Tụ Lực căng tối đa ngay + xuyên; Liên Hoàn +2 mũi; 3 Mũi +2 mũi khép giữa.
 // Evo 4 LÙI BƯỚC BẮN TỈA (CD 9s): lướt ngang 80px tránh xa cột địch, bắn ngay 3 mũi nhắm địch và
 //   bật Nhạy Bén ngay (né đòn kế tiếp) dù chưa hồi.  Nộ: +10 mỗi lần Nhạy Bén né, +6 mỗi mũi Tụ Lực trúng.
 // Tuyệt Kỹ VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn liên tiếp, hồng tâm bám địch rồi KHOÁ ĐỎ 0.5s trước mỗi mũi,
 //   mũi sau to hơn nhưng hồng tâm hẹp hơn; mũi 3 hạ địch ≤ 25% -> kết liễu. Trần 60% Max HP địch.
 // Trạng thái thuần trên p.evoPilot / EvoPilotFx (kind bow*).
 // ==========================================
-const BOW_PIN_LIFE = 240, BOW_ULT_SHOTS = [[24, 64, 0.16], [84, 46, 0.2], [144, 30, 0.24]];
+const BOW_SW_CD = 180, BOW_ULT_SHOTS = [[24, 64, 0.16], [84, 46, 0.2], [144, 30, 0.24]];
 
 if (FEATURE_EVO34) (function () {
     const K = EvoBodyKit;
-    function pins(p) { return bodyEffects.filter(f => f instanceof EvoPilotFx && f.active && f.kind === 'bowPin' && f.side === p.id); }
     function aimArrows(p, x, y, n, dmg, spread) {
         const e = K.enemy(p), ang = Math.atan2(EvoA.cy(e) - y, EvoA.cx(e) - x), sp = C.bulletSpeed * 1.4;
         for (let i = 0; i < n; i++) {
@@ -38,30 +41,13 @@ if (FEATURE_EVO34) (function () {
             d.dodgeWas = !!p.bowDodgeReady;
             if (d.dash > 0) { d.dash--; p.x = Math.max(0, Math.min(canvas.width - p.w, p.x + d.dashDir * 10)); }
             if (d.ult > 0) { d.ult--; if (K.combo(p, '1+2+3+4')) p.skillCd = 0; }
-            if (!K.has(p, 3)) return;
-            // Tên Ghim: mũi sắp ra khỏi sân phía địch -> ghim lại ở mép
-            const H = canvas.height, list = pins(p);
-            for (let i = p.bullets.length - 1; i >= 0; i--) {
-                const b = p.bullets[i];
-                if (b.type !== 'arrow' || b.bowSplit) continue;
-                const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-                // chạm mũi đã ghim -> tách
-                const hit = list.find(f => f.life > 6 && Math.abs(f.x - cx) < 14 && Math.abs(f.y - cy) < 16 + Math.abs(b.vy || 0));
-                if (hit) {
-                    hit.life = 6; hit.burst = 1;
-                    p.bullets.splice(i, 1);
-                    aimArrows(p, hit.x, hit.y, K.combo(p, '1+3') ? 5 : 3, p.damage * 0.55, 0.5);
-                    addFloatingText(hit.x, hit.y + (p.id === 1 ? 18 : -14), 'TÁCH!', '#ffd23f', 12);
-                    spawnSparkParticles(hit.x, hit.y, '#ffd23f', 8);
-                    continue;
-                }
-                const ny = cy + (b.vy || 0);
-                if ((p.id === 1 && ny < 6) || (p.id === 2 && ny > H - 6)) {
-                    if (list.length >= 4) { list[0].life = Math.min(list[0].life, 8); list.shift(); }
-                    const f = K.fx(p, 'bowPin', BOW_PIN_LIFE, { x: Math.max(8, Math.min(canvas.width - 8, cx)), y: p.id === 1 ? 6 : H - 6, burst: 0 });
-                    list.push(f);
-                    p.bullets.splice(i, 1);
-                }
+            if (p.bowSwCD > 0) p.bowSwCD--;
+            // LIÊN CHÂU: mỗi 3 tick 1 mũi tự nhắm địch
+            if (p.bowSBurst > 0 && --p.bowSBurstT <= 0) {
+                const e = K.enemy(p), mx = EvoA.cx(p), my = EvoA.muzzle(p);
+                const off = Math.max(-0.6, Math.min(0.6, Math.atan2(EvoA.cx(e) - mx, Math.max(40, Math.abs(EvoA.cy(e) - my)))));
+                bowArrow(p, off, C.bulletSpeed * 1.35, p.damage * 0.35 * bowSpMul(p), 'rapid', { w: 5, h: 11, bowEmp: 1 });
+                p.bowSBurst--; p.bowSBurstT = 3; p.bowRecoil = 3;
             }
         },
         skill(p) {
@@ -89,11 +75,45 @@ if (FEATURE_EVO34) (function () {
             const d = p.evoPilot;
             if (d.chargeHit) { d.chargeHit = 0; EvoSystem.gain(p, 'charge', 6); }
         },
+        bot(p, e, aligned, inp, t) {
+            if (!K.has(p, 3) || p.bowAiming) return;
+            const d = p.evoPilot;
+            // đã bắn ở kiểu hiện tại & hết hồi Chuyển Thế -> giữ 0.5s rồi nhả để đổi kiểu
+            if (d.botSw > 0) { inp.s = --d.botSw > 0; return; }
+            if (p.bowUsed && !(p.bowSwCD > 0) && !(p.bowEmp > 0) && p.bowBurst <= 0 && t % 20 === 0) { d.botSw = BOW_CYCLE_T + 4; inp.s = true; }
+        },
         botSkill(p, e) {
             const incoming = (e.bullets || []).some(b => Math.abs((b.y || 0) - p.y) < 160 && Math.abs((b.x || 0) - EvoA.cx(p)) < 40);
             return incoming || Math.abs(EvoA.cx(p) - EvoA.cx(e)) < 30;
         },
     });
+    function bowSpMul(p) { return K.combo(p, '1+3') ? 1.3 : 1; }
+    // ---------- Evo 3 Chuyển Thế ----------
+    const SPECIAL = [['PHÁ GIÁP TIỄN', '#ffd23f'], ['LIÊN CHÂU', '#3dffb0'], ['QUẠT TIỄN', '#38c8ff']];
+    BowEvo3.onSwitch = function (p, from) {
+        if (!K.has(p, 3)) return;
+        const used = p.bowUsed;
+        p.bowUsed = 0;
+        if (!used || p.bowSwCD > 0 || EvoSystem.blocked(p)) return;
+        const m = bowSpMul(p), d = p.damage, [name, col] = SPECIAL[from] || SPECIAL[0];
+        if (from === 0) {
+            bowArrow(p, 0, C.bulletSpeed * 2.2, d * 3 * m, 'charge', { bowC: 1, w: 14, h: 30, isPiercing: true, bowEmp: 1 });
+            triggerScreenShake(4, 8);
+        } else if (from === 1) {
+            p.bowSBurst = 8; p.bowSBurstT = 0;
+        } else {
+            for (let i = 0; i < 9; i++) {
+                const o = (i / 8 - 0.5) * 1.12;
+                bowArrow(p, o, C.bulletSpeed * 1.6, d * (Math.abs(o) < 0.2 ? 0.7 : 0.5) * m, 'triple', { w: 6, h: 12, bowEmp: 1 });
+            }
+        }
+        p.bowEmp = K.combo(p, '1+3') ? 5 : 3;
+        p.bowSwCD = BOW_SW_CD;
+        p.bowRecoil = 10;
+        K.fx(p, 'bowShift', 30, { from, to: p.bowMode });
+        addFloatingText(EvoA.cx(p), p.y + (p.id === 1 ? -34 : p.h + 38), '✦ ' + name, col, 14);
+        if (soundSystem && !soundSystem.muted) soundSystem.playShoot();
+    };
     // Mũi Tụ Lực trúng -> cờ cho dealt
     const td = Player.prototype.takeDamage;
     Player.prototype.takeDamage = function (amount, attacker, options) {
@@ -179,6 +199,16 @@ if (FEATURE_EVO34) (function () {
     EvoFx.body('cung', {
         over(p) {
             const d = p.evoPilot;
+            if (d && p.bowEmp > 0) { // các chấm cường hoá quanh cung
+                const col = (BOW_MODES[p.bowMode] || BOW_MODES[0]).color, n = p.bowEmp, t = Date.now() / 1000;
+                const up = p.id === 1 ? -1 : 1, y = EvoA.cy(p) + up * (p.h / 2 + 9);
+                ctx.save(); EvoA.glow(col, 8); ctx.fillStyle = col;
+                for (let i = 0; i < n; i++) {
+                    const x = EvoA.cx(p) + (i - (n - 1) / 2) * 7;
+                    ctx.beginPath(); ctx.arc(x, y + Math.sin(t * 6 + i) * 1.2, 2.3, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+            }
             if (!d || !(d.ult > 0)) return;
             const t = Date.now() / 1000, up = p.id === 1 ? -1 : 1;
             ctx.translate(EvoA.cx(p), EvoA.cy(p) + up * 10);
@@ -190,19 +220,21 @@ if (FEATURE_EVO34) (function () {
             EvoA.bloom(0, up * 22, 16, '255,210,63', 0.6);
         },
     });
-    // Mũi ghim ở mép sân
-    EvoBodyKit.effects.bowPin = {
+    // Vòng bùng nổ khi Chuyển Thế (màu kiểu cũ -> kiểu mới)
+    EvoBodyKit.effects.bowShift = {
         draw(f) {
-            const age = f.maxLife - f.life, a = Math.min(1, f.life / 20), wob = age < 10 ? Math.sin(age * 1.5) * (10 - age) * 0.04 : 0;
-            const out = f.side === 1 ? -1 : 1; // mũi cắm ra ngoài mép
+            const p = f.side === 1 ? p1 : p2, k = 1 - f.life / f.maxLife;
+            const c1 = (BOW_MODES[f.from] || BOW_MODES[0]).color, c2 = (BOW_MODES[f.to] || BOW_MODES[0]).color;
+            const x = EvoA.cx(p), y = EvoA.cy(p);
             ctx.save();
-            ctx.globalAlpha = a;
-            ctx.translate(f.x, f.y); ctx.rotate((out < 0 ? -Math.PI / 2 : Math.PI / 2) + wob);
-            EvoA.glow('#ffd23f', 8 + 4 * Math.sin(age * 0.15));
-            bowDrawArrowShape(26, '#fff3c4', '#ffd23f', 1.4);
-            ctx.restore();
-            ctx.save(); ctx.globalAlpha = a * 0.5;
-            EvoA.ring(f.x, f.y - out * 8, 9 + 2 * Math.sin(age * 0.2), '#ffd23f', 1.2, 0.8, 6);
+            EvoA.ring(x, y, 14 + k * 46, c1, 4 * (1 - k) + 1, 1 - k, 14);
+            EvoA.ring(x, y, 10 + k * 26, c2, 2.5 * (1 - k) + 1, 1 - k, 10);
+            ctx.globalAlpha = 1 - k; ctx.fillStyle = c1;
+            for (let i = 0; i < 6; i++) { // tia lông vũ toả ra
+                const a = i * Math.PI / 3 + k * 2, r = 18 + k * 40;
+                ctx.save(); ctx.translate(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.rotate(a);
+                ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -2.5); ctx.lineTo(-4, 2.5); ctx.fill(); ctx.restore();
+            }
             ctx.restore();
         },
     };

@@ -705,7 +705,7 @@ addPilotEvos('kiem_su',
 // EVO34C kiem_su END
 // EVO34C cung BEGIN
 addPilotEvos('cung',
-    { id: 'evo_cung_3', name: 'Tên Ghim', cost: 110, desc: 'Mũi tên bay hết sân (trượt địch) ghim lại ở mép sân sau lưng địch 4s (tối đa 4 mũi). Mũi tên sau chạm mũi đã ghim -> tách 3 mũi bắn ngược về phía địch từ sau lưng (55% dame mỗi mũi).' },
+    { id: 'evo_cung_3', name: 'Chuyển Thế', cost: 110, desc: 'Đổi kiểu bắn (giữ 0.5s rồi nhả) sau khi đã bắn ở kiểu cũ -> tung ĐÒN ĐẶC BIỆT của kiểu vừa rời và CƯỜNG HOÁ 3 phát kế tiếp (+30% dame; Tụ Lực căng tối đa ngay + xuyên, Liên Hoàn +2 mũi, 3 Mũi +2 mũi). Rời Tụ Lực: Phá Giáp Tiễn (mũi khổng lồ xuyên, x3 dame). Rời Liên Hoàn: Liên Châu (8 mũi tự nhắm địch). Rời 3 Mũi: Quạt Tiễn (9 mũi quạt rộng). Hồi 3s. 1+3: đòn đặc biệt +30%, cường hoá 5 phát.' },
     { id: 'evo_cung_4', name: 'Lùi Bước Bắn Tỉa', cost: 140, desc: 'Skill (CD 9s): lướt ngang 80px tránh xa cột địch, bắn ngay 3 mũi nhắm địch và bật Nhạy Bén ngay (né đòn kế tiếp) dù chưa hồi. Nộ: +10 mỗi lần Nhạy Bén né, +6 mỗi mũi Tụ Lực trúng. Tuyệt Kỹ VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn liên tiếp từ lỗ mây sau lưng địch — hồng tâm bám địch rồi KHOÁ ĐỎ 0.5s trước mỗi mũi (né được), mũi sau mạnh hơn nhưng hồng tâm hẹp hơn (trần 60% Max HP địch); mũi 3 hạ địch ≤ 25% -> kết liễu.',
       skill: { name: 'Lùi Bước Bắn Tỉa', cooldown: 9, ultimateName: 'VẠN TIỄN XUYÊN VÂN', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
     { '1+3': { desc: 'Mũi ghim tách 5 mũi.' }, '2+4': { desc: 'Mưa Tên trút theo cả 3 Thiên Tiễn.' }, '1+2+3+4': { desc: 'Lùi Bước không hồi chiêu trong Vạn Tiễn.' } });

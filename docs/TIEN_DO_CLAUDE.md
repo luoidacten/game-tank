@@ -23,6 +23,7 @@
 - Chế độ offline mới (đã chọn thứ tự): Zombie Rush → Mảnh Ký Ức (boss, đang làm The Train) → nâng cấp bot (bot đánh & mua đồ kém) → Lore.
 
 ## Đã làm gần đây (để khỏi làm lại)
+- **Người dùng muốn**: Evo 3 không nhất thiết là nội tại mới, có thể buff cơ chế cũ. Bow: bỏ Tên Ghim (mất cân bằng) → **Chuyển Thế** (đổi kiểu sau khi đã bắn → đòn đặc biệt của kiểu vừa rời + cường hoá 3 phát; hồi 3s). Xem `docs/evo-pilot/cung.md`.
 - Online: 2 kiểu kết nối **🌍 ONLINE (WebSocket qua MQTT, `js/online/relay.js`, ưu tiên `demo.tbmq.io:443`)** và **📡 LAN (P2P)**; đã bỏ TURN. Môi trường cloud `game-tank` mở sẵn các host MQTT để test.
 - Gojo/Sukuna: bỏ "trúng đòn ngắt niệm" → **Khiên Chú Lực** khi giữ niệm (`jjkShieldTick` trong `js/player/combat.js`).
 - Đối thủ MAIN / Con Đường Tiến Hóa: lượt chọn lõi Vàng bồi thường hiện khi mở shop (`js/game/evo-system.js`).

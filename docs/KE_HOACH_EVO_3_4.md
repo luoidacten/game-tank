@@ -405,12 +405,12 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Combo: `'13'` Tường Thép: Lỗ Châu Mai +60%; `'23'` Xuyên Thủng: đạn qua tường luôn thành Raycast; `'1234'` Điểm Đầu bắn 2 phát.
 
 **27. Bow (`cung`)** — Nhạy bén, lùi và bắn.
-- Evo 3 *Tên Ghim* (110$): mũi tên trúng tường/biên **ghim lại 4s**; mũi tên sau trúng mũi đã ghim → tách 3 mũi về phía địch.
+- Evo 3 *Chuyển Thế* (110$, thay Tên Ghim — buff cơ chế cũ): đổi kiểu sau khi đã bắn → tung đòn đặc biệt của kiểu vừa rời (Phá Giáp Tiễn / Liên Châu / Quạt Tiễn) + cường hoá 3 phát kế tiếp. Hồi 3s.
 - Skill *Lùi Bước Bắn Tỉa* (CD 9s, 140$): lướt lùi 80px + bắn ngay 3 mũi về địch + **kích Nhạy Bén ngay** (né đòn kế tiếp) dù chưa đủ 8s.
 - Nộ: +10 mỗi lần Nhạy Bén né, +6 mỗi mũi Tụ Lực trúng.
 - Ultimate *VẠN TIỄN XUYÊN VÂN*: 3 Thiên Tiễn liên tiếp, mỗi mũi sau to hơn và hồng tâm hẹp hơn (khoá đỏ 0.5s mỗi mũi), bỏ qua thời gian Ngắm. Kết liễu: mũi thứ 3 hạ địch ≤ 25%.
 - Dấu ấn: cung giương lên trời, mây xé thành lỗ sáng nơi tên rơi.
-- Combo: `'13'` mũi ghim tách 5; `'24'` Mưa Tên theo cả 3 Thiên Tiễn; `'1234'` Lùi Bước không CD trong Ultimate.
+- Combo: `'13'` đòn đặc biệt +30%, cường hoá 5 phát; `'24'` Mưa Tên theo cả 3 Thiên Tiễn; `'1234'` Lùi Bước không CD trong Ultimate.
 
 **28. Mirror (`mirror`)** — Bản sao đối xứng.
 - Evo 3 *Ảnh Kép* (120$): đạn bản sao trúng địch gắn "Ảnh Kép" 3s: phát kế tiếp của bản thể trúng địch x1.5.

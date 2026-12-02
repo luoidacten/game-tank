@@ -96,6 +96,14 @@ registerBulletArt('cung', (b, color, owner, k) => {
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(-L * 1.7, 0); ctx.lineTo(-L * 0.3, -1.6 * sc); ctx.lineTo(-L * 0.3, 1.6 * sc); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1;
+    if (b.bowEmp) { // Evo 3 Chuyển Thế: mũi cường hoá — vầng sáng + lông vũ sáng phía sau
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(255,90,140,0.22)';
+        ctx.beginPath(); ctx.ellipse(-L * 0.2, 0, L * 0.95, 4.5 * sc + 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = head;
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-L * 0.4, 0); ctx.lineTo(-L * 1.2, s * 5 * sc); ctx.lineTo(-L * 0.9, 0); ctx.fill(); }
+        ctx.globalCompositeOperation = 'source-over';
+    }
     if (kind === 'charge' && (b.bowC || 0) >= 1) { // hào quang mũi tụ lực tối đa
         ctx.fillStyle = b.isPiercing ? 'rgba(255,255,255,0.18)' : 'rgba(255,200,60,0.18)';
         ctx.beginPath(); ctx.ellipse(0, 0, L * 0.75, 5 * sc, 0, 0, Math.PI * 2); ctx.fill();

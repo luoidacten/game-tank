@@ -240,7 +240,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 2.5s', name: 'Ngắm Thiên Tiễn', what: 'Hồng tâm đuổi địch, nhả: tên từ trời' }
         ],
         passive: ['Nhạy Bén: tự né 1 đòn mỗi 8s'],
-        evo: { e1: 'Tụ lực nhanh, Liên Hoàn 7, 3 Mũi -> 5', e2: 'Thiên Tiễn kéo Mưa Tên', e3: "Tên Ghim: tên trượt ghim ở mép sân sau lưng địch 4s, bắn trúng mũi ghim -> tách 3 mũi đánh ngược", e4: "Lùi Bước Bắn Tỉa (CD 9s): lướt 80px, 3 mũi nhắm địch, bật Nhạy Bén ngay. Nộ từ né và Tụ Lực trúng. VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn khoá đỏ 0.5s, mũi 3 kết liễu ≤25%", full: 'Vạn Tiễn: mưa tên khắp sân' },
+        evo: { e1: 'Tụ lực nhanh, Liên Hoàn 7, 3 Mũi -> 5', e2: 'Thiên Tiễn kéo Mưa Tên', e3: "Chuyển Thế: đổi kiểu sau khi đã bắn -> tung đòn đặc biệt của kiểu vừa rời (Phá Giáp Tiễn / Liên Châu / Quạt Tiễn) + cường hoá 3 phát kế tiếp (hồi 3s)", e4: "Lùi Bước Bắn Tỉa (CD 9s): lướt 80px, 3 mũi nhắm địch, bật Nhạy Bén ngay. Nộ từ né và Tụ Lực trúng. VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn khoá đỏ 0.5s, mũi 3 kết liễu ≤25%", full: 'Vạn Tiễn: mưa tên khắp sân' },
         tips: ['Giữ 2.5s khi địch đang kẹt để ra Thiên Tiễn']
     },
     mirror: {

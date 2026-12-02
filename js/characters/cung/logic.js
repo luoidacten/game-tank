@@ -31,6 +31,8 @@ function bowEvo2(p) { return p.hasUpgrade('evo_cung_2'); }
 function bowFull(p) { return bowEvo1(p) && bowEvo2(p) && hasLegacyFullEvo(p, 'cung'); }
 function bowAimCDMax(p) { return bowFull(p) ? 300 : (bowEvo2(p) ? 420 : 480); }
 function bowEnemy(p) { return p === p1 ? p2 : p1; }
+// Móc cho Evo 3 Chuyển Thế (js/characters/cung/evo.js gán): onSwitch(p, fromMode) khi đổi kiểu xong.
+const BowEvo3 = { onSwitch: null };
 
 // Bắn 1 mũi tên theo góc lệch (rad) so với hướng thẳng tới địch
 function bowArrow(p, off, speed, dmg, kind, o = {}) {
@@ -46,26 +48,32 @@ function bowArrow(p, off, speed, dmg, kind, o = {}) {
 
 function bowTapFire(p, now) {
     if (p.bowCD > 0 || p.bowBurst > 0 || p.ammo <= 0) return;
-    const d = p.damage, e1 = bowEvo1(p);
+    // Evo 3 Chuyển Thế: phát cường hoá (đếm ngược p.bowEmp) -> +30% dame & bonus theo kiểu
+    const emp = p.bowEmp > 0, d = p.damage * (emp ? 1.3 : 1), e1 = bowEvo1(p);
+    const eo = emp ? { bowEmp: 1 } : {};
+    if (emp) p.bowEmp--;
+    p.bowUsed = 1;
     if (p.bowMode === 0) {
-        // Tụ Lực: kéo càng căng mũi càng to, mạnh, nhanh
-        const c = Math.max(0, Math.min(1, p.bowDraw || 0));
+        // Tụ Lực: kéo càng căng mũi càng to, mạnh, nhanh (cường hoá: căng tối đa ngay + xuyên)
+        const c = emp ? 1 : Math.max(0, Math.min(1, p.bowDraw || 0));
         const max = c >= 1;
-        bowArrow(p, 0, C.bulletSpeed * (1.05 + 0.95 * c), d * (1 + 2 * c), 'charge', {
-            bowC: c, w: Math.round(6 + 6 * c), h: Math.round(12 + 12 * c), isPiercing: e1 && max,
-        });
+        bowArrow(p, 0, C.bulletSpeed * (1.05 + 0.95 * c), d * (1 + 2 * c), 'charge', Object.assign({
+            bowC: c, w: Math.round(6 + 6 * c), h: Math.round(12 + 12 * c), isPiercing: (e1 || emp) && max,
+        }, eo));
         p.bowDraw = 0;
         p.bowCD = e1 ? 54 : 66;
         if (max) triggerScreenShake(2, 5);
     } else if (p.bowMode === 1) {
         // Liên Hoàn: loạt tên liên tiếp (bắn trong update)
-        p.bowBurst = e1 ? 7 : 5;
+        p.bowBurst = (e1 ? 7 : 5) + (emp ? 2 : 0);
         p.bowBurstT = 0;
+        p.bowBurstEmp = emp ? 1 : 0;
         p.bowCD = 34;
     } else {
         // Bắn 3 Mũi (Evo 1: 5 mũi)
-        const offs = e1 ? [-0.36, -0.18, 0, 0.18, 0.36] : [-0.2, 0, 0.2];
-        offs.forEach(o => bowArrow(p, o, C.bulletSpeed * 1.4, d * (Math.abs(o) > 0.3 ? 0.55 : 0.8), 'triple', { w: 6, h: 12 }));
+        let offs = e1 ? [-0.36, -0.18, 0, 0.18, 0.36] : [-0.2, 0, 0.2];
+        if (emp) offs = offs.concat(e1 ? [-0.09, 0.09] : [-0.1, 0.1]); // cường hoá: +2 mũi khép giữa
+        offs.forEach(o => bowArrow(p, o, C.bulletSpeed * 1.4, d * (Math.abs(o) > 0.3 ? 0.55 : 0.8), 'triple', Object.assign({ w: 6, h: 12 }, eo)));
         p.bowCD = 40;
     }
     p.ammo--;
@@ -105,6 +113,8 @@ Object.assign(Player.prototype, {
         this.bowAiming = false; this.bowAimT = 0; this.bowAimX = 0; this.bowAimY = 0; this.bowAimR = BOW_AIM_R0;
         this.bowAimCD = 0; this.bowCD = 0; this.bowDraw = 0; this.bowBurst = 0; this.bowBurstT = 0;
         this.bowRecoil = 0; this.bowNockT = 0;
+        this.bowEmp = 0; this.bowUsed = 0; this.bowSwCD = 0; this.bowBurstEmp = 0;
+        this.bowSBurst = 0; this.bowSBurstT = 0;
         this.bowRainT = 90; // Full Evo: Mưa Tên toàn sân sau 1.5s đầu hiệp
         this.bowDodgeReady = true;
         this.bowDodgeCooldown = 0;
@@ -128,7 +138,8 @@ CharHooks.register('cung', {
         // Liên Hoàn: mỗi 4 tick 1 mũi
         if (this.bowBurst > 0 && --this.bowBurstT <= 0) {
             const jit = ((this.bowBurst * 37) % 7 - 3) * 0.012;
-            bowArrow(this, jit, C.bulletSpeed, this.damage * 0.3, 'rapid', { w: 5, h: 10 });
+            const be = this.bowBurstEmp > 0;
+            bowArrow(this, jit, C.bulletSpeed * (be ? 1.2 : 1), this.damage * (be ? 0.4 : 0.3), 'rapid', be ? { w: 5, h: 10, bowEmp: 1 } : { w: 5, h: 10 });
             this.bowBurst--;
             this.bowBurstT = 4;
             this.bowRecoil = 3;
@@ -172,6 +183,7 @@ CharHooks.register('cung', {
         } else if (this.bowPrevS) {
             if (this.bowAiming) bowReleaseAim(this);
             else if (this.bowHold < BOW_CYCLE_T) bowTapFire(this, now);
+            else if (this.bowHold < BOW_AIM_T && BowEvo3.onSwitch) BowEvo3.onSwitch(this, this.bowModeBefore);
             this.bowHold = 0;
         }
         this.bowPrevS = s;
