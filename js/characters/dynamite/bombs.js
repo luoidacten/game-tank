@@ -15,7 +15,7 @@ function dynTeam(id) { return id === 1 ? p1 : p2; }
 function dynFoe(p) { return p === p1 ? p2 : p1; }
 function dynE1(p) { return !!p && p.hasUpgrade('evo_dyn_1'); }
 function dynE2(p) { return !!p && p.hasUpgrade('evo_dyn_2'); }
-function dynFull(p) { return dynE1(p) && dynE2(p) && (typeof hasFullEvo !== 'function' || hasFullEvo(p)); }
+function dynFull(p) { return dynE1(p) && dynE2(p) && (typeof hasLegacyFullEvo !== 'function' || hasLegacyFullEvo(p, 'dynamite')); }
 function dynLife(p) { return dynFull(p) ? 720 : (dynE1(p) ? 540 : 360); }
 function dynMax(p) { return dynFull(p) ? 5 : (dynE1(p) ? 3 : 2); }
 function dynChainR(p) { return dynE1(p) ? 196 : 140; }

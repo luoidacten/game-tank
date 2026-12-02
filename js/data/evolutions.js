@@ -738,3 +738,10 @@ addPilotEvos('mortar',
       skill: { name: 'Bắn Đón Đầu', cooldown: 9, ultimateName: 'CÔNG THÀNH', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
     { '1+3': { desc: 'Áp Suất Cao: Nã Bồi rơi 2 quả.' }, '2+3': { desc: 'Nhiệt Nhôm: quả Nã Bồi để lại Hố Nóng Đỏ.' }, '1+2+3+4': { desc: 'Ô an toàn đổi chỗ 1 lần trước đợt pháo cuối (nhấp nháy báo trước).' } });
 // EVO34C mortar END
+// EVO34C dynamite BEGIN
+addPilotEvos('dynamite',
+    { id: 'evo_dyn_3', name: 'Mìn Chôn', cost: 120, desc: 'Bó TNT nằm trên sân (không dính xe) quá 2s chui xuống đất thành MÌN: mất vòng cảnh báo, chỉ còn ụ đất + đèn đỏ, sống thêm 10s; xe địch chạm vào -> nổ ngay.' },
+    { id: 'evo_dyn_4', name: 'Đào Hầm', cost: 150, desc: 'Skill (CD 11s): chui xuống đất 1.2s (bất tử, không bắn, tốc x2.2) rồi trồi lên: nổ quanh xe 70px (1.2 dame), xoá đạn địch trong 90px và ném miễn phí 1 bó Ném Cao vào X địch. Nộ: +10 mỗi Nổ Lan, +4 mỗi lần đào được vàng. Tuyệt Kỹ SIÊU MỎ VÀNG: 8 bó TNT nối dây rơi thành hàng trên làn địch, cảnh báo 1s rồi nổ chuỗi trái -> phải; mỗi bó trúng 12% Max HP và +$5 (trần 60% Max HP). Bó Siêu Mỏ trúng địch ≤ 20% -> SẬP MỎ (kết liễu).',
+      skill: { name: 'Đào Hầm', cooldown: 11, ultimateName: 'SIÊU MỎ VÀNG', ultimateTicks: 130, rageTime: 0.6, rageDamage: 6 } },
+    { '1+3': { desc: 'Kho Mở Rộng: +1 bó tối đa trên sân (thêm mìn).' }, '2+3': { desc: 'Nhiệt Nhôm: Mìn Chôn nổ trúng gây choáng 0.5s.' }, '1+2+3+4': { desc: 'Siêu Mỏ Vàng 12 bó.' } });
+// EVO34C dynamite END

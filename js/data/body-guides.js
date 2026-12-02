@@ -812,7 +812,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Ném Cao', what: 'Bay qua mọi vật cản, nằm lại làn địch hoặc DÍNH vào xe' }
         ],
         passive: ['Bom trong 140px nổ lan cả chuỗi (trúng liên tiếp 0.6s: 100/70/50/35%)', 'x3 sát thương lên công trình / vật triệu hồi', 'Phá thùng/xe tiền +$10, mỗi 3 lần trúng +$5'],
-        evo: { e1: '2 bó, bom sống 9s, tối đa 3, nổ lan xa hơn', e2: 'Kích nổ sớm 2.2 dame, bom dính bị kích -> choáng', full: '3 bó, 12s, x5 công trình, vàng + khói chậm' },
+        evo: { e1: '2 bó, bom sống 9s, tối đa 3, nổ lan xa hơn', e2: 'Kích nổ sớm 2.2 dame, bom dính bị kích -> choáng', e3: "Mìn Chôn: bó nằm > 2s chui xuống đất, mất vòng cảnh báo, xe địch chạm là nổ", e4: "Đào Hầm (CD 11s): chui đất 1.2s bất tử, trồi lên nổ + xoá đạn + ném bó. Nộ từ Nổ Lan/đào vàng. SIÊU MỎ VÀNG: hàng 8 bó nổ chuỗi trên làn địch, +$5 mỗi bó trúng, SẬP MỎ ≤20%", full: '3 bó, 12s, x5 công trình, vàng + khói chậm' },
         tips: ['Ném Cao rải bom trước, rồi Nhấp Bắn kích nổ cả chuỗi']
     },
     twin_gun: {
