@@ -525,7 +525,7 @@ const MODULES = {
         {
             id: 'batter',
             name: 'Batter — Vua Bóng Chày',
-            desc: '"Home Run! Trả lại viên đạn cho ngươi này!" HP:6.0 | Dame:1.1 | Đạn:4 | Tốc:3.8. NHẤP: ném Bóng Chày; pitch thứ 4 là Bóng Lửa (x2 tốc, 1.6 dame). GIỮ 0.35s: Vung Gậy (CD 4.5s) quét cung rộng 0.45s — trúng đạn địch = HOME RUN (đập ngược x2 tốc, +0.7 dame, hồi 0.3 HP); không có đạn thì đánh ra Bóng Vàng 1.4 dame.',
+            desc: '"Home Run! Trả lại viên đạn cho ngươi này!" HP:6.0 | Dame:1.1 | Đạn:4 | Tốc:3.8. NHẤP: ném Bóng Chày; pitch thứ 4 là Bóng Lửa (x2 tốc, 1.6 dame). GIỮ 0.35s: Vung Gậy (CD 4.5s) quét cung rộng 0.45s — trúng đạn địch = HOME RUN (đập ngược x2 tốc, +0.7 dame, hồi 0.3 HP); không có đạn thì đánh ra Bóng Vàng 1.4 dame. Evo 3 Cú Vung Ngược: nhấp ngay sau cú vung để vung ngược lần 2 không tốn hồi chiêu. Evo 4 Bóng Xoáy: Skill ném curveball đuổi địch xuyên khiên; đầy Nộ tung HOME RUN DERBY (4s vung liên tục, đạn phản hoá Bóng Lửa, OUT! ≤20%).',
             type: 'body', role: ['Sinh Tồn', 'Đối Đầu'],
             size: { w: 30, h: 30 },
             stats: { hp: 6.0, dmg: 1.1, ammo: 4, speedMult: 1.0857 }

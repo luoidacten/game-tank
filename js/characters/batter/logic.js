@@ -13,7 +13,7 @@ const BT_RED = '#ef4444', BT_GOLD = '#fde047', BT_ORG = '#fb923c';
 
 function btE1(p) { return p.hasUpgrade('evo_bat_1'); }
 function btE2(p) { return p.hasUpgrade('evo_bat_2'); }
-function btFull(p) { return btE1(p) && btE2(p) && hasFullEvo(p, 'batter'); }
+function btFull(p) { return btE1(p) && btE2(p) && hasLegacyFullEvo(p, 'batter'); }
 function btIs(p) { return p && p.weapon === 'batter'; }
 function btEnemy(p) { return p === p1 ? p2 : p1; }
 function btSfx(n) { if (typeof soundSystem !== 'undefined' && soundSystem && !soundSystem.muted && soundSystem[n]) soundSystem[n](); }

@@ -724,3 +724,10 @@ addPilotEvos('cluster_gun',
       skill: { name: 'Tách Dây Chuyền', cooldown: 10, ultimateName: 'SAO CHỔI PHÂN MẢNH', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
     { '1+3': { desc: 'Vỡ Vụn: mảnh lái tay bay nhanh x1.4.' }, '2+3': { desc: 'Phân Chia: Tách Dây Chuyền mỗi mảnh -> 5.' }, '1+2+3+4': { desc: 'Sao Chổi vỡ tung cuối cùng thành 24 mảnh lao về địch.' } });
 // EVO34C cluster_gun END
+// EVO34C batter BEGIN
+addPilotEvos('batter',
+    { id: 'evo_bat_3', name: 'Cú Vung Ngược', cost: 130, desc: 'Trong 0.4s sau khi Vung Gậy kết thúc (vòng xanh quanh xe), NHẤP Bắn -> vung ngược chiều lần 2, không tốn hồi chiêu, vẫn Home Run được.' },
+    { id: 'evo_bat_4', name: 'Bóng Xoáy', cost: 150, desc: 'Skill (CD 9s): ném ngay 1 curveball bẻ cong đuổi theo địch, 1.2 dame, xuyên khiên. Nộ: +9 mỗi Home Run. Tuyệt Kỹ HOME RUN DERBY 4s: đèn sân vận động bật, khán đài reo ở mép màn; gậy vung liên tục không hồi chiêu, mọi đạn đập trúng hoá Bóng Lửa lao thẳng về địch; hết giờ dội tối đa 12 đạn địch trên sân về địch (trần 60% Max HP địch). Bóng Lửa trúng địch ≤ 20% -> OUT! (kết liễu).',
+      skill: { name: 'Bóng Xoáy', cooldown: 9, ultimateName: 'HOME RUN DERBY', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
+    { '1+3': { desc: 'Gậy Nhôm: cú vung ngược quét rộng hơn 40%.' }, '2+4': { desc: 'Grand Slam: Bóng Xoáy ném 2 bóng.' }, '1+2+3+4': { desc: 'Home Run Derby kéo dài 6s.' } });
+// EVO34C batter END

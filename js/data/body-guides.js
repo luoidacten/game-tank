@@ -851,7 +851,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.35s', name: 'Vung Gậy', what: 'Cung rộng 0.45s, CD 4.5s: đạn địch bị đập ngược' }
         ],
         passive: ['Home Run: đạn phản x2 tốc, +0.7 dame, hồi 0.3 HP', 'Vung trượt không mất máu, ra Bóng Vàng 1.4 dame'],
-        evo: { e1: 'CD 3.0s, cung rộng, +20% tốc sau vung', e2: 'Đạn phản to x1.5, xuyên, Khiên 2s', full: 'Phản mọi đạn trong tầm, +$5 mỗi Home Run' },
+        evo: { e1: 'CD 3.0s, cung rộng, +20% tốc sau vung', e2: 'Đạn phản to x1.5, xuyên, Khiên 2s', e3: "Cú Vung Ngược: nhấp trong 0.4s sau cú vung -> vung ngược lần 2 không tốn hồi chiêu", e4: "Bóng Xoáy (CD 9s): curveball đuổi địch, 1.2 dame, xuyên khiên. Nộ từ Home Run. HOME RUN DERBY: 4s vung liên tục, đạn phản thành Bóng Lửa, hết giờ dội đạn về địch, OUT! ≤20%", full: 'Phản mọi đạn trong tầm, +$5 mỗi Home Run' },
         tips: ['Giữ nút ngay khi đạn địch sắp tới gần mũi xe']
     },
     hellrider: {
