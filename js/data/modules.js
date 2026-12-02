@@ -332,7 +332,7 @@ const MODULES = {
         {
             id: 'cluster_gun',
             name: 'Pháo Phân Mảnh',
-            desc: '"Đạn tách ra: 1 thành nhiều!" HP:5 | Dame:1.5 | Đạn:2 | Tốc: 3.5. Giữ Bắn 0.4s: đổi chế độ đạn. ✸ PHÂN MẢNH: đạn gốc tự tách ở giữa sân thành 3 mảnh tỏa hình nón (chia sát thương gốc); đạn đã bay 0.25s -> nhấp Bắn lần nữa để TÁCH SỚM ngay tại chỗ. ◆ DỄ VỠ (đạn trừng phạt, không thể tự tách): bay như đạn thường, chạm tường/vật cản/xe địch chỉ gây st đơn; nhưng nếu bị ĐẠN ĐỊCH bắn trúng -> nổ tung, phá đạn đó và phóng 8 mảnh văng về phía địch. Hạ gục địch -> kết liễu PHÂN MẢNH.',
+            desc: '"Đạn tách ra: 1 thành nhiều!" HP:5 | Dame:1.5 | Đạn:2 | Tốc: 3.5. Giữ Bắn 0.4s: đổi chế độ đạn. ✸ PHÂN MẢNH: đạn gốc tự tách ở giữa sân thành 3 mảnh tỏa hình nón (chia sát thương gốc); đạn đã bay 0.25s -> nhấp Bắn lần nữa để TÁCH SỚM ngay tại chỗ. ◆ DỄ VỠ (đạn trừng phạt, không thể tự tách): bay như đạn thường, chạm tường/vật cản/xe địch chỉ gây st đơn; nhưng nếu bị ĐẠN ĐỊCH bắn trúng -> nổ tung, phá đạn đó và phóng 8 mảnh văng về phía địch. Hạ gục địch -> kết liễu PHÂN MẢNH. Evo 3 Lái Mảnh: giữ Bắn khi đạn đang bay để xoay hướng toả mảnh bằng ←/→. Evo 4 Tách Dây Chuyền: Skill tách mọi mảnh đang bay thêm 1 lần; đầy Nộ tung SAO CHỔI PHÂN MẢNH (viên mẹ giữa sân nhả mảnh 360° trong 3s).',
             type: 'body', role: ['Đối Đầu', 'Kiểm Soát'],
             size: { w: 30, h: 30 },
             stats: { hp: 5, dmg: 1.5, ammo: 2, speedMult: 1 }

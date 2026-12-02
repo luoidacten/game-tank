@@ -596,7 +596,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Đổi Chế Độ', what: 'Phân Mảnh / Dễ Vỡ' }
         ],
         passive: ['Dễ Vỡ: địch bắn trúng -> nổ 8 mảnh'],
-        evo: { e1: 'Mảnh bay nhanh hơn 50%', e2: '5 / 12 mảnh, nảy tường', full: '36 mảnh 360° khắp sân' },
+        evo: { e1: 'Mảnh bay nhanh hơn 50%', e2: '5 / 12 mảnh, nảy tường', e3: "Lái Mảnh: giữ Bắn khi đạn đang bay, ←/→ chọn hướng toả, nhả = tách", e4: "Tách Dây Chuyền (CD 10s): mọi mảnh đang bay tách 3. Nộ từ mảnh trúng & Dễ Vỡ nổ. SAO CHỔI PHÂN MẢNH: viên mẹ giữa sân nhả mảnh 3s", full: '36 mảnh 360° khắp sân' },
         tips: ['Dùng Dễ Vỡ với địch hay bắn đạn']
     },
     clone: {

@@ -717,3 +717,10 @@ addPilotEvos('juggernaut',
       skill: { name: 'Gầm Uy', cooldown: 12, ultimateName: 'BÁ THỂ GIÁNG LÂM', ultimateTicks: 240, rageTime: 0.8, rageDamage: 8 } },
     { '1+3': { desc: 'Kháng Thể: đủ 5 tầng Bá Khí miễn mọi sát thương theo thời gian.' }, '2+3': { desc: 'Gậy Ông: Gầm Uy trả ngược khống chế đã hấp thụ lên địch.' }, '1+2+3+4': { desc: 'Bá Thể Giáng Lâm kéo dài 6s.' } });
 // EVO34C juggernaut END
+// EVO34C cluster_gun BEGIN
+addPilotEvos('cluster_gun',
+    { id: 'evo_frag_3', name: 'Lái Mảnh', cost: 130, desc: 'Khi có đạn Phân Mảnh đang bay: GIỮ Bắn -> vào chế độ lái (xe đứng yên), ←/→ xoay hướng toả mảnh (nón ngắm hiện trên viên đạn), NHẢ = tách theo hướng đã chọn. Nhấp nhanh vẫn tách sớm thẳng; không có đạn bay thì giữ vẫn đổi chế độ.' },
+    { id: 'evo_frag_4', name: 'Tách Dây Chuyền', cost: 160, desc: 'Skill (CD 10s): mọi mảnh đang bay tách thêm 1 lần (mỗi mảnh -> 3, mỗi mảnh con 60% dame). Không có mảnh -> không tốn hồi chiêu. Nộ: +2 mỗi mảnh trúng, +15 mỗi lần Dễ Vỡ bị kích nổ. Tuyệt Kỹ SAO CHỔI PHÂN MẢNH: viên mẹ khổng lồ treo giữa sân 3s, nứt sáng dần và liên tục nhả mảnh 360° (2/3 về phía địch; trần 60% Max HP địch).',
+      skill: { name: 'Tách Dây Chuyền', cooldown: 10, ultimateName: 'SAO CHỔI PHÂN MẢNH', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Vỡ Vụn: mảnh lái tay bay nhanh x1.4.' }, '2+3': { desc: 'Phân Chia: Tách Dây Chuyền mỗi mảnh -> 5.' }, '1+2+3+4': { desc: 'Sao Chổi vỡ tung cuối cùng thành 24 mảnh lao về địch.' } });
+// EVO34C cluster_gun END
