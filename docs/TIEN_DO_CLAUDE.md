@@ -10,10 +10,12 @@
 
 ## Việc đang dở (ưu tiên)
 1. **Evo 3/4 đợt C: XONG & đã gộp** (shadow_hunter, kiem_su, cung, juggernaut, cluster_gun, batter, mortar, dynamite + theme lô A/B). Còn lệch: shadow_hunter 1+3 yếu (25%); 1234 của cluster_gun 65.6%, cung/shadow_hunter 62.5%; mortar các cặp ~62.5%.
-2. **Evo 3/4 các body còn lại (~51 body)**: làm theo đợt 8 body, 1 agent/lần, theo `docs/KE_HOACH_EVO_3_4.md` mục 3. Mỗi body: `js/characters/<id>/evo.js` (EvoBodyKit.register + **EvoFx.theme** màu/icon/khẩu hiệu), mô tả ở `evolutions.js` / `modules.js` / `body-guides.js`, bảng cân bằng `docs/evo-pilot/<id>.md` (mục tiêu ≤ ~60% vs basic Evo 1+2), ảnh tự kiểm. Mẫu prompt agent: xem các đợt trước (đọc AGENTS.md, EVO_FRAMEWORK.md, KE_HOACH mục 1+3; Tuyệt Kỹ trần 60% Max HP; kết liễu qua `EvoBodyKit.hit` để G.E.A.R Lưỡi Hái/Bùa Hộ Mệnh chạy; P1/P2; NET_CLASSES; bot).
-   - Danh sách còn thiếu: chạy lệnh in body chưa có `evo.js`:
-     `node -e "global.window=global;const fs=require('fs');eval(fs.readFileSync('js/data/modules.js','utf8').replace(/^const MODULES/m,'global.MODULES'));const h=new Set(fs.readdirSync('js/characters').filter(d=>fs.existsSync('js/characters/'+d+'/evo.js')));console.log(MODULES.BODY.map(b=>b.id).filter(i=>!h.has(i)&&i!=='basic').join(' '))"`
-   - **portal** cần LÀM LẠI cả bộ kỹ năng trước (xem `docs/DANH_GIA_2D_MOVE.md`: Xuyên Không qua vật cản, đạn xuyên tường, cặp cổng).
+2. **Evo 3/4 55 body còn lại — 2 agent song song (worktree, commit từng body, chưa push)**:
+   - Đợt D: storm blade_god van_kiem water_gun am_duong_su the_strongest mirror sukuna magician inventor shortgunATK thunder magnet evolution death_lock creator necromancer genius kiem_khach sprayer customize dj steel_hook flower_shadow kiem_vu t_zero raven_oca
+   - Đợt E: lazer_beam chrononeo gemini blood_lord kazuki tsukiyo joker clone jet_pilot tat_sat boomerang arachnid psychokinesis tailor jack_6_lo kusarigama the_clock coc the_adapter tinh wind diep_thanh_phong railgun skinwalker idol hellrider collector the_admin
+   - Bị ngắt: SendMessage agent cũ; mất agent thì vào `.claude/worktrees/agent-*` xem git log, gộp phần đã commit, giao lại phần thiếu. Khi xong: `git merge` từng nhánh (xung đột ở evolutions.js/modules.js/body-guides.js/index.html: giữ cả hai), smoke, push.
+   - Luật mới người dùng: Evo 3 có thể là BUFF cơ chế cũ thay vì nội tại mới (mẫu: Bow Chuyển Thế).
+   - **portal** chưa làm: cần làm lại bộ kỹ năng trước (`docs/DANH_GIA_2D_MOVE.md`).
 3. **The Train (Mảnh Ký Ức 1)**: Phase 1 chạy được, đã buff (máu x1.6, dame +35%, Cuồng Nộ ≤30%). Còn: biến thể Phase 2.1–3.3 thật sự (hiện là Phase 1 tăng chỉ số), Thiêu Đốt, online; sửa: vài body gần như 0 dame lên tàu (the_strongest, sprayer, steel_hook, magnet, thunder, the_clock, one_punch, blood_lord…), Explosion chỉ trúng 1 toa, tia lazer_beam xuyên tàu đang chạy. Thiết kế: `docs/MANH_KY_UC_THE_TRAIN.md`. Code: `js/game/train/*`, `js/render/train-art.js`.
 
 ## Việc người dùng hỏi nhưng chưa làm / chờ quyết
