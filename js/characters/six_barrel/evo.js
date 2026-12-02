@@ -221,7 +221,7 @@ if (FEATURE_EVO34) (function () {
             void H;
         },
     };
-    S.banner('six_barrel', 'Sáu nòng bung nở — mưa thép không nghỉ', 'rgba(120,53,15,.92)', 'rgba(202,138,4,.95)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 
     // Lá chắn quay khi Quay Không Tải (vẽ trên xe, chỉ đọc trạng thái)
     const reg = CharHooks.registry.six_barrel, oldDraw = reg.draw;
@@ -243,3 +243,18 @@ if (FEATURE_EVO34) (function () {
         ctx.restore();
     };
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('six_barrel', {
+    c1: '#ca8a04', c2: '#fde047', dark: '#1c1203', slogan: 'Sáu nòng bung nở — mưa thép không nghỉ',
+    sfx: [[0, 200, 'square', 0.05, 0.05], [40, 220, 'square', 0.05, 0.05], [80, 240, 'square', 0.05, 0.05], [120, 260, 'square', 0.05, 0.05], [160, 280, 'square', 0.3, 0.06]],
+    icon(g, mode) {
+        if (mode === 'ult') { // bão kim loại xoáy
+            g.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.beginPath(); g.arc(Math.cos(a) * 5, Math.sin(a) * 5, 6, a, a + 1.6); g.stroke(); }
+            for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 1.6; g.beginPath(); g.arc(Math.cos(a) * 11, Math.sin(a) * 11, 1.8, 0, Math.PI * 2); g.fill(); }
+        } else { // sáu nòng
+            g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.stroke();
+            for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.beginPath(); g.arc(Math.cos(a) * 6, Math.sin(a) * 6, 2.4, 0, Math.PI * 2); g.fill(); }
+        }
+    },
+});

@@ -273,3 +273,18 @@ EvoBodyKit.effects.smgUlt = {
         ctx.fillStyle = d.ramp >= 1 ? '#ef4444' : '#fbbf24'; ctx.fillRect(x - 18, p.id === 1 ? p.y + p.h + 4 : p.y - 8, 36 * (d.ramp || 0), 4);
     },
 };
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('smg', {
+    c1: '#fbbf24', c2: '#ef4444', dark: '#1c1203', slogan: 'Không nghỉ, không lắc, không tha',
+    sfx: [[0, 300, 'square', 0.04, 0.06], [50, 300, 'square', 0.04, 0.06], [100, 300, 'square', 0.04, 0.06], [150, 330, 'square', 0.04, 0.07]],
+    icon(g, mode) {
+        if (mode === 'ult') { // ba viên đạn lao
+            for (const y of [-7, 0, 7]) { g.beginPath(); g.moveTo(-12, y - 1); g.lineTo(2, y - 2); g.quadraticCurveTo(11, y, 2, y + 2); g.lineTo(-12, y + 1); g.closePath(); g.fill(); }
+        } else { // băng đạn ném văng
+            g.save(); g.rotate(-0.35); EvoFx.roundRect(g, -5, -10, 10, 20, 2); g.lineWidth = 2.4; g.stroke();
+            for (const y of [-5, 0, 5]) { g.beginPath(); g.arc(0, y, 1.8, 0, Math.PI * 2); g.fill(); } g.restore();
+            g.lineWidth = 1.6; for (const a of [0.5, 1.1]) { g.beginPath(); g.moveTo(Math.cos(a) * 9 + 3, -Math.sin(a) * 9 - 3); g.lineTo(Math.cos(a) * 13 + 3, -Math.sin(a) * 13 - 3); g.stroke(); }
+        }
+    },
+});

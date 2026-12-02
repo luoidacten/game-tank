@@ -264,5 +264,20 @@ if (FEATURE_EVO34) (function () {
             ctx.restore();
         },
     };
-    S.banner('fire_cannon', 'Trời đỏ lửa — không chốn dung thân', 'rgba(127,29,29,.92)', 'rgba(249,115,22,.95)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('fire_cannon', {
+    c1: '#f97316', c2: '#ef4444', dark: '#200803', slogan: 'Trời đỏ lửa — không chốn dung thân',
+    sfx: [[0, 70, 'sawtooth', 0.9, 0.18], [0, 105, 'sawtooth', 0.7, 0.1]],
+    icon(g, mode) {
+        if (mode === 'ult') { // hoả cầu rơi
+            for (const [x, y, r] of [[-5, 3, 5], [6, -5, 4]]) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.lineWidth = r * 0.8; g.beginPath(); g.moveTo(x - r * 0.6, y - r * 0.6); g.lineTo(x - r * 2, y - r * 2.1); g.stroke(); }
+            g.fillRect(-12, 10, 24, 2);
+        } else { // tường lửa
+            for (const x of [-8, 0, 8]) { g.beginPath(); g.moveTo(x, -9); g.bezierCurveTo(x + 5, -2, x + 4, 4, x, 6); g.bezierCurveTo(x - 4, 4, x - 5, -2, x, -9); g.fill(); }
+            g.fillRect(-12, 7, 24, 4);
+        }
+    },
+});

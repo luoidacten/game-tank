@@ -272,5 +272,21 @@ if (FEATURE_EVO34) (function () {
             S.text(`BẮN HẠ ${p.evoPilot ? p.evoPilot.downs : 0}`, sx + (sx > W - 80 ? -50 : 50), p.y + p.h / 2 + 4, 10, AMBER, env);
         },
     };
-    S.banner('aaa', 'Còi báo động — bầu trời là của ta', 'rgba(127,29,29,.92)', 'rgba(234,88,12,.95)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('aaa', {
+    c1: '#f97316', c2: '#ef4444', dark: '#1f0a05', slogan: 'Còi báo động — bầu trời là của ta',
+    sfx: [[0, 620, 'square', 0.25, 0.06], [250, 780, 'square', 0.25, 0.06], [500, 620, 'square', 0.25, 0.06]],
+    icon(g, mode) {
+        if (mode === 'ult') { // lưới phòng không
+            g.lineWidth = 1.6; for (const v of [-6, 0, 6]) { g.beginPath(); g.moveTo(v, -11); g.lineTo(v, 11); g.moveTo(-11, v); g.lineTo(11, v); g.stroke(); }
+            for (const [x, y] of [[-6, -6], [6, 0], [0, 6]]) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
+        } else { // tâm ngắm khai hoả
+            g.lineWidth = 2.2; g.beginPath(); g.arc(0, 0, 8, 0, Math.PI * 2); g.stroke();
+            g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -4); g.moveTo(0, 4); g.lineTo(0, 12); g.moveTo(-12, 0); g.lineTo(-4, 0); g.moveTo(4, 0); g.lineTo(12, 0); g.stroke();
+            g.beginPath(); g.arc(0, 0, 2, 0, Math.PI * 2); g.fill();
+        }
+    },
+});

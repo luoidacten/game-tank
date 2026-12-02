@@ -36,7 +36,7 @@ const MODULES = {
         {
             id: 'cung',
             name: 'Bow',
-            desc: 'HP:3 | Dame:0.5 | Đạn:3 | Tốc: Nhanh. Nhấp: bắn theo kiểu hiện tại. Giữ 0.5s: đổi kiểu — Tụ Lực (cung tự kéo, căng càng lâu mũi càng to/mạnh, nhịp chậm) / Liên Hoàn (loạt 5 mũi nhanh, dame thấp) / Bắn 3 Mũi (3 hướng, bay nhanh). Giữ 2.5s: NGẮM — hồng tâm đuổi địch & thu hẹp (tối đa 5s), nhả: Thiên Tiễn từ trời (khóa đỏ 0.5s, x2-x5 dame, hồi 8s). Nội tại Nhạy Bén: Tự né 1 đòn mỗi 8s.',
+            desc: 'HP:3 | Dame:0.5 | Đạn:3 | Tốc: Nhanh. Nhấp: bắn theo kiểu hiện tại. Giữ 0.5s: đổi kiểu — Tụ Lực (cung tự kéo, căng càng lâu mũi càng to/mạnh, nhịp chậm) / Liên Hoàn (loạt 5 mũi nhanh, dame thấp) / Bắn 3 Mũi (3 hướng, bay nhanh). Giữ 2.5s: NGẮM — hồng tâm đuổi địch & thu hẹp (tối đa 5s), nhả: Thiên Tiễn từ trời (khóa đỏ 0.5s, x2-x5 dame, hồi 8s). Nội tại Nhạy Bén: Tự né 1 đòn mỗi 8s. Evo 3 Tên Ghim: tên trượt ghim ở mép sau lưng địch, bắn trúng mũi ghim tách 3 mũi đánh ngược. Evo 4 Lùi Bước Bắn Tỉa: Skill lướt né + 3 mũi + bật Nhạy Bén; đầy Nộ tung VẠN TIỄN XUYÊN VÂN (3 Thiên Tiễn khoá đỏ 0.5s, mũi 3 kết liễu ≤25%).',
             type: 'body', role: ['Cơ Động', 'Đối Đầu'],
             size: { w: 24, h: 24 },
             stats: { hp: 3, dmg: 0.5, ammo: 3, speedMult: 1.25 }
@@ -84,7 +84,7 @@ const MODULES = {
         {
             id: 'shadow_hunter',
             name: 'Shadow Hunter',
-            desc: 'HP:2 | Dame:1 | Đạn:6. Vô Hình (Nhấn Bắn: +40% Tốc, +50% Dame, Đòn Cường Hóa). Chảy máu & Chậm.',
+            desc: 'HP:2 | Dame:1 | Đạn:6. Vô Hình (Nhấn Bắn: +40% Tốc, +50% Dame, Đòn Cường Hóa). Chảy máu & Chậm. Evo 3 Dấu Máu: Chảy Máu 1.5s, Đòn Cường Hoá tự lái về kẻ chảy máu (+30%). Evo 4 Màn Đêm: Skill phủ bóng tối nửa sân địch, đạn chìm trong đêm; đầy Nộ tung SĂN ĐÊM (5s Vô Hình, mọi phát là Đòn Cường Hoá, kết liễu ≤25% đang chảy máu).',
             type: 'body', role: ['Cơ Động', 'Đối Đầu'],
             size: { w: 24, h: 24 },
             stats: { hp: 2, dmg: 1, ammo: 6, speedMult: 1.3 }
@@ -180,7 +180,7 @@ const MODULES = {
         {
             id: 'kiem_su',
             name: 'Kiếm Sư',
-            desc: 'HP:4 | Dame:1 | Đạn:5 | Tốc: 1.1x. Ngũ Hành: mỗi phi kiếm mang 1 nguyên tố ngẫu nhiên (Kim tiền, Mộc trói, Hỏa nổ, Thổ dựng đá, Thủy hồi máu).',
+            desc: 'HP:4 | Dame:1 | Đạn:5 | Tốc: 1.1x. Ngũ Hành: mỗi phi kiếm mang 1 nguyên tố ngẫu nhiên (Kim tiền, Mộc trói, Hỏa nổ, Thổ dựng đá, Thủy hồi máu). Evo 3 Ngũ Hành Hộ Thể: trúng đủ 5 nguyên tố -> Khiên Ngũ Hành. Evo 4 Vòng Tương Sinh: Skill phóng 5 phi kiếm tương sinh; đầy Nộ tung NGŨ HÀNH ĐẠI TRẬN (5 trụ nguyên tố kích lần lượt, trụ Kim kết liễu ≤25%).',
             type: 'body', role: ['Đối Đầu', 'Kiểm Soát'],
             size: { w: 28, h: 28 },
             stats: { hp: 4, dmg: 1, ammo: 5, speedMult: 1.1 }

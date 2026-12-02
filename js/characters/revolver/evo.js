@@ -211,5 +211,23 @@ if (FEATURE_EVO34) (function () {
             S.glow(f.x, f.y, 18, 'rgba(255,204,77,0.95)', env);
         },
     };
-    S.banner('revolver', 'Mười hai giờ trưa — sáu viên là đủ', 'rgba(120,53,15,.92)', 'rgba(220,38,38,.92)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('revolver', {
+    c1: '#d97706', c2: '#dc2626', dark: '#1c0f04', slogan: 'Mười hai giờ trưa — sáu viên là đủ',
+    sfx: [[0, 1046, 'sine', 0.5, 0.06], [500, 784, 'sine', 0.6, 0.06], [900, 90, 'sawtooth', 0.3, 0.2]],
+    icon(g, mode) {
+        if (mode === 'ult') { // đồng hồ chỉ 12 giờ
+            g.lineWidth = 2.2; g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.stroke();
+            g.lineWidth = 2.6; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, -8); g.stroke();
+            g.beginPath(); g.arc(0, 0, 2, 0, Math.PI * 2); g.fill();
+            for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.fillRect(Math.cos(a) * 9 - 0.8, Math.sin(a) * 9 - 0.8, 1.6, 1.6); }
+        } else { // ổ quay sáu viên
+            g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill();
+            g.save(); g.fillStyle = '#1c0f04'; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; g.beginPath(); g.arc(Math.cos(a) * 6, Math.sin(a) * 6, 2.4, 0, Math.PI * 2); g.fill(); }
+            g.beginPath(); g.arc(0, 0, 1.6, 0, Math.PI * 2); g.fill(); g.restore();
+        }
+    },
+});

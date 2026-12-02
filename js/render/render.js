@@ -107,8 +107,8 @@ function renderFrame() {
     if (typeof idolFxUnder === 'function') idolFxUnder();
 
     // VẼ SÀN TỐI & ĐÈN PHA NEON NẾU CÓ SHADOW HUNTER FULL EVO
-    let hasFullEvoShadow = (p1 && p1.weapon === 'shadow_hunter' && hasFullEvo(p1, 'shadow_hunter')) ||
-                           (p2 && p2.weapon === 'shadow_hunter' && hasFullEvo(p2, 'shadow_hunter'));
+    let hasFullEvoShadow = (p1 && p1.weapon === 'shadow_hunter' && hasLegacyFullEvo(p1, 'shadow_hunter')) ||
+                           (p2 && p2.weapon === 'shadow_hunter' && hasLegacyFullEvo(p2, 'shadow_hunter'));
     if (hasFullEvoShadow) {
         drawShadowHunterAmbiance();
     }

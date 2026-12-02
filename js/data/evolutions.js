@@ -689,3 +689,24 @@ addPilotEvos('revolver',
       skill: { name: 'Nạp Một Tay', cooldown: 9, ultimateName: 'GIỜ NGỌ', ultimateTicks: 146, rageTime: 0.5, rageDamage: 6 } },
     { '1+3': { desc: 'Đạn Độc Đắc: viên 6 nhảy tới bằng Xoay Ổ nổ lớn và choáng 0.6s.' }, '2+4': { desc: 'Rút Súng: Giờ Ngọ xong hồi đầy ổ.' }, '1+2+3+4': { desc: 'Giờ Ngọ 12 hồng tâm, kết liễu khi địch ≤ 40%.' } });
 // EVO34 revolver END
+// EVO34C shadow_hunter BEGIN
+addPilotEvos('shadow_hunter',
+    { id: 'evo_sh_3', name: 'Dấu Máu', cost: 120, desc: 'Chảy Máu do bạn gây kéo dài 1.5s và rỉ vệt máu. Đòn Cường Hoá tự lái nhẹ về kẻ đang Chảy Máu và gây +30% dame lên kẻ đó.' },
+    { id: 'evo_sh_4', name: 'Màn Đêm', cost: 160, desc: 'Skill (CD 14s): 2.5s bóng tối nuốt nửa sân địch, chỉ chừa vòng sáng nhỏ quanh xe địch — đạn của bạn chìm trong bóng tối tới khi vào vòng sáng; địch bị Mù HUD 2s. Nộ: +10 mỗi Đòn Cường Hoá trúng. Tuyệt Kỹ SĂN ĐÊM 5s: Vô Hình liên tục, mỗi nhấp Bắn (0.3s) là một Đòn Cường Hoá không tốn đạn, Chảy Máu liên tục (cả máu chảy tính vào trần 60% Max HP địch); Đòn Cường Hoá trúng địch ≤ 25% máu đang Chảy Máu -> kết liễu.',
+      skill: { name: 'Màn Đêm', cooldown: 14, ultimateName: 'SĂN ĐÊM', ultimateTicks: 300, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Dấu Máu kéo dài Mù HUD đang có lên 2.5s mỗi lần gây Chảy Máu.' }, '2+4': { desc: 'Phục Kích: Săn Đêm rải 4 cạm bẫy bóng đêm.' }, '1+2+3+4': { desc: 'Săn Đêm tự bật Màn Đêm ngay khi tung.' } });
+// EVO34C shadow_hunter END
+// EVO34C kiem_su BEGIN
+addPilotEvos('kiem_su',
+    { id: 'evo_ks_3', name: 'Ngũ Hành Hộ Thể', cost: 130, desc: 'Mỗi phi kiếm nguyên tố trúng địch thêm 1 hạt nguyên tố (khác loại) xoay quanh xe; đủ 5 hạt Kim-Mộc-Thủy-Hỏa-Thổ -> Khiên Ngũ Hành +1 máu, hạt làm lại từ đầu.' },
+    { id: 'evo_ks_4', name: 'Vòng Tương Sinh', cost: 160, desc: 'Skill (CD 12s): phóng 5 phi kiếm cùng lúc theo thứ tự tương sinh Mộc → Hỏa → Thổ → Kim → Thủy (60% dame mỗi kiếm), mỗi kiếm kích hiệu ứng nguyên tố. Nộ: +10 mỗi phản ứng nguyên tố, +4 mỗi hạt hộ thể, +12 khi đủ bộ 5. Tuyệt Kỹ NGŨ HÀNH ĐẠI TRẬN 4s: ngôi sao ngũ hành vẽ lên làn địch, 5 trụ dựng quanh trận (trận trôi chậm theo địch — chạy ra khỏi trận để né), mỗi 0.8s một trụ kích: Mộc trói chậm, Hỏa nổ, Thổ đá hất, Thủy hồi 0.8 HP cho bạn, Kim chém (trần 60% Max HP địch); trụ Kim hạ địch ≤ 25% -> kết liễu.',
+      skill: { name: 'Vòng Tương Sinh', cooldown: 12, ultimateName: 'NGŨ HÀNH ĐẠI TRẬN', ultimateTicks: 240, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Điều Tức: Khiên Ngũ Hành +2 máu.' }, '2+3': { desc: 'Giao Thoa: 5 kiếm của Vòng Tương Sinh tạo 4 phản ứng nối nhau.' }, '1+2+3+4': { desc: 'Đại Trận 2 vòng: trụ kích mỗi 0.4s.' } });
+// EVO34C kiem_su END
+// EVO34C cung BEGIN
+addPilotEvos('cung',
+    { id: 'evo_cung_3', name: 'Tên Ghim', cost: 110, desc: 'Mũi tên bay hết sân (trượt địch) ghim lại ở mép sân sau lưng địch 4s (tối đa 4 mũi). Mũi tên sau chạm mũi đã ghim -> tách 3 mũi bắn ngược về phía địch từ sau lưng (55% dame mỗi mũi).' },
+    { id: 'evo_cung_4', name: 'Lùi Bước Bắn Tỉa', cost: 140, desc: 'Skill (CD 9s): lướt ngang 80px tránh xa cột địch, bắn ngay 3 mũi nhắm địch và bật Nhạy Bén ngay (né đòn kế tiếp) dù chưa hồi. Nộ: +10 mỗi lần Nhạy Bén né, +6 mỗi mũi Tụ Lực trúng. Tuyệt Kỹ VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn liên tiếp từ lỗ mây sau lưng địch — hồng tâm bám địch rồi KHOÁ ĐỎ 0.5s trước mỗi mũi (né được), mũi sau mạnh hơn nhưng hồng tâm hẹp hơn (trần 60% Max HP địch); mũi 3 hạ địch ≤ 25% -> kết liễu.',
+      skill: { name: 'Lùi Bước Bắn Tỉa', cooldown: 9, ultimateName: 'VẠN TIỄN XUYÊN VÂN', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Mũi ghim tách 5 mũi.' }, '2+4': { desc: 'Mưa Tên trút theo cả 3 Thiên Tiễn.' }, '1+2+3+4': { desc: 'Lùi Bước không hồi chiêu trong Vạn Tiễn.' } });
+// EVO34C cung END

@@ -402,3 +402,18 @@ EvoBodyKit.effects.sgHang = {
         ctx.restore();
     },
 };
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('shotgun', {
+    c1: '#fb923c', c2: '#ef4444', dark: '#200a03', slogan: 'Chì nóng tuôn ra từ miệng rồng',
+    sfx: [[0, 82, 'sawtooth', 0.6, 0.2], [120, 196, 'sawtooth', 0.35, 0.1]],
+    icon(g, mode) {
+        if (mode === 'ult') { // đầu rồng há miệng
+            g.beginPath(); g.moveTo(-10, 8); g.lineTo(-4, -2); g.lineTo(-11, -10); g.lineTo(2, -6); g.lineTo(11, -11); g.lineTo(6, 0); g.lineTo(11, 9); g.lineTo(0, 4); g.closePath(); g.fill();
+            g.save(); g.fillStyle = '#200a03'; g.beginPath(); g.arc(1, -4, 1.6, 0, Math.PI * 2); g.fill(); g.restore();
+        } else { // 9 viên chì treo vòng cung
+            for (let i = 0; i < 9; i++) { const a = -1 + i / 4; g.beginPath(); g.arc(a * 10, 4 - 9 * (1 - a * a), 2.1, 0, Math.PI * 2); g.fill(); }
+            g.lineWidth = 2; g.beginPath(); g.moveTo(0, 12); g.lineTo(0, 7); g.stroke();
+        }
+    },
+});

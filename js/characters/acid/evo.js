@@ -401,7 +401,7 @@ if (FEATURE_EVO34) (function () {
         },
     };
 
-    S.banner('acid', 'Mây độc phủ trời — thép cũng phải tan', 'rgba(126,34,206,.92)', 'rgba(101,163,13,.95)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 
     // Biểu tượng hũ đang hồi trên xe (Evo 3) — chỉ đọc trạng thái
     const reg = CharHooks.registry.acid, oldUI = reg.drawUI;
@@ -419,3 +419,19 @@ if (FEATURE_EVO34) (function () {
         ctx.restore();
     };
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('acid', {
+    c1: '#a3e635', c2: '#a855f7', dark: '#130a1f', slogan: 'Mây độc phủ trời — thép cũng phải tan',
+    sfx: [[0, 180, 'sine', 0.4, 0.1], [80, 140, 'sine', 0.5, 0.1], [160, 90, 'sawtooth', 0.4, 0.08]],
+    icon(g, mode) {
+        if (mode === 'ult') { // mây mưa axit
+            g.beginPath(); g.arc(-5, -3, 5, 0, Math.PI * 2); g.arc(2, -6, 6, 0, Math.PI * 2); g.arc(7, -2, 4.5, 0, Math.PI * 2); g.rect(-9, -3, 18, 4); g.fill();
+            g.lineWidth = 2; for (const x of [-6, 0, 6]) { g.beginPath(); g.moveTo(x, 4); g.lineTo(x - 2, 11); g.stroke(); }
+        } else { // giọt tinh chất
+            g.beginPath(); g.moveTo(0, -12); g.bezierCurveTo(7, -3, 8, 3, 0, 9); g.bezierCurveTo(-8, 3, -7, -3, 0, -12); g.lineWidth = 2.2; g.stroke();
+            g.beginPath(); g.arc(0, 3, 3.5, 0, Math.PI * 2); g.fill();
+            g.fillRect(-7, 11, 14, 1.8);
+        }
+    },
+});

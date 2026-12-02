@@ -120,7 +120,7 @@ Object.assign(Player.prototype, {
         // Bow (Cung) - Nội tại Nhạy Bén: Tự động né 1 đòn đánh mỗi 8s (5s Full Evo)
         if (canDodge && this.weapon === 'cung' && this.bowDodgeReady && !options.isEnvironmental) {
             this.bowDodgeReady = false;
-            let cd = (hasFullEvo(this, 'cung')) ? 300 : 480;
+            let cd = (hasLegacyFullEvo(this, 'cung')) ? 300 : 480;
             this.bowDodgeCooldown = cd;
             addFloatingText(this.x + this.w / 2, this.y - 10, "NÉ ĐÒN! 💨", "#00ffcc", 14);
             spawnSparkParticles(this.x + this.w / 2, this.y + this.h / 2, "#00ffcc", 10);

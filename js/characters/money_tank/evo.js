@@ -345,3 +345,19 @@ EvoBodyKit.effects.mtDrop = {
         ctx.restore();
     });
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('money_tank', {
+    c1: '#facc15', c2: '#22c55e', dark: '#1a1503', slogan: 'Tiền nói thay đạn — cả sân là của ta',
+    sfx: [[0, 1568, 'square', 0.08, 0.06], [70, 2093, 'square', 0.1, 0.06], [140, 2637, 'sine', 0.2, 0.07]],
+    icon(g, mode) {
+        if (mode === 'ult') { // bao tiền
+            g.beginPath(); g.moveTo(-4, -9); g.lineTo(4, -9); g.lineTo(2, -5); g.bezierCurveTo(12, -1, 12, 11, 0, 11); g.bezierCurveTo(-12, 11, -12, -1, -2, -5); g.closePath(); g.fill();
+            g.save(); g.fillStyle = '#1a1503'; g.font = '900 11px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 3); g.restore();
+            g.lineWidth = 2; g.beginPath(); g.moveTo(-5, -7); g.lineTo(5, -7); g.stroke();
+        } else { // đồng xu
+            g.lineWidth = 2.4; g.beginPath(); g.arc(0, 0, 10, 0, Math.PI * 2); g.stroke();
+            g.font = '900 14px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 1);
+        }
+    },
+});

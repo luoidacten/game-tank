@@ -248,5 +248,22 @@ if (FEATURE_EVO34) (function () {
             if (a < 30) S.text('SONG LONG!', p.x + p.w / 2, p.id === 1 ? p.y - 30 : p.y + p.h + 38, 13, GOLD, Math.min(1, (30 - a) / 8));
         },
     };
-    S.banner('twin_gun', 'Rồng xanh rồng hồng — kẹp chặt không lối thoát', 'rgba(14,116,144,.92)', 'rgba(219,39,119,.92)');
+    // Băng tên + nút Skill: EvoFx.theme ở cuối file (một băng duy nhất)
 })();
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('twin_gun', {
+    c1: '#22d3ee', c2: '#ec4899', dark: '#06121c', slogan: 'Rồng xanh rồng hồng — kẹp chặt không lối thoát',
+    sfx: [[0, 523, 'triangle', 0.3, 0.08], [0, 659, 'triangle', 0.3, 0.08], [150, 784, 'sine', 0.4, 0.08]],
+    icon(g, mode) {
+        if (mode === 'ult') { // song long
+            g.lineWidth = 3; g.beginPath(); g.moveTo(-10, 11); g.bezierCurveTo(-14, 0, -2, -2, -6, -11); g.stroke();
+            g.beginPath(); g.moveTo(10, 11); g.bezierCurveTo(14, 0, 2, -2, 6, -11); g.stroke();
+            g.beginPath(); g.arc(-6, -11, 3, 0, Math.PI * 2); g.arc(6, -11, 3, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(0, 3, 2.4, 0, Math.PI * 2); g.fill();
+        } else { // gọng kìm
+            g.lineWidth = 2.6; g.beginPath(); g.moveTo(-3, 11); g.quadraticCurveTo(-12, -2, -2, -11); g.moveTo(3, 11); g.quadraticCurveTo(12, -2, 2, -11); g.stroke();
+            g.beginPath(); g.arc(0, 0, 2.6, 0, Math.PI * 2); g.fill();
+        }
+    },
+});

@@ -240,7 +240,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 2.5s', name: 'Ngắm Thiên Tiễn', what: 'Hồng tâm đuổi địch, nhả: tên từ trời' }
         ],
         passive: ['Nhạy Bén: tự né 1 đòn mỗi 8s'],
-        evo: { e1: 'Tụ lực nhanh, Liên Hoàn 7, 3 Mũi -> 5', e2: 'Thiên Tiễn kéo Mưa Tên', full: 'Vạn Tiễn: mưa tên khắp sân' },
+        evo: { e1: 'Tụ lực nhanh, Liên Hoàn 7, 3 Mũi -> 5', e2: 'Thiên Tiễn kéo Mưa Tên', e3: "Tên Ghim: tên trượt ghim ở mép sân sau lưng địch 4s, bắn trúng mũi ghim -> tách 3 mũi đánh ngược", e4: "Lùi Bước Bắn Tỉa (CD 9s): lướt 80px, 3 mũi nhắm địch, bật Nhạy Bén ngay. Nộ từ né và Tụ Lực trúng. VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn khoá đỏ 0.5s, mũi 3 kết liễu ≤25%", full: 'Vạn Tiễn: mưa tên khắp sân' },
         tips: ['Giữ 2.5s khi địch đang kẹt để ra Thiên Tiễn']
     },
     mirror: {
@@ -301,7 +301,7 @@ const BODY_GUIDES = {
             { input: 'TAP lại', name: 'Đòn Cường Hóa', what: 'Gây chảy máu & chậm' }
         ],
         passive: ['Máu thấp (2 HP) — sống nhờ tàng hình'],
-        evo: { e1: 'Đòn xuyên thấu, làm mù HUD địch', e2: 'Vào vô hình đầy đạn, rải bẫy', full: 'Sát thủ bóng đêm' },
+        evo: { e1: 'Đòn xuyên thấu, làm mù HUD địch', e2: 'Vào vô hình đầy đạn, rải bẫy', e3: "Dấu Máu: Chảy Máu 1.5s, Đòn Cường Hoá tự lái về kẻ đang chảy máu, +30% dame lên kẻ đó", e4: "Màn Đêm (CD 14s): bóng tối nửa sân địch 2.5s, đạn bạn ẩn trong đêm. Nộ từ Đòn Cường Hoá trúng. SĂN ĐÊM: 5s vô hình, nhấp = Đòn Cường Hoá, chảy máu liên tục, kết liễu ≤25% đang chảy máu", full: 'Sát thủ bóng đêm' },
         tips: ['Áp sát khi đang vô hình']
     },
     shortgunATK: {
@@ -412,7 +412,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.25s', name: 'Đổi Kiếm', what: '(Evo 1) Đổi viên hiện tại & kế tiếp' }
         ],
         passive: ['Kim tiền, Mộc trói, Hỏa nổ, Thổ đá, Thủy hồi máu'],
-        evo: { e1: 'Nguyên tố mạnh hơn, đổi thứ tự kiếm', e2: '2 kiếm liên tiếp tạo phản ứng', full: 'Kiếm hộ tống, phản ứng mạnh' },
+        evo: { e1: 'Nguyên tố mạnh hơn, đổi thứ tự kiếm', e2: '2 kiếm liên tiếp tạo phản ứng', e3: "Ngũ Hành Hộ Thể: mỗi nguyên tố trúng thêm 1 hạt quanh xe, đủ 5 hạt -> Khiên Ngũ Hành 1 máu", e4: "Vòng Tương Sinh (CD 12s): 5 phi kiếm Mộc→Hỏa→Thổ→Kim→Thủy cùng lúc. Nộ từ phản ứng nguyên tố. NGŨ HÀNH ĐẠI TRẬN: 5 trụ quanh địch kích lần lượt 4s, trụ Kim kết liễu ≤25%", full: 'Kiếm hộ tống, phản ứng mạnh' },
         tips: ['Xem màu kiếm kế tiếp trước khi bắn']
     },
     revolver: {

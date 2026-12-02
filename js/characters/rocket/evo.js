@@ -274,3 +274,21 @@ EvoBodyKit.effects.rkIcbm = {
         }
     },
 };
+
+// ===== Nhận diện nút Skill / băng tên Tuyệt Kỹ (chỉ vẽ) =====
+EvoFx.theme('rocket', {
+    c1: '#f87171', c2: '#fdba74', dark: '#1f0707', slogan: 'Từ bên kia lục địa — một cú là đủ',
+    sfx: [[0, 220, 'sawtooth', 0.9, 0.1], [0, 330, 'triangle', 0.9, 0.06], [600, 60, 'sawtooth', 0.6, 0.2]],
+    icon(g, mode) {
+        if (mode === 'ult') { // tên lửa liên lục địa
+            g.save(); g.rotate(0.6);
+            g.beginPath(); g.moveTo(0, -13); g.quadraticCurveTo(5, -7, 4, 6); g.lineTo(-4, 6); g.quadraticCurveTo(-5, -7, 0, -13); g.fill();
+            g.beginPath(); g.moveTo(-4, 1); g.lineTo(-8, 8); g.lineTo(-4, 6); g.moveTo(4, 1); g.lineTo(8, 8); g.lineTo(4, 6); g.fill();
+            g.globalAlpha *= 0.7; g.beginPath(); g.moveTo(-3, 8); g.lineTo(0, 13); g.lineTo(3, 8); g.fill(); g.restore();
+        } else { // nút kích nổ
+            g.lineWidth = 2.2; g.beginPath(); g.arc(0, 2, 9, 0, Math.PI * 2); g.stroke();
+            g.beginPath(); g.arc(0, 2, 5, 0, Math.PI * 2); g.fill();
+            g.lineWidth = 1.8; for (const a of [-2.2, -1.57, -0.9]) { g.beginPath(); g.moveTo(Math.cos(a) * 11, 2 + Math.sin(a) * 11); g.lineTo(Math.cos(a) * 14, 2 + Math.sin(a) * 14); g.stroke(); }
+        }
+    },
+});
