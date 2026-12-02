@@ -516,7 +516,7 @@ const MODULES = {
         {
             id: 'mortar',
             name: 'Mortar — Pháo Cối Công Thành',
-            desc: '"Đừng nhìn phía trước mặt... Hãy ngước nhìn bầu trời trên đầu ngươi kìa!" HP:5.5 | Dame:1.35 (Tâm nổ: 1.65) | Đạn:3 | Tốc:3.4. QUỸ ĐẠO VÒM TRỜI: mọi đạn cối rơi từ trên trời xuống làn địch — không bị chặn bởi Tường, Ụ súng, Búp bê, Khiên chắn, Trường Niệm Lực hay Vùng Điện Tích. HỒNG TÂM: rơi lệch tâm xe địch <= 18px -> +0.3 Dame & phá ngay 1 lớp Khiên. NHẤP: bắn 1 quả theo trục X hiện tại của bạn — Vòng Cảnh Báo đỏ 70px trên làn địch 0.85s rồi nổ 1.35 Dame & hất địch trượt ngang 50px. GIỮ 0.5s: MƯA PHÁO RẢI THẢM (hồi 10s, không tốn đạn) — 3 quả cách 0.2s vào X địch, X-85, X+85 (vòng 55px, 0.75 Dame + chậm 30% 1.5s).',
+            desc: '"Đừng nhìn phía trước mặt... Hãy ngước nhìn bầu trời trên đầu ngươi kìa!" HP:5.5 | Dame:1.35 (Tâm nổ: 1.65) | Đạn:3 | Tốc:3.4. QUỸ ĐẠO VÒM TRỜI: mọi đạn cối rơi từ trên trời xuống làn địch — không bị chặn bởi Tường, Ụ súng, Búp bê, Khiên chắn, Trường Niệm Lực hay Vùng Điện Tích. HỒNG TÂM: rơi lệch tâm xe địch <= 18px -> +0.3 Dame & phá ngay 1 lớp Khiên. NHẤP: bắn 1 quả theo trục X hiện tại của bạn — Vòng Cảnh Báo đỏ 70px trên làn địch 0.85s rồi nổ 1.35 Dame & hất địch trượt ngang 50px. GIỮ 0.5s: MƯA PHÁO RẢI THẢM (hồi 10s, không tốn đạn) — 3 quả cách 0.2s vào X địch, X-85, X+85 (vòng 55px, 0.75 Dame + chậm 30% 1.5s). Evo 3 Nã Bồi: Hồng Tâm thì rơi bồi thêm 1 quả mini. Evo 4 Bắn Đón Đầu: Skill bắn quả cối vào vị trí dự đoán của địch; đầy Nộ tung CÔNG THÀNH (lưới 9 ô, 3 đợt pháo, chừa 1 ô an toàn, SẬP THÀNH ≤15%).',
             type: 'body', role: ['Kiểm Soát', 'Đối Đầu'],
             size: { w: 32, h: 32 },
             stats: { hp: 4.5, dmg: 1.35, ammo: 3, speedMult: 0.9714 }

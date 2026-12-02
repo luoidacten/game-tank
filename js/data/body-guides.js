@@ -831,7 +831,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Rải Thảm', what: '3 quả: X địch, ±85px (hồi 10s)' }
         ],
         passive: ['Đạn rơi từ trời: không bị chặn/bắt', 'Hồng Tâm (lệch ≤18px): +0.3 Dame, phá 1 Khiên'],
-        evo: { e1: 'Rơi 0.65s, +1 đạn, nạp nhanh', e2: 'Hố lửa 2.5s, Rải Thảm hồi 7s', full: 'Phát thứ 3: Đại Pháo Cối + 2 đạn chùm' },
+        evo: { e1: 'Rơi 0.65s, +1 đạn, nạp nhanh', e2: 'Hố lửa 2.5s, Rải Thảm hồi 7s', e3: "Nã Bồi: trúng Hồng Tâm -> 0.5s sau rơi bồi 1 quả mini cùng chỗ", e4: "Bắn Đón Đầu (CD 9s): quả cối rơi vào vị trí dự đoán của địch. Nộ từ Hồng Tâm/quả trúng. CÔNG THÀNH: lưới 9 ô, 3 đợt pháo, chừa 1 ô an toàn, SẬP THÀNH ≤15%", full: 'Phát thứ 3: Đại Pháo Cối + 2 đạn chùm' },
         tips: ['Đứng đón đầu hướng chạy của địch rồi mới bắn']
     },
     fire_cannon: {

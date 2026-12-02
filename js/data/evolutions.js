@@ -731,3 +731,10 @@ addPilotEvos('batter',
       skill: { name: 'Bóng Xoáy', cooldown: 9, ultimateName: 'HOME RUN DERBY', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
     { '1+3': { desc: 'Gậy Nhôm: cú vung ngược quét rộng hơn 40%.' }, '2+4': { desc: 'Grand Slam: Bóng Xoáy ném 2 bóng.' }, '1+2+3+4': { desc: 'Home Run Derby kéo dài 6s.' } });
 // EVO34C batter END
+// EVO34C mortar BEGIN
+addPilotEvos('mortar',
+    { id: 'evo_mortar_3', name: 'Nã Bồi', cost: 130, desc: 'Quả cối trúng Hồng Tâm (lệch ≤ 18px) -> 0.5s sau rơi bồi 1 quả mini (0.6 dame) đúng chỗ đó.' },
+    { id: 'evo_mortar_4', name: 'Bắn Đón Đầu', cost: 150, desc: 'Skill (CD 9s): bắn ngay 1 quả cối (không tốn đạn) vào VỊ TRÍ DỰ ĐOÁN của địch theo vận tốc hiện tại (vòng cảnh báo vẫn hiện). Nộ: +12 mỗi Hồng Tâm, +3 mỗi quả trúng. Tuyệt Kỹ CÔNG THÀNH: làn địch chia lưới 9 ô, 3 đợt pháo trong 3s rơi lần lượt 8 ô, chừa 1 ô AN TOÀN (viền xanh) — đọc ra thì sống (mỗi quả 14% Max HP, trần 60%). Pháo Công Thành trúng địch ≤ 15% -> SẬP THÀNH (kết liễu).',
+      skill: { name: 'Bắn Đón Đầu', cooldown: 9, ultimateName: 'CÔNG THÀNH', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
+    { '1+3': { desc: 'Áp Suất Cao: Nã Bồi rơi 2 quả.' }, '2+3': { desc: 'Nhiệt Nhôm: quả Nã Bồi để lại Hố Nóng Đỏ.' }, '1+2+3+4': { desc: 'Ô an toàn đổi chỗ 1 lần trước đợt pháo cuối (nhấp nháy báo trước).' } });
+// EVO34C mortar END
