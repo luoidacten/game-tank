@@ -76,7 +76,7 @@ const MODULES = {
         {
             id: 'inventor',
             name: 'Nhà Phát Minh',
-            desc: 'HP:5.5 | Tốc: 0.8x | Dame:0.7 | Đạn: 4. Dùng Linh Kiện (LK) nâng cấp. Sở hữu Drone Không Kích.',
+            desc: 'HP:5.5 | Tốc: 0.8x | Dame:0.7 | Đạn: 4. Dùng Linh Kiện (LK) nâng cấp. Sở hữu Drone Không Kích. Evo 3 Tay Cầm Điều Khiển (giữ Bắn lái drone), Evo 4 Drone Cảm Tử (drone lao vào địch nổ 2 dame) + Tuyệt Kỹ PHÁT MINH THẾ KỶ.',
             type: 'body', role: ['Kiểm Soát', 'Sinh Tồn'],
             size: { w: 30, h: 30 },
             stats: { hp: 5.5, dmg: 0.7, ammo: 4, speedMult: 0.8 }
