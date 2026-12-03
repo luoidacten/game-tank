@@ -769,3 +769,9 @@ addPilotEvos('blood_lord',
     {"id": "evo_bd_4", "name": "Rút Huyết Ngay", "cost": 170, "desc": "Skill (CD 14s, cần ≥ 1 Bể Máu): chuyển NGAY Bể Máu thành HP (tỉ lệ như cũ), không cần 8s yên ổn. Nộ: +1 mỗi 0.1 HP hút được. Tuyệt Kỹ HUYẾT NGUYỆT 5s: trăng máu mọc, Bể Máu không trần & tích x2, mỗi 0.5s địch rỉ 4% Max HP (vẫn hút máu); hết trăng bắn MIỄN PHÍ 1 Huyết Cầu khổng lồ theo Bể Máu (trần 60% Max HP địch). Huyết Cầu trúng địch ≤ 25% -> HUYẾT NGUYỆT TẬN (kết liễu).", "skill": {"name": "Rút Huyết Ngay", "cooldown": 14, "ultimateName": "HUYẾT NGUYỆT", "ultimateTicks": 300, "rageTime": 0.5, "rageDamage": 6}},
     {"1+3": {"desc": "Đào Thoát: Bể Máu ≥ 50% thì Bể trả thay HP khi hiến huyết."}, "2+4": {"desc": "Cường Hóa: Huyết Nguyệt mở Bóng Ma Màn Đêm."}, "1+2+3+4": {"desc": "Huyết Nguyệt kéo dài 7s."}});
 // EVO34E blood_lord END
+// EVO34E kazuki BEGIN
+addPilotEvos('kazuki',
+    {"id": "evo_kaz_3", "name": "Tàn Ảnh Kiếm", "cost": 160, "desc": "Mỗi Kiếm Thế Quyết -> 0.5s sau 1 Hư Ảnh tím TỰ LẶP LẠI đúng đòn đó với 50% dame (không tốn Ý Niệm, không cộng Kiếm Ý; Loạn Vũ không lặp)."},
+    {"id": "evo_kaz_4", "name": "Nhất Niệm", "cost": 200, "desc": "Skill (CD 12s): tung NGAY 1 Kiếm Thế Quyết không cần 2 nhịp, không tốn Ý Niệm — chọn theo hướng đang giữ: ← AA, → BA, không giữ AB, giữ cả 2 BB. Nộ: +6 mỗi Kiếm Thế Quyết, +15 mỗi Nghịch Trảm đỡ trúng. Tuyệt Kỹ VÔ TƯỚNG KIẾM VỰC (cần Kiếm Ý ≥ 5, tiêu 5): mực tàu loang trên sân, bản thân + 2 Hư Ảnh tung liền cả 4 Kiếm Thế Quyết trong 2s (trần 60% Max HP địch). Kết thúc mà địch ≤ 25% -> kết liễu.", "skill": {"name": "Nhất Niệm", "cooldown": 12, "ultimateName": "VÔ TƯỚNG KIẾM VỰC", "ultimateTicks": 150, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Vô Niệm: Tàn Ảnh 70% dame."}, "2+4": {"desc": "Bách Biến: Kiếm Vực có 3 Hư Ảnh."}, "1+2+3+4": {"desc": "Sau Kiếm Vực, Nghịch Trảm hồi xong ngay."}});
+// EVO34E kazuki END

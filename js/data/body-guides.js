@@ -555,8 +555,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.6s', name: 'Nghịch Trảm', what: 'Thủ thế đỡ đòn, choáng 1s' }
         ],
         passive: ['2 nhịp (AA/AB/BA/BB) -> Kiếm Thế Quyết', '≥5 Kiếm Ý -> Loạn Vũ Hư Ảnh'],
-        evo: { e1: 'Ý Niệm hồi nhanh, chiêu rẻ 25%', e2: 'Mỗi combo thêm hiệu ứng', full: 'Sẵn 5 Kiếm Ý, Trảm Vực' },
-        tips: ['Nghịch Trảm đúng lúc địch bắn = choáng']
+        evo: { e3: "Tàn Ảnh Kiếm: Hư Ảnh lặp lại Kiếm Thế Quyết 50%", e4: "Nhất Niệm (CD 12s): Kiếm Thế Quyết ngay theo hướng. VÔ TƯỚNG KIẾM VỰC: 4 thế x3 nguồn, kết liễu ≤25%", e1: 'Ý Niệm hồi nhanh, chiêu rẻ 25%', e2: 'Mỗi combo thêm hiệu ứng', full: 'Sẵn 5 Kiếm Ý, Trảm Vực' },
+        tips: ['Nghịch Trảm đúng lúc địch bắn = choáng', "Evo 4: giữ ← rồi bấm Q hoặc / để ra Toàn Phong, giữ → để ra Thập Tự; để dành Kiếm Ý 5 cho Kiếm Vực."]
     },
     tsukiyo: {
         tag: 'Nhẫn giả 3 phong cách', diff: 4,
