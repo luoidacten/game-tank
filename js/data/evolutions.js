@@ -828,3 +828,33 @@ addPilotEvos('kazuki',
     {"id": "evo_kaz_4", "name": "Nhất Niệm", "cost": 200, "desc": "Skill (CD 12s): tung NGAY 1 Kiếm Thế Quyết không cần 2 nhịp, không tốn Ý Niệm — chọn theo hướng đang giữ: ← AA, → BA, không giữ AB, giữ cả 2 BB. Nộ: +6 mỗi Kiếm Thế Quyết, +15 mỗi Nghịch Trảm đỡ trúng. Tuyệt Kỹ VÔ TƯỚNG KIẾM VỰC (cần Kiếm Ý ≥ 5, tiêu 5): mực tàu loang trên sân, bản thân + 2 Hư Ảnh tung liền cả 4 Kiếm Thế Quyết trong 2s (trần 60% Max HP địch). Kết thúc mà địch ≤ 25% -> kết liễu.", "skill": {"name": "Nhất Niệm", "cooldown": 12, "ultimateName": "VÔ TƯỚNG KIẾM VỰC", "ultimateTicks": 150, "rageTime": 0.5, "rageDamage": 6}},
     {"1+3": {"desc": "Vô Niệm: Tàn Ảnh 70% dame."}, "2+4": {"desc": "Bách Biến: Kiếm Vực có 3 Hư Ảnh."}, "1+2+3+4": {"desc": "Sau Kiếm Vực, Nghịch Trảm hồi xong ngay."}});
 // EVO34E kazuki END
+// EVO34D the_strongest BEGIN
+addPilotEvos('the_strongest',
+    {"id": "evo_strongest_3", "name": "Hắc Thiểm Liên Hoàn", "cost": 160, "desc": "Hắc Thiểm trúng -> 0.5s cửa sổ (vòng đỏ quanh xe): NHẤP Bắn tung Hắc Thiểm nữa không hồi chiêu, không tốn Chú Lực (tối đa 2 lần nối)."},
+    {"id": "evo_strongest_4", "name": "Vô Hạn", "cost": 200, "desc": "Skill (CD 12s): 1.5s không đòn nào chạm tới — đạn địch dừng cách xe rồi tan, mọi sát thương từ địch bị vô hiệu; không tốn Chú Lực, không ngắt niệm. Nộ: +0.5 mỗi Chú Lực tiêu, +10 mỗi đòn bị Chú Lực đỡ. Tuyệt Kỹ LĨNH VỰC: VÔ LƯỢNG KHÔNG XỨ (cần Chú Lực ≥ 60%): sân chìm vào vũ trụ đen tím, đôi mắt xanh mở ở mép màn; địch quá tải thông tin 3s: không bắn, không di chuyển (Juggernaut chỉ chậm 50%). Không gây dame.", "skill": {"name": "Vô Hạn", "cooldown": 12, "ultimateName": "LĨNH VỰC: VÔ LƯỢNG KHÔNG XỨ", "ultimateTicks": 180, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Hư Thức Tử: mỗi lần Hắc Thiểm nối hoàn 30 Chú Lực."}, "2+3": {"desc": "Hắc Thiểm nối +30% dame."}, "2+4": {"desc": "Lục Nhãn: Lĩnh Vực hồi đầy Chú Lực."}, "1+2+3+4": {"desc": "Lĩnh Vực kéo dài 4s."}});
+// EVO34D the_strongest END
+// EVO34D mirror BEGIN
+addPilotEvos('mirror',
+    {"id": "evo_mirror_3", "name": "Ảnh Kép", "cost": 120, "desc": "Trong 1.5s bắn nhanh sau khi Đổi, mỗi viên kèm 1 viên ẢNH bắn ra từ vị trí đối xứng của sân (60% dame)."},
+    {"id": "evo_mirror_4", "name": "Vỡ Gương", "cost": 150, "desc": "Skill (CD 10s): Đổi ngay không cần giữ 1s (không tốn hồi chiêu Đổi), chỗ cũ vỡ thành 6 mảnh kính bay về địch (35% dame/mảnh). Nộ: +8 mỗi viên Ảnh trúng, +6 mỗi lần Đổi. Tuyệt Kỹ MÊ CUNG GƯƠNG (5s): sân tách 4 ô gương, 3 bóng gương của bạn ở các vị trí đối xứng cùng bắn 50% dame về địch mỗi 0.4s; đạn địch chạm bóng gương bị phản lại 50% dame (trần 60% Max HP địch).", "skill": {"name": "Vỡ Gương", "cooldown": 10, "ultimateName": "MÊ CUNG GƯƠNG", "ultimateTicks": 300, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Ảnh Kép 100% dame."}, "2+4": {"desc": "Vỡ Gương tạo Ảnh chiếu địch như Evo 2."}, "1+2+3+4": {"desc": "Mê Cung Gương 6s, bóng gương bắn 70% dame."}});
+// EVO34D mirror END
+// EVO34D sukuna BEGIN
+addPilotEvos('sukuna',
+    {"id": "evo_sukuna_3", "name": "Giải Lưới", "cost": 150, "desc": "Chém Giải rồi GIỮ tiếp -> 3 nhát Giải tự cắt thành lưới chéo (tốn 3× Chú Lực một nhát)."},
+    {"id": "evo_sukuna_4", "name": "Phách Thích Ứng", "cost": 200, "desc": "Skill (CD 9s): nhát chém lớn 0.3 + 8% Max HP địch, xuyên khiên. Nộ: +1 mỗi Chú Lực tiêu, +12 mỗi Hắc Thiểm. Tuyệt Kỹ PHỤC MA NGỰ TRÙ TỬ (cần Chú Lực ≥ 60): Lĩnh Vực 4s, miếu xương đỏ mọc ở mép làn địch, làn địch bị Giải liên tục 0.15 dame/0.25s, không chặn/phản được (trần 60% Max HP). Địch ≤ 25% máu bị băm nát.", "skill": {"name": "Phách Thích Ứng", "cooldown": 9, "ultimateName": "PHỤC MA NGỰ TRÙ TỬ", "ultimateTicks": 240, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Fuga: nhát Giải Lưới trúng để lại lửa 2s."}, "1+4": {"desc": "Phách trúng hoàn 15 Chú Lực."}, "2+3": {"desc": "Nhát Giải Lưới rộng gấp đôi."}, "3+4": {"desc": "Phách kèm 2 nhát Giải chéo hai bên."}, "2+4": {"desc": "Phách Diện Rộng: Lĩnh Vực xoá đạn thường của địch."}, "1+2+3+4": {"desc": "Lĩnh Vực 5s, kết thúc bằng 1 Fuga miễn phí."}});
+// EVO34D sukuna END
+// EVO34D magician BEGIN
+addPilotEvos('magician',
+    {"id": "evo_mag_3", "name": "Lá Bài Giấu Tay", "cost": 130, "desc": "Phân ảnh bị địch phá -> nổ thành 2 lá bài bay về địch (50% dame, trúng choáng 0.5s)."},
+    {"id": "evo_mag_4", "name": "Màn Nhung", "cost": 160, "desc": "Skill (CD 13s): rèm đỏ phủ làn mình 1.5s — bạn & phân ảnh tàng hình; rèm mở, bạn và mọi phân ảnh xáo vị trí. Nộ: +10 mỗi lần địch phá phân ảnh (+5 khi bắn trúng Ảo Ảnh Hoàn Hảo), +15 khi Thoát Chết. Tuyệt Kỹ CƯA NGƯỜI: hộp ảo thuật nhốt địch 2s (không đi, không bắn), 3 lưỡi cưa xuyên hộp, mỗi lưỡi 0.8 dame (trần 60% Max HP). Lưỡi cuối: địch ≤ 25% máu -> Biến mất!", "skill": {"name": "Màn Nhung", "cooldown": 13, "ultimateName": "CƯA NGƯỜI", "ultimateTicks": 120, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Lá Bài Giấu Tay nổ 3 lá, 100% dame."}, "1+4": {"desc": "Màn Nhung hồi đầy đạn."}, "2+3": {"desc": "Lá bài trúng +1 tầng Suy Yếu."}, "2+4": {"desc": "Loạn Ảnh: Màn Nhung sinh thêm 1 Ảo Ảnh Hoàn Hảo."}, "3+4": {"desc": "Màn Nhung giảm 3s hồi chiêu Phân Ảnh."}, "1+2+3+4": {"desc": "Hộp nhốt 3s."}});
+// EVO34D magician END
+// EVO34D portal BEGIN
+addPilotEvos('portal',
+    {"id": "evo_portal_3", "name": "Đạn Xuyên Biên", "cost": 120, "desc": "Đạn chạm biên trái/phải chui ra biên đối diện (như xe), +20% dame mỗi lần xuyên (tối đa 3). Sau khi xe xuyên biên, 1s đầu đạn bắn chéo về phía biên vừa đi qua."},
+    {"id": "evo_portal_4", "name": "Gấp Không Gian", "cost": 150, "desc": "Skill (CD 7s): dịch chuyển tức thì sang vị trí đối xứng ở biên kia (X -> W−X), kích hoạt luôn hiệu ứng xuyên biên (Evo 1/2). Nộ: +8 mỗi lần xe xuyên biên, +6 mỗi đạn đã xuyên biên trúng địch. Tuyệt Kỹ KHÔNG GIAN GẤP KHÚC (4s): sân nứt thành ô kính tím, liên tục mở khe sau lưng làn địch (báo trước 0.33s), đạn của bạn từ biên xa bay ngược về địch (60% dame, trần 60% Max HP).", "skill": {"name": "Gấp Không Gian", "cooldown": 7, "ultimateName": "KHÔNG GIAN GẤP KHÚC", "ultimateTicks": 240, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Đạn Cổng Bắn cũng xuyên biên."}, "1+4": {"desc": "Gấp Không Gian nạp sẵn đạn nổ."}, "2+3": {"desc": "Gấp Không Gian hồi đầy đạn."}, "3+4": {"desc": "Gấp Không Gian mở cửa sổ bắn chéo xuyên biên 1.5s."}, "1+2+3+4": {"desc": "Không Gian Gấp Khúc kéo dài 6s, đạn sau lưng nổ."}});
+// EVO34D portal END

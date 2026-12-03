@@ -94,7 +94,7 @@ const BODY_GUIDES = {
         tag: 'Dịch chuyển đạn & cổng bắn', diff: 2,
         controls: [{ input: 'TAP', name: 'Bắn Cổng', what: 'Đạn kèm hiệu ứng dịch chuyển' }],
         passive: ['Cơ động nhờ dịch chuyển'],
-        evo: { e1: 'Tự mở Cổng Bắn trên sân mình', e2: 'Dịch chuyển hồi đầy đạn + tốc', full: 'Tối đa 3 cổng bắn' },
+        evo: { e3: "Đạn Xuyên Biên: đạn wrap qua biên trái/phải, +20% dame mỗi lần; sau khi xe xuyên biên đạn bắn chéo 1s", e4: "Gấp Không Gian (CD 7s): dịch chuyển X -> W−X, kích hoạt hiệu ứng xuyên biên. Nộ từ xuyên biên. KHÔNG GIAN GẤP KHÚC: 4s đạn bay từ sau lưng địch", e1: 'Tự mở Cổng Bắn trên sân mình', e2: 'Dịch chuyển hồi đầy đạn + tốc', full: 'Tối đa 3 cổng bắn' },
         tips: ['Cổng có tia ngắm báo trước — địch né được']
     },
     wind_slash: {
@@ -219,7 +219,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 5s', name: 'Lãnh Địa', what: '(Evo 1) Địch câm lặng & chậm 5s' }
         ],
         passive: ['Chú Lực chặn sát thương — hết CL là chết', 'Giữ niệm mọc Khiên Chú Lực (đỡ đòn, vỡ thì mất khiên)'],
-        evo: { e1: 'Dùng Xanh+Đỏ -> mở Tím; mở Lãnh Địa', e2: 'Chú Lực nhiều & hồi nhanh', full: 'Xanh hút, Đỏ choáng, Tím xuyên' },
+        evo: { e3: "Hắc Thiểm Liên Hoàn: Hắc Thiểm trúng -> nhấp trong 0.5s nối Hắc Thiểm miễn phí (tối đa 2)", e4: "Vô Hạn (CD 12s): 1.5s mọi đòn dừng trước xe. Nộ từ Chú Lực tiêu & đòn bị đỡ. VÔ LƯỢNG KHÔNG XỨ (CL ≥60%): địch không bắn, không đi 3s", e1: 'Dùng Xanh+Đỏ -> mở Tím; mở Lãnh Địa', e2: 'Chú Lực nhiều & hồi nhanh', full: 'Xanh hút, Đỏ choáng, Tím xuyên' },
         tips: ['Giữ Chú Lực — đó là máu của bạn']
     },
     sniper: {
@@ -250,7 +250,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Hoán Đổi', what: 'Đổi chỗ với bản sao' }
         ],
         passive: ['Bản sao luôn ở vị trí đối xứng'],
-        evo: { e1: 'Đổi hồi 3s, sau đổi +tốc +dame', e2: 'Ảnh chiếu chia sát thương', full: 'Hoán đổi liên tục, Ảnh chiếu động luôn đối xứng địch (đánh trúng = dame lên địch)' },
+        evo: { e3: "Ảnh Kép: 1.5s bắn nhanh sau Đổi, mỗi viên kèm viên ảnh đối xứng 60% dame", e4: "Vỡ Gương (CD 10s): Đổi tức thì, chỗ cũ vỡ 6 mảnh kính. Nộ từ Ảnh trúng & Đổi. MÊ CUNG GƯƠNG: 5s, 3 bóng gương bắn 50% + phản đạn", e1: 'Đổi hồi 3s, sau đổi +tốc +dame', e2: 'Ảnh chiếu chia sát thương', full: 'Hoán đổi liên tục, Ảnh chiếu động luôn đối xứng địch (đánh trúng = dame lên địch)' },
         tips: ['Hoán đổi để né đạn sắp trúng']
     },
     sukuna: {
@@ -262,7 +262,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1.5s', name: 'Fuga', what: '(Evo 1, CL ≥60) mũi tên lửa 2.1' }
         ],
         passive: ['Chú Lực là năng lượng tấn công', 'Giữ niệm mọc Khiên Chú Lực (đỡ đòn, vỡ thì mất khiên)'],
-        evo: { e1: 'Mở Fuga mũi tên lửa', e2: 'Chém to gấp đôi, phá đạn', full: 'Lãnh Địa + Nhát Chém Thế Giới' },
+        evo: { e3: "Giải Lưới: chém Giải rồi giữ tiếp -> 3 nhát lưới chéo (tốn 3× CL)", e4: "Phách Thích Ứng (CD 9s): 0.3 + 8% Max HP, xuyên khiên. Nộ từ Chú Lực tiêu & Hắc Thiểm. PHỤC MA NGỰ TRÙ TỬ (CL ≥60): 4s Giải liên tục cả làn địch", e1: 'Mở Fuga mũi tên lửa', e2: 'Chém to gấp đôi, phá đạn', full: 'Lãnh Địa + Nhát Chém Thế Giới' },
         tips: ['Chỉ hồi máu khi địch không bắn được bạn']
     },
     paradox: {
@@ -284,7 +284,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Đổi Chỗ', what: '(Evo 1) Đổi vị trí với phân ảnh' }
         ],
         passive: ['Thoát Chết: đòn chí mạng -> dịch chuyển (1/hiệp)', '≥2 bóng: địch thấy khiên & đạn giả'],
-        evo: { e1: '3 lá bài nối đuôi, giữ 1s đổi chỗ', e2: 'Ảo Ảnh tự đánh, gây Suy Yếu', full: '2 Ảo Ảnh, thoát chết 2 lần' },
+        evo: { e3: "Lá Bài Giấu Tay: phân ảnh bị phá nổ 2 lá bài về địch, choáng 0.5s", e4: "Màn Nhung (CD 13s): rèm 1.5s tàng hình, mở rèm xáo vị trí. Nộ từ phân ảnh bị bắn & Thoát Chết. CƯA NGƯỜI: nhốt địch 2s, 3 lưỡi cưa 0.8 dame", e1: '3 lá bài nối đuôi, giữ 1s đổi chỗ', e2: 'Ảo Ảnh tự đánh, gây Suy Yếu', full: '2 Ảo Ảnh, thoát chết 2 lần' },
         tips: ['Đứng yên khi tạo bóng = vô địch ngắn']
     },
     inventor: {
