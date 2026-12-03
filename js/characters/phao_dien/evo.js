@@ -18,9 +18,10 @@ const PD_E3_COST = 60, PD_E3_CD = 480, PD_BALL_R = 70, PD_BALL_STAY = 300, PD_UL
 if (FEATURE_EVO34) (function () {
     const K = EvoBodyKit;
     function balls(p) { return bodyEffects.filter(f => f instanceof EvoPilotFx && f.active && f.kind === 'pdBall' && f.side === p.id); }
-    const PD_CHARGE_T = 720;
+    const PD_CHARGE_T = 720, PD_STOP_MIN = 18;
     function stopBall(p) {
-        const f = balls(p).filter(b => b.maxLife - b.life < b.travel).pop();
+        // chỉ dừng khi cầu đã bay ≥ 0.3s: tránh nút cảm ứng nảy 2 lần làm cầu dừng ngay khi vừa bấm
+        const f = balls(p).filter(b => { const a = b.maxLife - b.life; return a < b.travel && a >= PD_STOP_MIN; }).pop();
         if (!f) return false;
         const age = f.maxLife - f.life;
         f.life = PD_BALL_STAY; f.maxLife = age + PD_BALL_STAY; f.travel = age; f.ty = f.y;
@@ -84,6 +85,7 @@ if (FEATURE_EVO34) (function () {
         },
         skill(p) {
             if (stopBall(p)) return false;
+            if (balls(p).some(b => b.maxLife - b.life < PD_STOP_MIN)) return false; // chống nảy nút
             const two = K.combo(p, '1+4'), d = p.evoPilot;
             if (groundedBlock(p) || balls(p).length >= (two ? 2 : 1) || (two && d.ch <= 0)) return false;
             if (two) d.ch--;
