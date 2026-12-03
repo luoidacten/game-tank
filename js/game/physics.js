@@ -376,6 +376,8 @@ function tickPhysics() {
 // tp: thời gian đã chơi (ms). Trả về null khi chưa vào bo.
 // ==========================================
 function getZoneState(tp) {
+    // Phòng Tập: nút 🌀 Tắt Bo
+    if (typeof SandboxLab !== 'undefined' && SandboxLab.noZone && SandboxLab.active()) return null;
     const fast = gameState.currentMap === 'fast_shrink';
     const hasEarlyZoneGear = (typeof p1 !== 'undefined' && p1 && p1.hasGear && p1.hasGear('gear_early_zone_g'))
         || (typeof p2 !== 'undefined' && p2 && p2.hasGear && p2.hasGear('gear_early_zone_g'));

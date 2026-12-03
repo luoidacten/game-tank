@@ -7,7 +7,7 @@
 const SandboxLab = {
     SPEEDS: [0.25, 0.5, 1, 2],
     speed: 1, acc: 0, paused: false, stepReq: 0,
-    hitbox: false, showDps: true, noCd: false, botFreezeMove: false, botNoFire: false,
+    hitbox: false, showDps: true, noCd: false, botFreezeMove: false, botNoFire: false, noZone: false,
     panelOpen: false, target: 'p1', tab: 'body', search: '', gearSearch: '',
     secCollapsed: {}, // trạng thái thu gọn từng nhóm nút cũ
     tickNo: 0, samples: [], log: [], totals: { dealt: 0, taken: 0 }, godBucket: { p1: 0, p2: 0 },
@@ -58,8 +58,9 @@ const SandboxLab = {
         const all = this.evoList(p), ev = all.filter(e => !e.fullEvoGate), g = this.gate(p);
         const ids = all.map(e => e.id);
         p.upgrades = (p.upgrades || []).filter(u => !ids.includes(u));
-        const add = tier === '1' ? [ev[0]] : tier === '2' ? [ev[1]] : tier === '12' ? [ev[0], ev[1]] : tier === 'full' ? all : [];
+        const add = tier === '1' ? [ev[0]] : tier === '2' ? [ev[1]] : tier === '12' ? [ev[0], ev[1]] : tier === 'full' ? [ev[0], ev[1], g || null] : [];
         add.forEach(e => { if (e) p.upgrades.push(e.id); });
+        p.evoOrder = add.filter(e => e && !e.fullEvoGate).map(e => e.id);
         // Thẻ FULL EVO chỉ hợp lệ khi đã đủ 2 Evo (evoShopAvailable)
         if (g && p.upgrades.includes(g.id) && !evoShopAvailable(p, g)) p.upgrades = p.upgrades.filter(u => u !== g.id);
         if (p.weapon === 'inventor') p.isFullEvoInventor = (tier === 'full');
@@ -76,6 +77,41 @@ const SandboxLab = {
         p.x = Math.max(0, Math.min(canvas.width - p.w, cx - p.w / 2));
         p.hp = p.maxHp;
         botAI.updateToolbarUI();
+    },
+    // ---------- HUB TIẾN HÓA: bật/tắt từng thẻ Evo 1/2/3/4 + ★ FULL, thứ tự chọn quyết định tổ hợp ----------
+    evoCards(p) { return this.evoList(p).filter(e => !e.fullEvoGate).map((e, i) => ({ e, slot: e.evoSlot || i + 1 })); },
+    toggleEvo(p, id) {
+        if (!p) return;
+        const g = this.gate(p);
+        p.upgrades = p.upgrades || [];
+        if (p.upgrades.includes(id)) {
+            p.upgrades = p.upgrades.filter(u => u !== id);
+            p.evoOrder = (p.evoOrder || []).filter(x => x !== id);
+            if (g && ownedEvos(p).length < 2) p.upgrades = p.upgrades.filter(u => u !== g.id); // thẻ FULL cần ≥ 2 Evo
+        } else {
+            p.upgrades.push(id);
+            p.evoOrder = [...(p.evoOrder || []).filter(x => x !== id), id];
+        }
+        this.afterEvoChange(p);
+    },
+    toggleGate(p) {
+        const g = this.gate(p); if (!p || !g) return;
+        if (p.upgrades.includes(g.id)) p.upgrades = p.upgrades.filter(u => u !== g.id);
+        else if (ownedEvos(p).length >= 2) p.upgrades.push(g.id);
+        else return this.toast(p, 'CẦN ≥ 2 EVO ĐỂ GẮN ★ FULL', '#f87171');
+        this.afterEvoChange(p);
+    },
+    afterEvoChange(p) {
+        if (p.weapon === 'inventor') p.isFullEvoInventor = hasFullEvo(p);
+        if (p.weapon === 'money_tank' && hasFullEvo(p)) p.upgradeLevel = Math.max(p.upgradeLevel || 0, 5);
+        this.reinit(p);
+        const key = fullEvoCombo(p);
+        this.toast(p, 'TIẾN HÓA: ' + (ownedEvos(p).map(e => 'E' + (e.evoSlot || (this.evoCards(p).find(c => c.e.id === e.id) || {}).slot)).join(' ') || 'CƠ BẢN') + (hasFullEvo(p) ? ' ★' + (key || '') : ''), '#e879f9');
+    },
+    fillRage(p) {
+        if (!p) return;
+        p.rageUnits = 10000; p.rage = 100; p.skillCd = 0;
+        this.toast(p, '⚡ NỘ ĐẦY', '#facc15');
     },
     setBody(pid, id) {
         const p = this.P(pid);
@@ -210,6 +246,7 @@ const SandboxLab = {
         ['panel', '⚡', 'Bảng', 'B'], ['hitbox', '🧱', 'Hitbox', 'H'], ['showDps', '📊', 'DPS', 'L'], ['noCd', '⏱', '0 CD', 'C'],
         ['godP1', '🛡️', 'Bạn BT', 'K'], ['godP2', '🛡️', 'Bot BT', 'J'], ['ammo', '♾️', 'Đạn', 'I'], ['botFreezeMove', '🚷', 'Bot đứng', 'M'],
         ['botNoFire', '🔇', 'Bot ngưng', 'F'], ['heal', '💚', 'Hồi máu', 'U'], ['crate', '📦', 'Thùng', 'X'], ['map', '🗺️', 'Map', 'V'],
+        ['noZone', '🌀', 'Tắt Bo', 'O'],
     ],
     act(a) {
         const f = {
@@ -263,7 +300,7 @@ const SandboxLab = {
         const el = document.getElementById('labPanel');
         if (!el || !this.panelOpen) return;
         const p = this.P(this.target);
-        const tabs = [['body', '🚗 BODY'], ['gear', '⚙️ GEAR'], ['test', '🎛️ TEST']];
+        const tabs = [['body', '🚗 BODY'], ['evo', '🧬 EVO'], ['gear', '⚙️ GEAR'], ['test', '🎛️ TEST']];
         let h = `<div class="lab-ph"><div class="lab-seg">
             <button data-tgt="p1" class="${this.target === 'p1' ? 'on' : ''}">👤 BẠN</button>
             <button data-tgt="p2" class="${this.target === 'p2' ? 'on p2' : ''}">🤖 BOT</button></div>
@@ -275,6 +312,19 @@ const SandboxLab = {
             h += `<div class="lab-cur">${this.target === 'p1' ? '👤' : '🤖'} <b>${this.bodyName(p.weapon)}</b></div>
                 <div class="lab-seg lab-evo">${tiers.map(([k, l]) => `<button data-tier="${k}" class="${tier === k ? 'on' : ''}" title="${k === 'full' && g ? 'Evo 1 + Evo 2 + thẻ ★ FULL EVO ★' : ''}">${l}</button>`).join('')}</div>
                 <input id="labSearch" class="lab-in" placeholder="🔍 Tìm body..." value="${this.search.replace(/"/g, '')}">`;
+        } else if (this.tab === 'evo') {
+            const g = this.gate(p), key = fullEvoCombo(p), order = (p.evoOrder || []).filter(id => p.hasUpgrade(id));
+            h += `<div class="lab-cur">${this.target === 'p1' ? '👤' : '🤖'} <b>${this.bodyName(p.weapon)}</b> <span class="lab-combo">${hasFullEvo(p) ? '★ ' + (key || '') : (key ? 'Tổ hợp ' + key + ' (chưa thẻ)' : '')}</span></div>
+                <div class="lab-seg lab-wrap">
+                    <button data-tier="0">CƠ BẢN</button><button data-tier="12">E1+E2</button><button data-tier="full">★ FULL 1+2</button>
+                    <button data-rage="1">⚡ Nộ đầy</button><button data-skillcd="1">⏱ Hồi Skill</button></div>
+                <div class="lab-hint">Bấm thẻ để bật/tắt. Số trên thẻ = thứ tự chọn (2 thẻ đầu quyết định tổ hợp).</div>`;
+            const cards = this.evoCards(p).map(({ e, slot }) => {
+                const on = p.hasUpgrade(e.id), n = order.indexOf(e.id) + 1;
+                return `<button class="lab-card ${on ? 'on' : ''}" data-evo="${e.id}"><b>${on ? (n ? n : '✓') : '○'}</b> E${slot} · ${e.name}<small>${String(e.desc || '').replace(/</g, '&lt;')}</small></button>`;
+            });
+            if (g) cards.push(`<button class="lab-card gate ${p.hasUpgrade(g.id) ? 'on' : ''}" data-gate="1"><b>${p.hasUpgrade(g.id) ? '★' : '○'}</b> ★ FULL EVO ★<small>${String(fullEvoDescription(p, g)).replace(/</g, '&lt;')}</small></button>`);
+            h += `<div class="lab-cards">${cards.join('') || '<i>Body này không có Tiến Hóa</i>'}</div>`;
         } else if (this.tab === 'gear') {
             h += `<div class="lab-cur">${this.target === 'p1' ? '👤' : '🤖'} ${p.equippedGears.length} lõi <button class="lab-mini" data-cleargear="1">Gỡ hết</button></div>
                 <input id="labGearSearch" class="lab-in" placeholder="🔍 Tìm G.E.A.R..." value="${this.gearSearch.replace(/"/g, '')}">`;
@@ -290,6 +340,7 @@ const SandboxLab = {
                 <div class="lab-seg lab-wrap">
                     <button data-lab="botFreezeMove" class="${this.botFreezeMove ? 'on' : ''}">🚷 Bot đứng</button>
                     <button data-lab="botNoFire" class="${this.botNoFire ? 'on' : ''}">🔇 Bot ngưng bắn</button>
+                    <button data-lab="noZone" class="${this.noZone ? 'on' : ''}">🌀 Tắt Bo</button>
                     <button data-lab="crate">📦 Thùng</button><button data-lab="map">🗺️ Map</button>
                     <button data-fin="1">💀 Kết liễu</button><button data-lab="reset">⟲ Reset</button></div></div>`;
         }
@@ -319,6 +370,10 @@ const SandboxLab = {
         if (d.tgt) this.target = d.tgt;
         else if (d.tab) this.tab = d.tab;
         else if (d.tier) this.applyTier(this.P(this.target), d.tier);
+        else if (d.evo) this.toggleEvo(this.P(this.target), d.evo);
+        else if (d.gate) this.toggleGate(this.P(this.target));
+        else if (d.rage) this.fillRage(this.P(this.target));
+        else if (d.skillcd) { const q = this.P(this.target); q.skillCd = 0; this.clearCooldowns(q); this.toast(q, '⏱ HỒI SKILL', '#38bdf8'); }
         else if (d.body) this.setBody(this.target, d.body);
         else if (d.gear) { this.toggleGear(this.target, d.gear); }
         else if (d.cleargear) this.clearGears(this.target);
@@ -342,7 +397,7 @@ const SandboxLab = {
         const on = {
             pause: this.paused, panel: this.panelOpen, hitbox: this.hitbox, showDps: this.showDps, noCd: this.noCd,
             godP1: botAI.isPlayerGodMode, godP2: botAI.isGodMode, ammo: botAI.infiniteAmmo,
-            botFreezeMove: this.botFreezeMove, botNoFire: this.botNoFire, speed: this.speed !== 1,
+            botFreezeMove: this.botFreezeMove, botNoFire: this.botNoFire, speed: this.speed !== 1, noZone: this.noZone,
         };
         document.querySelectorAll('#labSection [data-lab]').forEach(b => {
             b.classList.toggle('on', !!on[b.dataset.lab]);
@@ -366,7 +421,7 @@ const SandboxLab = {
         if (!this.active() || gameState.phase !== 'playing' || e.ctrlKey || e.metaKey || e.altKey) return;
         const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
         const map = { KeyP: 'pause', KeyN: 'step', KeyR: 'reset', KeyB: 'panel', KeyH: 'hitbox', KeyL: 'showDps', KeyC: 'noCd',
-            KeyK: 'godP1', KeyJ: 'godP2', KeyI: 'ammo', KeyM: 'botFreezeMove', KeyF: 'botNoFire', KeyU: 'heal', KeyX: 'crate', KeyV: 'map' };
+            KeyK: 'godP1', KeyJ: 'godP2', KeyI: 'ammo', KeyM: 'botFreezeMove', KeyF: 'botNoFire', KeyU: 'heal', KeyX: 'crate', KeyV: 'map', KeyO: 'noZone' };
         if (e.code === 'BracketRight' || e.code === 'Equal') { this.cycleSpeed(1); e.preventDefault(); return; }
         if (e.code === 'BracketLeft' || e.code === 'Minus') { this.cycleSpeed(-1); e.preventDefault(); return; }
         if (e.code === 'KeyT') { botAI.toggleToolbar(); return; }
