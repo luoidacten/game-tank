@@ -769,3 +769,9 @@ addPilotEvos('water_gun',
     {"id": "evo_water_4", "name": "Áp Suất Cực Đại", "cost": 140, "desc": "Skill (CD 8s): bắn Laser nước ngay không cần giữ, không tốn nội năng (vẫn cột cảnh báo 0.5s). Nộ: +8 mỗi Laser/phát mạnh trúng, +2 mỗi giây Vòi Rồng trúng. Tuyệt Kỹ SÓNG THẦN: mực nước dâng ở mép phía bạn rồi bức tường nước toàn sân tràn sang làn địch: xoá mọi đạn địch trên đường, trúng địch 30% Max HP và đẩy ép về biên gần nhất.", "skill": {"name": "Áp Suất Cực Đại", "cooldown": 8, "ultimateName": "SÓNG THẦN", "ultimateTicks": 150, "rageTime": 0.7, "rageDamage": 6}},
     {"1+3": {"desc": "Laser nước Nén Áp chỉ tốn 25% nội năng."}, "2+4": {"desc": "Sóng Thần làm chậm 2s."}, "1+2+3+4": {"desc": "Sóng dội ngược lần 2 về phía địch (thêm 15% Max HP)."}});
 // EVO34D water_gun END
+// EVO34D am_duong_su BEGIN
+addPilotEvos('am_duong_su',
+    {"id": "evo_ads_3", "name": "Đảo Cực", "cost": 130, "desc": "Tự động: địch mang ≥ 2 lá bùa CÙNG loại (không có lá ngược) -> lá mới nhất tự đảo cực Âm <-> Dương và kích nổ cặp ngay. Hai phát trúng bất kỳ = 1 vụ nổ bùa."},
+    {"id": "evo_ads_4", "name": "Thái Cực Đồ", "cost": 160, "desc": "Skill (CD 14s): đặt pháp đồ âm dương 3s trước xe: đạn địch vào nửa Âm chậm 60%, vào nửa Dương bị đảo ngược về chủ. Nộ: +10 mỗi cặp bùa nổ. Tuyệt Kỹ CỬU VĨ THỨC THẦN (5s): hồ ly trắng chín đuôi hiện sau xe, mỗi 0.5s một đuôi phóng lá bùa vào vị trí địch lúc phóng (né được); mỗi cặp trúng nổ 12% Max HP (trần 60%). Lá thứ 9 trúng địch ≤ 30% -> kết liễu.", "skill": {"name": "Thái Cực Đồ", "cooldown": 14, "ultimateName": "CỬU VĨ THỨC THẦN", "ultimateTicks": 300, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Đảo cực gây choáng 0.3s."}, "2+4": {"desc": "Thái Cực Đồ hết giờ để lại Pháp Trận."}, "1+2+3+4": {"desc": "Cửu Vĩ có 12 đuôi bùa."}});
+// EVO34D am_duong_su END

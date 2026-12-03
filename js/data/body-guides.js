@@ -197,7 +197,7 @@ const BODY_GUIDES = {
         tag: 'Bùa Âm Dương nổ & choáng', diff: 2,
         controls: [{ input: 'TAP', name: 'Bùa Chú', what: 'Âm / Dương luân phiên, kích nổ nhanh' }],
         passive: ['Phối 2 loại bùa để nổ & choáng'],
-        evo: { e1: 'Nổ/choáng rộng & lâu hơn', e2: 'Để lại Pháp Trận gây sát thương', full: 'Trận pháp phủ sân' },
+        evo: { e3: "Đảo Cực: địch mang 2 bùa cùng loại -> tự đảo cực và nổ cặp", e4: "Thái Cực Đồ (CD 14s): pháp đồ 3s, nửa Âm làm chậm đạn, nửa Dương phản đạn. Nộ từ cặp bùa nổ. CỬU VĨ THỨC THẦN: 9 đuôi phóng bùa, mỗi cặp 12% Max HP, lá 9 kết liễu ≤30%", e1: 'Nổ/choáng rộng & lâu hơn', e2: 'Để lại Pháp Trận gây sát thương', full: 'Trận pháp phủ sân' },
         tips: ['Bắn 2 bùa liên tiếp trúng cùng chỗ']
     },
     six_barrel: {
