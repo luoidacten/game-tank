@@ -17,7 +17,8 @@ const PD_E3_COST = 60, PD_E3_CD = 480, PD_BALL_R = 70, PD_BALL_STAY = 300, PD_UL
 
 if (FEATURE_EVO34) (function () {
     const K = EvoBodyKit;
-    function ball(p) { return bodyEffects.find(f => f instanceof EvoPilotFx && f.active && f.kind === 'pdBall' && f.side === p.id); }
+    function balls(p) { return bodyEffects.filter(f => f instanceof EvoPilotFx && f.active && f.kind === 'pdBall' && f.side === p.id); }
+    const PD_CHARGE_T = 720; // 1+4: hồi 1 lượt Cầu Sét mỗi 12s, tích tối đa 2
     function inCircle(o, x, y, r) {
         const nx = Math.max(o.x, Math.min(x, o.x + (o.w || 0))), ny = Math.max(o.y, Math.min(y, o.y + (o.h || 0)));
         return Math.hypot(x - nx, y - ny) <= r;
@@ -40,6 +41,10 @@ if (FEATURE_EVO34) (function () {
             e.takeDamage(1.5 * p.damage, p, { isPiercing: true });
             applyEMP(e, 180, p);
             EvoSystem.gain(p, 'emp', 10);
+            if (K.combo(p, '2+3')) { // Hồi Lưu: +2 lớp Giáp Điện, hoàn 30 Năng Lượng
+                p.pdArmor = Math.min(3, (p.pdArmor || 0) + 2); p.pdEnergy = Math.min(100, p.pdEnergy + 30);
+                addFloatingText(EvoA.cx(p), p.y + (p.id === 1 ? p.h + 16 : -10), '🛡 HỒI LƯU', '#a5f3fc', 12);
+            }
             addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -20 : e.h + 26), '⚡ EMP 3s', '#facc15', 15);
             spawnSparkParticles(EvoA.cx(e), EvoA.cy(e), '#facc15', 16);
         }, EvoA.cx(p));
@@ -50,10 +55,14 @@ if (FEATURE_EVO34) (function () {
         balance: { // docs/evo-pilot/phao_dien.md
             '1+3': {}, '1+4': {}, '2+3': {}, '2+4': {}, '3+4': {}, '1+2+3+4': {},
         },
-        setup(p) { Object.assign(p.evoPilot, { ult: 0 }); p.pdUltT = 0; p.pdE3CD = 0; },
+        setup(p) { Object.assign(p.evoPilot, { ult: 0, ch: 2, rc: 0 }); p.pdUltT = 0; p.pdE3CD = 0; },
         update(p) {
             const d = p.evoPilot;
             if (p.pdE3CD > 0) p.pdE3CD--;
+            if (K.combo(p, '1+4')) { // tích 2 lượt Cầu Sét
+                if (d.ch < 2 && ++d.rc >= PD_CHARGE_T) { d.ch++; d.rc = 0; }
+                p.skillCd = d.ch > 0 ? 0 : PD_CHARGE_T - d.rc;
+            }
             if (p.pdLinked && p.pdCharge >= 1 && d.t % 10 === 0) EvoSystem.gain(p, 'shock', 1);
             // Tuyệt Kỹ
             if (p.pdUltT > 0) {
@@ -71,11 +80,17 @@ if (FEATURE_EVO34) (function () {
             }
         },
         skill(p) {
-            if (ball(p) || groundedBlock(p)) return false;
+            const two = K.combo(p, '1+4'), d = p.evoPilot;
+            if (groundedBlock(p) || balls(p).length >= (two ? 2 : 1) || (two && d.ch <= 0)) return false;
+            if (two) d.ch--;
             const e = K.enemy(p), x = EvoA.cx(p), y0 = EvoA.muzzle(p), ty = e ? EvoA.cy(e) : (p.id === 1 ? 60 : canvas.height - 60);
             const travel = Math.max(20, Math.ceil(Math.abs(ty - y0) / 4));
-            K.fx(p, 'pdBall', travel + PD_BALL_STAY, { x, y: y0, ty, r: PD_BALL_R, travel, fed: 0, zap: 0 });
-            if (K.combo(p, '2+4') && pdEvo2(p)) p.pdArmor = Math.min(3, (p.pdArmor || 0) + 1);
+            const r0 = two ? 90 : PD_BALL_R;
+            K.fx(p, 'pdBall', travel + PD_BALL_STAY, { x, y: y0, ty, r: r0, r0, travel, fed: 0, zap: 0 });
+            if (K.combo(p, '2+4')) { // cầu điện cho giáp khi dùng skill
+                p.pdArmor = Math.min(3, (p.pdArmor || 0) + 2); p.pdIdleT = 0;
+                addFloatingText(x, p.y + (p.id === 1 ? p.h + 16 : -10), '🛡 GIÁP ĐIỆN +2', '#a5f3fc', 12);
+            }
             addFloatingText(x, p.y + (p.id === 1 ? -18 : p.h + 22), '🔮 CẦU SÉT', '#7dd3fc', 13);
             EvoA.sfx('playPowerup');
         },
@@ -105,11 +120,30 @@ if (FEATURE_EVO34) (function () {
             const age = f.maxLife - f.life, e = K.enemy(p);
             if (age < f.travel) f.y += (f.ty - f.y) / Math.max(1, f.travel - age);
             const arrived = age >= f.travel;
+            // 1+4: hai cầu gần nhau hút vào nhau rồi PHÁT NỔ (sát thương lớn + EMP)
+            if (arrived && !f.boom) {
+                const o = balls(p).find(g => g !== f && !g.boom && g.maxLife - g.life >= g.travel && Math.hypot(g.x - f.x, g.y - f.y) < 240);
+                if (o) {
+                    const dist = Math.hypot(o.x - f.x, o.y - f.y);
+                    if (dist < 24) {
+                        f.boom = o.boom = 1; f.life = o.life = 1;
+                        const mx = (f.x + o.x) / 2, my = (f.y + o.y) / 2;
+                        explosions.push(new Explosion(mx, my, 130, 'rgba(125, 211, 252,', 2 * p.damage, p));
+                        if (e && e.hp > 0 && inCircle(e, mx, my, 130)) { applyEMP(e, 180, p); addFloatingText(mx, my, '💥 SIÊU NỔ ĐIỆN', '#facc15', 16); }
+                        triggerScreenShake(9, 16); EvoA.sfx('playExplosion');
+                        spawnSparkParticles(mx, my, '#e0f2fe', 26);
+                        return;
+                    }
+                    const step = Math.min(dist / 2, 0.4 + 60 / Math.max(30, dist)); // càng gần hút càng mạnh
+                    f.x += (o.x - f.x) / dist * step; f.y += (o.y - f.y) / dist * step;
+                    f.pull = 1;
+                } else f.pull = 0;
+            }
             // Combo 3+4: dẫn điện khi cột điện chiếu vào cầu
             f.fed = 0;
             if (K.combo(p, '3+4') && p.pdOn && Math.abs(f.x - EvoA.cx(p)) <= pdHalf(p) + f.r * 0.5) {
-                f.fed = 1; f.r = Math.min(PD_BALL_R * 1.5, f.r + 1);
-            } else if (f.r > PD_BALL_R) f.r = Math.max(PD_BALL_R, f.r - 0.5);
+                f.fed = 1; f.r = Math.min((f.r0 || PD_BALL_R) * 1.5, f.r + 1);
+            } else if (f.r > (f.r0 || PD_BALL_R)) f.r = Math.max(f.r0 || PD_BALL_R, f.r - 0.5);
             // Địch trong cầu: giật liên tục -> EMP
             if (arrived && e && e.hp > 0 && inCircle(e, f.x, f.y, f.r)) {
                 applyEMP(e, 20, p);

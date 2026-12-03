@@ -11,7 +11,9 @@ Body mới #92, lấy cảm hứng Tess (Bullet Echo: Tesla Rifle nảy chuỗi,
 | Combo | Hiệu ứng |
 |---|---|
 | 1+3 | Điện Nối Cao Thế rộng x1.5, hồi 6s |
-| 2+4 | Tung Cầu Sét +1 lớp Giáp Điện |
+| 2+3 | Hồi Lưu: Điện Nối Cao Thế trúng → +2 lớp Giáp Điện, hoàn 30 Năng Lượng |
+| 1+4 | Cầu 90px, tích 2 lượt (12s/lượt); 2 cầu cách <240px hút vào nhau rồi nổ 2 dame vùng 130px + EMP 3s |
+| 2+4 | Dùng Cầu Sét nhận ngay 2 lớp Giáp Điện |
 | 3+4 | Cầu Sét dẫn điện: chiếu cột vào cầu → cầu nở 105px, giật địch trong cầu 50% dame cơ bản/giây |
 | 1+2+3+4 | Siêu Tụ Điện 6s |
 
