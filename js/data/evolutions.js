@@ -781,3 +781,9 @@ addPilotEvos('the_strongest',
     {"id": "evo_strongest_4", "name": "Vô Hạn", "cost": 200, "desc": "Skill (CD 12s): 1.5s không đòn nào chạm tới — đạn địch dừng cách xe rồi tan, mọi sát thương từ địch bị vô hiệu; không tốn Chú Lực, không ngắt niệm. Nộ: +0.5 mỗi Chú Lực tiêu, +10 mỗi đòn bị Chú Lực đỡ. Tuyệt Kỹ LĨNH VỰC: VÔ LƯỢNG KHÔNG XỨ (cần Chú Lực ≥ 60%): sân chìm vào vũ trụ đen tím, đôi mắt xanh mở ở mép màn; địch quá tải thông tin 3s: không bắn, không di chuyển (Juggernaut chỉ chậm 50%). Không gây dame.", "skill": {"name": "Vô Hạn", "cooldown": 12, "ultimateName": "LĨNH VỰC: VÔ LƯỢNG KHÔNG XỨ", "ultimateTicks": 180, "rageTime": 0.5, "rageDamage": 6}},
     {"1+3": {"desc": "Hư Thức Tử: mỗi lần Hắc Thiểm nối hoàn 30 Chú Lực."}, "2+3": {"desc": "Hắc Thiểm nối +30% dame."}, "2+4": {"desc": "Lục Nhãn: Lĩnh Vực hồi đầy Chú Lực."}, "1+2+3+4": {"desc": "Lĩnh Vực kéo dài 4s."}});
 // EVO34D the_strongest END
+// EVO34D mirror BEGIN
+addPilotEvos('mirror',
+    {"id": "evo_mirror_3", "name": "Ảnh Kép", "cost": 120, "desc": "Trong 1.5s bắn nhanh sau khi Đổi, mỗi viên kèm 1 viên ẢNH bắn ra từ vị trí đối xứng của sân (60% dame)."},
+    {"id": "evo_mirror_4", "name": "Vỡ Gương", "cost": 150, "desc": "Skill (CD 10s): Đổi ngay không cần giữ 1s (không tốn hồi chiêu Đổi), chỗ cũ vỡ thành 6 mảnh kính bay về địch (35% dame/mảnh). Nộ: +8 mỗi viên Ảnh trúng, +6 mỗi lần Đổi. Tuyệt Kỹ MÊ CUNG GƯƠNG (5s): sân tách 4 ô gương, 3 bóng gương của bạn ở các vị trí đối xứng cùng bắn 50% dame về địch mỗi 0.4s; đạn địch chạm bóng gương bị phản lại 50% dame (trần 60% Max HP địch).", "skill": {"name": "Vỡ Gương", "cooldown": 10, "ultimateName": "MÊ CUNG GƯƠNG", "ultimateTicks": 300, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Ảnh Kép 100% dame."}, "2+4": {"desc": "Vỡ Gương tạo Ảnh chiếu địch như Evo 2."}, "1+2+3+4": {"desc": "Mê Cung Gương 6s, bóng gương bắn 70% dame."}});
+// EVO34D mirror END

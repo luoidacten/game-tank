@@ -44,7 +44,7 @@ const MODULES = {
         {
             id: 'mirror',
             name: 'Mirror',
-            desc: 'HP:5.5 | Dame:1.3 | Đạn:6. Tạo bản sao đối xứng bắn cùng lúc (50% dame). Giữ bắn 1s để hoán đổi vị trí.',
+            desc: 'HP:5.5 | Dame:1.3 | Đạn:6. Tạo bản sao đối xứng bắn cùng lúc (50% dame). Giữ bắn 1s để hoán đổi vị trí. Evo 3 Ảnh Kép (bắn nhanh sau Đổi kèm viên ảnh đối xứng), Evo 4 Vỡ Gương (Đổi tức thì + 6 mảnh kính) + Tuyệt Kỹ MÊ CUNG GƯƠNG.',
             type: 'body', role: ['Cơ Động', 'Đối Đầu'],
             size: { w: 30, h: 30 },
             stats: { hp: 5.5, dmg: 1.3, ammo: 6 }
