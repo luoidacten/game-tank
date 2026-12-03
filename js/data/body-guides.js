@@ -219,7 +219,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 5s', name: 'Lãnh Địa', what: '(Evo 1) Địch câm lặng & chậm 5s' }
         ],
         passive: ['Chú Lực chặn sát thương — hết CL là chết', 'Giữ niệm mọc Khiên Chú Lực (đỡ đòn, vỡ thì mất khiên)'],
-        evo: { e1: 'Dùng Xanh+Đỏ -> mở Tím; mở Lãnh Địa', e2: 'Chú Lực nhiều & hồi nhanh', full: 'Xanh hút, Đỏ choáng, Tím xuyên' },
+        evo: { e3: "Hắc Thiểm Liên Hoàn: Hắc Thiểm trúng -> nhấp trong 0.5s nối Hắc Thiểm miễn phí (tối đa 2)", e4: "Vô Hạn (CD 12s): 1.5s mọi đòn dừng trước xe. Nộ từ Chú Lực tiêu & đòn bị đỡ. VÔ LƯỢNG KHÔNG XỨ (CL ≥60%): địch không bắn, không đi 3s", e1: 'Dùng Xanh+Đỏ -> mở Tím; mở Lãnh Địa', e2: 'Chú Lực nhiều & hồi nhanh', full: 'Xanh hút, Đỏ choáng, Tím xuyên' },
         tips: ['Giữ Chú Lực — đó là máu của bạn']
     },
     sniper: {

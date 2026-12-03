@@ -775,3 +775,9 @@ addPilotEvos('am_duong_su',
     {"id": "evo_ads_4", "name": "Thái Cực Đồ", "cost": 160, "desc": "Skill (CD 14s): đặt pháp đồ âm dương 3s trước xe: đạn địch vào nửa Âm chậm 60%, vào nửa Dương bị đảo ngược về chủ. Nộ: +10 mỗi cặp bùa nổ. Tuyệt Kỹ CỬU VĨ THỨC THẦN (5s): hồ ly trắng chín đuôi hiện sau xe, mỗi 0.5s một đuôi phóng lá bùa vào vị trí địch lúc phóng (né được); mỗi cặp trúng nổ 12% Max HP (trần 60%). Lá thứ 9 trúng địch ≤ 30% -> kết liễu.", "skill": {"name": "Thái Cực Đồ", "cooldown": 14, "ultimateName": "CỬU VĨ THỨC THẦN", "ultimateTicks": 300, "rageTime": 0.7, "rageDamage": 6}},
     {"1+3": {"desc": "Đảo cực gây choáng 0.3s."}, "2+4": {"desc": "Thái Cực Đồ hết giờ để lại Pháp Trận."}, "1+2+3+4": {"desc": "Cửu Vĩ có 12 đuôi bùa."}});
 // EVO34D am_duong_su END
+// EVO34D the_strongest BEGIN
+addPilotEvos('the_strongest',
+    {"id": "evo_strongest_3", "name": "Hắc Thiểm Liên Hoàn", "cost": 160, "desc": "Hắc Thiểm trúng -> 0.5s cửa sổ (vòng đỏ quanh xe): NHẤP Bắn tung Hắc Thiểm nữa không hồi chiêu, không tốn Chú Lực (tối đa 2 lần nối)."},
+    {"id": "evo_strongest_4", "name": "Vô Hạn", "cost": 200, "desc": "Skill (CD 12s): 1.5s không đòn nào chạm tới — đạn địch dừng cách xe rồi tan, mọi sát thương từ địch bị vô hiệu; không tốn Chú Lực, không ngắt niệm. Nộ: +0.5 mỗi Chú Lực tiêu, +10 mỗi đòn bị Chú Lực đỡ. Tuyệt Kỹ LĨNH VỰC: VÔ LƯỢNG KHÔNG XỨ (cần Chú Lực ≥ 60%): sân chìm vào vũ trụ đen tím, đôi mắt xanh mở ở mép màn; địch quá tải thông tin 3s: không bắn, không di chuyển (Juggernaut chỉ chậm 50%). Không gây dame.", "skill": {"name": "Vô Hạn", "cooldown": 12, "ultimateName": "LĨNH VỰC: VÔ LƯỢNG KHÔNG XỨ", "ultimateTicks": 180, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Hư Thức Tử: mỗi lần Hắc Thiểm nối hoàn 30 Chú Lực."}, "2+3": {"desc": "Hắc Thiểm nối +30% dame."}, "2+4": {"desc": "Lục Nhãn: Lĩnh Vực hồi đầy Chú Lực."}, "1+2+3+4": {"desc": "Lĩnh Vực kéo dài 4s."}});
+// EVO34D the_strongest END
