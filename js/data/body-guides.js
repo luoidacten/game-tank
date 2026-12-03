@@ -311,7 +311,7 @@ const BODY_GUIDES = {
             { input: 'TAP x2', name: 'Bắn Đôi', what: 'x2 đạn & x2 dame' }
         ],
         passive: ['Phá vật thể hồi 1 đạn'],
-        evo: { e1: 'Đạn Đốt, để lại Biển Lửa', e2: 'Xác địch thành đạn pháo nổ', full: 'Rồng lửa cận chiến' },
+        evo: { e3: "Rút Lui Chiến Thuật: giữ Bắn sau nón -> bật về chỗ cũ, bắn 1 viên ngắm địch", e4: "Đột Kích Thẳng (CD 10s): lướt về cột địch + Xung Phong. Nộ từ nón trúng. CHIẾN TRANH CHỚP NHOÁNG: 4s mỗi nhấp là lao + nón, kết liễu ≤30%", e1: 'Đạn Đốt, để lại Biển Lửa', e2: 'Xác địch thành đạn pháo nổ', full: 'Rồng lửa cận chiến' },
         tips: ['Nón có cảnh báo — dùng khi địch kẹt']
     },
     thunder: {

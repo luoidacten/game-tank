@@ -92,7 +92,7 @@ const MODULES = {
         {
             id: 'shortgunATK',
             name: 'Shortgun',
-            desc: 'HP:3.5 | Dame:1.3 | Đạn:2. Quét 180px -> Lao áp sát (cách 40px) -> Nón bộc phá 0.5s. Nhấp đúp: x2 đạn & x2 dame. Phá hủy hồi 1 đạn.',
+            desc: 'HP:3.5 | Dame:1.3 | Đạn:2. Quét 180px -> Lao áp sát (cách 40px) -> Nón bộc phá 0.5s. Nhấp đúp: x2 đạn & x2 dame. Phá hủy hồi 1 đạn. Evo 3 Rút Lui Chiến Thuật (giữ Bắn sau nón -> bật về, bắn 1 viên), Evo 4 Đột Kích Thẳng (lướt về cột địch rồi Xung Phong) + Tuyệt Kỹ CHIẾN TRANH CHỚP NHOÁNG.',
             type: 'body', role: ['Đối Đầu', 'Sinh Tồn'],
             size: { w: 34, h: 34 },
             stats: { hp: 3.5, dmg: 1.3, ammo: 2, speedMult: 1.25 }
