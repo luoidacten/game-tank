@@ -153,7 +153,7 @@ if (FEATURE_EVO34) (function () {
             } else if (f.r > (f.r0 || PD_BALL_R)) f.r = Math.max(f.r0 || PD_BALL_R, f.r - 0.5);
             // Địch trong cầu: giật liên tục -> EMP
             if (arrived && e && e.hp > 0 && inCircle(e, f.x, f.y, f.r)) {
-                applyEMP(e, 20, p);
+                applyEMP(e, 20, p, { noSilence: true }); // Cầu Sét: không Câm Lặng, chỉ tắt nội tại
                 if (++f.zap % 15 === 0) spawnSparkParticles(EvoA.cx(e), EvoA.cy(e), '#7dd3fc', 5);
                 if (f.fed && f.zap % 30 === 0) e.takeDamage(0.25 * p.damage, p, { isDot: true });
             }

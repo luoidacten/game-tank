@@ -4,7 +4,7 @@ Body mới #92, lấy cảm hứng Tess (Bullet Echo: Tesla Rifle nảy chuỗi,
 
 ## Nội dung
 - **Evo 3 Điện Nối Cao Thế ($140)**: nhấp nhanh (<0.2s) khi Năng Lượng ≥ 60 → tốn 60, HitscanWarning 0.3s dọc cột, luồng điện 1.5 dame + **EMP 3s**. Hồi 8s (tránh khoá EMP liên tục). Tường chặn.
-- **Evo 4 Cầu Sét ($160, CD 12s)**: cầu bay chậm (4px/tick) xuyên tường tới làn địch tại trục X, đứng yên 5s, bán kính 70px. Không sát thương; địch trong cầu bị EMP liên tục; vật triệu hồi bị `empDisabled`. Đạn địch qua cầu: `isExplosive/isRocket/explosionRadius` → nổ ngay tại chỗ; còn lại → tẩy thành đạn thường (`pdStripped`, tốc chuẩn, dame ≤ dame xe).
+- **Evo 4 Cầu Sét ($160, CD 12s)**: cầu bay chậm (4px/tick) xuyên tường tới làn địch tại trục X, đứng yên 5s, bán kính 70px. Không sát thương; địch trong cầu bị EMP liên tục (`noSilence`: vẫn bắn đạn thường, chỉ tắt nội tại/Skill/Nộ); vật triệu hồi bị `empDisabled`. Đạn địch qua cầu: `isExplosive/isRocket/explosionRadius` → nổ ngay tại chỗ; còn lại → tẩy thành đạn thường (`pdStripped`, tốc chuẩn, dame ≤ dame xe).
 - **Nộ**: +6/s khi tia nối với Điện Tích đầy, +10 mỗi EMP của Evo 3 (+ mặc định).
 - **Tuyệt Kỹ LÔI ĐÌNH VẠN QUÂN (4s)**: mây giông sau lưng địch; mỗi 0.3s một tia sét (vòng cảnh báo 0.5s, lệch ±55px quanh địch) 7% Max HP + EMP 0.7s, giật vật xung quanh; cuối: THIÊN LÔI bám địch 0.5s rồi khoá 0.5s, 72px, 20% Max HP, kết liễu ≤20% (CHÁY ĐEN). Cột điện không tốn năng lượng; `EvoA.cap` gom vào trần 60%.
 - Skill: bấm lần 2 khi cầu đang bay → cầu dừng tại chỗ (`stopBall`).
