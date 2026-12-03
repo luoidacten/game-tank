@@ -115,7 +115,7 @@ const BODY_GUIDES = {
             { input: 'TAP lại', name: 'Tan Lốc', what: 'Đang ẩn trong lốc: nhấp Bắn để kết thúc sớm, về làn' }
         ],
         passive: ['Khi lao phản đạn địch', 'Lốc trống 0.75s (địch ngoài tầm) tự tan, về làn'],
-        evo: { e1: 'Tụ >50% xóa đạn quanh người, +khiên', e2: 'Phân thân tự lao chém mỗi 3-8s', full: 'Tụ chỉ 2.5s, phân thân dày hơn' },
+        evo: { e3: "Gió Đổi Chiều: đang lao giữ ←/→ lái theo địch, đạn phản +50% dame", e4: "Hồi Phong (CD 10s): phóng Gió Lốc tức thì / đang ẩn thì chém kết + bay về. Nộ từ cú lao phản đạn. CUỒNG PHONG LÔI BẠO: lốc khổng lồ theo xe 4s, hút + sét 9%/0.5s, kết liễu ≤25%", e1: 'Tụ >50% xóa đạn quanh người, +khiên', e2: 'Phân thân tự lao chém mỗi 3-8s', full: 'Tụ chỉ 2.5s, phân thân dày hơn' },
         tips: ['Tụ đầy Lôi Bão để né đòn nguy hiểm']
     },
     acid: {
@@ -160,7 +160,7 @@ const BODY_GUIDES = {
         tag: 'Luân phiên Quang Kiếm & Ám Kiếm', diff: 2,
         controls: [{ input: 'TAP', name: 'Phóng Kiếm', what: 'Quang (tia sáng) / Ám (nổ, câm lặng) xen kẽ' }],
         passive: ['Nhát thứ 10: Phá Thiên Kiếm'],
-        evo: { e1: 'Quang Kiếm tự rải, kiếm VIP chặn đạn', e2: 'Mỗi 15s mưa kiếm + Ám Kiếm khổng lồ', full: 'Kiếm tự xuất hiện và tự phóng' },
+        evo: { e3: "Kiếm Ý: nhát trúng +1 bộ đếm Phá Thiên (≤1 lần/0.5s), Phá Thiên +25% dame", e4: "Quy Tông (CD 10s): mọi Quang Kiếm phóng sau 0.3s + 1 kiếm ngắm địch. Nộ từ nhát trúng & Phá Thiên. PHÁ THIÊN GIÁNG THẾ (đếm ≥5/10): kiếm khổng lồ 45% Max HP + câm 2s, chém đôi ≤30%", e1: 'Quang Kiếm tự rải, kiếm VIP chặn đạn', e2: 'Mỗi 15s mưa kiếm + Ám Kiếm khổng lồ', full: 'Kiếm tự xuất hiện và tự phóng' },
         tips: ['Quang Kiếm ngắm 2s mới bắn — đặt trước đường địch']
     },
     van_kiem: {
@@ -170,7 +170,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 6s', name: 'Kiếm Thế', what: 'Giữ lâu: gọi kiếm nhanh gấp 3' }
         ],
         passive: ['Đạn vô hạn'],
-        evo: { e1: 'Tự gọi kiếm sau lưng', e2: 'Trong Kiếm Thế: xuyên thấu, nhả ra Đại Kiếm', full: 'Bão kiếm không ngừng' },
+        evo: { e3: "Tâm Kiếm: Kiếm Thế sau 3s giữ; chưa Evo 2 vẫn nhả ra Đại Kiếm nửa cỡ (x5)", e4: "Vạn Kiếm Quy Nhất (CD 12s): mọi kiếm hợp thành 1 Đại Kiếm (tối đa x4). Nộ từ kiếm trúng & vào Kiếm Thế. KIẾM THẾ VẠN TƯỢNG: 4s đi lại tự do, kiếm x3 tốc từ 3 cửa trận, kết bằng Đại Kiếm", e1: 'Tự gọi kiếm sau lưng', e2: 'Trong Kiếm Thế: xuyên thấu, nhả ra Đại Kiếm', full: 'Bão kiếm không ngừng' },
         tips: ['Giữ nút càng lâu càng lợi, đứng ở chỗ an toàn']
     },
     water_gun: {
@@ -180,7 +180,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Laser Nước', what: 'Cột cảnh báo 0.5s rồi bắn mạnh' }
         ],
         passive: ['Không đạn — dùng thanh nội năng 100%'],
-        evo: { e1: 'Giữ tiếp -> Vòi Rồng phun liên tục', e2: 'Tự hồi nội năng, đạn chậm + xuyên', full: 'Vòi rồng không ngừng' },
+        evo: { e3: "Nén Áp: Laser nước sau 0.6s giữ, chỉ tốn 35% nội năng", e4: "Áp Suất Cực Đại (CD 8s): Laser nước ngay, không tốn nội năng (cảnh báo 0.5s). Nộ từ Laser/Vòi Rồng trúng. SÓNG THẦN: tường nước toàn sân xoá đạn, 30% Max HP + ép địch ra biên", e1: 'Giữ tiếp -> Vòi Rồng phun liên tục', e2: 'Tự hồi nội năng, đạn chậm + xuyên', full: 'Vòi rồng không ngừng' },
         tips: ['Nghỉ bắn để hồi nội năng nhanh']
     },
     furnace: {
@@ -197,7 +197,7 @@ const BODY_GUIDES = {
         tag: 'Bùa Âm Dương nổ & choáng', diff: 2,
         controls: [{ input: 'TAP', name: 'Bùa Chú', what: 'Âm / Dương luân phiên, kích nổ nhanh' }],
         passive: ['Phối 2 loại bùa để nổ & choáng'],
-        evo: { e1: 'Nổ/choáng rộng & lâu hơn', e2: 'Để lại Pháp Trận gây sát thương', full: 'Trận pháp phủ sân' },
+        evo: { e3: "Đảo Cực: địch mang 2 bùa cùng loại -> tự đảo cực và nổ cặp", e4: "Thái Cực Đồ (CD 14s): pháp đồ 3s, nửa Âm làm chậm đạn, nửa Dương phản đạn. Nộ từ cặp bùa nổ. CỬU VĨ THỨC THẦN: 9 đuôi phóng bùa, mỗi cặp 12% Max HP, lá 9 kết liễu ≤30%", e1: 'Nổ/choáng rộng & lâu hơn', e2: 'Để lại Pháp Trận gây sát thương', full: 'Trận pháp phủ sân' },
         tips: ['Bắn 2 bùa liên tiếp trúng cùng chỗ']
     },
     six_barrel: {

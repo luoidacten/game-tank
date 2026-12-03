@@ -768,3 +768,33 @@ addPilotEvos('anh_kiem',
       skill: { name: 'Tĩnh Tâm', cooldown: 12, ultimateName: 'THIÊN ẢNH TRẢM', ultimateTicks: 180, rageTime: 1, rageDamage: 3 } },
     { '1+3': { desc: 'Đoạt Đạn thành công làm mới Lướt Ảnh.' }, '2+3': { desc: 'Đoạt Đạn Câm Lặng địch thêm 0.5s.' }, '1+4': { desc: 'Nhất Thiểm xong được tăng tốc + làm mới Lướt Ảnh.' }, '2+4': { desc: 'Nhất Thiểm Câm Lặng địch 2s.' }, '3+4': { desc: 'Đạn bị chém tan trong Tĩnh Tâm thành đạn cướp; đạn cướp +50% dame.' }, '1+2+3+4': { desc: 'Thiên Ảnh Trảm 9 nhát.' } });
 // EVO34 anh_kiem END
+// EVO34D storm BEGIN
+addPilotEvos('storm',
+    {"id": "evo_storm_3", "name": "Gió Đổi Chiều", "cost": 130, "desc": "Đang lao lên làn địch: giữ ←/→ để LÁI cú lao theo địch. Đạn bị phản trên đường lao +50% dame."},
+    {"id": "evo_storm_4", "name": "Hồi Phong", "cost": 150, "desc": "Skill (CD 10s): đang đứng -> phóng ngay GIÓ LỐC không cần tụ lực; đang ẩn trong Gió Lốc / Lôi Bão -> chém kết ngay rồi bay về làn, chém thêm 1 nhát trên đường về. Nộ: +10 mỗi cú lao phản được đạn. Tuyệt Kỹ CUỒNG PHONG LÔI BẠO (4s): mây đen kéo ngang trời, lốc khổng lồ trên làn địch đi theo xe bạn (lái bằng ←/→), hút địch, nuốt đạn địch, sét giáng mỗi 0.5s (9% Max HP, trần 60%); bất tử 1.5s đầu. Sét trúng địch ≤ 25% -> LỐC NUỐT (kết liễu).", "skill": {"name": "Hồi Phong", "cooldown": 10, "ultimateName": "CUỒNG PHONG LÔI BẠO", "ultimateTicks": 240, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Mắt Bão: lái nhanh hơn 50%, bẻ lái xoá đạn quanh xe."}, "1+4": {"desc": "Hồi Phong hồi chiêu nhanh hơn 25%."}, "2+3": {"desc": "Mỗi cú lao kéo theo 1 Phân Thân."}, "3+4": {"desc": "Đang ẩn trong lốc: giữ ←/→ lái cả cơn lốc."}, "2+4": {"desc": "Lôi Bạo kèm Phân Thân lao chém mỗi 1s."}, "1+2+3+4": {"desc": "Hồi Phong không hồi chiêu trong Lôi Bạo."}});
+// EVO34D storm END
+// EVO34D blade_god BEGIN
+addPilotEvos('blade_god',
+    {"id": "evo_blade_3", "name": "Kiếm Ý", "cost": 130, "desc": "Mỗi nhát kiếm trúng địch +1 bộ đếm Phá Thiên (tối đa 1 lần/0.5s, không bỏ qua nhát thứ 10) -> Phá Thiên Kiếm tới nhanh gấp đôi; Phá Thiên Kiếm +25% dame."},
+    {"id": "evo_blade_4", "name": "Quy Tông", "cost": 170, "desc": "Skill (CD 10s): mọi Quang Kiếm đang lơ lửng phóng tia sau 0.3s (cột chuyển đỏ báo trước) + gọi thêm 1 Quang Kiếm ngắm thẳng cột địch. Nộ: +4 mỗi nhát trúng, +12 mỗi Phá Thiên. Tuyệt Kỹ PHÁ THIÊN GIÁNG THẾ (cần bộ đếm ≥ 5/10): trời nứt đôi, kiếm vàng-đen khổng lồ bám địch rồi khoá 0.5s và giáng: 45% Max HP + câm lặng 2s, bộ đếm về 0. Địch ≤ 30% -> CHÉM ĐÔI (kết liễu).", "skill": {"name": "Quy Tông", "cooldown": 10, "ultimateName": "PHÁ THIÊN GIÁNG THẾ", "ultimateTicks": 120, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Phá Thiên Kiếm kéo theo 2 Quang Kiếm hai bên."}, "2+4": {"desc": "Quy Tông gọi 2 Quang Kiếm; Phá Thiên Giáng Thế kéo theo 4 kiếm Tuyệt Diệt."}, "1+2+3+4": {"desc": "Sau Tuyệt Kỹ bộ đếm bắt đầu ở 5."}});
+// EVO34D blade_god END
+// EVO34D van_kiem BEGIN
+addPilotEvos('van_kiem',
+    {"id": "evo_vk_3", "name": "Tâm Kiếm", "cost": 130, "desc": "Vào Kiếm Thế chỉ sau 3s giữ (thay vì 6s). Chưa có Evo 2 thì nhả từ Kiếm Thế vẫn phóng 1 Đại Kiếm cỡ nửa (x5 dame)."},
+    {"id": "evo_vk_4", "name": "Vạn Kiếm Quy Nhất", "cost": 160, "desc": "Skill (CD 12s): mọi kiếm đang treo/bay của bạn hợp thành 1 Đại Kiếm xuyên phóng thẳng, dame x(1 + 0.3 mỗi kiếm), tối đa x4. Nộ: +1 mỗi kiếm trúng, +10 mỗi lần vào Kiếm Thế. Tuyệt Kỹ KIẾM THẾ VẠN TƯỢNG (4s): Kiếm Thế tối đa không cần giữ và đi lại tự do, kiếm phóng tốc x3 từ 3 cửa trận sau lưng (trái/giữa/phải), kết thúc bằng 1 Đại Kiếm (trần 60% Max HP địch).", "skill": {"name": "Vạn Kiếm Quy Nhất", "cooldown": 12, "ultimateName": "KIẾM THẾ VẠN TƯỢNG", "ultimateTicks": 240, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Mưa Kiếm gọi nhanh gấp đôi khi đang Kiếm Thế."}, "2+3": {"desc": "Vào Kiếm Thế chỉ sau 2s."}, "2+4": {"desc": "Vạn Kiếm Quy Nhất hồi chiêu 8s."}, "1+2+3+4": {"desc": "Kiếm Thế Vạn Tượng mở 5 cửa trận."}});
+// EVO34D van_kiem END
+// EVO34D water_gun BEGIN
+addPilotEvos('water_gun',
+    {"id": "evo_water_3", "name": "Nén Áp", "cost": 120, "desc": "Laser nước chỉ cần giữ 0.6s (thay vì 1s) và chỉ tốn 35% nội năng. Cột cảnh báo 0.5s giữ nguyên."},
+    {"id": "evo_water_4", "name": "Áp Suất Cực Đại", "cost": 140, "desc": "Skill (CD 8s): bắn Laser nước ngay không cần giữ, không tốn nội năng (vẫn cột cảnh báo 0.5s). Nộ: +8 mỗi Laser/phát mạnh trúng, +2 mỗi giây Vòi Rồng trúng. Tuyệt Kỹ SÓNG THẦN: mực nước dâng ở mép phía bạn rồi bức tường nước toàn sân tràn sang làn địch: xoá mọi đạn địch trên đường, trúng địch 30% Max HP và đẩy ép về biên gần nhất.", "skill": {"name": "Áp Suất Cực Đại", "cooldown": 8, "ultimateName": "SÓNG THẦN", "ultimateTicks": 150, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Laser nước Nén Áp chỉ tốn 25% nội năng."}, "2+4": {"desc": "Sóng Thần làm chậm 2s."}, "1+2+3+4": {"desc": "Sóng dội ngược lần 2 về phía địch (thêm 15% Max HP)."}});
+// EVO34D water_gun END
+// EVO34D am_duong_su BEGIN
+addPilotEvos('am_duong_su',
+    {"id": "evo_ads_3", "name": "Đảo Cực", "cost": 130, "desc": "Tự động: địch mang ≥ 2 lá bùa CÙNG loại (không có lá ngược) -> lá mới nhất tự đảo cực Âm <-> Dương và kích nổ cặp ngay. Hai phát trúng bất kỳ = 1 vụ nổ bùa."},
+    {"id": "evo_ads_4", "name": "Thái Cực Đồ", "cost": 160, "desc": "Skill (CD 14s): đặt pháp đồ âm dương 3s trước xe: đạn địch vào nửa Âm chậm 60%, vào nửa Dương bị đảo ngược về chủ. Nộ: +10 mỗi cặp bùa nổ. Tuyệt Kỹ CỬU VĨ THỨC THẦN (5s): hồ ly trắng chín đuôi hiện sau xe, mỗi 0.5s một đuôi phóng lá bùa vào vị trí địch lúc phóng (né được); mỗi cặp trúng nổ 12% Max HP (trần 60%). Lá thứ 9 trúng địch ≤ 30% -> kết liễu.", "skill": {"name": "Thái Cực Đồ", "cooldown": 14, "ultimateName": "CỬU VĨ THỨC THẦN", "ultimateTicks": 300, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Đảo cực gây choáng 0.3s."}, "2+4": {"desc": "Thái Cực Đồ hết giờ để lại Pháp Trận."}, "1+2+3+4": {"desc": "Cửu Vĩ có 12 đuôi bùa."}});
+// EVO34D am_duong_su END
