@@ -160,7 +160,7 @@ const BODY_GUIDES = {
         tag: 'Luân phiên Quang Kiếm & Ám Kiếm', diff: 2,
         controls: [{ input: 'TAP', name: 'Phóng Kiếm', what: 'Quang (tia sáng) / Ám (nổ, câm lặng) xen kẽ' }],
         passive: ['Nhát thứ 10: Phá Thiên Kiếm'],
-        evo: { e1: 'Quang Kiếm tự rải, kiếm VIP chặn đạn', e2: 'Mỗi 15s mưa kiếm + Ám Kiếm khổng lồ', full: 'Kiếm tự xuất hiện và tự phóng' },
+        evo: { e3: "Kiếm Ý: nhát trúng +1 bộ đếm Phá Thiên (≤1 lần/0.5s), Phá Thiên +25% dame", e4: "Quy Tông (CD 10s): mọi Quang Kiếm phóng sau 0.3s + 1 kiếm ngắm địch. Nộ từ nhát trúng & Phá Thiên. PHÁ THIÊN GIÁNG THẾ (đếm ≥5/10): kiếm khổng lồ 45% Max HP + câm 2s, chém đôi ≤30%", e1: 'Quang Kiếm tự rải, kiếm VIP chặn đạn', e2: 'Mỗi 15s mưa kiếm + Ám Kiếm khổng lồ', full: 'Kiếm tự xuất hiện và tự phóng' },
         tips: ['Quang Kiếm ngắm 2s mới bắn — đặt trước đường địch']
     },
     van_kiem: {
