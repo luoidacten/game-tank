@@ -322,7 +322,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Lôi Trảm', what: 'Chém tại mỗi cây thương' }
         ],
         passive: ['Lôi Minh 3/3 -> Thiên Kiếp: lao sét & giáng trời', 'Mất hết thương: hồi sau 5s'],
-        evo: { e1: 'Nổ & Lôi Trảm gây choáng', e2: 'Thương còn lại chém phụ', full: 'Lôi Vực + sét trời ngẫu nhiên' },
+        evo: { e3: "Lưới Dẫn Lôi: thương cắm nối dây sét, phá đạn địch, chạm dây 0.2 dame", e4: "Triệu Thương (CD 9s): thu thương tức thì + 1 Lôi Minh. Nộ từ Lôi Minh & thương trúng. LÔI ĐỘN VẠN DẶM: 3s bất tử nhảy sét 0.6 dame, kết thúc Thiên Lôi Giáng", e1: 'Nổ & Lôi Trảm gây choáng', e2: 'Thương còn lại chém phụ', full: 'Lôi Vực + sét trời ngẫu nhiên' },
         tips: ['Cắm nhiều thương rồi mới Lôi Trảm']
     },
     magnet: {
