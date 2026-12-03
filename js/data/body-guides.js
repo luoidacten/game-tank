@@ -284,7 +284,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Đổi Chỗ', what: '(Evo 1) Đổi vị trí với phân ảnh' }
         ],
         passive: ['Thoát Chết: đòn chí mạng -> dịch chuyển (1/hiệp)', '≥2 bóng: địch thấy khiên & đạn giả'],
-        evo: { e1: '3 lá bài nối đuôi, giữ 1s đổi chỗ', e2: 'Ảo Ảnh tự đánh, gây Suy Yếu', full: '2 Ảo Ảnh, thoát chết 2 lần' },
+        evo: { e3: "Lá Bài Giấu Tay: phân ảnh bị phá nổ 2 lá bài về địch, choáng 0.5s", e4: "Màn Nhung (CD 13s): rèm 1.5s tàng hình, mở rèm xáo vị trí. Nộ từ phân ảnh bị bắn & Thoát Chết. CƯA NGƯỜI: nhốt địch 2s, 3 lưỡi cưa 0.8 dame", e1: '3 lá bài nối đuôi, giữ 1s đổi chỗ', e2: 'Ảo Ảnh tự đánh, gây Suy Yếu', full: '2 Ảo Ảnh, thoát chết 2 lần' },
         tips: ['Đứng yên khi tạo bóng = vô địch ngắn']
     },
     inventor: {
