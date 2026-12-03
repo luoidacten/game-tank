@@ -75,7 +75,7 @@ function pdHitSecondary(p, s, dmg) {
     const o = s.o;
     if (s.kind === 'crate') {
         o.pdAcc = (o.pdAcc || 0) + dmg;
-        if (o.pdAcc >= 1) { o.active = false; if (typeof crateOnBreak === 'function') crateOnBreak(o, p); if (typeof grantCrateLoot === 'function') grantCrateLoot(o, p); }
+        if (o.pdAcc >= 0.5) { o.active = false; if (typeof crateOnBreak === 'function') crateOnBreak(o, p); if (typeof grantCrateLoot === 'function') grantCrateLoot(o, p); }
         return;
     }
     if (o.isImmortal) return;
@@ -161,8 +161,17 @@ CharHooks.register('phao_dien', {
         this.pdLinked = linked;
         // Vật bị giật (không cần nối tới địch)
         if (graph && graph.objs.length && this.pdTick % 6 === 0) {
-            const amt = (PD_DPS_MIN + (PD_DPS_MAX - PD_DPS_MIN) * Math.max(0.3, this.pdCharge)) * this.damage * 0.6 / 10;
-            graph.objs.forEach(s => pdHitSecondary(this, s, amt));
+            // mỗi vật có Điện Tích riêng: bị giật liên tục thì dame tăng dần (như xe địch)
+            const cap2 = full ? 1.3 : 1, step = 6 / (e1 ? 80 : 120);
+            graph.objs.forEach(s => {
+                const o = s.o, gap = this.pdTick - (o.pdHeatT == null ? -999 : o.pdHeatT);
+                let h = o.pdHeat || 0;
+                if (gap > 6) h = Math.max(0, h - (gap - 6) / 60);
+                h = Math.min(cap2, h + step);
+                o.pdHeat = h; o.pdHeatT = this.pdTick;
+                const amt = (PD_DPS_MIN + (PD_DPS_MAX - PD_DPS_MIN) * h) * this.damage * 0.6 / 10;
+                pdHitSecondary(this, s, amt);
+            });
         }
         if (linked) {
             const weakMul = (this.pdEnergy <= 0 ? 0.5 : 1) * (this.pdViaChain ? 0.75 : 1);
