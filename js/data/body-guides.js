@@ -180,7 +180,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Laser Nước', what: 'Cột cảnh báo 0.5s rồi bắn mạnh' }
         ],
         passive: ['Không đạn — dùng thanh nội năng 100%'],
-        evo: { e1: 'Giữ tiếp -> Vòi Rồng phun liên tục', e2: 'Tự hồi nội năng, đạn chậm + xuyên', full: 'Vòi rồng không ngừng' },
+        evo: { e3: "Nén Áp: Laser nước sau 0.6s giữ, chỉ tốn 35% nội năng", e4: "Áp Suất Cực Đại (CD 8s): Laser nước ngay, không tốn nội năng (cảnh báo 0.5s). Nộ từ Laser/Vòi Rồng trúng. SÓNG THẦN: tường nước toàn sân xoá đạn, 30% Max HP + ép địch ra biên", e1: 'Giữ tiếp -> Vòi Rồng phun liên tục', e2: 'Tự hồi nội năng, đạn chậm + xuyên', full: 'Vòi rồng không ngừng' },
         tips: ['Nghỉ bắn để hồi nội năng nhanh']
     },
     furnace: {

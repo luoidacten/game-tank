@@ -763,3 +763,9 @@ addPilotEvos('van_kiem',
     {"id": "evo_vk_4", "name": "Vạn Kiếm Quy Nhất", "cost": 160, "desc": "Skill (CD 12s): mọi kiếm đang treo/bay của bạn hợp thành 1 Đại Kiếm xuyên phóng thẳng, dame x(1 + 0.3 mỗi kiếm), tối đa x4. Nộ: +1 mỗi kiếm trúng, +10 mỗi lần vào Kiếm Thế. Tuyệt Kỹ KIẾM THẾ VẠN TƯỢNG (4s): Kiếm Thế tối đa không cần giữ và đi lại tự do, kiếm phóng tốc x3 từ 3 cửa trận sau lưng (trái/giữa/phải), kết thúc bằng 1 Đại Kiếm (trần 60% Max HP địch).", "skill": {"name": "Vạn Kiếm Quy Nhất", "cooldown": 12, "ultimateName": "KIẾM THẾ VẠN TƯỢNG", "ultimateTicks": 240, "rageTime": 0.7, "rageDamage": 6}},
     {"1+3": {"desc": "Mưa Kiếm gọi nhanh gấp đôi khi đang Kiếm Thế."}, "2+3": {"desc": "Vào Kiếm Thế chỉ sau 2s."}, "2+4": {"desc": "Vạn Kiếm Quy Nhất hồi chiêu 8s."}, "1+2+3+4": {"desc": "Kiếm Thế Vạn Tượng mở 5 cửa trận."}});
 // EVO34D van_kiem END
+// EVO34D water_gun BEGIN
+addPilotEvos('water_gun',
+    {"id": "evo_water_3", "name": "Nén Áp", "cost": 120, "desc": "Laser nước chỉ cần giữ 0.6s (thay vì 1s) và chỉ tốn 35% nội năng. Cột cảnh báo 0.5s giữ nguyên."},
+    {"id": "evo_water_4", "name": "Áp Suất Cực Đại", "cost": 140, "desc": "Skill (CD 8s): bắn Laser nước ngay không cần giữ, không tốn nội năng (vẫn cột cảnh báo 0.5s). Nộ: +8 mỗi Laser/phát mạnh trúng, +2 mỗi giây Vòi Rồng trúng. Tuyệt Kỹ SÓNG THẦN: mực nước dâng ở mép phía bạn rồi bức tường nước toàn sân tràn sang làn địch: xoá mọi đạn địch trên đường, trúng địch 30% Max HP và đẩy ép về biên gần nhất.", "skill": {"name": "Áp Suất Cực Đại", "cooldown": 8, "ultimateName": "SÓNG THẦN", "ultimateTicks": 150, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Laser nước Nén Áp chỉ tốn 25% nội năng."}, "2+4": {"desc": "Sóng Thần làm chậm 2s."}, "1+2+3+4": {"desc": "Sóng dội ngược lần 2 về phía địch (thêm 15% Max HP)."}});
+// EVO34D water_gun END
