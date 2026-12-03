@@ -513,8 +513,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Đổi Thế', what: 'Hồi 6s, mỗi thế 1 băng riêng' }
         ],
         passive: ['Giữ 1 thế 4s -> Thời Khắc cường hóa', 'Farm thùng/xe tiền: băng tăng vĩnh viễn'],
-        evo: { e1: 'Thời Khắc 2.5s, đổi thế đầy băng', e2: 'Thêm đạn đầu hiệp, Liên Xạ nổ choáng', full: 'Phân Thân + bão đạn Liên Hoa' },
-        tips: ['Đổi thế ngay sau Thời Khắc để nạp đầy']
+        evo: { e3: "Dư Âm Thời Đại: đổi thế bắn miễn phí loạt của thế cũ, đổi thế -1.5s", e4: "Song Thời Đại (CD 14s): 3s cả 2 thế. HỘI TỤ THỜI KHÔNG: radar + Mưa Đạn + Ảnh Chiếu", e1: 'Thời Khắc 2.5s, đổi thế đầy băng', e2: 'Thêm đạn đầu hiệp, Liên Xạ nổ choáng', full: 'Phân Thân + bão đạn Liên Hoa' },
+        tips: ['Đổi thế ngay sau Thời Khắc để nạp đầy', "Evo 3: đổi thế thường xuyên hơn — mỗi lần đổi là 1 loạt miễn phí. Evo 4: bấm Q hoặc / khi băng còn đầy để nhân đôi hỏa lực."]
     },
     gemini: {
         tag: 'Hai xe song sinh, cứu nhau', diff: 3,

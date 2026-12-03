@@ -751,3 +751,9 @@ addPilotEvos('lazer_beam',
     {"id": "evo_beam_4", "name": "Tụ Quang Nổ", "cost": 150, "desc": "Skill (CD 10s, cần ⚡ ≥ 20%): ngắt tia, TOÀN BỘ Năng Lượng còn lại nén thành 1 cầu sáng (0.5 + 1.3 × %NL dame, to theo NL) nổ khi trúng. Nộ: ~+2/giây tia trúng, +8 mỗi cầu sáng trúng. Tuyệt Kỹ NHẬT THỰC 3.5s: sân tối lại, vòng sáng từ trời bám theo địch (cảnh báo co lại 0.5s rồi mới đốt), trúng liên tục vòng nở to; mỗi nhịp 3.5% Max HP địch (trần 60%). Địch ≤ 20% đứng trong vòng 1s liên tục -> NHẬT THỰC TOÀN PHẦN (kết liễu).", "skill": {"name": "Tụ Quang Nổ", "cooldown": 10, "ultimateName": "NHẬT THỰC", "ultimateTicks": 210, "rageTime": 0.5, "rageDamage": 6}},
     {"1+3": {"desc": "Năng Lượng Xanh: chiếu tia không còn giảm tốc."}, "2+4": {"desc": "Khuếch Đại: cầu sáng Thiêu Đốt địch 3s."}, "1+2+3+4": {"desc": "Nhật Thực kéo dài 5s."}});
 // EVO34E lazer_beam END
+// EVO34E chrononeo BEGIN
+addPilotEvos('chrononeo',
+    {"id": "evo_cn_3", "name": "Dư Âm Thời Đại", "cost": 140, "desc": "Đổi thế -> bắn MIỄN PHÍ 1 loạt của thế vừa rời (rời Chrono: 1 viên đồng x1.5 xuyên, Xé Giáp; rời Neo: 3 viên quạt) và hồi chiêu đổi thế giảm 1.5s."},
+    {"id": "evo_cn_4", "name": "Song Thời Đại", "cost": 170, "desc": "Skill (CD 14s): 3s CẢ HAI thế cùng lúc — mỗi phát Chrono kèm 2 viên Neo, mỗi loạt Neo kèm 1 viên đồng (không tốn thêm đạn). Nộ: +8 mỗi Thời Khắc, +6 mỗi lần đổi thế. Tuyệt Kỹ HỘI TỤ THỜI KHÔNG: radar Chrono xả nguyên băng đầy đạn tự tìm + Mưa Đạn Neo + Ảnh Chiếu bất tử 5s tự bắn, cùng lúc (trần 60% Max HP địch).", "skill": {"name": "Song Thời Đại", "cooldown": 14, "ultimateName": "HỘI TỤ THỜI KHÔNG", "ultimateTicks": 300, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Bước Thời Gian: đổi thế nạp thêm +2 đạn vào băng mới."}, "2+4": {"desc": "Dòng Chảy: radar Hội Tụ Thời Không +3 viên."}, "1+2+3+4": {"desc": "Song Thời Đại kéo dài 5s."}});
+// EVO34E chrononeo END
