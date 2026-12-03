@@ -333,7 +333,7 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Lướt Cực Tính', what: 'Có cột/ấn khác cực: lao húc' }
         ],
         passive: ['Đạn trúng gắn Ấn Từ 6s', 'Bạn không bị từ trường mình tác động'],
-        evo: { e1: 'Từ trường giật điện, húc mạnh hơn', e2: '3 cột, lực x1.5', full: '4 cột, từ trường cực rộng' },
+        evo: { e3: "Lá Chắn Từ: đạn địch trong vùng cột cùng cực bị bẻ lệch khỏi xe", e4: "Đảo Cực Toàn Sân (CD 7s): đảo cực mọi cột & Ấn Từ. Nộ từ Lướt Cực Tính & Ấn Từ. SIÊU HỐ TỪ: 3s hút về tâm làn địch rồi nổ đẩy văng, va tường +1 dame", e1: 'Từ trường giật điện, húc mạnh hơn', e2: '3 cột, lực x1.5', full: '4 cột, từ trường cực rộng' },
         tips: ['Khác cực hút, cùng cực đẩy']
     },
     evolution: {
