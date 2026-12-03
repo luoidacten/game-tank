@@ -493,8 +493,8 @@ const BODY_GUIDES = {
         tag: 'Giữ chiếu tia laser liên tục', diff: 2,
         controls: [{ input: 'HOLD 0.5s', name: 'Chiếu Tia', what: 'Tụ 0.5s, cảnh báo 0.5s, rồi chiếu' }],
         passive: ['Chiếu tia đi chậm, tụt Năng Lượng', 'Tường Sniper chặn tia'],
-        evo: { e1: 'Khởi động chỉ 0.125s', e2: 'Tia to dần, dame tới x2.5 + Đốt', full: 'Không giảm tốc, tia bùng nổ' },
-        tips: ['Bám theo địch khi chiếu']
+        evo: { e3: "Bẻ Tia: tia tự bẻ theo địch tối đa ±22°", e4: "Tụ Quang Nổ (CD 10s): NL còn lại thành cầu sáng. NHẬT THỰC: vòng sáng bám địch, kết liễu ≤20% đứng trong 1s", e1: 'Khởi động chỉ 0.125s', e2: 'Tia to dần, dame tới x2.5 + Đốt', full: 'Không giảm tốc, tia bùng nổ' },
+        tips: ['Bám theo địch khi chiếu', "Evo 4: chiếu tia tới khi còn ~50% NL rồi bấm Q hoặc / để xả cầu sáng; đầy Nộ: NHẬT THỰC buộc địch chạy khỏi vòng sáng."]
     },
     healer: {
         tag: 'Tự hồi máu, máu thành đạn mạnh', diff: 2,
@@ -513,8 +513,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Đổi Thế', what: 'Hồi 6s, mỗi thế 1 băng riêng' }
         ],
         passive: ['Giữ 1 thế 4s -> Thời Khắc cường hóa', 'Farm thùng/xe tiền: băng tăng vĩnh viễn'],
-        evo: { e1: 'Thời Khắc 2.5s, đổi thế đầy băng', e2: 'Thêm đạn đầu hiệp, Liên Xạ nổ choáng', full: 'Phân Thân + bão đạn Liên Hoa' },
-        tips: ['Đổi thế ngay sau Thời Khắc để nạp đầy']
+        evo: { e3: "Dư Âm Thời Đại: đổi thế bắn miễn phí loạt của thế cũ, đổi thế -1.5s", e4: "Song Thời Đại (CD 14s): 3s cả 2 thế. HỘI TỤ THỜI KHÔNG: radar + Mưa Đạn + Ảnh Chiếu", e1: 'Thời Khắc 2.5s, đổi thế đầy băng', e2: 'Thêm đạn đầu hiệp, Liên Xạ nổ choáng', full: 'Phân Thân + bão đạn Liên Hoa' },
+        tips: ['Đổi thế ngay sau Thời Khắc để nạp đầy', "Evo 3: đổi thế thường xuyên hơn — mỗi lần đổi là 1 loạt miễn phí. Evo 4: bấm Q hoặc / khi băng còn đầy để nhân đôi hỏa lực."]
     },
     gemini: {
         tag: 'Hai xe song sinh, cứu nhau', diff: 3,
@@ -523,8 +523,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.4s', name: 'Chuyển Giao', what: 'Đổi điều khiển sang xe kia' }
         ],
         passive: ['Xe kia do AI lái, tự né', 'Gục: đứng trong Vòng Cứu 2s để hồi sinh'],
-        evo: { e1: 'AI phối hợp, Chuyển Giao 1.2s', e2: 'Mạnh dần theo thời gian & hiệp', full: 'AI tối thượng, tự khởi động lại' },
-        tips: ['Chỉ thua khi CẢ HAI cùng gục']
+        evo: { e3: "Lá Chắn Song Sinh: 2 xe ≤100px chia đôi sát thương, Song Hưởng +80%", e4: "Cộng Hưởng Cưỡng Bức (CD 12s): 3s tự kích Song Hưởng. NHẤT THỂ 6s: nhập 2 xe, HP gộp, bắn đôi", e1: 'AI phối hợp, Chuyển Giao 1.2s', e2: 'Mạnh dần theo thời gian & hiệp', full: 'AI tối thượng, tự khởi động lại' },
+        tips: ['Chỉ thua khi CẢ HAI cùng gục', "Evo 3: giữ 2 xe gần nhau để chia sát thương. Evo 4: đầy Nộ khi Bản Sao còn đứng mới tung được NHẤT THỂ."]
     },
     blood_lord: {
         tag: 'Máu là sức mạnh — hút máu, 4 dạng huyết', diff: 5,
@@ -534,8 +534,8 @@ const BODY_GUIDES = {
             { input: '←/→', name: 'Bóng Ma', what: 'Cầu ≥50%: bay lên lái vòng, nhấp đáp' }
         ],
         passive: ['Hút máu 10% mọi sát thương', 'Huyết Tế: +5% hút máu mỗi 2 Max HP thưởng', 'Bầy Dơi / Đại Tiệc Máu: vùng tròn lớn, hút máu thêm'],
-        evo: { e1: 'Bể Máu nhanh, chí tử hóa dơi né', e2: '+2 Max HP, chiêu tốn ít máu, vùng rộng', full: 'Hồi sinh 1 lần khi Bể Máu đầy' },
-        tips: ['Mua Giáp tăng Max HP -> hút máu nhiều hơn', 'Tích đầy Bể Máu rồi tung Huyết Cầu']
+        evo: { e3: "Hiến Huyết: trả máu cho kỹ năng -> +30% Bể Máu", e4: "Rút Huyết Ngay (CD 14s): Bể Máu -> HP ngay. HUYẾT NGUYỆT: Bể không trần, kết bằng Huyết Cầu, kết liễu ≤25%", e1: 'Bể Máu nhanh, chí tử hóa dơi né', e2: '+2 Max HP, chiêu tốn ít máu, vùng rộng', full: 'Hồi sinh 1 lần khi Bể Máu đầy' },
+        tips: ['Mua Giáp tăng Max HP -> hút máu nhiều hơn', 'Tích đầy Bể Máu rồi tung Huyết Cầu', "Evo 3: Huyết Tiễn / Huyết Phá liên tục để đầy Bể nhanh rồi tung Huyết Cầu. Evo 4: bấm Q hoặc / khi máu thấp để hồi ngay."]
     },
     berserker: {
         tag: 'Càng mất máu càng mạnh', diff: 3,
@@ -555,8 +555,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.6s', name: 'Nghịch Trảm', what: 'Thủ thế đỡ đòn, choáng 1s' }
         ],
         passive: ['2 nhịp (AA/AB/BA/BB) -> Kiếm Thế Quyết', '≥5 Kiếm Ý -> Loạn Vũ Hư Ảnh'],
-        evo: { e1: 'Ý Niệm hồi nhanh, chiêu rẻ 25%', e2: 'Mỗi combo thêm hiệu ứng', full: 'Sẵn 5 Kiếm Ý, Trảm Vực' },
-        tips: ['Nghịch Trảm đúng lúc địch bắn = choáng']
+        evo: { e3: "Tàn Ảnh Kiếm: Hư Ảnh lặp lại Kiếm Thế Quyết 50%", e4: "Nhất Niệm (CD 12s): Kiếm Thế Quyết ngay theo hướng. VÔ TƯỚNG KIẾM VỰC: 4 thế x3 nguồn, kết liễu ≤25%", e1: 'Ý Niệm hồi nhanh, chiêu rẻ 25%', e2: 'Mỗi combo thêm hiệu ứng', full: 'Sẵn 5 Kiếm Ý, Trảm Vực' },
+        tips: ['Nghịch Trảm đúng lúc địch bắn = choáng', "Evo 4: giữ ← rồi bấm Q hoặc / để ra Toàn Phong, giữ → để ra Thập Tự; để dành Kiếm Ý 5 cho Kiếm Vực."]
     },
     tsukiyo: {
         tag: 'Nhẫn giả 3 phong cách', diff: 4,

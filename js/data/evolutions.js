@@ -798,3 +798,33 @@ addPilotEvos('am_duong_su',
     {"id": "evo_ads_4", "name": "Thái Cực Đồ", "cost": 160, "desc": "Skill (CD 14s): đặt pháp đồ âm dương 3s trước xe: đạn địch vào nửa Âm chậm 60%, vào nửa Dương bị đảo ngược về chủ. Nộ: +10 mỗi cặp bùa nổ. Tuyệt Kỹ CỬU VĨ THỨC THẦN (5s): hồ ly trắng chín đuôi hiện sau xe, mỗi 0.5s một đuôi phóng lá bùa vào vị trí địch lúc phóng (né được); mỗi cặp trúng nổ 12% Max HP (trần 60%). Lá thứ 9 trúng địch ≤ 30% -> kết liễu.", "skill": {"name": "Thái Cực Đồ", "cooldown": 14, "ultimateName": "CỬU VĨ THỨC THẦN", "ultimateTicks": 300, "rageTime": 0.7, "rageDamage": 6}},
     {"1+3": {"desc": "Đảo cực gây choáng 0.3s."}, "2+4": {"desc": "Thái Cực Đồ hết giờ để lại Pháp Trận."}, "1+2+3+4": {"desc": "Cửu Vĩ có 12 đuôi bùa."}});
 // EVO34D am_duong_su END
+// EVO34E lazer_beam BEGIN
+addPilotEvos('lazer_beam',
+    {"id": "evo_beam_3", "name": "Bẻ Tia", "cost": 130, "desc": "Đang chiếu, tia TỰ BẺ theo địch tối đa ±22° (xoay có giới hạn tốc độ) — địch chạy ngang vẫn bị tia bám theo."},
+    {"id": "evo_beam_4", "name": "Tụ Quang Nổ", "cost": 150, "desc": "Skill (CD 10s, cần ⚡ ≥ 20%): ngắt tia, TOÀN BỘ Năng Lượng còn lại nén thành 1 cầu sáng (0.5 + 1.3 × %NL dame, to theo NL) nổ khi trúng. Nộ: ~+2/giây tia trúng, +8 mỗi cầu sáng trúng. Tuyệt Kỹ NHẬT THỰC 3.5s: sân tối lại, vòng sáng từ trời bám theo địch (cảnh báo co lại 0.5s rồi mới đốt), trúng liên tục vòng nở to; mỗi nhịp 3.5% Max HP địch (trần 60%). Địch ≤ 20% đứng trong vòng 1s liên tục -> NHẬT THỰC TOÀN PHẦN (kết liễu).", "skill": {"name": "Tụ Quang Nổ", "cooldown": 10, "ultimateName": "NHẬT THỰC", "ultimateTicks": 210, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Năng Lượng Xanh: chiếu tia không còn giảm tốc."}, "2+4": {"desc": "Khuếch Đại: cầu sáng Thiêu Đốt địch 3s."}, "1+2+3+4": {"desc": "Nhật Thực kéo dài 5s."}});
+// EVO34E lazer_beam END
+// EVO34E chrononeo BEGIN
+addPilotEvos('chrononeo',
+    {"id": "evo_cn_3", "name": "Dư Âm Thời Đại", "cost": 140, "desc": "Đổi thế -> bắn MIỄN PHÍ 1 loạt của thế vừa rời (rời Chrono: 1 viên đồng x1.5 xuyên, Xé Giáp; rời Neo: 3 viên quạt) và hồi chiêu đổi thế giảm 1.5s."},
+    {"id": "evo_cn_4", "name": "Song Thời Đại", "cost": 170, "desc": "Skill (CD 14s): 3s CẢ HAI thế cùng lúc — mỗi phát Chrono kèm 2 viên Neo, mỗi loạt Neo kèm 1 viên đồng (không tốn thêm đạn). Nộ: +8 mỗi Thời Khắc, +6 mỗi lần đổi thế. Tuyệt Kỹ HỘI TỤ THỜI KHÔNG: radar Chrono xả nguyên băng đầy đạn tự tìm + Mưa Đạn Neo + Ảnh Chiếu bất tử 5s tự bắn, cùng lúc (trần 60% Max HP địch).", "skill": {"name": "Song Thời Đại", "cooldown": 14, "ultimateName": "HỘI TỤ THỜI KHÔNG", "ultimateTicks": 300, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Bước Thời Gian: đổi thế nạp thêm +2 đạn vào băng mới."}, "2+4": {"desc": "Dòng Chảy: radar Hội Tụ Thời Không +3 viên."}, "1+2+3+4": {"desc": "Song Thời Đại kéo dài 5s."}});
+// EVO34E chrononeo END
+// EVO34E gemini BEGIN
+addPilotEvos('gemini',
+    {"id": "evo_gem_3", "name": "Lá Chắn Song Sinh", "cost": 130, "desc": "2 xe cách nhau ≤ 100px (sợi liên kết xanh-hồng) -> sát thương 1 xe nhận được CHIA ĐÔI cho xe kia, và Song Hưởng nổ thêm 80% dame (thay vì 50%)."},
+    {"id": "evo_gem_4", "name": "Cộng Hưởng Cưỡng Bức", "cost": 160, "desc": "Skill (CD 12s): 3s mọi viên trúng của Alpha/Beta TỰ KÍCH Song Hưởng (không cần lần lượt trúng). Nộ: +8 mỗi Song Hưởng, +15 mỗi lần cứu đồng đội. Tuyệt Kỹ NHẤT THỂ 6s (cần cả 2 xe đang đứng): Bản Sao nhập vào xe, HP gộp làm một, mỗi phát bắn 2 viên Alpha + Beta tự Song Hưởng; hết giờ tách ra chia máu đều (trần 60% Max HP địch).", "skill": {"name": "Cộng Hưởng Cưỡng Bức", "cooldown": 12, "ultimateName": "NHẤT THỂ", "ultimateTicks": 360, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Liên Kết: lá chắn song sinh tầm 140px."}, "2+4": {"desc": "Đệ Quy: mỗi lần Nhất Thể +1 tầng Đệ Quy."}, "1+2+3+4": {"desc": "Nhất Thể 8s và hồi sinh luôn đồng đội đang gục."}});
+// EVO34E gemini END
+// EVO34E blood_lord BEGIN
+addPilotEvos('blood_lord',
+    {"id": "evo_bd_3", "name": "Hiến Huyết", "cost": 120, "desc": "Mỗi lần trả máu cho Huyết Phá / Huyết Tiễn -> +30% Bể Máu (của tối đa): máu đã hiến thành nhiên liệu cho Huyết Cầu."},
+    {"id": "evo_bd_4", "name": "Rút Huyết Ngay", "cost": 170, "desc": "Skill (CD 14s, cần ≥ 1 Bể Máu): chuyển NGAY Bể Máu thành HP (tỉ lệ như cũ), không cần 8s yên ổn. Nộ: +1 mỗi 0.1 HP hút được. Tuyệt Kỹ HUYẾT NGUYỆT 5s: trăng máu mọc, Bể Máu không trần & tích x2, mỗi 0.5s địch rỉ 4% Max HP (vẫn hút máu); hết trăng bắn MIỄN PHÍ 1 Huyết Cầu khổng lồ theo Bể Máu (trần 60% Max HP địch). Huyết Cầu trúng địch ≤ 25% -> HUYẾT NGUYỆT TẬN (kết liễu).", "skill": {"name": "Rút Huyết Ngay", "cooldown": 14, "ultimateName": "HUYẾT NGUYỆT", "ultimateTicks": 300, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Đào Thoát: Bể Máu ≥ 50% thì Bể trả thay HP khi hiến huyết."}, "2+4": {"desc": "Cường Hóa: Huyết Nguyệt mở Bóng Ma Màn Đêm."}, "1+2+3+4": {"desc": "Huyết Nguyệt kéo dài 7s."}});
+// EVO34E blood_lord END
+// EVO34E kazuki BEGIN
+addPilotEvos('kazuki',
+    {"id": "evo_kaz_3", "name": "Tàn Ảnh Kiếm", "cost": 160, "desc": "Mỗi Kiếm Thế Quyết -> 0.5s sau 1 Hư Ảnh tím TỰ LẶP LẠI đúng đòn đó với 50% dame (không tốn Ý Niệm, không cộng Kiếm Ý; Loạn Vũ không lặp)."},
+    {"id": "evo_kaz_4", "name": "Nhất Niệm", "cost": 200, "desc": "Skill (CD 12s): tung NGAY 1 Kiếm Thế Quyết không cần 2 nhịp, không tốn Ý Niệm — chọn theo hướng đang giữ: ← AA, → BA, không giữ AB, giữ cả 2 BB. Nộ: +6 mỗi Kiếm Thế Quyết, +15 mỗi Nghịch Trảm đỡ trúng. Tuyệt Kỹ VÔ TƯỚNG KIẾM VỰC (cần Kiếm Ý ≥ 5, tiêu 5): mực tàu loang trên sân, bản thân + 2 Hư Ảnh tung liền cả 4 Kiếm Thế Quyết trong 2s (trần 60% Max HP địch). Kết thúc mà địch ≤ 25% -> kết liễu.", "skill": {"name": "Nhất Niệm", "cooldown": 12, "ultimateName": "VÔ TƯỚNG KIẾM VỰC", "ultimateTicks": 150, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Vô Niệm: Tàn Ảnh 70% dame."}, "2+4": {"desc": "Bách Biến: Kiếm Vực có 3 Hư Ảnh."}, "1+2+3+4": {"desc": "Sau Kiếm Vực, Nghịch Trảm hồi xong ngay."}});
+// EVO34E kazuki END
