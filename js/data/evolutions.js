@@ -371,6 +371,10 @@ const EVOLUTIONS = {
         { id: 'evo_admin_1', name: 'Mở Rộng Cổng Lập Trình', desc: 'Mỗi Luật gắn tối đa 2 Điều Kiện + 2 Kết Quả. Hồi chiêu /execute 8s -> 5.5s. Đầu mỗi hiệp nhận thêm +$15 ngân sách hệ thống.', cost: 160, type: 'evo' },
         { id: 'evo_admin_2', name: 'Quyền Quản Trị Cấp Cao', desc: 'Tối đa 5 Luật, mỗi Luật 3 ĐK + 3 KQ. Mở khóa 8 ĐK mới (13-18, 25 Trúng 1 Hit, 29 Nhận Sát Thương) và 11 KQ mới (13-16, Vùng Axit, Vô Hình, Bất Tử 1s, Bản Sao, Vùng Phản Đạn, Không Kích). Mọi ĐK cơ bản nhạy hơn 25%. Mua/Đổi được chọn trong 5 lựa chọn ngẫu nhiên (thay vì 3). FULL EVO (Đấng Sáng Tạo): VÔ HẠN Luật & khe ĐK/KQ, mở 3 ĐK Lớn (19-21) + 5 KQ Lớn (/ban, /godmode, /sudo_jackpot, Phân Ảnh Chém, Phân Ảnh Lazer), tặng miễn phí 1 ĐK/KQ Lớn, mỗi lần Mua/Đổi có 12 lựa chọn.', cost: 290, type: 'evo' },
     ],
+    phao_dien: [
+        { id: 'evo_pd_1', name: 'Cao Áp', desc: 'Cột điện rộng 60px -> 90px. Điện Tích đầy sau 1.3s (thay vì 2s).', cost: 150, type: 'evo' },
+        { id: 'evo_pd_2', name: 'Giáp Điện Cao Thế', desc: 'Cứ 2s phóng điện liên tục nhận 1 lớp Giáp Điện (tối đa 3): mỗi lớp giảm 10% sát thương nhận; đòn NỔ bị vô hiệu hoàn toàn (tốn 1 lớp). Ngừng phóng thì mất dần 1 lớp mỗi 2s. FULL EVO (Siêu Dẫn): không còn Quá Tải (cạn năng lượng vẫn phóng với 50% sát thương), Điện Tích tối đa 130%, tia nảy 4 mục tiêu phụ.', cost: 240, type: 'evo' },
+    ],
 };
 
 // ==========================================

@@ -29,6 +29,7 @@ const BOT_FIRE_STYLE = {
     dj: 'beat',
 };
 BOT_FIRE_STYLE.steel_hook = 'hold:30'; // Móc Thép: tụ 1 mốc rồi nhả; nhấp lại để kích hoạt giai đoạn 2
+BOT_FIRE_STYLE.phao_dien = 'stream'; // Pháo Điện: giữ cột điện khi thẳng hàng
 BOT_FIRE_STYLE.lazer_beam = 'stream'; // Tia Lazer: giữ liên tục khi thẳng hàng
 BOT_FIRE_STYLE.tat_sat = 'hold:40'; // Tất Sát: tụ tới 1 trong 3 mốc (tatBotHoldN) rồi nhả
 

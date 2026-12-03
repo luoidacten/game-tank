@@ -884,6 +884,15 @@ const BODY_GUIDES = {
         passive: ['1 ĐK bất kỳ của Luật nổ -> chạy đồng loạt mọi KQ của Luật', 'Từ ĐK thứ 2 mỗi ĐK +15% hiệu lực KQ', 'Luật #1 miễn phí, chọn lại ở shop đầu tiên', 'Cờ Bạc: Reroll đầu tiên mỗi hiệp miễn phí, +1 ô shop & G.E.A.R'],
         evo: { e1: '2 ĐK + 2 KQ / Luật, /execute 5.5s, +$15 đầu hiệp', e2: '5 Luật, 3+3 khe, mở ĐK/KQ Evo 2 (Vùng Axit, Bản Sao, Không Kích...), 5 lựa chọn, ĐK nhạy hơn 25%', full: 'Vô hạn Luật & khe, 12 lựa chọn, mở ĐK/KQ Lớn (/ban, /godmode, /sudo_jackpot, Phân Ảnh Chém/Lazer)' },
         tips: ['Ghép ĐK thường nổ (Chu Kỳ, Xả Đạn) với KQ sát thương', 'Giữ /execute để né đạn và tung toàn bộ Luật đúng lúc']
+    },
+    phao_dien: {
+        tag: 'Cột điện tụ sát thương theo thời gian', diff: 2,
+        controls: [
+            { input: 'HOLD', name: 'Phóng Điện', what: 'Cột điện trước mũi xe, tốn Năng Lượng; địch trong cột bị tia sét, Điện Tích tụ dần' }
+        ],
+        passive: ['Tụ Điện Hoàn Hảo: tia nảy 2 mục tiêu phụ (60%), đốt đạn thường bay vào cột', 'Cột Thu Lôi: Điện Tích đầy -> địch Nhiễm Điện 2s (−20% dame, chậm 15%)', 'Cạn Năng Lượng -> Quá Tải 1s'],
+        evo: { e1: 'Cột rộng 90px, Điện Tích đầy sau 1.3s', e2: 'Giáp Điện Cao Thế: 2s phóng = 1 lớp giáp (−10%/lớp, chặn đòn nổ)', full: 'Siêu Dẫn: không Quá Tải, Điện Tích 130%, nảy 4 mục tiêu' },
+        tips: ['Bám theo trục X của địch để giữ Điện Tích', 'Nhả nút trước khi cạn để không bị Quá Tải', 'Địch núp tường: đổi góc hoặc chờ']
     }
 };
 

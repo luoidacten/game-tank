@@ -554,6 +554,14 @@ const MODULES = {
             size: { w: 28, h: 28 },
             stats: { hp: 5, dmg: 1.1, ammo: 4, speedMult: 1.0571 }
         },
+        {
+            id: 'phao_dien',
+            name: 'Pháo Điện',
+            desc: '"Đứng yên trong cột điện thì chỉ có cháy đen." HP:4 | Dame:1 | Tốc: Vừa. GIỮ Bắn: PHÓNG ĐIỆN — cột điện trước mũi xe dài hết sân (tốn Năng Lượng, ~3s cạn, nhả hồi ~2.5s; cạn hẳn thì Quá Tải 1s). Địch trong cột bị tia sét nối vào: ĐIỆN TÍCH tụ dần 0→100% trong 2s, sát thương tăng từ 0.01 lên 1.5/giây; ra khỏi cột Điện Tích giảm dần. Tường chặn tia. Nội tại TỤ ĐIỆN HOÀN HẢO: tia nảy sang 2 mục tiêu phụ gần địch (60% sát thương); đạn thường của địch bay vào cột bị đốt. Nội tại CỘT THU LÔI: Điện Tích đầy -> địch Nhiễm Điện 2s (gây −20% sát thương, chạy chậm 15%), hồi 4s.',
+            type: 'body', role: ['Kiểm Soát', 'Đối Đầu'],
+            size: { w: 28, h: 28 },
+            stats: { hp: 4, dmg: 1, ammo: 0, speedMult: 1 }
+        },
     ],
     FEET: [
         { id: 'speed', name: 'Động Cơ', desc: 'Tăng tốc độ di chuyển. Tối đa 3 lần.', type: 'feet', cost: 35 },
