@@ -757,3 +757,9 @@ addPilotEvos('blade_god',
     {"id": "evo_blade_4", "name": "Quy Tông", "cost": 170, "desc": "Skill (CD 10s): mọi Quang Kiếm đang lơ lửng phóng tia sau 0.3s (cột chuyển đỏ báo trước) + gọi thêm 1 Quang Kiếm ngắm thẳng cột địch. Nộ: +4 mỗi nhát trúng, +12 mỗi Phá Thiên. Tuyệt Kỹ PHÁ THIÊN GIÁNG THẾ (cần bộ đếm ≥ 5/10): trời nứt đôi, kiếm vàng-đen khổng lồ bám địch rồi khoá 0.5s và giáng: 45% Max HP + câm lặng 2s, bộ đếm về 0. Địch ≤ 30% -> CHÉM ĐÔI (kết liễu).", "skill": {"name": "Quy Tông", "cooldown": 10, "ultimateName": "PHÁ THIÊN GIÁNG THẾ", "ultimateTicks": 120, "rageTime": 0.6, "rageDamage": 6}},
     {"1+3": {"desc": "Phá Thiên Kiếm kéo theo 2 Quang Kiếm hai bên."}, "2+4": {"desc": "Quy Tông gọi 2 Quang Kiếm; Phá Thiên Giáng Thế kéo theo 4 kiếm Tuyệt Diệt."}, "1+2+3+4": {"desc": "Sau Tuyệt Kỹ bộ đếm bắt đầu ở 5."}});
 // EVO34D blade_god END
+// EVO34D van_kiem BEGIN
+addPilotEvos('van_kiem',
+    {"id": "evo_vk_3", "name": "Tâm Kiếm", "cost": 130, "desc": "Vào Kiếm Thế chỉ sau 3s giữ (thay vì 6s). Chưa có Evo 2 thì nhả từ Kiếm Thế vẫn phóng 1 Đại Kiếm cỡ nửa (x5 dame)."},
+    {"id": "evo_vk_4", "name": "Vạn Kiếm Quy Nhất", "cost": 160, "desc": "Skill (CD 12s): mọi kiếm đang treo/bay của bạn hợp thành 1 Đại Kiếm xuyên phóng thẳng, dame x(1 + 0.3 mỗi kiếm), tối đa x4. Nộ: +1 mỗi kiếm trúng, +10 mỗi lần vào Kiếm Thế. Tuyệt Kỹ KIẾM THẾ VẠN TƯỢNG (4s): Kiếm Thế tối đa không cần giữ và đi lại tự do, kiếm phóng tốc x3 từ 3 cửa trận sau lưng (trái/giữa/phải), kết thúc bằng 1 Đại Kiếm (trần 60% Max HP địch).", "skill": {"name": "Vạn Kiếm Quy Nhất", "cooldown": 12, "ultimateName": "KIẾM THẾ VẠN TƯỢNG", "ultimateTicks": 240, "rageTime": 0.7, "rageDamage": 6}},
+    {"1+3": {"desc": "Mưa Kiếm gọi nhanh gấp đôi khi đang Kiếm Thế."}, "2+3": {"desc": "Vào Kiếm Thế chỉ sau 2s."}, "2+4": {"desc": "Vạn Kiếm Quy Nhất hồi chiêu 8s."}, "1+2+3+4": {"desc": "Kiếm Thế Vạn Tượng mở 5 cửa trận."}});
+// EVO34D van_kiem END

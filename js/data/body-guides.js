@@ -170,7 +170,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 6s', name: 'Kiếm Thế', what: 'Giữ lâu: gọi kiếm nhanh gấp 3' }
         ],
         passive: ['Đạn vô hạn'],
-        evo: { e1: 'Tự gọi kiếm sau lưng', e2: 'Trong Kiếm Thế: xuyên thấu, nhả ra Đại Kiếm', full: 'Bão kiếm không ngừng' },
+        evo: { e3: "Tâm Kiếm: Kiếm Thế sau 3s giữ; chưa Evo 2 vẫn nhả ra Đại Kiếm nửa cỡ (x5)", e4: "Vạn Kiếm Quy Nhất (CD 12s): mọi kiếm hợp thành 1 Đại Kiếm (tối đa x4). Nộ từ kiếm trúng & vào Kiếm Thế. KIẾM THẾ VẠN TƯỢNG: 4s đi lại tự do, kiếm x3 tốc từ 3 cửa trận, kết bằng Đại Kiếm", e1: 'Tự gọi kiếm sau lưng', e2: 'Trong Kiếm Thế: xuyên thấu, nhả ra Đại Kiếm', full: 'Bão kiếm không ngừng' },
         tips: ['Giữ nút càng lâu càng lợi, đứng ở chỗ an toàn']
     },
     water_gun: {
