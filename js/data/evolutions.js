@@ -763,3 +763,9 @@ addPilotEvos('gemini',
     {"id": "evo_gem_4", "name": "Cộng Hưởng Cưỡng Bức", "cost": 160, "desc": "Skill (CD 12s): 3s mọi viên trúng của Alpha/Beta TỰ KÍCH Song Hưởng (không cần lần lượt trúng). Nộ: +8 mỗi Song Hưởng, +15 mỗi lần cứu đồng đội. Tuyệt Kỹ NHẤT THỂ 6s (cần cả 2 xe đang đứng): Bản Sao nhập vào xe, HP gộp làm một, mỗi phát bắn 2 viên Alpha + Beta tự Song Hưởng; hết giờ tách ra chia máu đều (trần 60% Max HP địch).", "skill": {"name": "Cộng Hưởng Cưỡng Bức", "cooldown": 12, "ultimateName": "NHẤT THỂ", "ultimateTicks": 360, "rageTime": 0.5, "rageDamage": 6}},
     {"1+3": {"desc": "Liên Kết: lá chắn song sinh tầm 140px."}, "2+4": {"desc": "Đệ Quy: mỗi lần Nhất Thể +1 tầng Đệ Quy."}, "1+2+3+4": {"desc": "Nhất Thể 8s và hồi sinh luôn đồng đội đang gục."}});
 // EVO34E gemini END
+// EVO34E blood_lord BEGIN
+addPilotEvos('blood_lord',
+    {"id": "evo_bd_3", "name": "Hiến Huyết", "cost": 120, "desc": "Mỗi lần trả máu cho Huyết Phá / Huyết Tiễn -> +30% Bể Máu (của tối đa): máu đã hiến thành nhiên liệu cho Huyết Cầu."},
+    {"id": "evo_bd_4", "name": "Rút Huyết Ngay", "cost": 170, "desc": "Skill (CD 14s, cần ≥ 1 Bể Máu): chuyển NGAY Bể Máu thành HP (tỉ lệ như cũ), không cần 8s yên ổn. Nộ: +1 mỗi 0.1 HP hút được. Tuyệt Kỹ HUYẾT NGUYỆT 5s: trăng máu mọc, Bể Máu không trần & tích x2, mỗi 0.5s địch rỉ 4% Max HP (vẫn hút máu); hết trăng bắn MIỄN PHÍ 1 Huyết Cầu khổng lồ theo Bể Máu (trần 60% Max HP địch). Huyết Cầu trúng địch ≤ 25% -> HUYẾT NGUYỆT TẬN (kết liễu).", "skill": {"name": "Rút Huyết Ngay", "cooldown": 14, "ultimateName": "HUYẾT NGUYỆT", "ultimateTicks": 300, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Đào Thoát: Bể Máu ≥ 50% thì Bể trả thay HP khi hiến huyết."}, "2+4": {"desc": "Cường Hóa: Huyết Nguyệt mở Bóng Ma Màn Đêm."}, "1+2+3+4": {"desc": "Huyết Nguyệt kéo dài 7s."}});
+// EVO34E blood_lord END

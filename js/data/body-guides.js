@@ -534,8 +534,8 @@ const BODY_GUIDES = {
             { input: '←/→', name: 'Bóng Ma', what: 'Cầu ≥50%: bay lên lái vòng, nhấp đáp' }
         ],
         passive: ['Hút máu 10% mọi sát thương', 'Huyết Tế: +5% hút máu mỗi 2 Max HP thưởng', 'Bầy Dơi / Đại Tiệc Máu: vùng tròn lớn, hút máu thêm'],
-        evo: { e1: 'Bể Máu nhanh, chí tử hóa dơi né', e2: '+2 Max HP, chiêu tốn ít máu, vùng rộng', full: 'Hồi sinh 1 lần khi Bể Máu đầy' },
-        tips: ['Mua Giáp tăng Max HP -> hút máu nhiều hơn', 'Tích đầy Bể Máu rồi tung Huyết Cầu']
+        evo: { e3: "Hiến Huyết: trả máu cho kỹ năng -> +30% Bể Máu", e4: "Rút Huyết Ngay (CD 14s): Bể Máu -> HP ngay. HUYẾT NGUYỆT: Bể không trần, kết bằng Huyết Cầu, kết liễu ≤25%", e1: 'Bể Máu nhanh, chí tử hóa dơi né', e2: '+2 Max HP, chiêu tốn ít máu, vùng rộng', full: 'Hồi sinh 1 lần khi Bể Máu đầy' },
+        tips: ['Mua Giáp tăng Max HP -> hút máu nhiều hơn', 'Tích đầy Bể Máu rồi tung Huyết Cầu', "Evo 3: Huyết Tiễn / Huyết Phá liên tục để đầy Bể nhanh rồi tung Huyết Cầu. Evo 4: bấm Q hoặc / khi máu thấp để hồi ngay."]
     },
     berserker: {
         tag: 'Càng mất máu càng mạnh', diff: 3,
