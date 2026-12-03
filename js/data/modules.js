@@ -562,6 +562,14 @@ const MODULES = {
             size: { w: 28, h: 28 },
             stats: { hp: 4, dmg: 1, ammo: 0, speedMult: 1 }
         },
+        {
+            id: 'anh_kiem',
+            name: 'Ảnh Kiếm',
+            desc: '"Rút kiếm trước — địch không kịp bắn." HP:5 | Dame:1.3 | Đạn:4 | Tốc: Nhanh. Mỗi phát bắn RÚT KIẾM 0.25s rồi mới ra đạn. Nội tại ĐOẠT KIẾM (1 lớp, hồi 5s, hiện VÙNG CẢNH BÁO cho cả 2 bên): địch trong vùng trước mũi xe (lệch trái/phải chút vẫn tính), bạn bấm bắn trước và trong 0.25s rút kiếm địch cũng bắn -> đòn của địch bị HUỶ, địch Câm Lặng 0.25s, đạn bạn ra ngay và bay cực nhanh. Hồi lớp ngay khi bắn trúng địch hoặc nhận lá chắn. Nội tại ĐOẠT NHỊP: đạn trúng -> địch bị TRÓI 0.33s (hồi 1s); địch đang Câm Lặng nhận thêm 20% sát thương. Nội tại LƯỚT ẢNH: đổi hướng trái/phải thật nhanh -> lướt ngang, đạn xuyên qua (Né Sát +1 đạn), hồi 2.5s; sau lướt 1.5s rút kiếm nhanh, hồi đạn nhanh, đạn bay nhanh hơn. Evo 3 Đoạt Đạn: cướp phát bắn của địch để bắn trả. Evo 4 Tĩnh Tâm: tra kiếm chém tan mọi đòn rồi NHẤT THIỂM; đầy Nộ tung THIÊN ẢNH TRẢM.',
+            type: 'body', role: ['Đối Đầu', 'Cơ Động'],
+            size: { w: 28, h: 28 },
+            stats: { hp: 5, dmg: 1.3, ammo: 4, speedMult: 1.15 }
+        },
     ],
     FEET: [
         { id: 'speed', name: 'Động Cơ', desc: 'Tăng tốc độ di chuyển. Tối đa 3 lần.', type: 'feet', cost: 35 },

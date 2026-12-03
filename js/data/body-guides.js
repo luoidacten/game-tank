@@ -893,6 +893,16 @@ const BODY_GUIDES = {
         passive: ['Sét Lan: mọi thứ trong cột bị giật (hộp tiếp tế vỡ sau ~1.5s, vật/công trình dính dame tăng dần), sét nhảy tiếp sang mục tiêu gần (110px) — đứng cạnh vật bị giật cũng dính; đốt đạn thường bay vào cột', 'Cột Thu Lôi: Điện Tích đầy -> địch Nhiễm Điện 2s (−20% dame, chậm 15%)', 'Cạn Năng Lượng -> Quá Tải 1s'],
         evo: { e3: 'Điện Nối Cao Thế: nhấp nhanh (≥60 năng lượng) -> luồng điện cực mạnh 1.5 dame + EMP 3s, hồi 8s', e4: 'Cầu Sét (CD 12s): cầu điện đứng 5s trên làn địch, EMP địch bên trong (vẫn bắn đạn thường, mất nội tại), tẩy đạn địch (đạn nổ nổ ngay). bấm lần 2 dừng cầu. LÔI ĐÌNH VẠN QUÂN: sét đánh liên tục xuống làn địch + Thiên Lôi cuối, kết liễu ≤20%', e1: 'Cột rộng 90px, Điện Tích đầy sau 1.3s', e2: 'Giáp Điện Cao Thế: 2s phóng = 1 lớp giáp (−10%/lớp, chặn đòn nổ)', full: 'Siêu Dẫn: không Quá Tải, Điện Tích 130%, sét lan 4 bước' },
         tips: ['Bám theo trục X của địch để giữ Điện Tích', 'Nhả nút trước khi cạn để không bị Quá Tải', 'Địch núp tường: đổi góc hoặc chờ']
+    },
+    anh_kiem: {
+        tag: 'Rút kiếm trước, đoạt đòn của địch', diff: 3,
+        controls: [
+            { input: 'TAP', name: 'Rút Kiếm', what: 'Mỗi phát bắn trễ 0.25s. Bấm TRƯỚC khi địch bắn (địch trong vùng đỏ) -> ĐOẠT KIẾM' },
+            { input: '← →', name: 'Lướt Ảnh', what: 'Đổi hướng trái/phải thật nhanh -> lướt ngang, đạn xuyên qua' }
+        ],
+        passive: ['Đoạt Kiếm (1 lớp, hồi 5s): huỷ đòn địch, Câm Lặng 0.25s, đạn bạn ra ngay; trúng địch / nhận khiên -> hồi lớp', 'Đoạt Nhịp: đạn trúng trói địch 0.33s (hồi 1s); địch bị Câm Lặng nhận +20% dame', 'Lướt Ảnh: Né Sát +1 đạn; sau lướt bắn nhanh, đạn nhanh'],
+        evo: { e1: 'Bộ Pháp Vô Ảnh: lướt xa hơn, hồi 1.8s, phát sau lướt +60%, đạn nhanh hơn', e2: 'Phong Ấn Kiếm: Câm Lặng 0.75s, +25% dame lên địch bị Câm, +2s hồi Skill địch', full: 'Kiếm Thánh: Đoạt Kiếm hồi 3s, Đoạt Kiếm làm mới Lướt Ảnh, +20% dame', e3: 'Đoạt Đạn: 2 lớp, cướp đạn địch để bắn trả', e4: 'Tĩnh Tâm: chém tan đòn 1s rồi Nhất Thiểm. THIÊN ẢNH TRẢM: 7 nhát chém ngôi sao, kết liễu ≤20%' },
+        tips: ['Thấy địch vào vùng đỏ và sắp bắn -> bấm trước 1 nhịp', 'Đừng bắn bừa: bắn trượt mất nhịp Đoạt Kiếm', 'Lướt ngay khi thấy đạn sát mặt để được +1 đạn']
     }
 };
 

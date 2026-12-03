@@ -1,6 +1,6 @@
 # Ý tưởng body (CHƯA LÀM — chờ người dùng duyệt)
 
-## A. Ảnh Kiếm — Đối Đầu / Cơ Động (bản 2, theo góp ý người dùng — CHƯA LÀM)
+## A. Ảnh Kiếm — Đối Đầu / Cơ Động (bản 2 — ĐÃ LÀM: js/characters/anh_kiem/)
 Xe nhanh, HP thấp (~3.5), băng 3 viên. Mỗi phát bắn có **độ trễ rút kiếm 0.25s** (bấm -> 0.25s sau đạn mới ra).
 - **Đoạt Kiếm (1 lớp, hồi 5s):** cùng trục với địch, bạn bấm bắn TRƯỚC; trong 0.25s rút kiếm đó địch cũng bắn
   -> phát bắn của địch bị HUỶ, địch Câm Lặng 0.25s, đạn của bạn ra ngay (bay nhanh hơn). Tốn 1 lớp.

@@ -107,6 +107,7 @@ Object.assign(Player.prototype, {
         if (this.slowTimer > 0) this.slowTimer--;
         if (this.invincibleTimer > 0) this.invincibleTimer--;
         if (this.silenceTimer > 0) this.silenceTimer--;
+        if (this.rootTimer > 0) this.rootTimer--; // TRÓI: không di chuyển (vd. Ảnh Kiếm)
         if (this.empT > 0) this.empT--; // EMP: tắt nội tại (js/core/hooks.js)// ... các timer khác cũng giảm dần tương tự ...
 
         // 1. Gojo Passive Cursed Energy Regen (chỉ hồi khi không bị tấn công trong 2.5s)
@@ -364,6 +365,7 @@ Object.assign(Player.prototype, {
         currentSpeed *= (this.statusSpeedMult === undefined ? 1 : this.statusSpeedMult);
         if (CharHooks.has(this, 'speed')) currentSpeed = CharHooks.call(this, 'speed', currentSpeed);
         if (typeof hitscanOwnerLocked === 'function' && hitscanOwnerLocked(this)) currentSpeed = 0; // đang cảnh báo tia: người bắn đứng yên
+        if (this.rootTimer > 0) currentSpeed = 0;
 
         const prevXForStone = this.x;
         this.netMoveSpd = currentSpeed;

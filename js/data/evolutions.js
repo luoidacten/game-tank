@@ -375,6 +375,10 @@ const EVOLUTIONS = {
         { id: 'evo_pd_1', name: 'Cao Áp', desc: 'Cột điện rộng 60px -> 90px. Điện Tích đầy sau 1.3s (thay vì 2s).', cost: 150, type: 'evo' },
         { id: 'evo_pd_2', name: 'Giáp Điện Cao Thế', desc: 'Cứ 2s phóng điện liên tục nhận 1 lớp Giáp Điện (tối đa 3): mỗi lớp giảm 10% sát thương nhận; đòn NỔ bị vô hiệu hoàn toàn (tốn 1 lớp). Ngừng phóng thì mất dần 1 lớp mỗi 2s. FULL EVO (Siêu Dẫn): không còn Quá Tải (cạn năng lượng vẫn phóng với 50% sát thương), Điện Tích tối đa 130%, sét lan 4 bước.', cost: 240, type: 'evo' },
     ],
+    anh_kiem: [
+        { id: 'evo_ak_1', name: 'Bộ Pháp Vô Ảnh', desc: 'Lướt Ảnh xa hơn (60px -> 90px), hồi 1.8s (thay vì 2.5s). Phát bắn đầu tiên sau khi lướt +60% sát thương. Đạn bay nhanh hơn 15%.', cost: 140, type: 'evo' },
+        { id: 'evo_ak_2', name: 'Phong Ấn Kiếm', desc: 'Đoạt Kiếm Câm Lặng 0.75s (thay vì 0.25s). Địch đang Câm Lặng -> bạn +25% sát thương. Đoạt Kiếm cộng thêm 2s hồi Skill của địch. FULL EVO (Kiếm Thánh): Đoạt Kiếm hồi 3s, Đoạt Kiếm thành công làm mới Lướt Ảnh, +20% sát thương.', cost: 220, type: 'evo' },
+    ],
 };
 
 // ==========================================
@@ -757,3 +761,10 @@ addPilotEvos('phao_dien',
       skill: { name: 'Cầu Sét', cooldown: 12, ultimateName: 'LÔI ĐÌNH VẠN QUÂN', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
     { '1+3': { desc: 'Điện Nối Cao Thế rộng x1.5, hồi 6s.' }, '2+3': { desc: 'Hồi Lưu: Điện Nối Cao Thế trúng -> +2 lớp Giáp Điện và hoàn 30 Năng Lượng.' }, '1+4': { desc: 'Cầu Sét to hơn (90px), tích trữ 2 lượt (hồi 12s/lượt). Hai cầu gần nhau từ từ hút vào nhau rồi PHÁT NỔ: 2 dame vùng 130px + EMP 3s.' }, '2+4': { desc: 'Dùng Cầu Sét nhận ngay 2 lớp Giáp Điện.' }, '3+4': { desc: 'Cầu Sét DẪN ĐIỆN: chiếu cột điện vào cầu -> cầu nở to (105px) và phóng điện vào địch trong cầu 50% sát thương cơ bản / giây.' }, '1+2+3+4': { desc: 'Lôi Đình Vạn Quân kéo dài 5.5s, sét đánh dày hơn.' } });
 // EVO34 phao_dien END
+// EVO34 anh_kiem BEGIN
+addPilotEvos('anh_kiem',
+    { id: 'evo_ak_3', name: 'Đoạt Đạn', cost: 140, desc: 'Tích tối đa 2 lớp Đoạt Kiếm. Đoạt Kiếm thành công -> CƯỚP phát bắn của địch: phát kế tiếp của bạn bắn trả lại chính viên đó (giữ hình dạng, dame, nổ). Cướp tia -> kiếm khí lớn 1.5 dame xuyên.' },
+    { id: 'evo_ak_4', name: 'Tĩnh Tâm', cost: 160, desc: 'Skill (CD 12s): tra kiếm 1s (đứng yên) — mọi đòn nhắm vào bạn bị chém tan (tối đa 5). Hết 1s -> NHẤT THIỂM: lướt tức thời tới trục của địch, chém kiếm khí 0.6 + 0.3 × số đòn đã chém tan, địch Câm Lặng 0.5s. Nộ: +12 mỗi Đoạt Kiếm, +3 mỗi đòn trúng, +4 mỗi đòn chém tan. Tuyệt Kỹ THIÊN ẢNH TRẢM: thế giới hoá mực, địch bị trói; 7 bóng kiếm lướt chéo qua địch thành hình ngôi sao, khựng lặng rồi tra kiếm "CẠCH" -> mọi vệt chém nổ cùng lúc: 4% Max HP mỗi vệt + Câm Lặng 1s; địch ≤ 20% -> NHẤT THIỂM kết liễu (trần 60% Max HP).',
+      skill: { name: 'Tĩnh Tâm', cooldown: 12, ultimateName: 'THIÊN ẢNH TRẢM', ultimateTicks: 180, rageTime: 1, rageDamage: 3 } },
+    { '1+3': { desc: 'Đoạt Đạn thành công làm mới Lướt Ảnh.' }, '2+3': { desc: 'Đoạt Đạn Câm Lặng địch thêm 0.5s.' }, '1+4': { desc: 'Nhất Thiểm xong được tăng tốc + làm mới Lướt Ảnh.' }, '2+4': { desc: 'Nhất Thiểm Câm Lặng địch 2s.' }, '3+4': { desc: 'Đạn bị chém tan trong Tĩnh Tâm thành đạn cướp; đạn cướp +50% dame.' }, '1+2+3+4': { desc: 'Thiên Ảnh Trảm 9 nhát.' } });
+// EVO34 anh_kiem END
