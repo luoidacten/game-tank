@@ -757,3 +757,9 @@ addPilotEvos('chrononeo',
     {"id": "evo_cn_4", "name": "Song Thời Đại", "cost": 170, "desc": "Skill (CD 14s): 3s CẢ HAI thế cùng lúc — mỗi phát Chrono kèm 2 viên Neo, mỗi loạt Neo kèm 1 viên đồng (không tốn thêm đạn). Nộ: +8 mỗi Thời Khắc, +6 mỗi lần đổi thế. Tuyệt Kỹ HỘI TỤ THỜI KHÔNG: radar Chrono xả nguyên băng đầy đạn tự tìm + Mưa Đạn Neo + Ảnh Chiếu bất tử 5s tự bắn, cùng lúc (trần 60% Max HP địch).", "skill": {"name": "Song Thời Đại", "cooldown": 14, "ultimateName": "HỘI TỤ THỜI KHÔNG", "ultimateTicks": 300, "rageTime": 0.5, "rageDamage": 6}},
     {"1+3": {"desc": "Bước Thời Gian: đổi thế nạp thêm +2 đạn vào băng mới."}, "2+4": {"desc": "Dòng Chảy: radar Hội Tụ Thời Không +3 viên."}, "1+2+3+4": {"desc": "Song Thời Đại kéo dài 5s."}});
 // EVO34E chrononeo END
+// EVO34E gemini BEGIN
+addPilotEvos('gemini',
+    {"id": "evo_gem_3", "name": "Lá Chắn Song Sinh", "cost": 130, "desc": "2 xe cách nhau ≤ 100px (sợi liên kết xanh-hồng) -> sát thương 1 xe nhận được CHIA ĐÔI cho xe kia, và Song Hưởng nổ thêm 80% dame (thay vì 50%)."},
+    {"id": "evo_gem_4", "name": "Cộng Hưởng Cưỡng Bức", "cost": 160, "desc": "Skill (CD 12s): 3s mọi viên trúng của Alpha/Beta TỰ KÍCH Song Hưởng (không cần lần lượt trúng). Nộ: +8 mỗi Song Hưởng, +15 mỗi lần cứu đồng đội. Tuyệt Kỹ NHẤT THỂ 6s (cần cả 2 xe đang đứng): Bản Sao nhập vào xe, HP gộp làm một, mỗi phát bắn 2 viên Alpha + Beta tự Song Hưởng; hết giờ tách ra chia máu đều (trần 60% Max HP địch).", "skill": {"name": "Cộng Hưởng Cưỡng Bức", "cooldown": 12, "ultimateName": "NHẤT THỂ", "ultimateTicks": 360, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Liên Kết: lá chắn song sinh tầm 140px."}, "2+4": {"desc": "Đệ Quy: mỗi lần Nhất Thể +1 tầng Đệ Quy."}, "1+2+3+4": {"desc": "Nhất Thể 8s và hồi sinh luôn đồng đội đang gục."}});
+// EVO34E gemini END
