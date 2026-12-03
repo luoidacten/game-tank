@@ -52,7 +52,7 @@ const MODULES = {
         {
             id: 'sukuna',
             name: 'Vua Đầu Bếp',
-            desc: 'HP:3.5 (+3 máu xe lớn) | Chú Lực tấn công. Nhấp: nhát Giải 0.3 dame (9 CL, hồi 0.7s). Giữ 1.2s: Phản Chuyển (+0.6 HP, 22 CL). Nhấp đúp nhanh: Hắc Thiểm (1.1 dame + choáng 0.3s, 15 CL, hồi 6s). Giữ niệm mọc Khiên Chú Lực đỡ đòn (vỡ thì mất khiên, vẫn niệm tiếp).',
+            desc: 'HP:3.5 (+3 máu xe lớn) | Chú Lực tấn công. Nhấp: nhát Giải 0.3 dame (9 CL, hồi 0.7s). Giữ 1.2s: Phản Chuyển (+0.6 HP, 22 CL). Nhấp đúp nhanh: Hắc Thiểm (1.1 dame + choáng 0.3s, 15 CL, hồi 6s). Giữ niệm mọc Khiên Chú Lực đỡ đòn (vỡ thì mất khiên, vẫn niệm tiếp). Evo 3 Giải Lưới (giữ sau nhát Giải -> 3 nhát lưới chéo), Evo 4 Phách Thích Ứng (0.3 + 8% Max HP, xuyên khiên) + Tuyệt Kỹ PHỤC MA NGỰ TRÙ TỬ.',
             type: 'body', role: ['Đối Đầu', 'Sinh Tồn'],
             size: { w: 36, h: 36 },
             stats: { hp: 3.5, dmg: 2.0, ammo: 999 }

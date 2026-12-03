@@ -787,3 +787,9 @@ addPilotEvos('mirror',
     {"id": "evo_mirror_4", "name": "Vỡ Gương", "cost": 150, "desc": "Skill (CD 10s): Đổi ngay không cần giữ 1s (không tốn hồi chiêu Đổi), chỗ cũ vỡ thành 6 mảnh kính bay về địch (35% dame/mảnh). Nộ: +8 mỗi viên Ảnh trúng, +6 mỗi lần Đổi. Tuyệt Kỹ MÊ CUNG GƯƠNG (5s): sân tách 4 ô gương, 3 bóng gương của bạn ở các vị trí đối xứng cùng bắn 50% dame về địch mỗi 0.4s; đạn địch chạm bóng gương bị phản lại 50% dame (trần 60% Max HP địch).", "skill": {"name": "Vỡ Gương", "cooldown": 10, "ultimateName": "MÊ CUNG GƯƠNG", "ultimateTicks": 300, "rageTime": 0.7, "rageDamage": 6}},
     {"1+3": {"desc": "Ảnh Kép 100% dame."}, "2+4": {"desc": "Vỡ Gương tạo Ảnh chiếu địch như Evo 2."}, "1+2+3+4": {"desc": "Mê Cung Gương 6s, bóng gương bắn 70% dame."}});
 // EVO34D mirror END
+// EVO34D sukuna BEGIN
+addPilotEvos('sukuna',
+    {"id": "evo_sukuna_3", "name": "Giải Lưới", "cost": 150, "desc": "Chém Giải rồi GIỮ tiếp -> 3 nhát Giải tự cắt thành lưới chéo (tốn 3× Chú Lực một nhát)."},
+    {"id": "evo_sukuna_4", "name": "Phách Thích Ứng", "cost": 200, "desc": "Skill (CD 9s): nhát chém lớn 0.3 + 8% Max HP địch, xuyên khiên. Nộ: +1 mỗi Chú Lực tiêu, +12 mỗi Hắc Thiểm. Tuyệt Kỹ PHỤC MA NGỰ TRÙ TỬ (cần Chú Lực ≥ 60): Lĩnh Vực 4s, miếu xương đỏ mọc ở mép làn địch, làn địch bị Giải liên tục 0.15 dame/0.25s, không chặn/phản được (trần 60% Max HP). Địch ≤ 25% máu bị băm nát.", "skill": {"name": "Phách Thích Ứng", "cooldown": 9, "ultimateName": "PHỤC MA NGỰ TRÙ TỬ", "ultimateTicks": 240, "rageTime": 0.5, "rageDamage": 6}},
+    {"1+3": {"desc": "Fuga: nhát Giải Lưới trúng để lại lửa 2s."}, "1+4": {"desc": "Phách trúng hoàn 15 Chú Lực."}, "2+3": {"desc": "Nhát Giải Lưới rộng gấp đôi."}, "3+4": {"desc": "Phách kèm 2 nhát Giải chéo hai bên."}, "2+4": {"desc": "Phách Diện Rộng: Lĩnh Vực xoá đạn thường của địch."}, "1+2+3+4": {"desc": "Lĩnh Vực 5s, kết thúc bằng 1 Fuga miễn phí."}});
+// EVO34D sukuna END
