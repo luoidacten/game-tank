@@ -745,3 +745,9 @@ addPilotEvos('dynamite',
       skill: { name: 'Đào Hầm', cooldown: 11, ultimateName: 'SIÊU MỎ VÀNG', ultimateTicks: 130, rageTime: 0.6, rageDamage: 6 } },
     { '1+3': { desc: 'Kho Mở Rộng: +1 bó tối đa trên sân (thêm mìn).' }, '2+3': { desc: 'Nhiệt Nhôm: Mìn Chôn nổ trúng gây choáng 0.5s.' }, '1+2+3+4': { desc: 'Siêu Mỏ Vàng 12 bó.' } });
 // EVO34C dynamite END
+// EVO34D storm BEGIN
+addPilotEvos('storm',
+    {"id": "evo_storm_3", "name": "Gió Đổi Chiều", "cost": 130, "desc": "Đang lao lên làn địch: giữ ←/→ để LÁI cú lao theo địch. Đạn bị phản trên đường lao +50% dame."},
+    {"id": "evo_storm_4", "name": "Hồi Phong", "cost": 150, "desc": "Skill (CD 10s): đang đứng -> phóng ngay GIÓ LỐC không cần tụ lực; đang ẩn trong Gió Lốc / Lôi Bão -> chém kết ngay rồi bay về làn, chém thêm 1 nhát trên đường về. Nộ: +10 mỗi cú lao phản được đạn. Tuyệt Kỹ CUỒNG PHONG LÔI BẠO (4s): mây đen kéo ngang trời, lốc khổng lồ trên làn địch đi theo xe bạn (lái bằng ←/→), hút địch, nuốt đạn địch, sét giáng mỗi 0.5s (9% Max HP, trần 60%); bất tử 1.5s đầu. Sét trúng địch ≤ 25% -> LỐC NUỐT (kết liễu).", "skill": {"name": "Hồi Phong", "cooldown": 10, "ultimateName": "CUỒNG PHONG LÔI BẠO", "ultimateTicks": 240, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Mắt Bão: lái nhanh hơn 50%, bẻ lái xoá đạn quanh xe."}, "1+4": {"desc": "Hồi Phong hồi chiêu nhanh hơn 25%."}, "2+3": {"desc": "Mỗi cú lao kéo theo 1 Phân Thân."}, "3+4": {"desc": "Đang ẩn trong lốc: giữ ←/→ lái cả cơn lốc."}, "2+4": {"desc": "Lôi Bạo kèm Phân Thân lao chém mỗi 1s."}, "1+2+3+4": {"desc": "Hồi Phong không hồi chiêu trong Lôi Bạo."}});
+// EVO34D storm END

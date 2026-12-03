@@ -115,7 +115,7 @@ const BODY_GUIDES = {
             { input: 'TAP lại', name: 'Tan Lốc', what: 'Đang ẩn trong lốc: nhấp Bắn để kết thúc sớm, về làn' }
         ],
         passive: ['Khi lao phản đạn địch', 'Lốc trống 0.75s (địch ngoài tầm) tự tan, về làn'],
-        evo: { e1: 'Tụ >50% xóa đạn quanh người, +khiên', e2: 'Phân thân tự lao chém mỗi 3-8s', full: 'Tụ chỉ 2.5s, phân thân dày hơn' },
+        evo: { e3: "Gió Đổi Chiều: đang lao giữ ←/→ lái theo địch, đạn phản +50% dame", e4: "Hồi Phong (CD 10s): phóng Gió Lốc tức thì / đang ẩn thì chém kết + bay về. Nộ từ cú lao phản đạn. CUỒNG PHONG LÔI BẠO: lốc khổng lồ theo xe 4s, hút + sét 9%/0.5s, kết liễu ≤25%", e1: 'Tụ >50% xóa đạn quanh người, +khiên', e2: 'Phân thân tự lao chém mỗi 3-8s', full: 'Tụ chỉ 2.5s, phân thân dày hơn' },
         tips: ['Tụ đầy Lôi Bão để né đòn nguy hiểm']
     },
     acid: {
