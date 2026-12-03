@@ -565,8 +565,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.75s', name: 'Đổi Phong Cách', what: 'Kỹ Thuật → Bí Thuật → Tất Sát' }
         ],
         passive: ['Phi tiêu trúng hồi Nội Năng', 'Mọi món chân đều tính: Tốc / Công / Thủ -> mở nhánh Nhẫn Đạo', 'Đổi phong cách: đòn kế tiếp +30% dame, hoàn 30% Nội Năng'],
-        evo: { e1: 'NN 150, rẻ 25%, đổi 0.5s', e2: 'Nhẫn Đạo dễ, +HP +dame', full: 'Đỉnh Cao Nhẫn Giả' },
-        tips: ['Phi tiêu trúng để nuôi Nội Năng', 'Xoay Kỹ Thuật -> Bí Thuật -> Tất Sát liên tục để luôn có đòn +30%', 'Mua chân Thủ/Công/Tốc đủ loại để mở sớm cả 3 mốc Nhẫn Đạo']
+        evo: { e3: "Liên Hoàn Nhẫn Thuật: 2 phong cách liền tay -> phi tiêu lửa, 3 -> thêm lướt chém", e4: "Phi Lôi Thần (CD 10s): kunai, bấm lại dịch chuyển chém. NGUYỆT ẢNH: 5 lướt Tất Sát, kết liễu ≤25%", e1: 'NN 150, rẻ 25%, đổi 0.5s', e2: 'Nhẫn Đạo dễ, +HP +dame', full: 'Đỉnh Cao Nhẫn Giả' },
+        tips: ['Phi tiêu trúng để nuôi Nội Năng', 'Xoay Kỹ Thuật -> Bí Thuật -> Tất Sát liên tục để luôn có đòn +30%', 'Mua chân Thủ/Công/Tốc đủ loại để mở sớm cả 3 mốc Nhẫn Đạo', "Evo 4: bấm Q hoặc / ném kunai, chờ trúng rồi bấm lần nữa để dịch chuyển chém ngay trước mặt địch."]
     },
     joker: {
         tag: 'Ném bài may rủi, 5% JOKER', diff: 3,
