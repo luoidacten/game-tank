@@ -65,7 +65,7 @@ const NET_CLASSES = {
     HlFinisher,
     ColHolo, ColFinisher,
     TadFinisher, TadClone, TadWall, TadPhantom, TadMark,
-    FcZone, FcFinisher,
+    FcZone, FcFinisher, PdFinisher,
     TrainBoss, TrainShell, TrainMinion, TrainDash,
 };
 

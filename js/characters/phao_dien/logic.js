@@ -2,8 +2,8 @@
 // Pháo Điện (phao_dien) — Logic
 // ------------------------------------------
 // GIỮ Bắn: PHÓNG ĐIỆN — mở cột điện trước mũi xe (theo trục X, dài hết sân), tốn Năng Lượng
-//   (~3s cạn, nhả hồi đầy ~2.5s; cạn hẳn -> QUÁ TẢI 1s). Địch trong cột: tia sét nối nòng -> địch,
-//   ĐIỆN TÍCH tụ 0 -> 100% (~2s), sát thương 0.01 -> 1.5/giây theo Điện Tích. Ra khỏi cột: Điện Tích giảm dần (~1s).
+//   (~4.5s cạn, nhả hồi đầy ~2s; cạn hẳn -> QUÁ TẢI 1s). Địch trong cột: tia sét nối nòng -> địch,
+//   (địch phải ở trong vùng 0.5s thì tia mới nối) ĐIỆN TÍCH tụ 0 -> 100% (~2s), sát thương 0.01 -> 1.5/giây theo Điện Tích. Ra khỏi cột: Điện Tích giảm dần (~1s).
 //   Tường / vật cản chặn tia (núp tường để khắc chế).
 // Nội tại 1 SÉT LAN: mọi thứ trong cột bị giật (triệu hồi, ụ, thùng, xe tiền: 60% sát thương),
 //   sét nhảy tiếp 2 bước (Full: 4) sang mục tiêu trong 110px (Evo 1: 140px) — xe địch đứng gần vật bị giật cũng bị giật
@@ -17,7 +17,8 @@
 // Trạng thái: toàn số/bool/mảng thuần trên player -> đồng bộ online.
 // ==========================================
 const PD_HALF = 30, PD_HALF_E1 = 45;
-const PD_DRAIN = 100 / 180, PD_REGEN = 100 / 150, PD_OVERLOAD = 60;
+const PD_DRAIN = 100 / 270, PD_REGEN = 100 / 120, PD_OVERLOAD = 60; // ~4.5s phóng, hồi đầy ~2s
+const PD_LOCK = 30; // địch phải ở trong vùng 0.5s thì tia mới nối & bắt đầu tụ sát thương
 const PD_DPS_MIN = 0.01, PD_DPS_MAX = 1.5;
 
 function pdEvo1(p) { return p.hasUpgrade('evo_pd_1'); }
@@ -46,6 +47,11 @@ function pdChainGraph(p, n, half, reach) {
     if (e && e.hp > 0) nodes.push({ o: e, kind: 'enemy', x: e.x + e.w / 2, y: e.y + e.h / 2, w: e.w, h: e.h, d: -1 });
     [turrets, creatorTurrets, creatorDrones, creatorRobots, necroMinions, ghostDecoys, moneyTrucks].forEach(L => L.forEach(o => add(o, 'obj')));
     crates.forEach(c => add(c, 'crate'));
+    // công trình / tường / chướng ngại (tia bị chặn nhưng vẫn giật chúng)
+    [sniperWalls, bastions].forEach(L => L.forEach(o => add(o, 'obj')));
+    if (movingObstacle && movingObstacle.active && !movingObstacle.isImmortal) add(movingObstacle, 'obj');
+    if (e && e.creatorShield && e.creatorShield.active) add(e.creatorShield, 'obj');
+    bodyEffects.forEach(o => { if (o && o.isStone) add(o, 'obj'); });
     const hops = pdFull(p) ? 4 : 2, hopR = pdEvo1(p) ? 140 : 110, links = [], q = [];
     for (const nd of nodes) {
         const fwd = (nd.y - n.y) * n.dirY;
@@ -72,6 +78,7 @@ function pdHitSecondary(p, s, dmg) {
         if (o.pdAcc >= 1) { o.active = false; if (typeof crateOnBreak === 'function') crateOnBreak(o, p); if (typeof grantCrateLoot === 'function') grantCrateLoot(o, p); }
         return;
     }
+    if (o.isImmortal) return;
     if (typeof o.takeDamage === 'function') o.takeDamage(dmg, p);
     else if (typeof o.hp === 'number') { o.hp -= dmg; if (o.hp <= 0) o.active = false; }
 }
@@ -95,7 +102,7 @@ Object.assign(Player.prototype, {
         this.maxAmmo = 0; this.ammo = 0;
         this.pdEnergy = 100; this.pdOn = false; this.pdOverload = 0; this.pdRegenDelay = 0;
         this.pdCharge = 0; this.pdLinked = false; this.pdReach = 0; this.pdAcc = 0; this.pdTick = 0;
-        this.pdRodCD = 0; this.pdLinks = []; this.pdViaChain = 0; this.pdFireT = 0; this.pdIdleT = 0;
+        this.pdRodCD = 0; this.pdLinks = []; this.pdViaChain = 0; this.pdLockT = 0; this.pdFireT = 0; this.pdIdleT = 0;
         this.pdArmor = 0; this.pdArmorHit = 0; this.pdHold = 0; this.pdUltT = 0; this.pdE3CD = 0;
         const e = pdEnemy(this); if (e) e.pdShockT = 0;
     },
@@ -126,7 +133,11 @@ CharHooks.register('phao_dien', {
                 this.pdReach = pdReach(this, n);
                 pdBurnBullets(this, n, half, this.pdReach);
                 graph = pdChainGraph(this, n, half, this.pdReach);
-                linked = graph.enemy > 0;
+                // khoá mục tiêu: địch ở trong vùng đủ 0.5s mới nối tia
+                if (graph.enemy > 0) this.pdLockT = Math.min(PD_LOCK, (this.pdLockT || 0) + 1);
+                else this.pdLockT = Math.max(0, (this.pdLockT || 0) - 2);
+                linked = graph.enemy > 0 && this.pdLockT >= PD_LOCK;
+                if (!linked) graph.links = graph.links.filter(l => !l[4]);
                 this.pdLinks = graph.links;
                 this.pdViaChain = graph.enemy === 2 ? 1 : 0;
                 // Giáp Điện Cao Thế: mỗi 2s phóng liên tục +1 lớp
@@ -137,7 +148,7 @@ CharHooks.register('phao_dien', {
                 }
             }
         } else {
-            this.pdFireT = 0;
+            this.pdFireT = 0; this.pdLockT = 0;
             if (this.pdRegenDelay > 0) this.pdRegenDelay--;
             else if (this.pdOverload <= 0) this.pdEnergy = Math.min(100, this.pdEnergy + PD_REGEN);
             if (this.pdArmor > 0 && ++this.pdIdleT % 120 === 0) this.pdArmor--;

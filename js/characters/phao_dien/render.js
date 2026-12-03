@@ -94,11 +94,6 @@ Object.assign(CharHooks.registry.phao_dien, {
             }
             ctx.shadowBlur = 0;
         }
-        // Thanh năng lượng
-        const bw = 30, bx = this.x + this.w / 2 - bw / 2, by = this.id === 1 ? this.y + this.h + 4 : this.y - 7;
-        ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.fillRect(bx, by, bw, 3);
-        ctx.fillStyle = this.pdOverload > 0 ? '#64748b' : (this.pdEnergy < 25 ? '#f97316' : '#38bdf8');
-        ctx.fillRect(bx, by, bw * Math.max(0, this.pdEnergy) / 100, 3);
         ctx.restore();
     },
 });
@@ -181,4 +176,11 @@ function pdEmpowerState(p) {
     return { pct: en, ready: false, label: 'NĂNG LƯỢNG ' + Math.round(en * 100), color: en < 0.25 ? '#f97316' : '#38bdf8', idle: true, btnIcon: '⚡', segments: 10 };
 }
 // empower-hud.js nạp sau file này -> đăng ký khi trang tải xong
-window.addEventListener('load', () => { if (typeof registerEmpowerHUD === 'function') registerEmpowerHUD('phao_dien', pdEmpowerState); });
+window.addEventListener('load', () => {
+    if (typeof registerEmpowerHUD === 'function') registerEmpowerHUD('phao_dien', pdEmpowerState);
+    // Thanh Năng Lượng ở hàng tài nguyên của HUD chung (như các xe dùng năng lượng khác)
+    if (typeof HUD_RESOURCE !== 'undefined') HUD_RESOURCE.phao_dien = p => ({
+        c: p.pdOverload > 0 ? '#64748b' : ((p.pdEnergy || 0) < 25 ? '#f97316' : (p.pdOn ? '#7dd3fc' : '#38bdf8')),
+        k: Math.max(0, p.pdEnergy || 0) / 100,
+    });
+});

@@ -888,7 +888,7 @@ const BODY_GUIDES = {
     phao_dien: {
         tag: 'Cột điện tụ sát thương theo thời gian', diff: 2,
         controls: [
-            { input: 'HOLD', name: 'Phóng Điện', what: 'Cột điện trước mũi xe, tốn Năng Lượng; địch trong cột bị tia sét, Điện Tích tụ dần' }
+            { input: 'HOLD', name: 'Phóng Điện', what: 'Cột điện trước mũi xe, tốn Năng Lượng (~4.5s); địch trong cột 0.5s thì bị tia sét nối, Điện Tích tụ dần; giật cả tường/công trình' }
         ],
         passive: ['Sét Lan: mọi thứ trong cột bị giật, sét nhảy tiếp sang mục tiêu gần (110px) — đứng cạnh vật bị giật cũng dính; đốt đạn thường bay vào cột', 'Cột Thu Lôi: Điện Tích đầy -> địch Nhiễm Điện 2s (−20% dame, chậm 15%)', 'Cạn Năng Lượng -> Quá Tải 1s'],
         evo: { e3: 'Điện Nối Cao Thế: nhấp nhanh (≥60 năng lượng) -> luồng điện cực mạnh 1.5 dame + EMP 3s, hồi 8s', e4: 'Cầu Sét (CD 12s): cầu điện đứng 5s trên làn địch, EMP địch bên trong, tẩy đạn địch (đạn nổ nổ ngay). bấm lần 2 dừng cầu. LÔI ĐÌNH VẠN QUÂN: sét đánh liên tục xuống làn địch + Thiên Lôi cuối, kết liễu ≤20%', e1: 'Cột rộng 90px, Điện Tích đầy sau 1.3s', e2: 'Giáp Điện Cao Thế: 2s phóng = 1 lớp giáp (−10%/lớp, chặn đòn nổ)', full: 'Siêu Dẫn: không Quá Tải, Điện Tích 130%, sét lan 4 bước' },
