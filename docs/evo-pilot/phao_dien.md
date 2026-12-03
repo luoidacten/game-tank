@@ -6,7 +6,9 @@ Body mới #92, lấy cảm hứng Tess (Bullet Echo: Tesla Rifle nảy chuỗi,
 - **Evo 3 Điện Nối Cao Thế ($140)**: nhấp nhanh (<0.2s) khi Năng Lượng ≥ 60 → tốn 60, HitscanWarning 0.3s dọc cột, luồng điện 1.5 dame + **EMP 3s**. Hồi 8s (tránh khoá EMP liên tục). Tường chặn.
 - **Evo 4 Cầu Sét ($160, CD 12s)**: cầu bay chậm (4px/tick) xuyên tường tới làn địch tại trục X, đứng yên 5s, bán kính 70px. Không sát thương; địch trong cầu bị EMP liên tục; vật triệu hồi bị `empDisabled`. Đạn địch qua cầu: `isExplosive/isRocket/explosionRadius` → nổ ngay tại chỗ; còn lại → tẩy thành đạn thường (`pdStripped`, tốc chuẩn, dame ≤ dame xe).
 - **Nộ**: +6/s khi tia nối với Điện Tích đầy, +10 mỗi EMP của Evo 3 (+ mặc định).
-- **Tuyệt Kỹ SIÊU TỤ ĐIỆN (4s)**: cột 160px, không tốn năng lượng, Điện Tích đầy ngay, EMP liên tục, 3% Max HP mỗi 0.2s; `EvoA.cap` gom cả sát thương tia vào trần 60%. Kết liễu ≤20% → CHÁY ĐEN.
+- **Tuyệt Kỹ LÔI ĐÌNH VẠN QUÂN (4s)**: mây giông sau lưng địch; mỗi 0.3s một tia sét (vòng cảnh báo 0.5s, lệch ±55px quanh địch) 7% Max HP + EMP 0.7s, giật vật xung quanh; cuối: THIÊN LÔI bám địch 0.5s rồi khoá 0.5s, 72px, 20% Max HP, kết liễu ≤20% (CHÁY ĐEN). Cột điện không tốn năng lượng; `EvoA.cap` gom vào trần 60%.
+- Skill: bấm lần 2 khi cầu đang bay → cầu dừng tại chỗ (`stopBall`).
+- Nội tại Sét Lan (`pdChainGraph`): mọi thứ trong cột là gốc, BFS nhảy 2 bước (Full 4) trong 110px (Evo 1 140px); địch qua lan nhận 75%.
 
 | Combo | Hiệu ứng |
 |---|---|
@@ -15,7 +17,7 @@ Body mới #92, lấy cảm hứng Tess (Bullet Echo: Tesla Rifle nảy chuỗi,
 | 1+4 | Cầu 90px, tích 2 lượt (12s/lượt); 2 cầu cách <240px hút vào nhau rồi nổ 2 dame vùng 130px + EMP 3s |
 | 2+4 | Dùng Cầu Sét nhận ngay 2 lớp Giáp Điện |
 | 3+4 | Cầu Sét dẫn điện: chiếu cột vào cầu → cầu nở 105px, giật địch trong cầu 50% dame cơ bản/giây |
-| 1+2+3+4 | Siêu Tụ Điện 6s |
+| 1+2+3+4 | Lôi Đình Vạn Quân 5.5s, sét dày hơn |
 
 ## EMP chung (sửa toàn game)
 `applyEMP(target, ticks)` (js/core/hooks.js): Câm Lặng + `empT`. Khi `empT > 0`, `CharHooks.call` bỏ qua mọi hook trừ setup/draw/drawUI/roundEnd/shopButtons (speed trả nguyên tốc, shoot bị nuốt) → tắt nội tại, tích năng lượng, đạn đặc biệt; `EvoSystem.blocked` chặn Skill/Nộ/Evo; Nhạy Bén (Cung) và Ghost phasing tắt. Cuộn Quá Tải Evo 2 dùng chung. Giới hạn: logic cũ viết cứng trong `js/player/*.js` (không qua hook) có thể vẫn chạy.

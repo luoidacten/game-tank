@@ -8,7 +8,7 @@
 //   vật triệu hồi trong cầu bị vô hiệu. Đạn địch bay qua cầu bị TẨY thành đạn thường không hiệu ứng;
 //   đạn nổ thì phát nổ ngay tại chỗ chạm.
 // Nộ: +6/giây khi tia đang nối với Điện Tích đầy, +10 mỗi lần Điện Nối Cao Thế trúng.
-// Tuyệt Kỹ SIÊU TỤ ĐIỆN (4s): cột điện rộng 160px, không tốn năng lượng, Điện Tích đầy ngay, EMP liên tục địch trong cột,
+// Tuyệt Kỹ LÔI ĐÌNH VẠN QUÂN (xem effects.pdUlt bên dưới).
 //   thêm sét giáng 3% Max HP mỗi 0.2s (trần 60% Max HP). Kết liễu: địch ≤ 20% trong cột -> CHÁY ĐEN.
 // Combo 3+4: Cầu Sét DẪN ĐIỆN — chiếu cột điện vào cầu thì cầu nở to (tới 105px) và phóng điện vào địch trong cầu
 //   bằng 50% sát thương cơ bản / giây.
@@ -18,7 +18,16 @@ const PD_E3_COST = 60, PD_E3_CD = 480, PD_BALL_R = 70, PD_BALL_STAY = 300, PD_UL
 if (FEATURE_EVO34) (function () {
     const K = EvoBodyKit;
     function balls(p) { return bodyEffects.filter(f => f instanceof EvoPilotFx && f.active && f.kind === 'pdBall' && f.side === p.id); }
-    const PD_CHARGE_T = 720; // 1+4: hồi 1 lượt Cầu Sét mỗi 12s, tích tối đa 2
+    const PD_CHARGE_T = 720;
+    function stopBall(p) {
+        const f = balls(p).filter(b => b.maxLife - b.life < b.travel).pop();
+        if (!f) return false;
+        const age = f.maxLife - f.life;
+        f.life = PD_BALL_STAY; f.maxLife = age + PD_BALL_STAY; f.travel = age; f.ty = f.y;
+        addFloatingText(f.x, f.y - 14, '⏸ DỪNG', '#7dd3fc', 12);
+        spawnSparkParticles(f.x, f.y, '#bae6fd', 10);
+        return true;
+    } // 1+4: hồi 1 lượt Cầu Sét mỗi 12s, tích tối đa 2
     function inCircle(o, x, y, r) {
         const nx = Math.max(o.x, Math.min(x, o.x + (o.w || 0))), ny = Math.max(o.y, Math.min(y, o.y + (o.h || 0)));
         return Math.hypot(x - nx, y - ny) <= r;
@@ -56,8 +65,11 @@ if (FEATURE_EVO34) (function () {
             '1+3': {}, '1+4': {}, '2+3': {}, '2+4': {}, '3+4': {}, '1+2+3+4': {},
         },
         setup(p) { Object.assign(p.evoPilot, { ult: 0, ch: 2, rc: 0 }); p.pdUltT = 0; p.pdE3CD = 0; },
-        update(p) {
+        update(p, inp) {
             const d = p.evoPilot;
+            // Bấm Skill lần 2 khi cầu đang bay -> cầu dừng lại tại chỗ
+            const kp = !!(inp && inp.k) && !d.kWas; d.kWas = !!(inp && inp.k);
+            if (kp && p.skillCd > 0) stopBall(p);
             if (p.pdE3CD > 0) p.pdE3CD--;
             if (K.combo(p, '1+4')) { // tích 2 lượt Cầu Sét
                 if (d.ch < 2 && ++d.rc >= PD_CHARGE_T) { d.ch++; d.rc = 0; }
@@ -67,19 +79,11 @@ if (FEATURE_EVO34) (function () {
             // Tuyệt Kỹ
             if (p.pdUltT > 0) {
                 p.pdUltT--;
-                const e = K.enemy(p);
-                if (p.pdLinked && e && e.hp > 0) {
-                    applyEMP(e, 20, p);
-                    if (p.pdUltT % 12 === 0) {
-                        if (e.hp / e.maxHp <= 0.2) addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -24 : e.h + 30), 'CHÁY ĐEN!', '#facc15', 17);
-                        EvoA.hit(p, e, e.maxHp * 0.03, 0.2, { isPiercing: true });
-                        spawnSparkParticles(EvoA.cx(e), EvoA.cy(e), '#e0f2fe', 6);
-                    }
-                }
                 if (p.pdUltT <= 0) p.pdOn = false;
             }
         },
         skill(p) {
+            if (stopBall(p)) return false;
             const two = K.combo(p, '1+4'), d = p.evoPilot;
             if (groundedBlock(p) || balls(p).length >= (two ? 2 : 1) || (two && d.ch <= 0)) return false;
             if (two) d.ch--;
@@ -99,7 +103,8 @@ if (FEATURE_EVO34) (function () {
             EvoA.cap(p, PD_ULT_T * (K.combo(p, '1+2+3+4') ? 1.5 : 1));
             p.pdUltT = Math.round(PD_ULT_T * (K.combo(p, '1+2+3+4') ? 1.5 : 1));
             p.pdOn = true; p.pdOverload = 0; p.pdEnergy = 100;
-            K.fx(p, 'pdUlt', p.pdUltT, {});
+            const e = K.enemy(p);
+            K.fx(p, 'pdUlt', p.pdUltT, { y: e ? EvoA.cy(e) : 0, strikes: [], hits: [], n: 0, seed: (p.pdTick || 0) % 97 });
             triggerScreenShake(4, 10);
         },
         bot(p, e, aligned, inp, t) {
@@ -227,19 +232,86 @@ if (FEATURE_EVO34) (function () {
             ctx.restore();
         },
     };
-    // Tuyệt Kỹ: viền điện hai mép màn + cột rộng đã do logic vẽ
+    // Tuyệt Kỹ LÔI ĐÌNH VẠN QUÂN: mây giông phủ sau lưng địch, sét đánh liên tục xuống làn địch (vòng cảnh báo 0.5s,
+    //   né được), mỗi đòn 7% Max HP + EMP 0.7s và giật mọi vật quanh đó; cuối cùng THIÊN LÔI khổng lồ bám địch rồi
+    //   khoá 0.5s: 20% Max HP, địch ≤ 20% -> CHÁY ĐEN. Trần 60% Max HP (EvoA.budget + cap).
+    function ultStrike(p, f, s) {
+        const e = K.enemy(p), [x, , r, big] = s;
+        f.hits.push([Math.round(x), f.maxLife - f.life, r, big]);
+        if (f.hits.length > 8) f.hits.shift();
+        if (e && e.hp > 0 && Math.abs(EvoA.cx(e) - x) <= r + e.w * 0.35) {
+            if (big && e.hp / e.maxHp <= 0.2) addFloatingText(x, f.y + (e.id === 1 ? -28 : 34), 'CHÁY ĐEN!', '#facc15', 18);
+            EvoA.hit(p, e, e.maxHp * (big ? 0.2 : 0.07), big ? 0.2 : 0, { isPiercing: true });
+            applyEMP(e, big ? 120 : 40, p);
+            spawnSparkParticles(EvoA.cx(e), EvoA.cy(e), '#e0f2fe', big ? 20 : 8);
+        }
+        [turrets, creatorTurrets, creatorDrones, creatorRobots, necroMinions, ghostDecoys, moneyTrucks, crates].forEach(L => L.forEach(o => {
+            if (o && o.active && o.owner !== p && Math.hypot(o.x + (o.w || 0) / 2 - x, o.y + (o.h || 0) / 2 - f.y) < r + 30)
+                pdHitSecondary(p, { o, kind: L === crates ? 'crate' : 'obj' }, big ? 3 : 1);
+        }));
+        explosions.push(new Explosion(x, f.y, r + 10, 'rgba(125, 211, 252,', 0, p));
+        triggerScreenShake(big ? 12 : 4, big ? 18 : 8);
+        EvoA.sfx('playExplosion');
+    }
     EvoBodyKit.effects.pdUlt = {
+        update(f, p) {
+            const age = f.maxLife - f.life, e = K.enemy(p), endBig = f.maxLife - 10;
+            if (e) f.y = EvoA.cy(e);
+            const step = f.maxLife > 300 ? 13 : 18;
+            if (age >= 12 && age < endBig - 70 && (age - 12) % step === 0 && e) {
+                const off = (EvoA.R(f.seed, f.n++) - 0.5) * 110;
+                f.strikes.push([Math.max(10, Math.min(canvas.width - 10, EvoA.cx(e) + off * (f.n % 3 === 0 ? 0 : 1))), age, 44, 0]);
+            }
+            if (age === endBig - 60 && e) f.strikes.push([EvoA.cx(e), age, 72, 1]);
+            for (let i = f.strikes.length - 1; i >= 0; i--) {
+                const s = f.strikes[i], warn = s[3] ? 60 : 30;
+                if (s[3] && age - s[1] < 30 && e) s[0] += Math.max(-3, Math.min(3, (EvoA.cx(e) - s[0]) * 0.2)); // Thiên Lôi bám địch
+                if (age - s[1] >= warn) { ultStrike(p, f, s); f.strikes.splice(i, 1); }
+            }
+        },
         draw(f) {
             const p = f.side === 1 ? p1 : p2, age = f.maxLife - f.life, a = EvoA.cine(age, f.maxLife, 12, 20);
+            const skyY = p.id === 1 ? 0 : canvas.height, H = canvas.height, W = canvas.width;
             ctx.save();
-            EvoA.dim(0.35 * a, '2,10,24');
-            ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter';
-            ctx.strokeStyle = 'rgba(125,211,252,0.6)'; ctx.lineWidth = 2;
-            for (let i = 0; i < 4; i++) {
-                const x = (i % 2) ? canvas.width - 4 : 4, s = Math.floor(age / 3) + i * 5;
-                pdBolt(x, canvas.height * (i < 2 ? 0 : 0.5), x, canvas.height * (i < 2 ? 0.5 : 1), s, 10, 10);
+            EvoA.dim(0.42 * a, '2,8,22');
+            ctx.globalAlpha = a;
+            // dải mây giông phía sau lưng địch
+            const band = H * 0.16, by = p.id === 1 ? 0 : H - band;
+            const g = ctx.createLinearGradient(0, skyY, 0, p.id === 1 ? band : H - band);
+            g.addColorStop(0, 'rgba(15,23,42,0.95)'); g.addColorStop(1, 'rgba(15,23,42,0)');
+            ctx.fillStyle = g; ctx.fillRect(0, by, W, band);
+            ctx.fillStyle = 'rgba(30,41,59,0.7)';
+            for (let i = 0; i < 9; i++) {
+                const cx = (i / 8) * W + Math.sin(age * 0.02 + i) * 10, cy = skyY + (p.id === 1 ? 1 : -1) * (10 + (i % 3) * 8);
+                ctx.beginPath(); ctx.ellipse(cx, cy, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
             }
-            EvoA.bloom(EvoA.cx(p), EvoA.muzzle(p), 40, '125,211,252', 0.7);
+            // mây loé sáng khi có sét
+            const last = f.hits[f.hits.length - 1], since = last ? age - last[1] : 99;
+            if (since < 10) { ctx.fillStyle = `rgba(186,230,253,${0.35 * (1 - since / 10) * (last[3] ? 2 : 1)})`; ctx.fillRect(0, by, W, band); }
+            if (last && last[3] && since < 8) { ctx.fillStyle = `rgba(224,242,254,${0.3 * (1 - since / 8)})`; ctx.fillRect(0, 0, W, H); }
+            // vòng cảnh báo
+            f.strikes.forEach(s => {
+                const warn = s[3] ? 60 : 30, k = Math.min(1, (age - s[1]) / warn), locked = s[3] ? age - s[1] >= 30 : true;
+                ctx.save(); ctx.translate(s[0], f.y); ctx.scale(1, 0.6);
+                EvoA.warnCircle(0, 0, s[2], k, locked, s[3] ? '#facc15' : '#7dd3fc', age);
+                ctx.restore();
+                if (s[3]) { ctx.strokeStyle = 'rgba(250,204,21,0.35)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(s[0], skyY); ctx.lineTo(s[0], f.y); ctx.stroke(); ctx.setLineDash([]); }
+            });
+            // sét vừa đánh
+            ctx.globalCompositeOperation = 'lighter';
+            f.hits.forEach(([x, t0, r, big], i) => {
+                const k = (age - t0) / (big ? 22 : 14);
+                if (k < 0 || k >= 1) return;
+                ctx.shadowColor = big ? '#facc15' : '#38bdf8'; ctx.shadowBlur = 24;
+                ctx.strokeStyle = big ? `rgba(254,240,138,${1 - k})` : `rgba(125,211,252,${1 - k})`; ctx.lineWidth = (big ? 14 : 6) * (1 - k) + 2;
+                pdBolt(x, skyY, x, f.y, t0 + i, big ? 22 : 14, 10);
+                ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = (big ? 5 : 2) * (1 - k) + 1;
+                pdBolt(x, skyY, x, f.y, t0 + i, big ? 22 : 14, 10);
+                for (let j = 0; j < (big ? 6 : 3); j++) { // nhánh toả ở điểm đánh
+                    const an = EvoA.R(t0, j) * Math.PI * 2;
+                    pdBolt(x, f.y, x + Math.cos(an) * r, f.y + Math.sin(an) * r * 0.6, t0 + j, 6, 4);
+                }
+            });
             ctx.restore();
         },
     };

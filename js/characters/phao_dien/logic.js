@@ -5,8 +5,9 @@
 //   (~3s cạn, nhả hồi đầy ~2.5s; cạn hẳn -> QUÁ TẢI 1s). Địch trong cột: tia sét nối nòng -> địch,
 //   ĐIỆN TÍCH tụ 0 -> 100% (~2s), sát thương 0.01 -> 1.5/giây theo Điện Tích. Ra khỏi cột: Điện Tích giảm dần (~1s).
 //   Tường / vật cản chặn tia (núp tường để khắc chế).
-// Nội tại 1 TỤ ĐIỆN HOÀN HẢO: tia nảy sang tối đa 2 mục tiêu phụ gần địch (triệu hồi, ụ, thùng, xe tiền) 60% sát thương;
-//   đạn thường của địch bay qua cột điện bị đốt (đạn to / tia không bị).
+// Nội tại 1 SÉT LAN: mọi thứ trong cột bị giật (triệu hồi, ụ, thùng, xe tiền: 60% sát thương),
+//   sét nhảy tiếp 2 bước (Full: 4) sang mục tiêu trong 110px (Evo 1: 140px) — xe địch đứng gần vật bị giật cũng bị giật
+//   (75% sát thương, vẫn tụ Điện Tích). Đạn thường của địch bay qua cột điện bị đốt (đạn to / tia không bị).
 // Nội tại 2 CỘT THU LÔI: Điện Tích đầy -> địch NHIỄM ĐIỆN 2s: gây ít hơn 20% sát thương, chạy chậm 15%. Hồi 4s.
 // Evo 1 Cao Áp: cột rộng 90px, Điện Tích đầy sau 1.3s.
 // Evo 2 Giáp Điện Cao Thế: cứ 2s phóng liên tục +1 lớp giáp (tối đa 3): mỗi lớp −10% sát thương nhận;
@@ -34,18 +35,34 @@ function pdReach(p, n) {
     return canvas.height;
 }
 
-// Mục tiêu phụ cho Tụ Điện Hoàn Hảo: thực thể có hp thuộc phía địch / trung lập, gần địch
-function pdSecondaries(p, e, max) {
-    const ex = e.x + e.w / 2, ey = e.y + e.h / 2, out = [];
-    const push = (o, kind) => {
-        if (!o || !o.active || o === p) return;
-        if (o.owner && o.owner === p) return;
-        const ox = o.x + (o.w || 0) / 2, oy = o.y + (o.h || 0) / 2, d = Math.hypot(ox - ex, oy - ey);
-        if (d < 170) out.push({ o, kind, d, x: ox, y: oy });
+// SÉT LAN (mặc định): mọi thứ trong cột bị giật, sét nhảy tiếp sang mục tiêu gần đó (kể cả xe địch đứng cạnh
+//   vật đang bị giật) -> mở rộng tầm. Trả về { links:[[x1,y1,x2,y2,toEnemy]], objs:[node], enemy: 0 | 1 (trực tiếp) | 2 (qua lan) }
+function pdChainGraph(p, n, half, reach) {
+    const e = pdEnemy(p), nodes = [];
+    const add = (o, kind) => {
+        if (!o || !o.active || o === p || (o.owner && o.owner === p)) return;
+        nodes.push({ o, kind, x: o.x + (o.w || 0) / 2, y: o.y + (o.h || 0) / 2, w: o.w || 10, h: o.h || 10, d: -1 });
     };
-    [turrets, creatorTurrets, creatorDrones, creatorRobots, necroMinions, ghostDecoys, moneyTrucks].forEach(L => L.forEach(o => push(o, 'obj')));
-    (crates || []).forEach(c => push(c, 'crate'));
-    return out.sort((a, b) => a.d - b.d).slice(0, max);
+    if (e && e.hp > 0) nodes.push({ o: e, kind: 'enemy', x: e.x + e.w / 2, y: e.y + e.h / 2, w: e.w, h: e.h, d: -1 });
+    [turrets, creatorTurrets, creatorDrones, creatorRobots, necroMinions, ghostDecoys, moneyTrucks].forEach(L => L.forEach(o => add(o, 'obj')));
+    crates.forEach(c => add(c, 'crate'));
+    const hops = pdFull(p) ? 4 : 2, hopR = pdEvo1(p) ? 140 : 110, links = [], q = [];
+    for (const nd of nodes) {
+        const fwd = (nd.y - n.y) * n.dirY;
+        if (Math.abs(nd.x - n.x) <= half + nd.w / 2 && fwd > 0 && fwd <= reach + nd.h / 2) {
+            nd.d = 0; q.push(nd); links.push([n.x, n.y, nd.x, nd.y, nd.kind === 'enemy' ? 1 : 0]);
+        }
+    }
+    for (let k = 0; k < q.length; k++) {
+        const a = q[k];
+        if (a.d >= hops) continue;
+        for (const b of nodes) {
+            if (b.d >= 0 || Math.hypot(b.x - a.x, b.y - a.y) > hopR + (b.w + a.w) / 4) continue;
+            b.d = a.d + 1; q.push(b); links.push([a.x, a.y, b.x, b.y, b.kind === 'enemy' ? 1 : 0]);
+        }
+    }
+    const en = q.find(nd => nd.kind === 'enemy');
+    return { links: links.map(l => l.map(v => Math.round(v))), objs: q.filter(nd => nd.kind !== 'enemy'), enemy: en ? (en.d === 0 ? 1 : 2) : 0 };
 }
 
 function pdHitSecondary(p, s, dmg) {
@@ -78,7 +95,7 @@ Object.assign(Player.prototype, {
         this.maxAmmo = 0; this.ammo = 0;
         this.pdEnergy = 100; this.pdOn = false; this.pdOverload = 0; this.pdRegenDelay = 0;
         this.pdCharge = 0; this.pdLinked = false; this.pdReach = 0; this.pdAcc = 0; this.pdTick = 0;
-        this.pdRodCD = 0; this.pdChain = []; this.pdFireT = 0; this.pdIdleT = 0;
+        this.pdRodCD = 0; this.pdLinks = []; this.pdViaChain = 0; this.pdFireT = 0; this.pdIdleT = 0;
         this.pdArmor = 0; this.pdArmorHit = 0; this.pdHold = 0; this.pdUltT = 0; this.pdE3CD = 0;
         const e = pdEnemy(this); if (e) e.pdShockT = 0;
     },
@@ -96,8 +113,8 @@ CharHooks.register('phao_dien', {
         if (e && e.pdShockT > 0) { e.pdShockT--; addStatusSlow(e, 0.85); }
         if (this.silenceTimer > 0 || this.freezeTimer > 0) this.pdOn = false;
         const n = pdNozzle(this), half = pdHalf(this);
-        let linked = false;
-        this.pdChain = [];
+        let linked = false, graph = null;
+        this.pdLinks = [];
         if (this.pdOn) {
             this.pdRegenDelay = 18;
             if (!(this.pdUltT > 0)) this.pdEnergy = Math.max(0, this.pdEnergy - PD_DRAIN);
@@ -108,10 +125,10 @@ CharHooks.register('phao_dien', {
             } else {
                 this.pdReach = pdReach(this, n);
                 pdBurnBullets(this, n, half, this.pdReach);
-                if (e && e.hp > 0) {
-                    const ex = e.x + e.w / 2, ey = e.y + e.h / 2, fwd = (ey - n.y) * n.dirY;
-                    linked = Math.abs(ex - n.x) <= half + e.w / 2 && fwd > 0 && fwd <= this.pdReach + e.h / 2;
-                }
+                graph = pdChainGraph(this, n, half, this.pdReach);
+                linked = graph.enemy > 0;
+                this.pdLinks = graph.links;
+                this.pdViaChain = graph.enemy === 2 ? 1 : 0;
                 // Giáp Điện Cao Thế: mỗi 2s phóng liên tục +1 lớp
                 this.pdFireT++; this.pdIdleT = 0;
                 if (e2 && this.pdFireT % 120 === 0 && this.pdArmor < 3) {
@@ -131,17 +148,19 @@ CharHooks.register('phao_dien', {
         else if (linked) this.pdCharge = Math.min(cap, this.pdCharge + 1 / (e1 ? 80 : 120));
         else this.pdCharge = Math.max(0, this.pdCharge - 1 / 60);
         this.pdLinked = linked;
+        // Vật bị giật (không cần nối tới địch)
+        if (graph && graph.objs.length && this.pdTick % 6 === 0) {
+            const amt = (PD_DPS_MIN + (PD_DPS_MAX - PD_DPS_MIN) * Math.max(0.3, this.pdCharge)) * this.damage * 0.6 / 10;
+            graph.objs.forEach(s => pdHitSecondary(this, s, amt));
+        }
         if (linked) {
-            const weakMul = this.pdEnergy <= 0 ? 0.5 : 1;
+            const weakMul = (this.pdEnergy <= 0 ? 0.5 : 1) * (this.pdViaChain ? 0.75 : 1);
             const dps = (PD_DPS_MIN + (PD_DPS_MAX - PD_DPS_MIN) * this.pdCharge) * this.damage * weakMul;
             this.pdAcc += dps / 60;
             if (this.pdTick % 6 === 0 && this.pdAcc > 0) {
                 const amt = this.pdAcc; this.pdAcc = 0;
                 e.takeDamage(amt, this, { isDot: true, pdShock: true });
-                // Tụ Điện Hoàn Hảo: nảy sang mục tiêu phụ
-                pdSecondaries(this, e, full ? 4 : 2).forEach(s => { pdHitSecondary(this, s, amt * 0.6); });
             }
-            pdSecondaries(this, e, full ? 4 : 2).forEach(s => this.pdChain.push([Math.round(s.x), Math.round(s.y)]));
             // Cột Thu Lôi
             if (this.pdCharge >= 1 && this.pdRodCD <= 0) {
                 e.pdShockT = 120; this.pdRodCD = 240;

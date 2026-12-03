@@ -40,33 +40,38 @@ Object.assign(CharHooks.registry.phao_dien, {
                 pdBolt(n.x - half * 0.8, yy, n.x + half * 0.8, yy + n.dirY * 10, t + i * 7, 6, 5);
             }
         }
-        // Tia sét nối tới địch: mờ -> rõ theo Điện Tích
+        // Sét: nòng -> mọi thứ trong cột -> lan sang mục tiêu gần (mờ -> rõ theo Điện Tích)
+        const links = this.pdOn ? (this.pdLinks || []) : [];
+        if (links.length) {
+            const k = Math.min(1, c), seed = Math.floor(t / 2);
+            ctx.globalCompositeOperation = 'lighter';
+            links.forEach(([x1, y1, x2, y2, toE], i) => {
+                const kk = toE ? k : 0.45, main = toE && x1 === Math.round(n.x);
+                ctx.strokeStyle = toE ? `rgba(56,189,248,${0.12 + 0.35 * kk})` : 'rgba(250,204,21,0.3)';
+                ctx.lineWidth = (main ? 2 : 1.5) + (main ? 8 : 4) * kk;
+                ctx.shadowColor = toE ? '#38bdf8' : '#facc15'; ctx.shadowBlur = 6 + 16 * kk;
+                pdBolt(x1, y1, x2, y2, seed + i * 5, 8 + 6 * kk, Math.max(4, Math.round(Math.hypot(x2 - x1, y2 - y1) / 40)));
+                ctx.strokeStyle = toE ? `rgba(240,249,255,${0.25 + 0.7 * kk})` : 'rgba(254,249,195,0.7)';
+                ctx.lineWidth = 0.8 + 2 * kk;
+                pdBolt(x1, y1, x2, y2, seed + i * 5, 8 + 6 * kk, Math.max(4, Math.round(Math.hypot(x2 - x1, y2 - y1) / 40)));
+                // tia lửa ở điểm chạm
+                ctx.fillStyle = toE ? 'rgba(224,242,254,0.8)' : 'rgba(254,240,138,0.7)';
+                ctx.beginPath(); ctx.arc(x2, y2, 2 + 3 * kk, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.shadowBlur = 0;
+            ctx.globalCompositeOperation = 'source-over';
+        }
         if (this.pdLinked && e) {
             const ex = e.x + e.w / 2, ey = e.y + e.h / 2, k = Math.min(1, c);
-            const seed = Math.floor(t / 2);
             ctx.globalCompositeOperation = 'lighter';
-            ctx.strokeStyle = `rgba(56,189,248,${0.12 + 0.35 * k})`; ctx.lineWidth = 2 + 8 * k;
-            ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 6 + 18 * k;
-            pdBolt(n.x, n.y, ex, ey, seed, 10 + 6 * k, 9);
-            ctx.strokeStyle = `rgba(240,249,255,${0.25 + 0.7 * k})`; ctx.lineWidth = 0.8 + 2.2 * k;
-            pdBolt(n.x, n.y, ex, ey, seed, 10 + 6 * k, 9);
-            if (k > 0.5) { ctx.strokeStyle = `rgba(165,243,252,${(k - 0.5)})`; ctx.lineWidth = 1; pdBolt(n.x, n.y, ex, ey, seed + 3, 18, 7); }
-            // chuỗi nảy sang mục tiêu phụ
-            (this.pdChain || []).forEach(([x, y], i) => {
-                ctx.strokeStyle = `rgba(250,204,21,${0.3 + 0.5 * k})`; ctx.lineWidth = 1 + 1.5 * k;
-                pdBolt(ex, ey, x, y, seed + 11 + i, 8, 6);
-            });
-            // quầng điện trên địch
-            ctx.shadowBlur = 0;
             const rg = ctx.createRadialGradient(ex, ey, 2, ex, ey, 18 + 14 * k);
             rg.addColorStop(0, `rgba(224,242,254,${0.5 * k})`); rg.addColorStop(1, 'rgba(56,189,248,0)');
             ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(ex, ey, 18 + 14 * k, 0, Math.PI * 2); ctx.fill();
             ctx.globalCompositeOperation = 'source-over';
-            // nhãn Điện Tích
             ctx.fillStyle = c >= 1 ? '#facc15' : '#7dd3fc'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
             const flip = typeof hudTextFlip === 'function' && hudTextFlip(this);
             ctx.save(); ctx.translate(ex, ey + (e.id === 1 ? -e.h / 2 - 10 : e.h / 2 + 16)); if (flip) ctx.rotate(Math.PI);
-            ctx.fillText('⚡' + Math.round(c * 100) + '%', 0, 3); ctx.restore();
+            ctx.fillText((this.pdViaChain ? '↯' : '⚡') + Math.round(c * 100) + '%', 0, 3); ctx.restore();
         }
         // Nhiễm Điện trên địch
         if (e && e.pdShockT > 0) {
@@ -98,37 +103,82 @@ Object.assign(CharHooks.registry.phao_dien, {
     },
 });
 
-// Xe: thân dày, cuộn Tesla trên nóc, nòng dạng điện cực
+// Xe: tháp Tesla bọc thép — thân vát cạnh viền neon, 2 ống tụ điện thuỷ tinh phía sau,
+//   cuộn đồng + vòng xuyến (toroid) giữa nóc, nòng chạc đôi phía trước kẹp quả cầu plasma.
 registerTankArt('phao_dien', (p, k) => {
-    const t = k.t, on = !!p.pdOn, c = Math.min(1, p.pdCharge || 0);
-    TA.treads(-16, 4.5, -11, 14, t, '#1e2028', '#5a606e');
-    ctx.fillStyle = TA.metal(-12, 12, '#1f2937', '#7b8798');
-    TA.rr(-12, -8, 24, 21, 4); ctx.fill();
+    const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); };
+    const hullOutline = (color, lw) => { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; TA.glow(color, 6); ctx.stroke(); ctx.restore(); };
+    const t = k.t, on = !!p.pdOn, c = Math.min(1, p.pdCharge || 0), en = Math.max(0, p.pdEnergy || 0) / 100;
+    const ov = p.pdOverload > 0, glowC = ov ? '#64748b' : '#38bdf8';
+    TA.treads(-16, 4.5, -11, 14, t, '#141a24', '#4b5563');
+    // thân vát cạnh
+    ctx.fillStyle = TA.metal(-12, 12, '#0f172a', '#475569');
+    ctx.beginPath();
+    ctx.moveTo(-8, -10); ctx.lineTo(8, -10); ctx.lineTo(12, -5); ctx.lineTo(12, 10); ctx.lineTo(8, 13.5); ctx.lineTo(-8, 13.5); ctx.lineTo(-12, 10); ctx.lineTo(-12, -5); ctx.closePath(); ctx.fill();
     hullOutline(k.team, 1.3);
-    // tụ điện hai bên
+    // đường dẫn điện phát sáng trên giáp
+    ctx.strokeStyle = glowC; ctx.lineWidth = 0.9; TA.glow(glowC, on ? 8 : 3);
+    ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-6, -4); ctx.lineTo(-4, -1); ctx.moveTo(10, -4); ctx.lineTo(6, -4); ctx.lineTo(4, -1);
+    ctx.moveTo(-10, 8); ctx.lineTo(-7, 8); ctx.moveTo(10, 8); ctx.lineTo(7, 8); ctx.stroke(); TA.noGlow();
+    // 2 ống tụ điện thuỷ tinh phía sau (mức = năng lượng)
     [-1, 1].forEach(sd => {
-        ctx.fillStyle = '#0f172a'; TA.rr(sd * 8 - 2.5, 2, 5, 9, 1.5); ctx.fill();
-        ctx.fillStyle = on ? '#38bdf8' : '#0e7490'; TA.glow('#38bdf8', on ? 8 : 2);
-        ctx.fillRect(sd * 8 - 1.5, 10 - 7 * (p.pdEnergy || 0) / 100, 3, 7 * (p.pdEnergy || 0) / 100);
-        TA.noGlow();
+        const x = sd * 7.5 - 2.6;
+        ctx.fillStyle = '#020617'; TA.rr(x - 0.6, 3.4, 6.4, 10, 2.4); ctx.fill();
+        ctx.save(); TA.rr(x, 4, 5.2, 8.8, 2); ctx.clip();
+        ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.fillRect(x, 4, 5.2, 8.8);
+        ctx.fillStyle = TA.vgrad(4, 13, ov ? '#94a3b8' : '#e0f2fe', ov ? '#334155' : '#0284c7'); TA.glow(glowC, on ? 10 : 4);
+        ctx.fillRect(x, 12.8 - 8.8 * en, 5.2, 8.8 * en);
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 0.6; // sét nhỏ trong ống
+        if (on) { ctx.beginPath(); ctx.moveTo(x + 2.6, 4.5); ctx.lineTo(x + 1.4 + Math.sin(t * 20 + sd) * 1.2, 8); ctx.lineTo(x + 3.4, 12); ctx.stroke(); }
+        TA.noGlow(); ctx.restore();
+        ctx.strokeStyle = 'rgba(226,232,240,0.7)'; ctx.lineWidth = 0.7; TA.rr(x, 4, 5.2, 8.8, 2); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(x + 0.6, 3, 4, 1.3); ctx.fillRect(x + 0.6, 12.6, 4, 1.2);
     });
-    // cuộn Tesla (các vòng đồng)
-    for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = i % 2 ? '#b45309' : '#f59e0b';
-        TA.rr(-4.5 + i * 0.4, 4 - i * 3, 9 - i * 0.8, 2.2, 1); ctx.fill();
+    // cuộn đồng Tesla giữa nóc
+    for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = i % 2 ? '#92400e' : '#f59e0b';
+        TA.rr(-3.6, 5 - i * 2.1, 7.2, 1.7, 0.8); ctx.fill();
     }
-    // nòng điện cực
-    ctx.fillStyle = TA.metal(-3, 3, '#334155', '#e2e8f0');
-    TA.rr(-2.2, -16, 4.4, 9, 1.5); ctx.fill();
-    [-1, 1].forEach(sd => { ctx.fillStyle = '#94a3b8'; TA.rr(sd * 4.2 - 1, -15, 2, 6, 0.8); ctx.fill(); });
-    // quả cầu đầu nòng
-    const gr = 3 + (on ? 1.5 + c * 1.5 : 0);
-    ctx.fillStyle = on ? '#e0f2fe' : '#7dd3fc'; TA.glow('#38bdf8', on ? 10 + 10 * c : 4);
-    circle(0, -17, gr); ctx.fill(); TA.noGlow();
-    if (on) { // tia lửa nhỏ quanh cầu
-        ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 0.8;
-        for (let i = 0; i < 3; i++) { const a = t * 9 + i * 2.1; ctx.beginPath(); ctx.moveTo(Math.cos(a) * gr, -17 + Math.sin(a) * gr); ctx.lineTo(Math.cos(a) * (gr + 4), -17 + Math.sin(a) * (gr + 4)); ctx.stroke(); }
+    // vòng xuyến (toroid)
+    ctx.save(); ctx.translate(0, -4.5);
+    ctx.fillStyle = TA.metal(-6, 6, '#64748b', '#f1f5f9');
+    ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(0, 0, 2.6, 1.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = glowC; ctx.lineWidth = 0.8; TA.glow(glowC, 6 + 10 * c);
+    ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 3.4, 0, 0, Math.PI * 2); ctx.stroke();
+    if (on) { // sét bò quanh vòng xuyến
+        ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 0.8;
+        for (let i = 0; i < 3; i++) {
+            const a = t * (6 + i) + i * 2.1;
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * 6.5, Math.sin(a) * 3.4);
+            ctx.lineTo(Math.cos(a) * (9 + c * 3), Math.sin(a) * (5 + c * 2) + Math.sin(t * 30 + i) * 1.2); ctx.stroke();
+        }
     }
-    if (k.evo1) [-1, 1].forEach(sd => { ctx.fillStyle = '#22d3ee'; circle(sd * 10, -6, 1.6); ctx.fill(); });
-    ctx.fillStyle = k.team; TA.glow(k.team, 5); circle(0, -6, 1.2); ctx.fill(); TA.noGlow();
+    TA.noGlow(); ctx.restore();
+    // nòng chạc đôi + quả cầu plasma
+    [-1, 1].forEach(sd => {
+        ctx.fillStyle = TA.metal(-2, 2, '#334155', '#cbd5e1');
+        ctx.beginPath(); ctx.moveTo(sd * 2.2, -8); ctx.lineTo(sd * 4.6, -8); ctx.lineTo(sd * 3.8, -17); ctx.lineTo(sd * 2.6, -17); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = glowC; ctx.fillRect(sd * 3.2 - 0.5, -16.5, 1, 2);
+    });
+    const gr = 2.4 + (on ? 1.2 + c * 1.6 : 0) + Math.sin(t * 8) * 0.3;
+    TA.glow('#38bdf8', on ? 12 + 12 * c : 5);
+    ctx.fillStyle = on ? '#f0f9ff' : '#7dd3fc'; circle(0, -15, gr); ctx.fill();
+    if (on) { ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 0.7; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(sd * 1.8, -13.5 + Math.sin(t * 25 + sd) * 1.5); ctx.lineTo(sd * 3.2, -15); ctx.stroke(); }); }
+    TA.noGlow();
+    if (k.evo1) [-1, 1].forEach(sd => { ctx.fillStyle = '#22d3ee'; TA.glow('#22d3ee', 5); circle(sd * 10.5, -6.5, 1.4); ctx.fill(); TA.noGlow(); });
+    if (k.evo2 && p.pdArmor > 0) { ctx.strokeStyle = 'rgba(165,243,252,0.6)'; ctx.lineWidth = 0.8; TA.rr(-12.5, -10.5, 25, 24.5, 5); ctx.stroke(); }
+    ctx.fillStyle = k.team; TA.glow(k.team, 5); circle(0, 9.5, 1.1); ctx.fill(); TA.noGlow();
 });
+
+// HUD nút Bắn: Năng Lượng / Điện Tích / Quá Tải / Điện Nối Cao Thế sẵn sàng
+function pdEmpowerState(p) {
+    const en = Math.max(0, p.pdEnergy || 0) / 100;
+    if (p.pdOverload > 0) return { pct: 1 - p.pdOverload / PD_OVERLOAD, ready: false, label: 'QUÁ TẢI', color: '#64748b', idle: true, btnIcon: '⚡', dim: true };
+    const e3 = typeof EvoBodyKit !== 'undefined' && EvoBodyKit.has && EvoBodyKit.has(p, 3);
+    if (p.pdLinked) return { pct: Math.min(1, p.pdCharge || 0), ready: (p.pdCharge || 0) >= 1, label: 'ĐIỆN TÍCH ' + Math.round((p.pdCharge || 0) * 100) + '%', color: (p.pdCharge || 0) >= 1 ? '#facc15' : '#38bdf8', idle: true, btnIcon: '⚡', segments: 10 };
+    if (e3 && !(p.pdE3CD > 0) && p.pdEnergy >= 60) return { pct: en, ready: true, label: 'NHẤP: CAO THẾ', color: '#facc15', idle: true, btnIcon: '⚡' };
+    return { pct: en, ready: false, label: 'NĂNG LƯỢNG ' + Math.round(en * 100), color: en < 0.25 ? '#f97316' : '#38bdf8', idle: true, btnIcon: '⚡', segments: 10 };
+}
+// empower-hud.js nạp sau file này -> đăng ký khi trang tải xong
+window.addEventListener('load', () => { if (typeof registerEmpowerHUD === 'function') registerEmpowerHUD('phao_dien', pdEmpowerState); });

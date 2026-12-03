@@ -25,7 +25,7 @@
 - Chế độ offline mới (đã chọn thứ tự): Zombie Rush → Mảnh Ký Ức (boss, đang làm The Train) → nâng cấp bot (bot đánh & mua đồ kém) → Lore.
 
 ## Đã làm gần đây (để khỏi làm lại)
-- **Body mới Pháo Điện (`phao_dien`, body #92)**: giữ Bắn = cột điện, Điện Tích tụ dần 0.01→1.5 dame/s, Tụ Điện Hoàn Hảo (nảy 2 mục tiêu + đốt đạn thường), Cột Thu Lôi (Nhiễm Điện). Evo 1 Cao Áp, Evo 2 Giáp Điện Cao Thế (chặn nổ), Full Siêu Dẫn. Mô phỏng base 61.3%. Evo 3/4 ĐÃ LÀM (Điện Nối Cao Thế, Cầu Sét, SIÊU TỤ ĐIỆN) — `docs/evo-pilot/phao_dien.md`. **EMP chung đã sửa**: `applyEMP` (js/core/hooks.js) tắt mọi nội tại/Skill/Nộ, Cuộn Quá Tải dùng chung.
+- **Body mới Pháo Điện (`phao_dien`, body #92)**: giữ Bắn = cột điện, Điện Tích tụ dần 0.01→1.5 dame/s, Sét Lan (giật mọi thứ trong cột rồi nhảy sang mục tiêu gần), Cột Thu Lôi (Nhiễm Điện). Evo 1 Cao Áp, Evo 2 Giáp Điện Cao Thế (chặn nổ), Full Siêu Dẫn. Mô phỏng base 61.3%. Evo 3/4 ĐÃ LÀM (Điện Nối Cao Thế, Cầu Sét, LÔI ĐÌNH VẠN QUÂN; Skill lần 2 dừng cầu; Sét Lan) — `docs/evo-pilot/phao_dien.md`. **EMP chung đã sửa**: `applyEMP` (js/core/hooks.js) tắt mọi nội tại/Skill/Nộ, Cuộn Quá Tải dùng chung.
 - **Luật mới**: làm Evo 3/4 bằng 1 agent, 5 body mỗi lần push (tiết kiệm token).
 - **Người dùng muốn**: Evo 3 không nhất thiết là nội tại mới, có thể buff cơ chế cũ. Bow: bỏ Tên Ghim (mất cân bằng) → **Chuyển Thế** (đổi kiểu sau khi đã bắn → đòn đặc biệt của kiểu vừa rời + cường hoá 3 phát; hồi 3s). Xem `docs/evo-pilot/cung.md`.
 - Online: 2 kiểu kết nối **🌍 ONLINE (WebSocket qua MQTT, `js/online/relay.js`, ưu tiên `demo.tbmq.io:443`)** và **📡 LAN (P2P)**; đã bỏ TURN. Môi trường cloud `game-tank` mở sẵn các host MQTT để test.
