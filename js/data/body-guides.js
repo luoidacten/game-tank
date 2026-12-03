@@ -891,7 +891,7 @@ const BODY_GUIDES = {
             { input: 'HOLD', name: 'Phóng Điện', what: 'Cột điện trước mũi xe, tốn Năng Lượng; địch trong cột bị tia sét, Điện Tích tụ dần' }
         ],
         passive: ['Tụ Điện Hoàn Hảo: tia nảy 2 mục tiêu phụ (60%), đốt đạn thường bay vào cột', 'Cột Thu Lôi: Điện Tích đầy -> địch Nhiễm Điện 2s (−20% dame, chậm 15%)', 'Cạn Năng Lượng -> Quá Tải 1s'],
-        evo: { e1: 'Cột rộng 90px, Điện Tích đầy sau 1.3s', e2: 'Giáp Điện Cao Thế: 2s phóng = 1 lớp giáp (−10%/lớp, chặn đòn nổ)', full: 'Siêu Dẫn: không Quá Tải, Điện Tích 130%, nảy 4 mục tiêu' },
+        evo: { e3: 'Điện Nối Cao Thế: nhấp nhanh (≥60 năng lượng) -> luồng điện cực mạnh 1.5 dame + EMP 3s, hồi 8s', e4: 'Cầu Sét (CD 12s): cầu điện đứng 5s trên làn địch, EMP địch bên trong, tẩy đạn địch (đạn nổ nổ ngay). SIÊU TỤ ĐIỆN: cột 160px 4s, EMP liên tục, kết liễu ≤20%', e1: 'Cột rộng 90px, Điện Tích đầy sau 1.3s', e2: 'Giáp Điện Cao Thế: 2s phóng = 1 lớp giáp (−10%/lớp, chặn đòn nổ)', full: 'Siêu Dẫn: không Quá Tải, Điện Tích 130%, nảy 4 mục tiêu' },
         tips: ['Bám theo trục X của địch để giữ Điện Tích', 'Nhả nút trước khi cạn để không bị Quá Tải', 'Địch núp tường: đổi góc hoặc chờ']
     }
 };

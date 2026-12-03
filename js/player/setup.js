@@ -215,7 +215,7 @@ Object.assign(Player.prototype, {
         this._ccPrev = {}; this._noHitTicks = 0; this._lastHpFeet = this.hp;
 
         // Silence Debuff
-        this.silenceTimer = 0;
+        this.silenceTimer = 0; this.empT = 0;
 
         // SMG Var
         this.dmgBuff = 0;

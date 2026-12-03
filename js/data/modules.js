@@ -557,7 +557,7 @@ const MODULES = {
         {
             id: 'phao_dien',
             name: 'Pháo Điện',
-            desc: '"Đứng yên trong cột điện thì chỉ có cháy đen." HP:4 | Dame:1 | Tốc: Vừa. GIỮ Bắn: PHÓNG ĐIỆN — cột điện trước mũi xe dài hết sân (tốn Năng Lượng, ~3s cạn, nhả hồi ~2.5s; cạn hẳn thì Quá Tải 1s). Địch trong cột bị tia sét nối vào: ĐIỆN TÍCH tụ dần 0→100% trong 2s, sát thương tăng từ 0.01 lên 1.5/giây; ra khỏi cột Điện Tích giảm dần. Tường chặn tia. Nội tại TỤ ĐIỆN HOÀN HẢO: tia nảy sang 2 mục tiêu phụ gần địch (60% sát thương); đạn thường của địch bay vào cột bị đốt. Nội tại CỘT THU LÔI: Điện Tích đầy -> địch Nhiễm Điện 2s (gây −20% sát thương, chạy chậm 15%), hồi 4s.',
+            desc: '"Đứng yên trong cột điện thì chỉ có cháy đen." HP:4 | Dame:1 | Tốc: Vừa. GIỮ Bắn: PHÓNG ĐIỆN — cột điện trước mũi xe dài hết sân (tốn Năng Lượng, ~3s cạn, nhả hồi ~2.5s; cạn hẳn thì Quá Tải 1s). Địch trong cột bị tia sét nối vào: ĐIỆN TÍCH tụ dần 0→100% trong 2s, sát thương tăng từ 0.01 lên 1.5/giây; ra khỏi cột Điện Tích giảm dần. Tường chặn tia. Nội tại TỤ ĐIỆN HOÀN HẢO: tia nảy sang 2 mục tiêu phụ gần địch (60% sát thương); đạn thường của địch bay vào cột bị đốt. Nội tại CỘT THU LÔI: Điện Tích đầy -> địch Nhiễm Điện 2s (gây −20% sát thương, chạy chậm 15%), hồi 4s. Evo 3 Điện Nối Cao Thế: nhấp nhanh tốn 60 năng lượng phóng luồng điện cực mạnh gây EMP 3s. Evo 4 Cầu Sét: cầu điện đứng trên làn địch 5s, EMP địch bên trong và tẩy đạn địch; đầy Nộ tung SIÊU TỤ ĐIỆN.',
             type: 'body', role: ['Kiểm Soát', 'Đối Đầu'],
             size: { w: 28, h: 28 },
             stats: { hp: 4, dmg: 1, ammo: 0, speedMult: 1 }

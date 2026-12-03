@@ -106,7 +106,8 @@ Object.assign(Player.prototype, {
 
         if (this.slowTimer > 0) this.slowTimer--;
         if (this.invincibleTimer > 0) this.invincibleTimer--;
-        if (this.silenceTimer > 0) this.silenceTimer--;// ... các timer khác cũng giảm dần tương tự ...
+        if (this.silenceTimer > 0) this.silenceTimer--;
+        if (this.empT > 0) this.empT--; // EMP: tắt nội tại (js/core/hooks.js)// ... các timer khác cũng giảm dần tương tự ...
 
         // 1. Gojo Passive Cursed Energy Regen (chỉ hồi khi không bị tấn công trong 2.5s)
         if (this.chuLucRegenCooldown > 0) {

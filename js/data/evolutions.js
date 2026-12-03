@@ -31,7 +31,7 @@ const EVOLUTIONS = {
     ],
     overload: [
         { id: 'evo_over_1', name: 'Thanh Năng Lượng Phụ', desc: '+1 thanh phụ, nạp sau khi thanh chính đầy. Đầy -> trữ 2 Đạn Sạc, bắn liền 2 phát.', cost: 160, type: 'evo' },
-        { id: 'evo_over_2', name: 'Vụ Nổ EMP', desc: 'Đạn Sạc nổ phát vòng EMP rộng hơn vụ nổ: không gây dame nhưng Câm Lặng địch 2s & đóng băng trụ/drone/robot/bẫy/xe... của địch 2s (đứng im, không bắn, không di chuyển). Trúng EMP vào CHỦ -> TOÀN BỘ vật triệu hồi của chủ cũng bị đóng băng. FULL EVO (Lõi Tứ Quá Tải): +4 thanh phụ (5 thanh nạp đồng thời), vụ nổ & vòng EMP to hơn hẳn.', cost: 300, type: 'evo' }
+        { id: 'evo_over_2', name: 'Vụ Nổ EMP', desc: 'Đạn Sạc nổ phát vòng EMP rộng hơn vụ nổ: không gây dame nhưng EMP địch 2s (Câm Lặng + tắt mọi nội tại, tích năng lượng, Skill, Nộ) & đóng băng trụ/drone/robot/bẫy/xe... của địch 2s (đứng im, không bắn, không di chuyển). Trúng EMP vào CHỦ -> TOÀN BỘ vật triệu hồi của chủ cũng bị đóng băng. FULL EVO (Lõi Tứ Quá Tải): +4 thanh phụ (5 thanh nạp đồng thời), vụ nổ & vòng EMP to hơn hẳn.', cost: 300, type: 'evo' }
     ],
     smg: [
         { id: 'evo_smg_1', name: 'Hỏa Lực +++', desc: 'Sấy càng lâu: Dame tăng (tối đa +0.5), Tốc bắn tăng gấp đôi, Đạn bay nhanh. Băng 22 viên, dame gốc ×0.9.', cost: 130, type: 'evo' },
@@ -712,7 +712,7 @@ addPilotEvos('cung',
     { id: 'evo_cung_3', name: 'Chuyển Thế', cost: 110, desc: 'Đổi kiểu bắn (giữ 0.5s rồi nhả) sau khi đã bắn ở kiểu cũ -> tung ĐÒN ĐẶC BIỆT của kiểu vừa rời và CƯỜNG HOÁ 3 phát kế tiếp (+30% dame; Tụ Lực căng tối đa ngay + xuyên, Liên Hoàn +2 mũi, 3 Mũi +2 mũi). Rời Tụ Lực: Phá Giáp Tiễn (mũi khổng lồ xuyên, x3 dame). Rời Liên Hoàn: Liên Châu (8 mũi tự nhắm địch). Rời 3 Mũi: Quạt Tiễn (9 mũi quạt rộng). Hồi 3s. 1+3: đòn đặc biệt +30%, cường hoá 5 phát.' },
     { id: 'evo_cung_4', name: 'Lùi Bước Bắn Tỉa', cost: 140, desc: 'Skill (CD 9s): lướt ngang 80px tránh xa cột địch, bắn ngay 3 mũi nhắm địch và bật Nhạy Bén ngay (né đòn kế tiếp) dù chưa hồi. Nộ: +10 mỗi lần Nhạy Bén né, +6 mỗi mũi Tụ Lực trúng. Tuyệt Kỹ VẠN TIỄN XUYÊN VÂN: 3 Thiên Tiễn liên tiếp từ lỗ mây sau lưng địch — hồng tâm bám địch rồi KHOÁ ĐỎ 0.5s trước mỗi mũi (né được), mũi sau mạnh hơn nhưng hồng tâm hẹp hơn (trần 60% Max HP địch); mũi 3 hạ địch ≤ 25% -> kết liễu.',
       skill: { name: 'Lùi Bước Bắn Tỉa', cooldown: 9, ultimateName: 'VẠN TIỄN XUYÊN VÂN', ultimateTicks: 200, rageTime: 0.8, rageDamage: 6 } },
-    { '1+3': { desc: 'Mũi ghim tách 5 mũi.' }, '2+4': { desc: 'Mưa Tên trút theo cả 3 Thiên Tiễn.' }, '1+2+3+4': { desc: 'Lùi Bước không hồi chiêu trong Vạn Tiễn.' } });
+    { '1+3': { desc: 'Chuyển Thế: đòn đặc biệt +30%, cường hoá 5 phát.' }, '2+4': { desc: 'Mưa Tên trút theo cả 3 Thiên Tiễn.' }, '1+2+3+4': { desc: 'Lùi Bước không hồi chiêu trong Vạn Tiễn.' } });
 // EVO34C cung END
 // EVO34C juggernaut BEGIN
 addPilotEvos('juggernaut',
@@ -749,3 +749,10 @@ addPilotEvos('dynamite',
       skill: { name: 'Đào Hầm', cooldown: 11, ultimateName: 'SIÊU MỎ VÀNG', ultimateTicks: 130, rageTime: 0.6, rageDamage: 6 } },
     { '1+3': { desc: 'Kho Mở Rộng: +1 bó tối đa trên sân (thêm mìn).' }, '2+3': { desc: 'Nhiệt Nhôm: Mìn Chôn nổ trúng gây choáng 0.5s.' }, '1+2+3+4': { desc: 'Siêu Mỏ Vàng 12 bó.' } });
 // EVO34C dynamite END
+// EVO34 phao_dien BEGIN
+addPilotEvos('phao_dien',
+    { id: 'evo_pd_3', name: 'Điện Nối Cao Thế', cost: 140, desc: 'NHẤP nhanh khi Năng Lượng ≥ 60: tốn 60 Năng Lượng, vạch cảnh báo 0.3s dọc cột rồi phóng luồng điện cực mạnh — trúng địch 1.5 dame + EMP 3s (Câm Lặng, tắt mọi nội tại / tích năng lượng / Skill / Nộ). Hồi 8s. Tường chặn.' },
+    { id: 'evo_pd_4', name: 'Cầu Sét', cost: 160, desc: 'Skill (CD 12s): quả cầu điện bay chậm xuyên tường tới làn địch tại trục X của bạn, đứng yên 5s (bán kính 70px). Không gây sát thương: địch trong cầu bị giật liên tục -> EMP (Câm Lặng, ngắt tụ lực, tắt nội tại), vật triệu hồi bị vô hiệu. Đạn địch bay qua cầu bị TẨY thành đạn thường không hiệu ứng; đạn nổ phát nổ ngay tại chỗ chạm. Nộ: +6/giây khi Điện Tích đầy, +10 mỗi lần EMP bằng Điện Nối Cao Thế. Tuyệt Kỹ SIÊU TỤ ĐIỆN (4s): cột điện rộng 160px, không tốn năng lượng, Điện Tích đầy ngay, EMP liên tục, sét giáng 3% Max HP mỗi 0.2s (trần 60% Max HP); địch ≤ 20% trong cột -> CHÁY ĐEN.',
+      skill: { name: 'Cầu Sét', cooldown: 12, ultimateName: 'SIÊU TỤ ĐIỆN', ultimateTicks: 240, rageTime: 0.6, rageDamage: 6 } },
+    { '1+3': { desc: 'Điện Nối Cao Thế rộng x1.5, hồi 6s.' }, '2+4': { desc: 'Tung Cầu Sét nhận ngay 1 lớp Giáp Điện.' }, '3+4': { desc: 'Cầu Sét DẪN ĐIỆN: chiếu cột điện vào cầu -> cầu nở to (105px) và phóng điện vào địch trong cầu 50% sát thương cơ bản / giây.' }, '1+2+3+4': { desc: 'Siêu Tụ Điện kéo dài 6s.' } });
+// EVO34 phao_dien END

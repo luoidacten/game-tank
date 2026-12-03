@@ -21,9 +21,11 @@ const PD_DPS_MIN = 0.01, PD_DPS_MAX = 1.5;
 
 function pdEvo1(p) { return p.hasUpgrade('evo_pd_1'); }
 function pdEvo2(p) { return p.hasUpgrade('evo_pd_2'); }
-function pdFull(p) { return pdEvo1(p) && pdEvo2(p) && hasFullEvo(p, 'phao_dien'); }
+function pdFull(p) { return pdEvo1(p) && pdEvo2(p) && (typeof hasLegacyFullEvo === 'function' ? hasLegacyFullEvo(p, 'phao_dien') : hasFullEvo(p, 'phao_dien')); }
+// Móc cho Evo 3 (js/characters/phao_dien/evo.js gán): onTap(p) khi nhấp nhanh (< 0.2s).
+const PdEvo3 = { onTap: null };
 function pdEnemy(p) { return p === p1 ? p2 : p1; }
-function pdHalf(p) { return pdEvo1(p) ? PD_HALF_E1 : PD_HALF; }
+function pdHalf(p) { return p.pdUltT > 0 ? 80 : (pdEvo1(p) ? PD_HALF_E1 : PD_HALF); }
 function pdNozzle(p) { const d = p.id === 1 ? -1 : 1; return { x: p.x + p.w / 2, y: d < 0 ? p.y : p.y + p.h, dirY: d }; }
 
 // Tầm thực tế dọc trục (bị tường / vật cản chặn) — dùng lại hàm của Bình Phun
@@ -77,7 +79,7 @@ Object.assign(Player.prototype, {
         this.pdEnergy = 100; this.pdOn = false; this.pdOverload = 0; this.pdRegenDelay = 0;
         this.pdCharge = 0; this.pdLinked = false; this.pdReach = 0; this.pdAcc = 0; this.pdTick = 0;
         this.pdRodCD = 0; this.pdChain = []; this.pdFireT = 0; this.pdIdleT = 0;
-        this.pdArmor = 0; this.pdArmorHit = 0;
+        this.pdArmor = 0; this.pdArmorHit = 0; this.pdHold = 0; this.pdUltT = 0; this.pdE3CD = 0;
         const e = pdEnemy(this); if (e) e.pdShockT = 0;
     },
 });
@@ -98,7 +100,7 @@ CharHooks.register('phao_dien', {
         this.pdChain = [];
         if (this.pdOn) {
             this.pdRegenDelay = 18;
-            this.pdEnergy = Math.max(0, this.pdEnergy - PD_DRAIN);
+            if (!(this.pdUltT > 0)) this.pdEnergy = Math.max(0, this.pdEnergy - PD_DRAIN);
             const weak = this.pdEnergy <= 0; // chỉ Full Evo phóng được khi cạn
             if (weak && !full) {
                 this.pdOn = false; this.pdOverload = PD_OVERLOAD;
@@ -125,7 +127,8 @@ CharHooks.register('phao_dien', {
         }
         // Điện Tích
         const cap = full ? 1.3 : 1;
-        if (linked) this.pdCharge = Math.min(cap, this.pdCharge + 1 / (e1 ? 80 : 120));
+        if (linked && this.pdUltT > 0) this.pdCharge = Math.max(this.pdCharge, 1);
+        else if (linked) this.pdCharge = Math.min(cap, this.pdCharge + 1 / (e1 ? 80 : 120));
         else this.pdCharge = Math.max(0, this.pdCharge - 1 / 60);
         this.pdLinked = linked;
         if (linked) {
@@ -151,6 +154,10 @@ CharHooks.register('phao_dien', {
     speed(v) { return this.pdOn ? v * 0.85 : v; },
 
     shoot(inp) {
+        // Nhấp nhanh (< 0.2s) -> Evo 3 Điện Nối Cao Thế (nếu có)
+        if (inp.s) this.pdHold++;
+        else { if (this.pdHold > 0 && this.pdHold < 12 && PdEvo3.onTap) PdEvo3.onTap(this); this.pdHold = 0; }
+        if (this.pdUltT > 0) { this.pdOn = true; return true; } // Tuyệt Kỹ: phóng liên tục
         const want = !!inp.s && this.pdOverload <= 0 && !(this.silenceTimer > 0) && !(this.freezeTimer > 0);
         if (want && !this.pdOn && this.pdEnergy < 8 && !pdFull(this)) { this.pdOn = false; return true; }
         if (want && !this.pdOn && soundSystem && !soundSystem.muted && soundSystem.playShoot) soundSystem.playShoot();

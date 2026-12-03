@@ -95,7 +95,7 @@ Object.assign(Player.prototype, {
         if (canDodge && CharHooks.call(this, 'beforeDamage', amount, attacker, options) === true) return 0;
 
         // 2. Ghost Phasing
-        if (canDodge && this.weapon === 'ghost' && this.isGhostActive && !options.isEnvironmental) {
+        if (canDodge && this.weapon === 'ghost' && this.isGhostActive && !options.isEnvironmental && !(this.empT > 0)) {
             addFloatingText(this.x + this.w / 2, this.y - 10, "PHASED", "#bdc3c7", 13);
             return 0;
         }
@@ -118,7 +118,7 @@ Object.assign(Player.prototype, {
         }
 
         // Bow (Cung) - Nội tại Nhạy Bén: Tự động né 1 đòn đánh mỗi 8s (5s Full Evo)
-        if (canDodge && this.weapon === 'cung' && this.bowDodgeReady && !options.isEnvironmental) {
+        if (canDodge && this.weapon === 'cung' && this.bowDodgeReady && !options.isEnvironmental && !(this.empT > 0)) {
             this.bowDodgeReady = false;
             let cd = (hasLegacyFullEvo(this, 'cung')) ? 300 : 480;
             this.bowDodgeCooldown = cd;

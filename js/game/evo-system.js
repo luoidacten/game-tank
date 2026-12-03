@@ -5,7 +5,7 @@ const EVO_SKILL_KEYS = { p1: 'q', p2: '/' };
 const EvoSystem = {
     authoritative() { return !onlineManager.isOnline || onlineManager.role !== 'guest'; },
     config(p) { return FEATURE_EVO34 && p && (p.weapon !== 'basic' || evoIsMainBasic(p)) ? (ownedEvos(p).find(e => e.evoSlot === 4) || {}).skill : null; },
-    blocked(p) { return p.hp <= 0 || p.freezeTimer > 0 || p.stunTimer > 0 || p.silenceTimer > 0; },
+    blocked(p) { return p.hp <= 0 || p.freezeTimer > 0 || p.stunTimer > 0 || p.silenceTimer > 0 || p.empT > 0; },
     gain(p, kind, amount) {
         if (!this.config(p) || this.blocked(p) || p.ultActiveTicks > 0 || !this.authoritative() || gameState.phase !== 'playing') return;
         const custom = CharHooks.call(p, 'rageGain', p, kind, amount);

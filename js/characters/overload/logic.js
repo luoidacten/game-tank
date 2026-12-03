@@ -3,7 +3,7 @@
 // ------------------------------------------
 // Thanh CHÍNH tự tụ theo thời gian (2.4s). Đầy -> phát bắn kế tiếp là ĐẠN SẠC (nổ xung kích điện).
 // Evo 1: +1 thanh PHỤ, chỉ nạp khi thanh chính đã đầy -> trữ được 2 đạn sạc, bắn liền 2 phát.
-// Evo 2: đạn sạc nổ phát ra VÒNG EMP rộng hơn vụ nổ: Câm Lặng địch 2s + vô hiệu vật triệu hồi 2s.
+// Evo 2: đạn sạc nổ phát ra VÒNG EMP rộng hơn vụ nổ: EMP địch 2s (Câm Lặng + tắt mọi nội tại/Skill/Nộ) + vô hiệu vật triệu hồi 2s.
 // FULL EVO: +4 thanh phụ nữa (5 thanh phụ nạp ĐỒNG THỜI), vụ nổ & vòng EMP to hơn hẳn.
 // Mọi trạng thái là số/mảng thường trên player -> đồng bộ online được.
 // ==========================================
@@ -83,8 +83,7 @@ function ovEmp(owner, x, y) {
     if (enemy && enemy.hp > 0) {
         const nx = Math.max(enemy.x, Math.min(x, enemy.x + enemy.w)), ny = Math.max(enemy.y, Math.min(y, enemy.y + enemy.h));
         if (Math.hypot(x - nx, y - ny) <= R) {
-            enemy.silenceTimer = Math.max(enemy.silenceTimer || 0, OV_EMP_TICKS);
-            ovMark(enemy, 'player');
+            applyEMP(enemy, OV_EMP_TICKS, owner); // Câm Lặng + tắt nội tại
             addFloatingText(enemy.x + enemy.w / 2, enemy.id === 1 ? enemy.y - 16 : enemy.y + enemy.h + 22, 'EMP · CÂM LẶNG', '#c4b5fd', 12);
             hits++; ownerHit = true;
         }

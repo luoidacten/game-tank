@@ -31,10 +31,22 @@ const CharHooks = {
     has(p, name) { const h = p && this.registry[p.weapon]; return !!(h && h[name]); },
     call(p, name, ...args) {
         const h = p && this.registry[p.weapon];
-        if (h && h[name]) return h[name].apply(p, args);
+        if (h && h[name]) {
+            // EMP: tắt MỌI nội tại / tích năng lượng / đạn đặc biệt (chỉ còn vẽ & dựng hiệp)
+            if (p.empT > 0 && !EMP_KEEP_HOOKS[name]) return name === 'speed' ? args[0] : (name === 'shoot' ? true : undefined);
+            return h[name].apply(p, args);
+        }
         return undefined;
     },
 };
+const EMP_KEEP_HOOKS = { setup: 1, draw: 1, drawUI: 1, roundEnd: 1, shopButtons: 1 };
+// EMP chung (Cuộn Quá Tải, Pháo Điện...): Câm Lặng + tắt toàn bộ nội tại, Skill, Nộ trong thời gian ticks.
+function applyEMP(target, ticks, attacker) {
+    if (!target || !(target.hp > 0)) return;
+    target.silenceTimer = Math.max(target.silenceTimer || 0, ticks);
+    target.empT = Math.max(target.empT || 0, ticks);
+    if (typeof ovMark === 'function' && typeof OvEmpMark === 'function') ovMark(target, 'player');
+}
 
 const BulletHooks = {
     registry: {},
