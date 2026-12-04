@@ -221,6 +221,15 @@ function gmDrawTwin(t) {
             ctx.restore();
         }
     }
+    // Nhãn tính cách của Bản Sao AI (bên trái xe)
+    if (!fatal && gmStanding(t)) {
+        ctx.save();
+        ctx.font = "bold 8px Arial, sans-serif"; ctx.textAlign = 'right'; ctx.globalAlpha = 0.85;
+        ctx.fillStyle = gmTagColor(t.gmTag);
+        const lb = t.gmTag === 'A' ? 'LIỀU' : 'THỦ', lx = t.x - 15, ly = t.y + t.h / 2 + 3;
+        if (typeof drawWorldText === 'function') drawWorldText(ctx, lb, lx, ly); else ctx.fillText(lb, lx, ly);
+        ctx.restore();
+    }
     if (!fatal) {
         if (p.hp > 0 || p.gmDown) gmDrawTag(p, true);
         gmDrawTag(t, false);

@@ -291,9 +291,10 @@ const GM_FAT_GAIN = 0.85, GM_FAT_REC = 0.45, GM_FAT_GRACE = 30;
 function gmFatK(t) { return Math.max(0, Math.min(1, (t.gmFat || 0) / 100)); }
 function gmTwinTune(brain, t, p) {
     const f = gmFatK(t), B = BOT_LEVELS[brain.levelIdx];
+    const alpha = t.gmTag === 'A'; // Alpha: liều, né kém hơn; Beta: cẩn thận, né tốt hơn
     brain.L = Object.assign({}, B, {
-        react: B.react + Math.round(16 * f),
-        dodge: B.dodge * (1 - 0.45 * f),
+        react: B.react + Math.round(16 * f) + (alpha ? 4 : -3),
+        dodge: Math.min(1, B.dodge * (1 - 0.45 * f) * (alpha ? 0.8 : 1.2)),
         think: B.think + Math.round(4 * f),
         aimErr: B.aimErr + 10 * f,
     });
@@ -325,21 +326,40 @@ function gmTwinAI(t, p) {
         for (let i = threats.length - 1; i >= 0; i--) if (threats[i].x === e.thunderRaycastX && threats[i].w === 3) threats.splice(i, 1);
     }
     let goal = e ? brain.chooseGoal(t, e) : { x: canvas.width / 2, kind: 'idle', tol: 4 };
-    // Giữ giãn cách với bản thể (tránh dính chung 1 vụ nổ lan) — Evo 1+
-    if (gmE1(p) && gmStanding(p)) threats.push({ t: 25, x: p.x + p.w / 2, half: 44, w: 0.5 });
+    // TÍNH CÁCH
+    //  Alpha (A): liều, chủ động áp sát trục địch để bắn; hai xe chơi GẦN nhau; ít ưu tiên cứu.
+    //  Beta  (B): chắc chắn, bắt vị trí ÉP GÓC (đứng lệch phía đối diện đồng đội quanh địch), TÁCH xa đồng đội để
+    //             tránh chết chùm, ưu tiên cứu & né đạn.
+    const alpha = t.gmTag === 'A', pcx0 = p.x + p.w / 2, W = canvas.width;
+    if (e && e.hp > 0 && goal.kind !== 'rescue') {
+        const ecx = e.x + e.w / 2;
+        if (alpha) {
+            let gx = ecx;
+            if (gmStanding(p) && Math.abs(gx - pcx0) > 90) gx = gx + Math.sign(pcx0 - gx) * Math.min(40, Math.abs(gx - pcx0) - 90); // kéo về gần đồng đội
+            goal = { x: Math.max(t.w / 2, Math.min(W - t.w / 2, gx)), kind: 'attack', tol: 10 };
+        } else {
+            let side = gmStanding(p) ? (pcx0 < ecx ? 1 : -1) : (cx < ecx ? -1 : 1);
+            let gx = ecx + side * 46;
+            if (gx < t.w / 2 + 4 || gx > W - t.w / 2 - 4) gx = ecx - side * 46; // sát tường -> đổi phía
+            goal = { x: Math.max(t.w / 2, Math.min(W - t.w / 2, gx)), kind: 'flank', tol: 8 };
+        }
+    }
+    // Giữ giãn cách với bản thể (tránh dính chung 1 vụ nổ lan) — Beta luôn tách; Alpha chỉ khi có Evo 1
+    if (gmStanding(p) && (!alpha || gmE1(p))) threats.push({ t: 25, x: pcx0, half: alpha ? 30 : 64, w: alpha ? 0.4 : 0.7 });
     // Cứu bản thể đang gục
     let rescuing = false;
+    t.gmDownSeen = p.gmDown ? (t.gmDownSeen || 0) + 1 : 0;
     if (p.gmDown && !(p.gmReboot > 0)) {
         let want = true;
         if (gmFull(p) && e && e.hp > 0 && e.hp <= (p.damage + (p.dmgBuff || 0)) * 2.2 && t.ammo > 0) want = false; // kết liễu trước
-        else if (!gmE1(p) && t.ammo > 0 && brain.t % 240 < 70) want = false;          // AI cơ bản: còn mải bắn
+        else if (alpha && e && e.hp > 0 && t.ammo > 0 && (t.gmDownSeen || 0) < (gmE1(p) ? 40 : 90)) want = false; // Alpha: mải đánh 1.5s (Evo 1: 0.7s) rồi mới cứu
         if (want) { goal = { x: p.x + p.w / 2, kind: 'rescue', tol: gmResR(p) * 0.5 }; rescuing = true; }
     }
     const urgent = threats.some(th => th.t < 25);
     if (brain.moveX === null || brain.t % brain.L.think === 0 || urgent) brain.moveX = brain.planMove(t, threats, goal.x);
     let mx = brain.moveX;
     // Evo 1: đã vào vòng cứu thì bám vòng, chỉ rời khi đạn sắp trúng
-    if (rescuing && gmE1(p)) {
+    if (rescuing && (gmE1(p) || !alpha)) { // Beta luôn bám vòng cứu
         const pcx = p.x + p.w / 2, R = gmResR(p) - 6;
         const hot = threats.some(th => th.t < 12 && Math.abs(th.x - cx) < th.half);
         if (!hot) mx = Math.max(pcx - R, Math.min(pcx + R, mx));
@@ -357,11 +377,20 @@ function gmTwinAI(t, p) {
     if (bodyEffects.length && typeof resolveStoneBlocking === 'function') { try { resolveStoneBlocking(t, prevX); } catch (er) { /* bỏ qua */ } }
     // Bắn
     if (!e || e.hp <= 0) return;
-    const onGoal = Math.abs(goal.x - cx) <= Math.max(4, goal.tol) && goal.kind !== 'rescue';
+    const onGoal = Math.abs(goal.x - cx) <= Math.max(4, goal.tol) && goal.kind !== 'rescue'
+        || (alpha && goal.kind !== 'rescue' && Math.abs((e.x + e.w / 2) - cx) <= e.w * 0.9); // Alpha: thấy thẳng hàng là bắn
     const onEnemy = brain.attack && Math.abs(brain.attack.x - cx) <= brain.attack.tol;
-    if ((onGoal || onEnemy) && t.ammo > 0 && t.gmCd <= 0 && !brain.lineBlockedByBoom(t, e)) {
+    // Cách bắn theo tính cách: ALPHA xả đạn (bắn dồn, nhịp nhanh) — BETA giữ đạn (chừa 1 viên, chỉ bắn khi chắc trúng / kết liễu)
+    let fireOk = onGoal || onEnemy;
+    if (fireOk && !alpha) {
+        const dmg = p.damage + (p.dmgBuff || 0), killable = e.hp <= dmg * t.ammo;
+        const aimed = Math.abs((e.x + e.w / 2) - cx) <= e.w * 0.45;
+        const reserve = t.maxAmmo >= 2 ? 1 : 0;
+        if (!killable && (t.ammo <= reserve || !aimed) && t.ammo < t.maxAmmo) fireOk = false;
+    }
+    if (fireOk && t.ammo > 0 && t.gmCd <= 0 && !brain.lineBlockedByBoom(t, e)) {
         gmFire(p, cx, t.gmTag);
-        t.ammo--; t.gmCd = GM_FIRE_CD / gmRateMult(p); t.gmSince = 0; t.gmKick = 6;
+        t.ammo--; t.gmCd = GM_FIRE_CD / gmRateMult(p) * (alpha ? 0.75 : 1.15); t.gmSince = 0; t.gmKick = 6;
         brain.nextShot(e);
     }
 }

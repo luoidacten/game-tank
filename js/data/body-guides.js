@@ -522,7 +522,7 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Bắn', what: 'Alpha & Beta trúng liên tiếp -> nổ +50%' },
             { input: 'HOLD 0.4s', name: 'Chuyển Giao', what: 'Đổi điều khiển sang xe kia' }
         ],
-        passive: ['Xe kia do AI lái, tự né', 'Gục: đứng trong Vòng Cứu 2s để hồi sinh'],
+        passive: ['Tính cách AI: ALPHA liều, áp sát, XẢ ĐẠN, chơi gần bạn, cứu muộn — BETA ép góc, GIỮ ĐẠN chờ chắc trúng, tách xa, ưu tiên cứu & né', 'Xe kia do AI lái, tự né', 'Gục: đứng trong Vòng Cứu 2s để hồi sinh'],
         evo: { e3: "Lá Chắn Song Sinh: 2 xe ≤100px chia đôi sát thương, Song Hưởng +80%", e4: "Cộng Hưởng Cưỡng Bức (CD 12s): 3s tự kích Song Hưởng. NHẤT THỂ 6s: nhập 2 xe, HP gộp, bắn đôi", e1: 'AI phối hợp, Chuyển Giao 1.2s', e2: 'Mạnh dần theo thời gian & hiệp', full: 'AI tối thượng, tự khởi động lại' },
         tips: ['Chỉ thua khi CẢ HAI cùng gục', "Evo 3: giữ 2 xe gần nhau để chia sát thương. Evo 4: đầy Nộ khi Bản Sao còn đứng mới tung được NHẤT THỂ."]
     },
