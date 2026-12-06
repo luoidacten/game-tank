@@ -246,7 +246,7 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Evo 3 *Trữ Áp* (150$): **giữ Bắn** khi thanh đầy để đẩy năng lượng lên 200% (Đạn Sạc to, nổ x2); quá 150% xe tự giật 0.2 HP mỗi giây.
 - Skill *Đoản Mạch* (CD 10s, 160$): **xả ngay toàn bộ năng lượng đang có** thành vòng nổ điện quanh xe (dame theo %), xoá đạn thường gần.
 - Nộ: +12 mỗi Đạn Sạc trúng, +6 mỗi giây ở trạng thái quá áp.
-- Ultimate *SIÊU TÂN TINH ĐIỆN*: 4s thanh luôn đầy — mọi phát là Đạn Sạc; các vụ nổ nối nhau bằng tia sét.
+- Ultimate *SIÊU TÂN TINH ĐIỆN* (làm lại, 5s): tụ sao 0.75s (đứng yên, hút đạn địch quanh xe) → **BÙNG NỔ EMP TOÀN BỘ**: địch EMP 3s + mất điện (băng đạn về 0) + 1 dame; mọi vật triệu hồi/ụ súng/drone địch tê liệt 4s; mọi đạn địch trên sân bị xoá; bẫy/mìn/vùng/laser chờ của địch bị phá → 4.25s Tàn Tinh: Đạn Sạc liên tục không tốn đạn + Sét Tàn Tinh mỗi 0.6s (báo trước 0.33s, 0.35 dame). Trần 60% Max HP.
 - Dấu ấn: cuộn dây rực tím, sét chạy dọc viền sân.
 - Combo: `'13'` thanh phụ cũng trữ áp; `'24'` Đoản Mạch câm lặng 1s; `'1234'` mỗi Đạn Sạc nổ dây chuyền thêm 1 lần.
 

@@ -5,8 +5,14 @@
 //   quá áp: to hơn, nổ thêm vòng xung kích theo điện áp. Trên 150%: xe tự giật 0.2 HP/s (không tự hạ dưới 0.6 HP).
 // Evo 4 ĐOẢN MẠCH (Skill, CD 10s): xả toàn bộ năng lượng đang có thành vòng điện quanh xe (xoá đạn địch trong
 //   130px) rồi 0.4s sau sét giáng cột địch (cảnh báo HitscanWarning), dame 0.4 + 1.1 × % năng lượng.
-// Nộ: +12/Đạn Sạc trúng, +6/s khi quá áp > 150%. Tuyệt Kỹ SIÊU TÂN TINH ĐIỆN: 4s thanh luôn đầy, giữ Bắn xả
-//   Đạn Sạc liên tục không tốn đạn, các vụ nổ nối nhau bằng tia sét; tổng sát thương ≤ 60% Max HP địch.
+// Nộ: +12/Đạn Sạc trúng, +6/s khi quá áp > 150%.
+// Tuyệt Kỹ SIÊU TÂN TINH ĐIỆN (5s, làm lại):
+//   0–0.75s TỤ SAO: xe đứng yên, ngôi sao điện lớn dần trên nóc xe, sét từ khắp sân bị hút về.
+//   0.75s BÙNG NỔ — EMP TOÀN BỘ: sóng xung kích quét cả sân: địch dính EMP 3s (Câm Lặng + tắt nội tại/Skill/Nộ),
+//     MẤT ĐIỆN (băng đạn về 0), mọi vật triệu hồi/ụ súng/drone của địch tê liệt 4s, mọi đạn của địch trên sân bị xoá,
+//     laser đang cảnh báo bị huỷ, bẫy/mìn/vùng nguy hiểm của địch bị phá; 1 dame điện.
+//   0.75–5s TÀN TINH: thanh luôn đầy, giữ Bắn xả Đạn Sạc liên tục không tốn đạn (tia sét nối các vụ nổ) + mỗi 0.6s
+//     ngôi sao phóng SÉT TÀN TINH vào cột địch (báo trước 0.33s, 0.35 dame). Tổng sát thương ≤ 60% Max HP địch.
 // ==========================================
 const OV_ORIG_SHOOT = CharHooks.registry.overload && CharHooks.registry.overload.shoot;
 function ovPumpTicks(p) { return EvoBodyKit.combo(p, '1+3') ? 45 : 90; }
@@ -19,6 +25,73 @@ function ovPress(p, now) {
 function ovEnergy(p) {
     const aux = (p.ovAux || []).reduce((s, v) => s + (v >= 1 ? 1 : v * 0.5), 0);
     return Math.min(1.3, (p.ovMain || 0) * 0.55 + aux * 0.2 + Math.max(0, (p.evoPilot.over || 1) - 1) * 0.45);
+}
+
+// ---------- Siêu Tân Tinh Điện ----------
+const OV_NOVA_TICKS = 300, OV_NOVA_CHARGE = 45;
+// Thực thể nguy hiểm của địch (bẫy, mìn, vùng, đòn chờ nổ) bị EMP phá huỷ
+const OV_NOVA_PURGE = ['HitscanWarning', 'HitscanTelegraph', 'GearMine', 'GearPrankBox', 'DynBomb', 'DynLob', 'TzMortar', 'TzAirStrike', 'SkyStrike',
+    'ThunderStrike', 'LightningBolt', 'JpBomb', 'BgSkySword', 'BgLightSword', 'CocLaser', 'CocBolt', 'CocFireZone', 'CrLaser', 'CrTrapFx', 'BdLaser',
+    'BdOrb', 'BdBatZone', 'DtpOrb', 'KgSickle', 'KgPool', 'MrShell', 'JgSlug', 'ArSpiderling', 'StDelayedSlash', 'TsFirePool', 'FcZone', 'TatZone',
+    'TzZone', 'DjSoundZone', 'PdxRift', 'MtTruckWarn', 'IdolStick'];
+let OV_NOVA_PURGE_K = null;
+function ovNovaPurgeClasses() {
+    if (OV_NOVA_PURGE_K) return OV_NOVA_PURGE_K;
+    OV_NOVA_PURGE_K = [];
+    for (const n of OV_NOVA_PURGE) { let k = null; try { k = eval(n); } catch (e) { k = null; } if (typeof k === 'function') OV_NOVA_PURGE_K.push(k); }
+    return OV_NOVA_PURGE_K;
+}
+function ovNovaBlast(p) {
+    const e = EvoBodyKit.enemy(p), x = EvoA.cx(p), y = EvoA.cy(p);
+    ovPatchEmpClasses();
+    let purged = 0;
+    // 1) mọi đạn của địch trên sân bị xoá
+    if (e) for (let i = e.bullets.length - 1; i >= 0; i--) {
+        const b = e.bullets[i];
+        if (purged < 24) spawnSparkParticles(b.x + (b.w || 0) / 2, b.y + (b.h || 0) / 2, '#c4b5fd', 3);
+        e.bullets.splice(i, 1); purged++;
+    }
+    // 2) bẫy / mìn / vùng / đòn chờ của địch bị phá
+    const ks = ovNovaPurgeClasses();
+    for (const f of bodyEffects) {
+        if (!f || !f.active) continue;
+        const own = f.owner && (f.owner === e || f.owner.owner === e);
+        if (!own || !ks.some(k => f instanceof k)) continue;
+        f.active = false; if ('fire' in f) f.fire = null;
+        if (typeof f.x === 'number') spawnSparkParticles(f.x, typeof f.y === 'number' ? f.y : EvoA.cy(e), '#a5f3fc', 6);
+        purged++;
+    }
+    // 3) vật triệu hồi / ụ súng / drone tê liệt 4s
+    let summons = 0;
+    if (e) {
+        for (const o of ovEnemySummons(e)) { o.empDisabled = Math.max(o.empDisabled || 0, 240); ovMark(o, 'obj'); summons++; }
+        if (typeof disableSummonEMP === 'function' && disableSummonEMP(e, 240, x, y, 9999, true)) summons++;
+    }
+    // 4) địch: EMP 3s + mất điện + 1 dame điện
+    if (e && e.hp > 0) {
+        applyEMP(e, 180, p);
+        e.ammo = 0; e.lastShot = Date.now();
+        EvoA.hit(p, e, 1.0, 0, { isPiercing: true });
+        addFloatingText(EvoA.cx(e), e.id === 1 ? e.y - 18 : e.y + e.h + 24, 'EMP TOÀN SÂN · MẤT ĐIỆN', '#e9d5ff', 15);
+    }
+    if (purged + summons > 0) addFloatingText(canvas.width / 2, canvas.height / 2, `VÔ HIỆU ${purged + summons} MỤC TIÊU`, '#a5f3fc', 13);
+    EvoA.fx(p, 'ovUlt', OV_NOVA_TICKS - OV_NOVA_CHARGE, { seed: (Math.random() * 999) | 0 });
+    triggerScreenShake(12, 24);
+    EvoA.sfx('playExplosion');
+}
+// Sét Tàn Tinh: từ ngôi sao trên nóc xe giáng vào cột địch (khoá cột, báo trước 0.33s)
+function ovNovaStrike(p) {
+    const e = EvoBodyKit.enemy(p);
+    if (!e || e.hp <= 0) return;
+    const lockX = EvoA.cx(e), sy = p.id === 1 ? p.y - 46 : p.y + p.h + 46;
+    const star = { id: p.id, owner: p, x: lockX - 1, y: sy, w: 2, h: 0 };
+    scheduleHitscan(star, 20, '#c4b5fd', 24, () => {
+        if (p.hp <= 0 || gameState.phase !== 'playing') return;
+        const ee = EvoBodyKit.enemy(p);
+        EvoA.fx(p, 'ovBolt', 18, { seed: (Math.random() * 999) | 0, x: lockX, x0: EvoA.cx(p), y0: sy, y1: EvoA.cy(ee) });
+        if (Math.abs(EvoA.cx(ee) - lockX) < ee.w / 2 + 12) EvoA.hit(p, ee, 0.35, 0, { isPiercing: true });
+        triggerScreenShake(3, 6);
+    }, lockX);
 }
 
 EvoBodyKit.register('overload', {
@@ -41,13 +114,26 @@ EvoBodyKit.register('overload', {
         }
         if (d.ult > 0) {
             d.ult--;
-            // thanh luôn đầy
-            p.ovMain = 1;
-            if (p.ovCd > 12) p.ovCd = 12;
+            const age = OV_NOVA_TICKS - d.ult;
+            if (age === OV_NOVA_CHARGE) ovNovaBlast(p);
+            if (age > OV_NOVA_CHARGE) {
+                // thanh luôn đầy
+                p.ovMain = 1;
+                if (p.ovCd > 12) p.ovCd = 12;
+                if ((age - OV_NOVA_CHARGE) % 36 === 18 && d.ult > 24) ovNovaStrike(p);
+            } else {
+                // tụ sao: hút sạch đạn địch bay gần xe
+                const e = EvoBodyKit.enemy(p), x = EvoA.cx(p), y = EvoA.cy(p);
+                for (let i = e.bullets.length - 1; i >= 0; i--) {
+                    const b = e.bullets[i];
+                    if (!b.isRaycast && Math.hypot(b.x + (b.w || 0) / 2 - x, b.y + (b.h || 0) / 2 - y) < 140) { spawnSparkParticles(b.x, b.y, '#c4b5fd', 3); e.bullets.splice(i, 1); }
+                }
+            }
         }
     },
     shoot(p, inp, now) {
         const d = p.evoPilot;
+        if (d.ult > OV_NOVA_TICKS - OV_NOVA_CHARGE) { p.ovPrevS = !!inp.s; return true; } // đang tụ sao: không bắn
         if (d.ult > 0) {
             // Siêu Tân Tinh: giữ/nhấp Bắn -> Đạn Sạc liên tục, không tốn đạn
             if (inp.s && !(p.ovCd > 0)) {
@@ -129,16 +215,17 @@ EvoBodyKit.register('overload', {
     },
     ultimate(p) {
         const d = p.evoPilot;
-        EvoA.budget(p, 0.6); EvoA.cap(p, 300);
-        d.ult = 240; d.pump = false; d.over = 1; d.chain = [];
+        EvoA.budget(p, 0.6); EvoA.cap(p, OV_NOVA_TICKS + 60);
+        d.ult = OV_NOVA_TICKS; d.pump = false; d.over = 1; d.chain = [];
         p.ovMain = 1; p.ovCd = 0;
-        EvoA.fx(p, 'ovUlt', 246, { seed: (Math.random() * 999) | 0 });
-        triggerScreenShake(6, 14);
+        EvoA.fx(p, 'ovNova', OV_NOVA_CHARGE + 40, { seed: (Math.random() * 999) | 0 });
+        addFloatingText(EvoA.cx(p), p.id === 1 ? p.y - 22 : p.y + p.h + 26, 'TỤ SAO...', '#e9d5ff', 14);
+        triggerScreenShake(3, OV_NOVA_CHARGE);
         EvoA.sfx('playPowerup');
     },
     bot(p, e, aligned, inp) {
         const d = p.evoPilot;
-        if (d.ult > 0) { inp.s = true; return; }
+        if (d.ult > 0) { inp.s = d.ult < OV_NOVA_TICKS - OV_NOVA_CHARGE; return; }
         if (!EvoBodyKit.has(p, 3)) return;
         if (d.pump) inp.s = d.over < (aligned ? 1.55 : 1.95);
     },
@@ -216,6 +303,7 @@ EvoBodyKit.register('overload', {
     EvoA.hook('overload', 'speed', orig => function (s) {
         const d = this.evoPilot;
         if (d && d.pump) s *= 0.55; // tụ áp nặng tay
+        if (d && d.ult > OV_NOVA_TICKS - OV_NOVA_CHARGE) s = 0; // tụ sao: đứng yên
         return orig ? orig.call(this, s) : s;
     });
 })();
@@ -293,7 +381,51 @@ EvoBodyKit.effects.ovEcho = {
         EvoA.bolt(f.sx, f.y, f.sx + (f.x - f.sx) * k, f.y, f.life, '#67e8f9', 2, 8, 5);
     },
 };
-// Tuyệt Kỹ SIÊU TÂN TINH ĐIỆN
+// Siêu Tân Tinh: tụ sao (sét bị hút về) rồi bùng nổ quét cả sân
+EvoBodyKit.effects.ovNova = {
+    draw(f) {
+        const p = f.side === 1 ? p1 : p2, age = f.maxLife - f.life, W = canvas.width, H = canvas.height;
+        const x = EvoA.cx(p), y = p.id === 1 ? p.y - 46 : p.y + p.h + 46;
+        ctx.save();
+        if (age < OV_NOVA_CHARGE) {
+            const k = age / OV_NOVA_CHARGE;
+            EvoA.dim(0.25 + 0.45 * k, '10,4,30');
+            // sét từ mép sân bị hút về lõi
+            const n = Math.round((4 + 8 * k) * EvoA.pm()) + 2, seg = age >> 1;
+            ctx.globalAlpha = 0.5 + 0.5 * k;
+            for (let i = 0; i < n; i++) {
+                const a = EvoA.R(f.seed + seg, i) * Math.PI * 2, L = Math.max(W, H) * (1 - k * 0.6);
+                EvoA.bolt(x + Math.cos(a) * L, y + Math.sin(a) * L, x, y, f.seed + seg * 7 + i, i % 2 ? '#67e8f9' : '#c084fc', 1.5 + k, 18, 8);
+            }
+            ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter';
+            const r = 8 + 26 * k + Math.sin(age * 0.9) * 2;
+            EvoA.bloom(x, y, r * 3, '196,181,253', 0.6 + 0.3 * k);
+            ctx.translate(x, y); ctx.rotate(age * 0.12);
+            ctx.fillStyle = '#ffffff'; EvoA.glow('#e9d5ff', 24);
+            ctx.beginPath();
+            for (let i = 0; i < 16; i++) { const rr = i % 2 ? r * 0.38 : r, a = i * Math.PI / 8; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+            ctx.closePath(); ctx.fill();
+        } else {
+            const b = age - OV_NOVA_CHARGE, k = b / (f.maxLife - OV_NOVA_CHARGE);
+            if (b < 6) { ctx.fillStyle = `rgba(245,240,255,${0.85 * (1 - b / 6)})`; ctx.fillRect(0, 0, W, H); }
+            const R = Math.hypot(W, H) * (1 - Math.pow(1 - k, 3));
+            ctx.globalCompositeOperation = 'lighter';
+            EvoA.ring(x, y, R, '#e9d5ff', 10 * (1 - k) + 2, 1 - k, 30);
+            EvoA.ring(x, y, R * 0.82, '#67e8f9', 5 * (1 - k) + 1, 1 - k, 20);
+            const n = Math.round(14 * EvoA.pm()) + 4;
+            for (let i = 0; i < n; i++) {
+                const a = i / n * Math.PI * 2 + f.seed;
+                EvoA.bolt(x + Math.cos(a) * R * 0.55, y + Math.sin(a) * R * 0.55, x + Math.cos(a + 0.08) * R, y + Math.sin(a + 0.08) * R, f.seed + i + (b >> 1), i % 2 ? '#a5f3fc' : '#d8b4fe', 2.4 * (1 - k) + 0.6, 16, 7);
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = Math.min(1, (1 - k) * 2);
+            ctx.font = 'bold 22px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#f5f3ff'; EvoA.glow('#a78bfa', 18);
+            if (typeof drawWorldText === 'function') drawWorldText(ctx, 'E M P', W / 2, H / 2 - 30);
+        }
+        ctx.restore();
+    },
+};
+// Tuyệt Kỹ SIÊU TÂN TINH ĐIỆN — pha Tàn Tinh
 EvoBodyKit.effects.ovUlt = {
     update(f) { if (f.flash > 0) f.flash--; },
     draw(f) {
@@ -337,6 +469,13 @@ EvoBodyKit.effects.ovUlt = {
             ctx.restore();
         }
         if (age < 18) EvoA.ring(x, y, 20 + age * 8, '#f5d0fe', 4, 1 - age / 18, 20);
+        // ngôi sao tàn tinh lơ lửng trên nóc xe (nơi phóng Sét Tàn Tinh)
+        const sy = p.id === 1 ? p.y - 46 : p.y + p.h + 46, r = 12 + Math.sin(age * 0.3) * 2;
+        EvoA.bloom(x, sy, r * 2.6, '196,181,253', 0.55);
+        ctx.save(); ctx.translate(x, sy); ctx.rotate(age * 0.08); ctx.fillStyle = '#f5f3ff'; EvoA.glow('#c4b5fd', 16);
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) { const rr = i % 2 ? r * 0.4 : r, a = i * Math.PI / 8; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill(); ctx.restore();
     },
 };
 
