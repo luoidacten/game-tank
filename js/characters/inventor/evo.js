@@ -1,8 +1,10 @@
 // ==========================================
 // Nhà Phát Minh (inventor) — Evo 3 / Evo 4 (Skill + Nộ + Tuyệt Kỹ)
 // ------------------------------------------
-// Evo 3 TAY CẦM ĐIỀU KHIỂN (buff drone có sẵn): GIỮ Bắn > 0.2s = lái drone trực tiếp bằng ←/→ (xe đứng yên,
-//   không bắn); drone đang lái bắn mỗi 0.35s (60% dame; 1+3: 100%). 2+3: mọi drone cùng lái theo đội hình.
+// Evo 3 DRONE 1021: drone thế hệ mới — +50% Máu, +40% dame; drone KHÁNG EMP & mọi khống chế (không bị tê liệt,
+//   khoá bắn); xe bạn cũng KHÁNG EMP & khống chế (choáng, đóng băng, trói, chậm, câm lặng, mù, loạn, kéo/đẩy).
+//   Giữ Tay Cầm: GIỮ Bắn > 0.2s = lái drone bằng ←/→ (xe đứng yên, không bắn); drone đang lái bắn mỗi 0.35s
+//   (60% dame; 1+3: 100%). 2+3: mọi drone cùng lái theo đội hình.
 // Evo 4 DRONE CẢM TỬ (CD 12s): 1 drone lao vào địch nổ 2 dame (vùng 40px), hồi sinh sau 4s.
 //   Nộ: +6 mỗi Linh Kiện, +8 mỗi phát drone trúng.
 // Tuyệt Kỹ PHÁT MINH THẾ KỶ (6s): Pháo Tesla dựng trên làn mình, nối sét với mọi drone thành lưới điện; mỗi drone
@@ -37,8 +39,10 @@ if (FEATURE_EVO34) (function () {
             const c = p.components || 0;
             if (c > d.comp) EvoSystem.gain(p, 'lk', 6 * (c - d.comp));
             d.comp = c;
-            // Tay Cầm Điều Khiển
+            // Drone 1021: drone không bị EMP / khoá bắn
             const ds = live(p);
+            if (K.has(p, 3)) for (const dr of ds) { if (dr.empDisabled > 0) dr.empDisabled = 0; if (dr.fireCooldown > 0) dr.fireCooldown = 0; }
+            // Tay Cầm Điều Khiển
             if (K.has(p, 3) && inp && inp.s && ds.length) d.held++; else d.held = 0;
             const was = d.drive;
             d.drive = d.held > 12;
@@ -108,6 +112,56 @@ if (FEATURE_EVO34) (function () {
         },
         botSkill(p, e) { return live(p).length > 0; },
     });
+    // ---------- Drone 1021 ----------
+    const IV_CC = ['freezeTimer', 'stunTimer', 'rootTimer', 'slowTimer', 'acidZoneSlow', 'djSlowT', 'cnSlowT', 'silenceTimer', 'blindTimer',
+        'confusionStacks', 'confusionTimer', 'bindingCurseTimer', 'magSealTimer', 'empT', 'groundedTimer'];
+    const iv1021 = p => p && p.weapon === 'inventor' && p.evoPilot && K.has(p, 3);
+    function ivCleanse(p) {
+        let got = false;
+        for (const f of IV_CC) if (p[f] > 0) { p[f] = 0; got = true; }
+        if (p.isFrozen) { p.isFrozen = false; got = true; }
+        if (p.inputDelayQueue && p.inputDelayQueue.length) p.inputDelayQueue = [];
+        if (p._nextSpeedMult !== undefined && p._nextSpeedMult < 0.999) { p._nextSpeedMult = 1; got = true; }
+        if (p.statusSpeedMult !== undefined && p.statusSpeedMult < 1) p.statusSpeedMult = 1;
+        if (Math.abs(p.kbX || 0) > 0.5) got = true;
+        p.kbX = 0; p.kbY = 0;
+        if (got && !(p.evoPilot.immT > 0)) {
+            p.evoPilot.immT = 50;
+            txt(p, 'KHÁNG KHỐNG CHẾ', CY, 11);
+            K.fx(p, 'ivImmune', 24, {});
+        }
+    }
+    const upd = Player.prototype.update;
+    Player.prototype.update = function () {
+        if (iv1021(this) && gameState.phase === 'playing') {
+            ivCleanse(this);
+            if (this.evoPilot.immT > 0) this.evoPilot.immT--;
+        }
+        return upd.apply(this, arguments);
+    };
+    // cuối tick (sau khi địch cập nhật) gạt lần nữa -> chậm/kéo không kịp có hiệu lực
+    if (typeof commitStatuses === 'function') {
+        const cs = commitStatuses;
+        commitStatuses = function (q) {
+            if (iv1021(q)) {
+                if (q._nextSpeedMult !== undefined && q._nextSpeedMult < 0.999) q._nextSpeedMult = 1;
+                q.kbX = 0; q.kbY = 0;
+            }
+            const r = cs.apply(this, arguments);
+            if (iv1021(q) && q.statusSpeedMult < 1) q.statusSpeedMult = 1;
+            return r;
+        };
+    }
+    if (typeof InventorDrone !== 'undefined') {
+        const gm = InventorDrone.prototype.getMaxHp;
+        InventorDrone.prototype.getMaxHp = function () { const v = gm.apply(this, arguments); return iv1021(this.owner) ? v * 1.5 : v; };
+        const sd = InventorDrone.prototype.shootDefault;
+        InventorDrone.prototype.shootDefault = function () {
+            const o = this.owner, n = o.bullets.length, r = sd.apply(this, arguments);
+            if (iv1021(o)) for (let i = n; i < o.bullets.length; i++) o.bullets[i].dmg *= 1.4;
+            return r;
+        };
+    }
     const td = Player.prototype.takeDamage;
     Player.prototype.takeDamage = function (amount, attacker, options) {
         const b = options && options.gearBullet;
@@ -119,6 +173,17 @@ if (FEATURE_EVO34) (function () {
     };
 
     // ---------- Hình ảnh / thực thể thuần ----------
+    EvoBodyKit.effects.ivImmune = {
+        update(f, p) { f.x = EvoA.cx(p); f.y = EvoA.cy(p); },
+        draw(f) {
+            const k = 1 - f.life / f.maxLife;
+            ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = CY; ctx.lineWidth = 2; EvoA.glow(CY, 12);
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3 + Math.PI / 6, r = 26 + k * 10; ctx.lineTo(f.x + Math.cos(an) * r, f.y + Math.sin(an) * r); }
+            ctx.closePath(); ctx.stroke();
+            ctx.restore();
+        },
+    };
     EvoBodyKit.effects.ivKami = {
         update(f, p) {
             const e = K.enemy(p);

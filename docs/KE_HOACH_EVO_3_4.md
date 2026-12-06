@@ -450,7 +450,7 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Combo: `'13'` lá bài Hoán Đổi Chủ Động 3 lá; `'24'` Loạn Ảnh: Màn Nhung sinh thêm 1 Ảo Ảnh; `'1234'` Hộp Biến Mất nhốt 3s.
 
 **32. Nhà Phát Minh (`inventor`)** — Drone và sáng chế.
-- Evo 3 *Tay Cầm Điều Khiển* (130$): **giữ Bắn** = lái drone trực tiếp (xe đứng yên), nhấp khi đang lái = drone bắn.
+- Evo 3 *Drone 1021* (130$, thay Tay Cầm Điều Khiển): drone thế hệ mới **+50% Máu, +40% dame**, **kháng EMP & mọi khống chế** (không bị tê liệt / khoá bắn); **xe bạn cũng kháng EMP & khống chế** (choáng, đóng băng, trói, chậm, câm lặng, mù, loạn, kéo/đẩy — gạt ngay đầu tick và cuối tick). Vẫn giữ Tay Cầm: **giữ Bắn** = lái drone bằng ←/→ (xe đứng yên), drone đang lái bắn mỗi 0.35s 60% dame.
 - Skill *Drone Cảm Tử* (CD 12s, 150$): drone lao vào địch nổ 2 dame, **hồi sinh miễn phí sau 4s**.
 - Nộ: +6 mỗi Linh Kiện, +8 mỗi phát drone trúng.
 - Ultimate *PHÁT MINH THẾ KỶ*: dựng Pháo Tesla trên làn mình 6s, nối sét với mọi drone thành **lưới điện**; địch chạm lưới choáng 0.6s.

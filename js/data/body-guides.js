@@ -291,7 +291,7 @@ const BODY_GUIDES = {
         tag: 'Drone không kích + Linh Kiện', diff: 3,
         controls: [{ input: 'TAP', name: 'Bắn thường', what: 'Drone tự không kích địch' }],
         passive: ['Nhặt Linh Kiện để nâng cấp ở Chợ LK'],
-        evo: { e3: "Tay Cầm Điều Khiển: giữ Bắn lái drone bằng ←/→, drone tự bắn 60% dame", e4: "Drone Cảm Tử (CD 12s): drone lao vào địch nổ 2 dame, hồi sinh 4s. Nộ từ Linh Kiện & drone trúng. PHÁT MINH THẾ KỶ: 6s lưới sét Tesla, cột sét choáng 0.6s", e1: 'Drone 75% chỉ số, thêm LK', e2: '2 Drone, mở Khiên Drone', full: 'Phi đội drone' },
+        evo: { e3: "Drone 1021: drone +50% Máu +40% dame, drone & xe kháng EMP + mọi khống chế; giữ Bắn lái drone bằng ←/→ (60% dame)", e4: "Drone Cảm Tử (CD 12s): drone lao vào địch nổ 2 dame, hồi sinh 4s. Nộ từ Linh Kiện & drone trúng. PHÁT MINH THẾ KỶ: 6s lưới sét Tesla, cột sét choáng 0.6s", e1: 'Drone 75% chỉ số, thêm LK', e2: '2 Drone, mở Khiên Drone', full: 'Phi đội drone' },
         tips: ['Phá thùng & xe tiền để kiếm LK']
     },
     shadow_hunter: {

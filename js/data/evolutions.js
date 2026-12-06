@@ -860,7 +860,7 @@ addPilotEvos('portal',
 // EVO34D portal END
 // EVO34D inventor BEGIN
 addPilotEvos('inventor',
-    {"id": "evo_inv_3", "name": "Tay Cầm Điều Khiển", "cost": 130, "desc": "GIỮ Bắn > 0.2s = lái drone trực tiếp bằng ←/→ (xe đứng yên, không bắn); drone đang lái bắn mỗi 0.35s (60% dame)."},
+    {"id": "evo_inv_3", "name": "Drone 1021", "cost": 130, "desc": "Drone thế hệ mới: +50% Máu, +40% dame, KHÁNG EMP & mọi khống chế. Xe bạn cũng KHÁNG EMP & khống chế (choáng, đóng băng, trói, chậm, câm lặng, mù, loạn, kéo/đẩy). GIỮ Bắn > 0.2s = lái drone bằng ←/→ (xe đứng yên, không bắn); drone đang lái bắn mỗi 0.35s (60% dame)."},
     {"id": "evo_inv_4", "name": "Drone Cảm Tử", "cost": 150, "desc": "Skill (CD 12s): 1 drone lao vào địch nổ 2 dame, hồi sinh sau 4s. Nộ: +6 mỗi Linh Kiện, +8 mỗi phát drone trúng. Tuyệt Kỹ PHÁT MINH THẾ KỶ (6s): dựng Pháo Tesla trên làn mình, nối sét với mọi drone thành lưới điện; mỗi drone phóng cột sét dọc về làn địch — địch chạm cột 0.25 dame + choáng 0.6s (trần 60% Max HP).", "skill": {"name": "Drone Cảm Tử", "cooldown": 12, "ultimateName": "PHÁT MINH THẾ KỶ", "ultimateTicks": 360, "rageTime": 0.6, "rageDamage": 6}},
     {"1+3": {"desc": "Drone lái tay bắn 100% dame."}, "1+4": {"desc": "Drone Cảm Tử nổ rộng hơn."}, "2+3": {"desc": "Mọi drone cùng lái theo đội hình."}, "3+4": {"desc": "Lái drone hồi 1s hồi chiêu Drone Cảm Tử mỗi phát trúng."}, "1+2+3+4": {"desc": "Lưới điện chặn đạn thường của địch."}});
 // EVO34D inventor END
