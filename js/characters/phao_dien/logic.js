@@ -102,11 +102,13 @@ Object.assign(Player.prototype, {
         this.maxAmmo = 0; this.ammo = 0;
         this.pdEnergy = 100; this.pdOn = false; this.pdOverload = 0; this.pdRegenDelay = 0;
         this.pdCharge = 0; this.pdLinked = false; this.pdReach = 0; this.pdAcc = 0; this.pdTick = 0;
-        this.pdRodCD = 0; this.pdLinks = []; this.pdViaChain = 0; this.pdLockT = 0; this.pdFireT = 0; this.pdIdleT = 0;
+        this.pdRodCD = 0; this.pdEmpCD = 0; this.pdLinks = []; this.pdViaChain = 0; this.pdLockT = 0; this.pdFireT = 0; this.pdIdleT = 0;
         this.pdArmor = 0; this.pdArmorHit = 0; this.pdHold = 0; this.pdUltT = 0; this.pdE3CD = 0;
         const e = pdEnemy(this); if (e) e.pdShockT = 0;
     },
 });
+
+const PD_E2_EMP_AT = 0.6; // Evo 2: mốc Điện Tích gây EMP
 
 CharHooks.register('phao_dien', {
     setup() { this.setupPhaoDien(); },
@@ -116,6 +118,7 @@ CharHooks.register('phao_dien', {
         this.pdTick++;
         if (this.pdOverload > 0) this.pdOverload--;
         if (this.pdRodCD > 0) this.pdRodCD--;
+        if (this.pdEmpCD > 0) this.pdEmpCD--;
         if (this.pdArmorHit > 0) this.pdArmorHit--;
         if (e && e.pdShockT > 0) { e.pdShockT--; addStatusSlow(e, 0.85); }
         if (this.silenceTimer > 0 || this.freezeTimer > 0) this.pdOn = false;
@@ -180,6 +183,12 @@ CharHooks.register('phao_dien', {
             if (this.pdTick % 6 === 0 && this.pdAcc > 0) {
                 const amt = this.pdAcc; this.pdAcc = 0;
                 e.takeDamage(amt, this, { isDot: true, pdShock: true });
+            }
+            // Evo 2: Điện Tích ≥ 60% -> địch NHIỄM ĐIỆN: EMP 0.5s (vẫn bắn đạn thường, tắt nội tại / Skill / Nộ). Hồi 4s
+            if (e2 && this.pdCharge >= PD_E2_EMP_AT && !(this.pdEmpCD > 0) && typeof applyEMP === 'function') {
+                applyEMP(e, 30, this, { noSilence: true }); this.pdEmpCD = 240;
+                addFloatingText(e.x + e.w / 2, e.y + (e.id === 1 ? -32 : e.h + 36), '⚡ EMP', '#67e8f9', 12);
+                spawnSparkParticles(e.x + e.w / 2, e.y + e.h / 2, '#67e8f9', 10);
             }
             // Cột Thu Lôi
             if (this.pdCharge >= 1 && this.pdRodCD <= 0) {

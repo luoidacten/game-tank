@@ -373,7 +373,7 @@ const EVOLUTIONS = {
     ],
     phao_dien: [
         { id: 'evo_pd_1', name: 'Cao Áp', desc: 'Cột điện rộng 60px -> 90px. Điện Tích đầy sau 1.3s (thay vì 2s).', cost: 150, type: 'evo' },
-        { id: 'evo_pd_2', name: 'Giáp Điện Cao Thế', desc: 'Cứ 2s phóng điện liên tục nhận 1 lớp Giáp Điện (tối đa 3): mỗi lớp giảm 10% sát thương nhận; đòn NỔ bị vô hiệu hoàn toàn (tốn 1 lớp). Ngừng phóng thì mất dần 1 lớp mỗi 2s. FULL EVO (Siêu Dẫn): không còn Quá Tải (cạn năng lượng vẫn phóng với 50% sát thương), Điện Tích tối đa 130%, sét lan 4 bước.', cost: 240, type: 'evo' },
+        { id: 'evo_pd_2', name: 'Giáp Điện Cao Thế', desc: 'Cứ 2s phóng điện liên tục nhận 1 lớp Giáp Điện (tối đa 3): mỗi lớp giảm 10% sát thương nhận; đòn NỔ bị vô hiệu hoàn toàn (tốn 1 lớp). Ngừng phóng thì mất dần 1 lớp mỗi 2s. Điện Tích lên ≥ 60% -> địch NHIỄM ĐIỆN: EMP 0.5s (vẫn bắn đạn thường nhưng tắt nội tại / Skill / Nộ), hồi 4s. FULL EVO (Siêu Dẫn): không còn Quá Tải (cạn năng lượng vẫn phóng với 50% sát thương), Điện Tích tối đa 130%, sét lan 4 bước.', cost: 240, type: 'evo' },
     ],
     anh_kiem: [
         { id: 'evo_ak_1', name: 'Bộ Pháp Vô Ảnh', desc: 'Lướt Ảnh xa hơn (60px -> 90px), hồi 1.8s (thay vì 2.5s). Phát bắn đầu tiên sau khi lướt +60% sát thương. Đạn bay nhanh hơn 15%.', cost: 140, type: 'evo' },
