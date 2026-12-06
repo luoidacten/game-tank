@@ -372,10 +372,10 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Combo: `'13'` than hồng tồn tại 5s; `'23'` Tích Tụ: Mở Cửa Lò để lại Vùng Lửa; `'1234'` Ultimate kéo dài 7s.
 
 **23. Âm Dương Sư (`am_duong_su`)** — Cân bằng Âm – Dương.
-- Evo 3 *Đảo Cực* (130$): **giữ 0.4s** đảo cực mọi bùa đang dán (Âm ↔ Dương) để ép cặp lệch thành cặp kích nổ.
+- Evo 3 *Đảo Cực* (130$): **giữ Bắn 0.4s** (hồi 1s) đảo cực mọi bùa đang dán trên địch (Âm ↔ Dương), trừ lá cũ nhất → chồng cùng cực thành cặp lệch và kích nổ. **Bùa tồn tại lâu gấp đôi.** **Chồng bùa**: 3 lá CÙNG CỰC dán chồng hoá Ấn (tiêu 3 lá) — 3 Âm = *Băng Phong Ấn* (trói 1s, chậm 2s, vùng băng, 0.3 dame); 3 Dương = *Liệt Dương Thiêu* (nổ 0.6 + thiêu 0.12/0.5s trong 3s bám theo địch). 2 lá cùng cực: Âm làm chậm nhẹ, Dương hun nóng 0.05/0.5s.
 - Skill *Thái Cực Đồ* (CD 14s, 160$): đặt pháp đồ âm dương dưới chân 3s: đạn địch vào nửa Âm bị chậm 60%, vào nửa Dương bị **đảo ngược** về chủ.
 - Nộ: +10 mỗi cặp bùa nổ.
-- Ultimate *CỬU VĨ THỨC THẦN*: gọi Thức Thần cáo chín đuôi 5s — mỗi đuôi là 1 lá bùa tự dán lên địch theo cặp Âm-Dương, nổ liên hoàn. Kết liễu: lá thứ 9 nổ khi địch ≤ 30%.
+- Ultimate *CỬU VĨ THỨC THẦN* (buff): cáo chín đuôi 5s — mỗi 0.5s một đuôi phóng 1 lá **Hồ Phù tự đuổi** (bẻ lái, tăng tốc) và **dán lên địch** theo cặp Âm-Dương → mỗi cặp nổ như bùa thường (1.25, choáng, câm) + 7% Max HP *nổ liên hoàn*. Kết liễu: lá thứ 9 dán khi địch ≤ 30%. Trần 60% Max HP.
 - Dấu ấn: hồ ly trắng chín đuôi hiện sau xe, đuôi xoè thành quạt bùa.
 - Combo: `'13'` đảo cực gây choáng 0.3s; `'23'` Thái Cực Đồ để lại Pháp Trận; `'1234'` 12 đuôi bùa.
 

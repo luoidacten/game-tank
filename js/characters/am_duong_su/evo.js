@@ -1,14 +1,21 @@
 // ==========================================
 // Âm Dương Sư (am_duong_su) — Evo 3 / Evo 4 (Skill + Nộ + Tuyệt Kỹ)
 // ------------------------------------------
-// Evo 3 ĐẢO CỰC (buff cặp bùa có sẵn, tự động): địch đang mang ≥ 2 lá bùa CÙNG loại mà không có lá ngược
-//   -> lá mới nhất tự đảo cực (Âm <-> Dương) và kích nổ cặp ngay. Hai phát trúng bất kỳ = 1 vụ nổ.
+// Evo 3 ĐẢO CỰC (buff cặp bùa có sẵn):
+//   - GIỮ Bắn 0.4s (hồi 1s): mọi bùa đang dán trên địch đảo Âm <-> Dương — trừ lá cũ nhất giữ nguyên cực, nên một
+//     chồng ≥ 2 lá cùng cực thành cặp lệch -> kích nổ ngay; còn 1 lá thì đổi cực (đổi loại chồng bùa).
+//   - Bùa tồn tại lâu gấp đôi.
+//   - CHỒNG BÙA: 3 lá CÙNG CỰC dán chồng trên địch hoá thành ấn mạnh hơn (tiêu 3 lá):
+//       3 Âm  = BĂNG PHONG ẤN: trói 1s + chậm 2s + vùng băng, 0.3 dame.
+//       3 Dương = LIỆT DƯƠNG THIÊU: nổ 0.6 dame + thiêu đốt 0.12 dame/0.5s trong 3s (bám theo địch).
+//     2 lá cùng cực: Âm làm chậm nhẹ / Dương hun nóng 0.05 dame/0.5s.
 //   1+3: đảo cực gây choáng 0.3s.
 // Evo 4 THÁI CỰC ĐỒ (CD 14s): đặt pháp đồ âm dương 3s quanh xe (bán kính 80): đạn địch vào nửa ÂM chậm 60%,
 //   vào nửa DƯƠNG bị đảo ngược về chủ. 2+4: hết giờ để lại Pháp Trận. Nộ: +10 mỗi cặp bùa nổ.
-// Tuyệt Kỹ CỬU VĨ THỨC THẦN (5s): hồ ly trắng chín đuôi hiện sau xe, mỗi 0.5s một đuôi phóng lá bùa
-//   (Âm/Dương xen kẽ) vào vị trí địch lúc phóng (né được); mỗi cặp trúng nổ 12% Max HP; lá thứ 9 trúng khi
-//   địch ≤ 30% -> kết liễu. Trần 60% Max HP. 1234: 12 đuôi.
+// Tuyệt Kỹ CỬU VĨ THỨC THẦN (5s, buff): hồ ly trắng chín đuôi hiện sau xe; mỗi 0.5s một đuôi phóng 1 lá HỒ PHÙ
+//   (Âm/Dương xen kẽ) TỰ ĐUỔI theo địch (bẻ lái, tăng tốc) và DÁN lên địch -> mỗi cặp Âm-Dương tự nổ như bùa thường
+//   (nổ 1.25, choáng, câm) + thêm 7% Max HP "nổ liên hoàn". Lá thứ 9 dán khi địch ≤ 30% -> THỨC THẦN NUỐT HỒN
+//   (kết liễu). Trần 60% Max HP. 1234: 12 đuôi.
 // Trạng thái thuần trên p.evoPilot / EvoPilotFx (kind ads*).
 // ==========================================
 if (FEATURE_EVO34) (function () {
@@ -18,9 +25,54 @@ if (FEATURE_EVO34) (function () {
     const comb = Talisman.prototype.combine;
     Talisman.prototype.combine = function (other) {
         const o = this.owner;
-        if (o && o.weapon === 'am_duong_su' && o.evoPilot) EvoSystem.gain(o, 'pair', 10);
+        if (o && o.weapon === 'am_duong_su' && o.evoPilot) {
+            EvoSystem.gain(o, 'pair', 10);
+            // Cửu Vĩ: mỗi cặp nổ liên hoàn thêm 7% Max HP
+            const e = K.enemy(o);
+            if (o.evoPilot.ult > 0 && e && e.hp > 0 && (this.target === e || other.target === e)) {
+                EvoA.hit(o, e, e.maxHp * 0.07, 0, { isPiercing: true });
+                addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -22 : e.h + 26), 'NỔ LIÊN HOÀN', '#f5f5f4', 13);
+            }
+        }
         return comb.apply(this, arguments);
     };
+    function onEnemy(p, e) { return talismans.filter(t => t.active && t.owner === p && t.target === e); }
+    // Đảo Cực: mọi bùa trên địch đổi cực, trừ lá cũ nhất -> chồng cùng cực thành cặp lệch (tự kích nổ)
+    function adsFlip(p, e) {
+        const on = onEnemy(p, e);
+        if (!on.length) return;
+        p.evoPilot.flipCd = 60;
+        const list = on.length >= 2 ? on.slice(1) : on;
+        for (const t of list) { t.type = t.type === 'am' ? 'duong' : 'am'; K.fx(p, 'adsFlip', 24, { x: t.x, y: t.y }); }
+        if (K.combo(p, '1+3') && e.hp > 0) e.freezeTimer = Math.max(e.freezeTimer || 0, 18);
+        addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -18 : e.h + 22), 'ĐẢO CỰC', '#c4b5fd', 13);
+    }
+    // Chồng bùa cùng cực
+    function adsStacks(p, e) {
+        const d = p.evoPilot, on = onEnemy(p, e);
+        if (!on.length || e.hp <= 0) return;
+        const type = on[0].type, n = on.filter(t => t.type === type).length;
+        if (n >= 3) {
+            const used = on.filter(t => t.type === type).slice(0, 3);
+            used.forEach(t => { t.active = false; });
+            if (type === 'am') {
+                e.rootTimer = Math.max(e.rootTimer || 0, 60); e.slowTimer = Math.max(e.slowTimer || 0, 120);
+                iceZones.push(new IceZone(EvoA.cx(e), EvoA.cy(e), 50, 120, p));
+                e.takeDamage(0.3, p);
+                K.fx(p, 'adsSeal', 60, { am: 1 });
+                addFloatingText(EvoA.cx(e), EvoA.cy(e) - 26, 'BĂNG PHONG ẤN', '#a5b4fc', 15);
+            } else {
+                explosions.push(new Explosion(EvoA.cx(e), EvoA.cy(e), 60, 'rgba(255, 120, 0,', 0.6, p));
+                K.fx(p, 'adsBurn', 180, {});
+                K.fx(p, 'adsSeal', 60, { am: 0 });
+                addFloatingText(EvoA.cx(e), EvoA.cy(e) - 26, 'LIỆT DƯƠNG THIÊU', SUN, 15);
+            }
+            triggerScreenShake(4, 8);
+        } else if (n === 2) {
+            if (type === 'am') addStatusSlow(e, 0.7);
+            else if (++d.heatT % 30 === 0) e.takeDamage(0.05, p, { isDot: true });
+        }
+    }
     K.register('am_duong_su', {
         balance: { // docs/evo-pilot/am_duong_su.md
             '1+2': { hp: 0.6, damage: 0.7 },
@@ -31,20 +83,17 @@ if (FEATURE_EVO34) (function () {
             '3+4': { hp: 1.5, damage: 1.3 },
             '1+2+3+4': { hp: 0.2, damage: 0.25, taken: 2.5 },
         },
-        setup(p) { Object.assign(p.evoPilot, { budget: undefined, ult: 0 }); },
-        update(p) {
+        setup(p) { Object.assign(p.evoPilot, { budget: undefined, ult: 0, hold: 0, flipCd: 0, heatT: 0 }); },
+        update(p, inp) {
             const d = p.evoPilot, e = K.enemy(p);
             if (K.has(p, 3) && e) {
-                const on = talismans.filter(t => t.active && t.owner === p && t.target === e);
-                const am = on.filter(t => t.type === 'am'), du = on.filter(t => t.type === 'duong');
-                const same = !am.length ? du : !du.length ? am : null;
-                if (same && same.length >= 2) {
-                    const t = same[same.length - 1];
-                    t.type = t.type === 'am' ? 'duong' : 'am';
-                    K.fx(p, 'adsFlip', 24, { x: t.x, y: t.y });
-                    if (K.combo(p, '1+3') && e.hp > 0) e.freezeTimer = Math.max(e.freezeTimer || 0, 18);
-                    addFloatingText(t.x, t.y - 22, 'ĐẢO CỰC', '#c4b5fd', 12);
-                }
+                // bùa tồn tại lâu gấp đôi
+                for (const t of talismans) if (t.active && t.owner === p && !t.adsLong) { t.adsLong = 1; t.lifeTime *= 2; }
+                // Giữ Bắn 0.4s: Đảo Cực
+                if (d.flipCd > 0) d.flipCd--;
+                d.hold = inp && inp.s ? d.hold + 1 : 0;
+                if (d.hold === 24 && !(d.flipCd > 0)) adsFlip(p, e);
+                adsStacks(p, e);
             }
             if (d.ult > 0) d.ult--;
         },
@@ -56,6 +105,7 @@ if (FEATURE_EVO34) (function () {
             const d = p.evoPilot;
             EvoA.budget(p, 0.6);
             d.ult = 300;
+            EvoA.cap(p, 360);
             K.fx(p, 'adsFox', 300, { tails: K.combo(p, '1+2+3+4') ? 12 : 9, n: 0, hits: 0, shots: [] });
             triggerScreenShake(3, 8);
         },
@@ -112,21 +162,30 @@ if (FEATURE_EVO34) (function () {
             const e = K.enemy(p), age = f.maxLife - f.life;
             if (!e) return;
             if (age >= 20 && (age - 20) % 30 === 0 && f.n < f.tails) {
-                const b = tailBase(p, f.n, f.tails);
-                f.shots.push([b.x, b.y, EvoA.cx(e), EvoA.cy(e), age, f.n % 2]);
+                const b = tailBase(p, f.n, f.tails), dir = K.dir(p);
+                // [x, y, vx, vy, cực (1 = Dương), trạng thái (0 bay, 1 xong), tuổi, số thứ tự]
+                f.shots.push([b.x, b.y, (b.x - EvoA.cx(p)) * 0.08, dir * 2.5, f.n % 2, 0, 0, f.n]);
                 f.n++;
             }
             for (const s of f.shots) {
-                if (s[4] < 0 || age - s[4] !== 18) continue;
-                s[4] = -1 - s[4];
-                const idx = f.shots.indexOf(s) + 1, last = idx === f.tails;
-                const hit = Math.abs(EvoA.cx(e) - s[2]) < 26 + e.w / 2 && e.hp > 0;
-                explosions.push(new Explosion(s[2], s[3], hit ? 34 : 18, s[5] ? 'rgba(250, 204, 21,' : 'rgba(99, 102, 241,', 0, p));
-                if (!hit) continue;
-                f.hits++;
-                if (last && e.hp / e.maxHp <= 0.3) addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -26 : e.h + 30), 'THỨC THẦN NUỐT HỒN!', '#f5f5f4', 16);
-                if (f.hits % 2 === 0 || last) EvoA.hit(p, e, e.maxHp * 0.12, last ? 0.3 : 0);
-                if (f.hits % 2 === 0) { triggerScreenShake(4, 6); if (soundSystem && !soundSystem.muted) soundSystem.playExplosion(); }
+                if (s[5]) continue;
+                s[6]++;
+                const tx = EvoA.cx(e), ty = EvoA.cy(e), dx = tx - s[0], dy = ty - s[1], L = Math.hypot(dx, dy) || 1;
+                const sp = Math.min(7.5, 3.5 + s[6] * 0.08), turn = 0.16;
+                s[2] = s[2] * (1 - turn) + dx / L * sp * turn; s[3] = s[3] * (1 - turn) + dy / L * sp * turn;
+                const v = Math.hypot(s[2], s[3]) || 1; s[2] = s[2] / v * sp; s[3] = s[3] / v * sp;
+                s[0] += s[2]; s[1] += s[3];
+                if (s[6] > 150) { s[5] = 1; continue; }
+                if (e.hp > 0 && L < e.w / 2 + 8) {
+                    s[5] = 1; f.hits++;
+                    const last = s[7] === f.tails - 1;
+                    spawnSparkParticles(tx, ty, s[4] ? SUN : '#818cf8', 8);
+                    talismans.push(new Talisman(e.x, e.y, s[4] ? 'duong' : 'am', p, e));
+                    if (last && e.hp / e.maxHp <= 0.3) {
+                        addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -26 : e.h + 30), 'THỨC THẦN NUỐT HỒN!', '#f5f5f4', 16);
+                        EvoA.hit(p, e, 0, 0.3, {});
+                    }
+                }
             }
         },
         draw(f) {
@@ -151,15 +210,59 @@ if (FEATURE_EVO34) (function () {
             const hx = EvoA.cx(p), hy = EvoA.cy(p) - K.dir(p) * 4;
             ctx.beginPath(); ctx.moveTo(hx - 11, hy - 5); ctx.lineTo(hx - 7, hy - 15); ctx.lineTo(hx - 2, hy - 7); ctx.lineTo(hx + 2, hy - 7); ctx.lineTo(hx + 7, hy - 15); ctx.lineTo(hx + 11, hy - 5); ctx.lineTo(hx, hy + 8); ctx.closePath(); ctx.fill();
             ctx.fillStyle = RED; ctx.fillRect(hx - 6, hy - 3, 3, 1.5); ctx.fillRect(hx + 3, hy - 3, 3, 1.5);
-            // lá bùa đang bay
+            // hồ phù đang đuổi theo địch (vệt sáng phía sau)
             for (const s of f.shots) {
-                if (s[4] < 0) continue;
-                const k = (age - s[4]) / 18, x = s[0] + (s[2] - s[0]) * k, y = s[1] + (s[3] - s[1]) * k;
-                ctx.save(); ctx.translate(x, y); ctx.rotate(k * 8);
-                EvoA.glow(s[5] ? SUN : '#818cf8', 12);
-                ctx.fillStyle = s[5] ? SUN : INK; ctx.fillRect(-5, -7, 10, 14);
+                if (s[5]) continue;
+                ctx.save();
+                ctx.strokeStyle = s[4] ? 'rgba(250,204,21,0.45)' : 'rgba(129,140,248,0.45)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(s[0] - s[2] * 4, s[1] - s[3] * 4); ctx.stroke();
+                ctx.translate(s[0], s[1]); ctx.rotate(Math.atan2(s[3], s[2]) + Math.PI / 2);
+                EvoA.glow(s[4] ? SUN : '#818cf8', 14);
+                ctx.fillStyle = s[4] ? SUN : INK; ctx.fillRect(-5, -7, 10, 14);
                 ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(-5, -7, 10, 14);
+                ctx.fillStyle = RED; ctx.fillRect(-2, -3, 4, 6);
                 ctx.restore();
+            }
+            ctx.restore();
+        },
+    };
+    // Ấn chồng bùa (3 lá cùng cực)
+    EvoBodyKit.effects.adsSeal = {
+        draw(f) {
+            const p = f.side === 1 ? p1 : p2, e = K.enemy(p), k = 1 - f.life / f.maxLife;
+            if (!e) return;
+            const x = EvoA.cx(e), y = EvoA.cy(e), c = f.am ? '#a5b4fc' : SUN;
+            ctx.save(); ctx.globalAlpha = 1 - k;
+            ctx.translate(x, y); ctx.rotate(k * 2 * (f.am ? -1 : 1));
+            for (let i = 0; i < 3; i++) {
+                const an = i * Math.PI * 2 / 3, r = 24 + 8 * k;
+                ctx.save(); ctx.translate(Math.cos(an) * r, Math.sin(an) * r); ctx.rotate(an + Math.PI / 2);
+                EvoA.glow(c, 12); ctx.fillStyle = f.am ? INK : SUN; ctx.fillRect(-5, -8, 10, 16);
+                ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(-5, -8, 10, 16); ctx.restore();
+            }
+            ctx.restore();
+            EvoA.ring(x, y, 18 + 30 * k, c, 3 * (1 - k) + 1, 1 - k, 14);
+            if (f.am) { ctx.save(); ctx.globalAlpha = 0.5 * (1 - k); ctx.strokeStyle = '#c7d2fe'; ctx.lineWidth = 2;
+                for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(an) * 30, y + Math.sin(an) * 30); ctx.stroke(); }
+                ctx.restore(); }
+        },
+    };
+    // Liệt Dương Thiêu: lửa bám theo địch 3s
+    EvoBodyKit.effects.adsBurn = {
+        update(f, p) {
+            const e = K.enemy(p), age = f.maxLife - f.life;
+            if (e && e.hp > 0 && age % 30 === 29) e.takeDamage(0.12, p, { isDot: true });
+        },
+        draw(f) {
+            const p = f.side === 1 ? p1 : p2, e = K.enemy(p), t = f.maxLife - f.life, a = Math.min(1, f.life / 20);
+            if (!e) return;
+            const x = EvoA.cx(e), y = EvoA.cy(e);
+            ctx.save(); ctx.globalAlpha = 0.75 * a;
+            EvoA.bloom(x, y, 34, '255,120,0', 0.4);
+            ctx.fillStyle = '#ff8a00';
+            for (let i = 0; i < 6; i++) {
+                const fx = x - 14 + i * 5.6, h = 8 + 6 * Math.abs(Math.sin(t * 0.25 + i));
+                ctx.beginPath(); ctx.moveTo(fx - 3, y + 10); ctx.quadraticCurveTo(fx, y + 10 - h * 2, fx + 3, y + 10); ctx.fill();
             }
             ctx.restore();
         },
