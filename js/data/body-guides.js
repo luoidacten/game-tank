@@ -291,7 +291,7 @@ const BODY_GUIDES = {
         tag: 'Drone không kích + Linh Kiện', diff: 3,
         controls: [{ input: 'TAP', name: 'Bắn thường', what: 'Drone tự không kích địch' }],
         passive: ['Nhặt Linh Kiện để nâng cấp ở Chợ LK'],
-        evo: { e1: 'Drone 75% chỉ số, thêm LK', e2: '2 Drone, mở Khiên Drone', full: 'Phi đội drone' },
+        evo: { e3: "Tay Cầm Điều Khiển: giữ Bắn lái drone bằng ←/→, drone tự bắn 60% dame", e4: "Drone Cảm Tử (CD 12s): drone lao vào địch nổ 2 dame, hồi sinh 4s. Nộ từ Linh Kiện & drone trúng. PHÁT MINH THẾ KỶ: 6s lưới sét Tesla, cột sét choáng 0.6s", e1: 'Drone 75% chỉ số, thêm LK', e2: '2 Drone, mở Khiên Drone', full: 'Phi đội drone' },
         tips: ['Phá thùng & xe tiền để kiếm LK']
     },
     shadow_hunter: {
@@ -311,7 +311,7 @@ const BODY_GUIDES = {
             { input: 'TAP x2', name: 'Bắn Đôi', what: 'x2 đạn & x2 dame' }
         ],
         passive: ['Phá vật thể hồi 1 đạn'],
-        evo: { e1: 'Đạn Đốt, để lại Biển Lửa', e2: 'Xác địch thành đạn pháo nổ', full: 'Rồng lửa cận chiến' },
+        evo: { e3: "Rút Lui Chiến Thuật: giữ Bắn sau nón -> bật về chỗ cũ, bắn 1 viên ngắm địch", e4: "Đột Kích Thẳng (CD 10s): lướt về cột địch + Xung Phong. Nộ từ nón trúng. CHIẾN TRANH CHỚP NHOÁNG: 4s mỗi nhấp là lao + nón, kết liễu ≤30%", e1: 'Đạn Đốt, để lại Biển Lửa', e2: 'Xác địch thành đạn pháo nổ', full: 'Rồng lửa cận chiến' },
         tips: ['Nón có cảnh báo — dùng khi địch kẹt']
     },
     thunder: {
@@ -322,7 +322,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Lôi Trảm', what: 'Chém tại mỗi cây thương' }
         ],
         passive: ['Lôi Minh 3/3 -> Thiên Kiếp: lao sét & giáng trời', 'Mất hết thương: hồi sau 5s'],
-        evo: { e1: 'Nổ & Lôi Trảm gây choáng', e2: 'Thương còn lại chém phụ', full: 'Lôi Vực + sét trời ngẫu nhiên' },
+        evo: { e3: "Lưới Dẫn Lôi: thương cắm nối dây sét, phá đạn địch, chạm dây 0.2 dame", e4: "Triệu Thương (CD 9s): thu thương tức thì + 1 Lôi Minh. Nộ từ Lôi Minh & thương trúng. LÔI ĐỘN VẠN DẶM: 3s bất tử nhảy sét 0.6 dame, kết thúc Thiên Lôi Giáng", e1: 'Nổ & Lôi Trảm gây choáng', e2: 'Thương còn lại chém phụ', full: 'Lôi Vực + sét trời ngẫu nhiên' },
         tips: ['Cắm nhiều thương rồi mới Lôi Trảm']
     },
     magnet: {
@@ -333,7 +333,7 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Lướt Cực Tính', what: 'Có cột/ấn khác cực: lao húc' }
         ],
         passive: ['Đạn trúng gắn Ấn Từ 6s', 'Bạn không bị từ trường mình tác động'],
-        evo: { e1: 'Từ trường giật điện, húc mạnh hơn', e2: '3 cột, lực x1.5', full: '4 cột, từ trường cực rộng' },
+        evo: { e3: "Lá Chắn Từ: đạn địch trong vùng cột cùng cực bị bẻ lệch khỏi xe", e4: "Đảo Cực Toàn Sân (CD 7s): đảo cực mọi cột & Ấn Từ. Nộ từ Lướt Cực Tính & Ấn Từ. SIÊU HỐ TỪ: 3s hút về tâm làn địch rồi nổ đẩy văng, va tường +1 dame", e1: 'Từ trường giật điện, húc mạnh hơn', e2: '3 cột, lực x1.5', full: '4 cột, từ trường cực rộng' },
         tips: ['Khác cực hút, cùng cực đẩy']
     },
     evolution: {

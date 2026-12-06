@@ -858,3 +858,27 @@ addPilotEvos('portal',
     {"id": "evo_portal_4", "name": "Gấp Không Gian", "cost": 150, "desc": "Skill (CD 7s): dịch chuyển tức thì sang vị trí đối xứng ở biên kia (X -> W−X), kích hoạt luôn hiệu ứng xuyên biên (Evo 1/2). Nộ: +8 mỗi lần xe xuyên biên, +6 mỗi đạn đã xuyên biên trúng địch. Tuyệt Kỹ KHÔNG GIAN GẤP KHÚC (4s): sân nứt thành ô kính tím, liên tục mở khe sau lưng làn địch (báo trước 0.33s), đạn của bạn từ biên xa bay ngược về địch (60% dame, trần 60% Max HP).", "skill": {"name": "Gấp Không Gian", "cooldown": 7, "ultimateName": "KHÔNG GIAN GẤP KHÚC", "ultimateTicks": 240, "rageTime": 0.6, "rageDamage": 6}},
     {"1+3": {"desc": "Đạn Cổng Bắn cũng xuyên biên."}, "1+4": {"desc": "Gấp Không Gian nạp sẵn đạn nổ."}, "2+3": {"desc": "Gấp Không Gian hồi đầy đạn."}, "3+4": {"desc": "Gấp Không Gian mở cửa sổ bắn chéo xuyên biên 1.5s."}, "1+2+3+4": {"desc": "Không Gian Gấp Khúc kéo dài 6s, đạn sau lưng nổ."}});
 // EVO34D portal END
+// EVO34D inventor BEGIN
+addPilotEvos('inventor',
+    {"id": "evo_inv_3", "name": "Tay Cầm Điều Khiển", "cost": 130, "desc": "GIỮ Bắn > 0.2s = lái drone trực tiếp bằng ←/→ (xe đứng yên, không bắn); drone đang lái bắn mỗi 0.35s (60% dame)."},
+    {"id": "evo_inv_4", "name": "Drone Cảm Tử", "cost": 150, "desc": "Skill (CD 12s): 1 drone lao vào địch nổ 2 dame, hồi sinh sau 4s. Nộ: +6 mỗi Linh Kiện, +8 mỗi phát drone trúng. Tuyệt Kỹ PHÁT MINH THẾ KỶ (6s): dựng Pháo Tesla trên làn mình, nối sét với mọi drone thành lưới điện; mỗi drone phóng cột sét dọc về làn địch — địch chạm cột 0.25 dame + choáng 0.6s (trần 60% Max HP).", "skill": {"name": "Drone Cảm Tử", "cooldown": 12, "ultimateName": "PHÁT MINH THẾ KỶ", "ultimateTicks": 360, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Drone lái tay bắn 100% dame."}, "1+4": {"desc": "Drone Cảm Tử nổ rộng hơn."}, "2+3": {"desc": "Mọi drone cùng lái theo đội hình."}, "3+4": {"desc": "Lái drone hồi 1s hồi chiêu Drone Cảm Tử mỗi phát trúng."}, "1+2+3+4": {"desc": "Lưới điện chặn đạn thường của địch."}});
+// EVO34D inventor END
+// EVO34D shortgunATK BEGIN
+addPilotEvos('shortgunATK',
+    {"id": "evo_sg_3", "name": "Rút Lui Chiến Thuật", "cost": 120, "desc": "GIỮ Bắn khi nón vừa nổ -> bật ngay về chỗ cũ, bắn 1 viên ngắm địch trên đường lùi (100% dame)."},
+    {"id": "evo_sg_4", "name": "Đột Kích Thẳng", "cost": 150, "desc": "Skill (CD 10s): lướt ngang về cột của địch rồi Xung Phong ngay (không tốn đạn). Nộ: +12 mỗi nón trúng, +4 mỗi lần Xung Phong. Tuyệt Kỹ CHIẾN TRANH CHỚP NHOÁNG (4s): mỗi nhấp Bắn là lướt chéo về phía địch + Xung Phong không hồi chiêu, không tốn đạn, bất tử 0.2s mỗi lần lao (trần 60% Max HP). Kết liễu: địch ≤ 30% dính nón.", "skill": {"name": "Đột Kích Thẳng", "cooldown": 10, "ultimateName": "CHIẾN TRANH CHỚP NHOÁNG", "ultimateTicks": 240, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Dragon Strike: đường lùi để lại Biển Lửa."}, "1+4": {"desc": "Đột Kích Thẳng bất tử 0.33s."}, "2+3": {"desc": "Rút lui hồi 1 đạn."}, "2+4": {"desc": "Tàn Phá: Đột Kích Thẳng kèm Double Tap."}, "3+4": {"desc": "Rút lui giảm 2s hồi chiêu Đột Kích."}, "1+2+3+4": {"desc": "Chiến Tranh Chớp Nhoáng 5s."}});
+// EVO34D shortgunATK END
+// EVO34D thunder BEGIN
+addPilotEvos('thunder',
+    {"id": "evo_thun_3", "name": "Lưới Dẫn Lôi", "cost": 150, "desc": "Thương cắm trên sân nối sét với cây gần nhất; đạn thường của địch đi qua dây sét bị phá, địch chạm dây 0.2 dame (mỗi 0.5s)."},
+    {"id": "evo_thun_4", "name": "Triệu Thương", "cost": 160, "desc": "Skill (CD 9s): mọi thương trên sân bay về tay ngay (chém trên đường về) + 1 Lôi Minh. Nộ: +10 mỗi Lôi Minh, +5 mỗi thương trúng. Tuyệt Kỹ LÔI ĐỘN VẠN DẶM (3s, bất tử): hoá sét nhảy qua lại giữa các cây thương và làn địch; mỗi đường nhảy báo trước 0.25s, trúng địch 0.6 dame (trần 60% Max HP, kết liễu ≤ 25%); kết thúc bằng Thiên Lôi Giáng.", "skill": {"name": "Triệu Thương", "cooldown": 9, "ultimateName": "LÔI ĐỘN VẠN DẶM", "ultimateTicks": 180, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Phá Sấm: chạm dây sét choáng 0.3s."}, "1+4": {"desc": "Triệu Thương bất tử 0.5s."}, "2+3": {"desc": "Dây sét gây 0.3 dame."}, "2+4": {"desc": "Rẽ Mây: mỗi đường nhảy Lôi Độn 0.8 dame."}, "3+4": {"desc": "Lưới Dẫn Lôi phá cả đạn đặc biệt."}, "1+2+3+4": {"desc": "Vào Thiên Kiếp ngay sau Tuyệt Kỹ."}});
+// EVO34D thunder END
+// EVO34D magnet BEGIN
+addPilotEvos('magnet',
+    {"id": "evo_mag_net_3", "name": "Lá Chắn Từ", "cost": 130, "desc": "Đạn địch đi trong vùng Cột Từ CÙNG CỰC với bạn bị bẻ lệch ngang khỏi xe."},
+    {"id": "evo_mag_net_4", "name": "Đảo Cực Toàn Sân", "cost": 150, "desc": "Skill (CD 7s): mọi Cột Từ của bạn và Ấn Từ / Nhiễm Từ trên địch đảo cực ngay (hút thành đẩy, đẩy thành hút); cột mạnh lại 1s. Nộ: +10 mỗi Lướt Cực Tính, +6 mỗi Ấn Từ gắn. Tuyệt Kỹ SIÊU HỐ TỪ (3s): tâm làn địch thành hố từ hút địch, đạn địch và thùng đồ; rồi nổ 0.5 dame đẩy văng địch, va tường +1 dame (trần 60% Max HP).", "skill": {"name": "Đảo Cực Toàn Sân", "cooldown": 7, "ultimateName": "SIÊU HỐ TỪ", "ultimateTicks": 180, "rageTime": 0.6, "rageDamage": 6}},
+    {"1+3": {"desc": "Lá Chắn Từ đẩy đạn ngược về địch (60% dame)."}, "1+4": {"desc": "Đảo Cực Toàn Sân hồi ngay Lướt Cực Tính."}, "2+3": {"desc": "Lưới Từ Cực: đảo cực giật điện địch trong vùng cột (0.3 dame)."}, "2+4": {"desc": "Đảo Cực Toàn Sân giật điện địch trong vùng cột."}, "3+4": {"desc": "Lá Chắn Từ bẻ lệch mạnh gấp đôi."}, "1+2+3+4": {"desc": "Siêu Hố Từ 2 lần liên tiếp."}});
+// EVO34D magnet END

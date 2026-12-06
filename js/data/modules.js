@@ -76,7 +76,7 @@ const MODULES = {
         {
             id: 'inventor',
             name: 'Nhà Phát Minh',
-            desc: 'HP:5.5 | Tốc: 0.8x | Dame:0.7 | Đạn: 4. Dùng Linh Kiện (LK) nâng cấp. Sở hữu Drone Không Kích.',
+            desc: 'HP:5.5 | Tốc: 0.8x | Dame:0.7 | Đạn: 4. Dùng Linh Kiện (LK) nâng cấp. Sở hữu Drone Không Kích. Evo 3 Tay Cầm Điều Khiển (giữ Bắn lái drone), Evo 4 Drone Cảm Tử (drone lao vào địch nổ 2 dame) + Tuyệt Kỹ PHÁT MINH THẾ KỶ.',
             type: 'body', role: ['Kiểm Soát', 'Sinh Tồn'],
             size: { w: 30, h: 30 },
             stats: { hp: 5.5, dmg: 0.7, ammo: 4, speedMult: 0.8 }
@@ -92,7 +92,7 @@ const MODULES = {
         {
             id: 'shortgunATK',
             name: 'Shortgun',
-            desc: 'HP:3.5 | Dame:1.3 | Đạn:2. Quét 180px -> Lao áp sát (cách 40px) -> Nón bộc phá 0.5s. Nhấp đúp: x2 đạn & x2 dame. Phá hủy hồi 1 đạn.',
+            desc: 'HP:3.5 | Dame:1.3 | Đạn:2. Quét 180px -> Lao áp sát (cách 40px) -> Nón bộc phá 0.5s. Nhấp đúp: x2 đạn & x2 dame. Phá hủy hồi 1 đạn. Evo 3 Rút Lui Chiến Thuật (giữ Bắn sau nón -> bật về, bắn 1 viên), Evo 4 Đột Kích Thẳng (lướt về cột địch rồi Xung Phong) + Tuyệt Kỹ CHIẾN TRANH CHỚP NHOÁNG.',
             type: 'body', role: ['Đối Đầu', 'Sinh Tồn'],
             size: { w: 34, h: 34 },
             stats: { hp: 3.5, dmg: 1.3, ammo: 2, speedMult: 1.25 }
@@ -100,7 +100,7 @@ const MODULES = {
         {
             id: 'thunder',
             name: 'Sấm Chớp',
-            desc: 'HP:2 | Dame:1 | Đạn:0 (3 Lôi Phong Thương). Nhấp: Phóng thương cắm tường nổ AoE. Giữ 0.5-1s: Thu thương. Giữ >1s: Lôi Trảm (chém ở từng cây thương, càng nhiều thương càng nhanh, tối đa 3s; xong được buff tốc chạy + sát thương ngắn & 1-3 thương rơi từ trời xuống địch, báo trước 3s). Mất hết thương: hồi lại sau 5s. Lôi Minh chỉ tích khi Thu thương, Lôi Trảm, hoặc thương phóng trúng địch. Thiên Kiếp (Lôi Minh 3/3): Nhấp = Lôi Độn (hóa sét 0.5s báo trước rồi lao tới, hút nhẹ địch, chém nhanh, bất tử); kết thúc bằng Thiên Lôi Giáng (bay lên trời, lái vòng chậm, vòng KHÓA 0.75s rồi giáng 1.5 dame + choáng 0.9s).',
+            desc: 'HP:2 | Dame:1 | Đạn:0 (3 Lôi Phong Thương). Nhấp: Phóng thương cắm tường nổ AoE. Giữ 0.5-1s: Thu thương. Giữ >1s: Lôi Trảm (chém ở từng cây thương, càng nhiều thương càng nhanh, tối đa 3s; xong được buff tốc chạy + sát thương ngắn & 1-3 thương rơi từ trời xuống địch, báo trước 3s). Mất hết thương: hồi lại sau 5s. Lôi Minh chỉ tích khi Thu thương, Lôi Trảm, hoặc thương phóng trúng địch. Thiên Kiếp (Lôi Minh 3/3): Nhấp = Lôi Độn (hóa sét 0.5s báo trước rồi lao tới, hút nhẹ địch, chém nhanh, bất tử); kết thúc bằng Thiên Lôi Giáng (bay lên trời, lái vòng chậm, vòng KHÓA 0.75s rồi giáng 1.5 dame + choáng 0.9s). Evo 3 Lưới Dẫn Lôi (thương cắm nối dây sét phá đạn), Evo 4 Triệu Thương (thu thương tức thì + Lôi Minh) + Tuyệt Kỹ LÔI ĐỘN VẠN DẶM.',
             type: 'body', role: ['Đối Đầu', 'Cơ Động'],
             size: { w: 26, h: 26 },
             stats: { hp: 2, dmg: 1, ammo: 0, speedMult: 1.3 }
@@ -108,7 +108,7 @@ const MODULES = {
         {
             id: 'magnet',
             name: 'Nam Châm',
-            desc: 'HP:4.5 | Dame:0.5 | Đạn:6. Giữ: Đổi Cực Âm/Dương (+/-). Bắn cắm Cột Từ Trường (mạnh 2s đầu rồi yếu dần); kẻ địch chạm vùng từ bị NHIỄM TỪ (chỉ bị hút/đẩy). Đạn trúng trực tiếp gắn ẤN TỪ 6s (mang cực của đạn, tự toả vùng từ nhỏ). Bản thân không bị từ trường của mình tác động. Nhấp khi phía trước có Cột của mình / kẻ địch mang Ấn Từ KHÁC CỰC: Lướt Cực Tính (hồi 3s) — lao tới Cột húc nổ rồi bay về; hoặc hai xe hút nhau va chạm giữa sân (1.5 dame, tiêu hao Ấn Từ) rồi cùng bay về làn.',
+            desc: 'HP:4.5 | Dame:0.5 | Đạn:6. Giữ: Đổi Cực Âm/Dương (+/-). Bắn cắm Cột Từ Trường (mạnh 2s đầu rồi yếu dần); kẻ địch chạm vùng từ bị NHIỄM TỪ (chỉ bị hút/đẩy). Đạn trúng trực tiếp gắn ẤN TỪ 6s (mang cực của đạn, tự toả vùng từ nhỏ). Bản thân không bị từ trường của mình tác động. Nhấp khi phía trước có Cột của mình / kẻ địch mang Ấn Từ KHÁC CỰC: Lướt Cực Tính (hồi 3s) — lao tới Cột húc nổ rồi bay về; hoặc hai xe hút nhau va chạm giữa sân (1.5 dame, tiêu hao Ấn Từ) rồi cùng bay về làn. Evo 3 Lá Chắn Từ (cột cùng cực bẻ lệch đạn địch), Evo 4 Đảo Cực Toàn Sân (đảo cực mọi cột & Ấn Từ) + Tuyệt Kỹ SIÊU HỐ TỪ.',
             type: 'body', role: ['Kiểm Soát', 'Cơ Động'],
             size: { w: 34, h: 34 },
             stats: { hp: 4.5, dmg: 0.5, ammo: 6, speedMult: 1.0 }
