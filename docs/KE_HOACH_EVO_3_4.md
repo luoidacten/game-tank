@@ -392,9 +392,9 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Evo 3 *Hắc Thiểm Liên Hoàn* (160$): Hắc Thiểm trúng → mở cửa sổ 0.5s **nhấp đúp lần 2** tung Hắc Thiểm nữa không hồi chiêu (tối đa 2 lần nối).
 - Skill *Vô Hạn* (CD 12s, 200$): 2s **không đòn nào chạm tới** — đạn, tia, cận chiến dừng ở cách xe 30px rồi tan (không bắt, không trả); không tốn Chú Lực, không ngắt niệm.
 - Nộ: +1 mỗi Chú Lực tiêu, +10 mỗi đòn bị vô hiệu bằng Chú Lực. **Điều kiện tung: Chú Lực ≥ 80.**
-- Ultimate *LĨNH VỰC: VÔ LƯỢNG KHÔNG XỨ*: 3s địch "quá tải thông tin": không bắn, không di chuyển, HUD trắng (Juggernaut chỉ chậm 50%). Không gây dame — là cửa sổ để bạn tung chiêu.
-- Dấu ấn: sân chìm vào vũ trụ đen tím, đôi mắt xanh mở ở mép màn.
-- Combo: `'13'` Hư Thức Tử: Hắc Thiểm nối lần 2 hoàn 30 CL; `'24'` Lục Nhãn: Lĩnh Vực hồi đầy Chú Lực; `'1234'` Lĩnh Vực 4s.
+- Ultimate *HƯ THỨC: TỬ — CỰC ĐẠI* (làm lại; Lãnh Địa/Tím đã có ở Evo 1 nên Nộ đổi hẳn): cần & tốn 60% CL, 2.5s đứng yên niệm (Vô Hạn tự duy trì). LAM CỰC ĐẠI: điểm kỳ dị xanh trên làn địch 1.15s kéo địch về tâm + hút nghiền mọi đạn địch → HÁCH CỰC ĐẠI lao gặp Lam → cột tím 100px báo trước 0.6s → tia TỬ xuyên sân 2.4 dame (sượt 0.8), xoá đạn, phá hòm; kết liễu ≤ 20%. 2+4 hồi đầy CL; 1234 thêm tia thứ 2.
+- Dấu ấn: màn tím tối, chữ 茈 mờ giữa sân, điểm kỳ dị xanh xoáy hút sao, cầu đỏ lao gặp, tia tím trắng xuyên sân.
+- Combo: `'13'` Hư Thức Tử: Hắc Thiểm nối lần 2 hoàn 30 CL; `'24'` Lục Nhãn: Tử Cực Đại xong hồi đầy CL; `'1234'` thêm tia Tử thứ 2 khoá vị trí mới.
 
 **26. Sniper (`sniper`)** — Tường và một viên đạn.
 - Evo 3 *Lỗ Châu Mai* (130$): đạn bắn **xuyên qua tường của mình** được +40% dame & +30% tốc bay (tường thành điểm tựa bắn tỉa).
