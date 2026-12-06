@@ -76,7 +76,37 @@ const TAD_RES = [
     { id: 34, ic: '🔦', n: 'Phân Ảnh Lazer', d: 'Phân ảnh khóa cột, cảnh báo 2s rồi Lazer 1.8 Dame xuyên · CD 8s', tier: 3, cd: 480 },
     { id: 35, ic: '🎯', n: 'Không Kích', d: 'Đánh dấu vị trí địch, 1.3s sau nổ 1.3 Dame · CD 6s', tier: 2, cd: 360 },
 ];
-const TAD_BASIC_COND = 2, TAD_BASIC_RES = 5; // Luật #1 mặc định: Chu Kỳ Thời Gian -> Tên Lửa Truy Kích
+// ---------- HỆ CHIẾN THUẬT ----------
+// NHỊP của ĐK (đo thực tế ~30s giao tranh): ĐK càng hiếm nổ -> KQ càng mạnh. Luật nhiều ĐK lấy Nhịp NHANH nhất.
+//   N = Nhanh ×0.7 · V = Vừa ×1.0 · C = Chậm ×1.3 · H = Hiếm ×1.7
+// NHÓM: atk ⚔ Tấn Công · def 🛡 Phòng Thủ · mov 🏃 Cơ Động · ctl 👁 Đối Phó/Khống Chế · sys ⚙ Hệ Thống/Tăng Trưởng
+// ĐỒNG BỘ: KQ hợp nhóm với MỌI ĐK của Luật -> +25% hiệu lực (Evo 2: +40%).
+const TAD_RHY = { N: { n: 'Nhanh', m: 0.7, c: '#f87171' }, V: { n: 'Vừa', m: 1, c: '#e2e8f0' }, C: { n: 'Chậm', m: 1.3, c: '#7dd3fc' }, H: { n: 'Hiếm', m: 1.7, c: '#fcd34d' } };
+const TAD_GRP = { atk: { ic: '⚔', n: 'Tấn Công', c: '#fb7185' }, def: { ic: '🛡', n: 'Phòng Thủ', c: '#38bdf8' }, mov: { ic: '🏃', n: 'Cơ Động', c: '#4ade80' }, ctl: { ic: '👁', n: 'Khống Chế', c: '#c084fc' }, sys: { ic: '⚙', n: 'Hệ Thống', c: '#fcd34d' } };
+// ĐK nhóm X đồng bộ với KQ thuộc các nhóm:
+const TAD_SYNC = { atk: ['atk', 'ctl'], def: ['def', 'mov'], mov: ['mov', 'atk'], ctl: ['ctl', 'atk'], sys: ['sys', 'def'] };
+(function () {
+    const CR = { 1: 'V', 2: 'V', 3: 'V', 4: 'N', 5: 'V', 6: 'V', 7: 'V', 8: 'C', 9: 'V', 10: 'C', 11: 'H', 12: 'H', 13: 'N', 14: 'C', 15: 'C', 16: 'C', 17: 'N', 18: 'H', 19: 'N', 20: 'N', 21: 'C', 22: 'C', 23: 'V', 24: 'C', 25: 'V', 26: 'C', 27: 'H', 28: 'C', 29: 'V' };
+    const CG = { 1: 'atk', 2: 'sys', 3: 'def', 4: 'mov', 5: 'atk', 6: 'atk', 7: 'def', 8: 'ctl', 9: 'mov', 10: 'def', 11: 'def', 12: 'sys', 13: 'ctl', 14: 'ctl', 15: 'atk', 16: 'sys', 17: 'sys', 18: 'sys', 19: 'sys', 20: 'ctl', 21: 'sys', 22: 'atk', 23: 'atk', 24: 'atk', 25: 'atk', 26: 'atk', 27: 'atk', 28: 'sys', 29: 'def' };
+    const RG = { 1: 'def', 2: 'def', 3: 'sys', 4: 'mov', 5: 'atk', 6: 'ctl', 7: 'sys', 8: 'sys', 9: 'ctl', 10: 'atk', 11: 'mov', 12: 'atk', 13: 'atk', 14: 'ctl', 15: 'ctl', 16: 'ctl', 17: 'atk', 18: 'def', 19: 'sys', 20: 'def', 21: 'ctl', 22: 'ctl', 23: 'ctl', 24: 'def', 25: 'def', 26: 'atk', 27: 'mov', 28: 'def', 29: 'atk', 30: 'def', 31: 'mov', 32: 'def', 33: 'atk', 34: 'atk', 35: 'atk' };
+    TAD_CONDS.forEach(c => { c.r = CR[c.id] || 'V'; c.g = CG[c.id] || 'sys'; });
+    TAD_RES.forEach(x => { x.g = RG[x.id] || 'sys'; });
+})();
+function tadRuleRhy(r) {
+    let best = null;
+    for (const c of r.conds) { const k = tadCond(c).r; if (!best || TAD_RHY[k].m < TAD_RHY[best].m) best = k; }
+    return best || 'V';
+}
+function tadSynced(r, resId) {
+    if (!r.conds.length) return false;
+    const g = tadRes(resId).g;
+    return r.conds.every(c => TAD_SYNC[tadCond(c).g].indexOf(g) >= 0);
+}
+function tadSyncBonus(p) { return tadE2(p) ? 0.4 : 0.25; }
+// Hiệu lực của 1 KQ trong Luật
+function tadResPow(p, r, resId) { return TAD_RHY[tadRuleRhy(r)].m * (tadSynced(r, resId) ? 1 + tadSyncBonus(p) : 1); }
+
+const TAD_BASIC_COND = 6, TAD_BASIC_RES = 5; // Luật #1 mặc định: Thiện Xạ -> Tên Lửa Truy Kích (đồng bộ)
 
 function tadCond(id) { return TAD_CONDS[id - 1]; }
 function tadRes(id) { return TAD_RES[id - 1]; }
@@ -117,7 +147,6 @@ function tadCondPrice(r) { return 15 * Math.pow(2, r.conds.length); }
 function tadResPrice(r) { return 20 * Math.pow(2, r.results.length); }
 
 // ---------- Chạy Luật ----------
-function tadPow(r) { return 1 + 0.15 * Math.max(0, r.conds.length - 1); }
 
 function tadFire(p, condId) {
     const rules = tadData(p).rules;
@@ -135,9 +164,8 @@ function tadRun(p, i, force) {
     if (!p.tadFl) p.tadFl = [];
     p.tadFl[i] = 20;
     p.tadFires = (p.tadFires || 0) + 1;
-    const m = tadPow(r);
     p.tadDepth = (p.tadDepth || 0) + 1;
-    try { for (const id of r.results.slice()) tadApply(p, id, m, i); }
+    try { for (const id of r.results.slice()) tadApply(p, id, tadResPow(p, r, id), i); }
     finally { p.tadDepth--; }
     // ĐK 17: Luật khác nổ đủ 3 lần
     if (r.conds.indexOf(17) < 0) { p.tadChain = (p.tadChain || 0) + 1; if (p.tadChain >= 3) { p.tadChain = 0; tadFire(p, 17); } }
@@ -187,19 +215,20 @@ function tadApply(p, id, m, ri) {
     const it = tadRes(id);
     if (it && it.cd) {
         if (!p.tadRC) p.tadRC = {};
-        if ((p.tadRC[id] || 0) > 0) return;
-        p.tadRC[id] = it.cd;
+        // đang hồi -> XẾP HÀNG: tự chạy ngay khi hồi xong (không phí lần nổ của ĐK)
+        if ((p.tadRC[id] || 0) > 0) { if (!p.tadQ) p.tadQ = {}; p.tadQ[id] = { m, ri }; return; }
+        p.tadRC[id] = Math.round(it.cd * (tadFull(p) ? 0.75 : 1));
     }
     switch (id) {
         case 1: tadHeal(p, 0.45 * m, ri); break;
         case 2:
-            if ((p.shield || 0) > 0) { if (!(p.tadDrT > 0)) tadTxt(p, 'FIREWALL -30%', TAD_CYAN, 10); p.tadDrT = 180; }
-            else { p.shield = (p.shield || 0) + 1; p.tadTmpSh = (p.tadTmpSh || 0) + 1; p.tadShT = 180; tadTxt(p, 'FIREWALL', TAD_CYAN, 10); }
+            if ((p.shield || 0) > 0) { if (!(p.tadDrT > 0)) tadTxt(p, 'FIREWALL -30%', TAD_CYAN, 10); p.tadDrT = Math.round(180 * m); }
+            else { p.shield = (p.shield || 0) + 1; p.tadTmpSh = (p.tadTmpSh || 0) + 1; p.tadShT = Math.round(180 * m); tadTxt(p, 'FIREWALL', TAD_CYAN, 10); }
             break;
         case 3:
             if ((p.tadDmgSt || 0) < 8) { p.tadDmgSt = (p.tadDmgSt || 0) + 1; p.dmgBuff += 0.15 * m; tadTxt(p, '+DMG ×' + p.tadDmgSt, '#f472b6', 10); }
             break;
-        case 4: p.ammo = Math.min(p.maxAmmo, p.ammo + 2); p.tadSpdT = 120; p.tadSpdM = 0.35 * m; break;
+        case 4: p.ammo = Math.min(p.maxAmmo, p.ammo + Math.max(1, Math.round(2 * m))); p.tadSpdT = Math.round(120 * m); p.tadSpdM = 0.35 * m; break;
         case 5: tadMissile(p, -7, 0.6 * m, ri, 'msl'); tadMissile(p, 7, 0.6 * m, ri, 'msl'); tadSfx('playShoot'); break;
         case 6: {
             if (e) {
@@ -212,7 +241,7 @@ function tadApply(p, id, m, ri) {
             break;
         }
         case 7:
-            if (Math.random() < 0.6) { const g = tadPrintCoins(p, 8); if (g) tadTxt(p, '+$' + g, TAD_GOLD, 12); }
+            if (Math.random() < 0.6) { const g = tadPrintCoins(p, Math.round(8 * m)); if (g) tadTxt(p, '+$' + g, TAD_GOLD, 12); }
             tadMissile(p, 0, 0.6 * m, ri, 'gold', TAD_GOLD).vx = 0;
             break;
         case 8: {
@@ -221,13 +250,13 @@ function tadApply(p, id, m, ri) {
             break;
         }
         case 9:
-            if ((p.tadC9 || 0) <= 0 && e) { p.tadC9 = 210; p.tadEnSlow = 90; e.ammo = Math.max(0, e.ammo - 1); addFloatingText(ex, e.y + e.h / 2, 'SLOW -1🔫', TAD_CYAN, 11); }
+            if ((p.tadC9 || 0) <= 0 && e) { p.tadC9 = 210; p.tadEnSlow = Math.round(90 * m); e.ammo = Math.max(0, e.ammo - 1); addFloatingText(ex, e.y + e.h / 2, 'SLOW -1🔫', TAD_CYAN, 11); }
             break;
-        case 10: p.tadTri = 1; break;
+        case 10: p.tadTri = Math.max(p.tadTri || 0, m); break;
         case 11: {
             const dir = p.tadDir || 1;
-            p.x = Math.max(0, Math.min(W - p.w, p.x + dir * 85));
-            p.invincibleTimer = Math.max(p.invincibleTimer || 0, 24);
+            p.x = Math.max(0, Math.min(W - p.w, p.x + dir * Math.min(130, 85 * m)));
+            p.invincibleTimer = Math.max(p.invincibleTimer || 0, Math.round(24 * m));
             spawnSparkParticles(cx, cy, TAD_CYAN, 10);
             break;
         }
@@ -241,15 +270,15 @@ function tadApply(p, id, m, ri) {
         case 14:
             if (e) {
                 if (!(e.silenceTimer > 0)) addFloatingText(ex, e.y + e.h / 2, 'SILENCED', TAD_VIO, 11);
-                e.silenceTimer = Math.max(e.silenceTimer || 0, 60);
+                e.silenceTimer = Math.max(e.silenceTimer || 0, Math.round(60 * m));
                 for (const b of e.bullets) if (!b.tadShr && !b.isHitscan) { b.tadShr = 1; b.x += b.w / 4; b.w *= 0.5; b.h *= 0.5; b.dmg *= 0.6; }
             }
             break;
-        case 15: p.tadLaneT = 150; break;
+        case 15: p.tadLaneT = Math.round(150 * m); break;
         case 16:
             if (e) {
                 if (!p.tadSteal) p.tadSteal = [];
-                if (p.tadSteal.length < 3) { p.tadSteal.push(240); p.dmgBuff += 0.15; e.dmgBuff -= 0.15; }
+                if (p.tadSteal.length < 3) { p.tadSteal.push(Math.round(240 * m)); p.dmgBuff += 0.15; e.dmgBuff -= 0.15; }
                 else p.tadSteal[0] = 240;
             }
             break;
@@ -263,7 +292,8 @@ function tadApply(p, id, m, ri) {
             break;
         case 18:
             if ((p.tadGodCd || 0) <= 0) {
-                p.tadGodCd = 240; p.tadGodT = 72; p.invincibleTimer = Math.max(p.invincibleTimer || 0, 72);
+                const gt = Math.round(72 * m);
+                p.tadGodCd = 240; p.tadGodT = gt; p.invincibleTimer = Math.max(p.invincibleTimer || 0, gt);
                 p.slowTimer = 0; p.freezeTimer = 0; p.silenceTimer = 0; p.bleedTimer = 0; p.confusionTimer = 0; p.blindTimer = 0;
                 tadTxt(p, '/godmode', TAD_GOLD, 13);
             }
@@ -276,6 +306,7 @@ function tadApply(p, id, m, ri) {
             break;
         case 20:
             if ((p.shield || 0) < 3) p.shield = (p.shield || 0) + 1;
+            if (m > 1.05) p.gearWhiteShield = Math.min(2, (p.gearWhiteShield || 0) + 0.5 * (m - 1)); // hiệu lực dư -> Giáp Trắng
             tadTxt(p, '+1 SHIELD', TAD_CYAN, 11);
             break;
         case 21: case 22: case 23: {
@@ -283,7 +314,7 @@ function tadApply(p, id, m, ri) {
             if (e && typeof BodyZone !== 'undefined') bodyEffects.push(new BodyZone(ex, e.y + e.h / 2, 38, kind, p, 180, (id === 21 ? 0.8 : 0.9) * m));
             break;
         }
-        case 24: p.tadInvT = 150; tadTxt(p, 'INVISIBLE', '#cbd5e1', 11); break;
+        case 24: p.tadInvT = Math.round(150 * m); tadTxt(p, 'INVISIBLE', '#cbd5e1', 11); break;
         case 25: p.gearWhiteShield = Math.min(2, (p.gearWhiteShield || 0) + 0.6 * m); tadTxt(p, '+GIÁP TRẮNG', '#f8fafc', 10); break;
         case 26: {
             const els = ['ice', 'fire', 'acid', 'shock'];
@@ -292,7 +323,7 @@ function tadApply(p, id, m, ri) {
             break;
         }
         case 27: p.tadSpdT = 300; p.tadSpdM = 0.3 * m; break;
-        case 28: p.invincibleTimer = Math.max(p.invincibleTimer || 0, 60); p.tadImmFx = 60; tadTxt(p, 'IMMORTAL 1s', TAD_GOLD, 11); break;
+        case 28: p.invincibleTimer = Math.max(p.invincibleTimer || 0, Math.round(60 * m)); p.tadImmFx = Math.round(60 * m); tadTxt(p, 'IMMORTAL 1s', TAD_GOLD, 11); break;
         case 29:
             if (!(p.tadDUT > 0)) { p.tadDU = 0.3 * m; p.dmgBuff += p.tadDU; }
             p.tadDUT = 300; tadTxt(p, '+DMG 5s', '#f472b6', 10);
@@ -301,8 +332,8 @@ function tadApply(p, id, m, ri) {
         case 31: {
             if (p.tadDashT > 0) break;
             const dir = p.tadDir || 1;
-            p.tadDashT = 10; p.tadDashDir = dir; p.tadDashV = 7;
-            p.invincibleTimer = Math.max(p.invincibleTimer || 0, 30);
+            p.tadDashT = 10; p.tadDashDir = dir; p.tadDashV = Math.min(11, 7 * m);
+            p.invincibleTimer = Math.max(p.invincibleTimer || 0, Math.round(30 * m));
             spawnSparkParticles(cx, cy, TAD_CYAN, 8);
             break;
         }

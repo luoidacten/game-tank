@@ -2,7 +2,8 @@
 // The Admin — Hệ Thống Kiến Tạo Luật Lệ (the_admin) — Logic
 // Nhấp bắn: Đạn Mã Nguồn. GIỮ 0.4s: /execute — lướt nhẹ sang ngang + ÉP chạy mọi Luật 1 lần (CD 8s, Evo 1: 5.5s).
 // Luật / ĐK / KQ: rules_engine.js. Cửa hàng Admin Terminal: admin_shop.js. Hình ảnh + kết liễu SYSTEM SHUTDOWN: render.js.
-// Evo 1: 2 ĐK + 2 KQ / Luật, CD /execute 5.5s, +$15 đầu hiệp. Evo 2: 5 Luật, 3 ĐK + 3 KQ / Luật, mở ĐK 13-18 / KQ 13-16, ĐK cơ bản nhạy hơn 25%.
+// Evo 1: 2 ĐK + 2 KQ / Luật, CD /execute 5.5s, +$15 đầu hiệp. Evo 2: 5 Luật, 3 ĐK + 3 KQ / Luật, mở ĐK 13-18 / KQ 13-16, ĐK cơ bản nhạy hơn 25%, Đồng Bộ +40%.
+// Hệ chiến thuật (rules_engine.js): Nhịp ĐK quyết định hiệu lực KQ, Đồng Bộ nhóm ĐK-KQ +25%, KQ đang hồi thì xếp hàng.
 // FULL EVO: vô hạn Luật & khe, mở ĐK 19-21 / KQ 17-19, 33-34, tặng miễn phí 1 ĐK/KQ Lớn.
 // ĐK 22-29 / KQ 20-35 (bổ sung): mỗi KQ mới có hồi chiêu riêng (p.tadRC). Nội tại Cờ Bạc (shop-ui.js GAMBLER_BODIES).
 // ==========================================
@@ -19,9 +20,9 @@ function tadShoot(p, now) {
         if (p.tadElT > 0 && p.tadEl) { b.tadEl = p.tadEl; b.tadElM = p.tadElM || 1; b.tadC = TAD_EL_COL[p.tadEl]; }
     }
     if (p.tadTri && made.length) {
-        p.tadTri = 0;
+        const tm = p.tadTri; p.tadTri = 0;
         const b0 = made[0];
-        b0.isPiercing = true; b0.tadK = 'tri';
+        b0.isPiercing = true; b0.tadK = 'tri'; b0.dmg *= tm;
         for (const k of [-1, 1]) {
             const b = Object.assign({}, b0, { hitIds: [], vx: (b0.vx || 0) + k * 1.3 });
             p.bullets.push(b);
@@ -47,7 +48,7 @@ function tadExecute(p, inp) {
 
 function tadResetRound(p) {
     p.tadK = { t2: 0, mv: 0, still: 0, t19: 0, t18: 0, es: 0, eh: 0, emv: 0, ea: 0, al: 0, sh: 0, ms: 0, hit: 0, dmg: 0, wall: 0, s3: 0, s5: 0, h3: 0, h5: 0 };
-    p.tadRC = {}; p.tadInvT = 0; p.tadEl = ''; p.tadElT = 0; p.tadElM = 1; p.tadDU = 0; p.tadDUT = 0; p.tadImmFx = 0; p.tadDashV = 6;
+    p.tadRC = {}; p.tadQ = {}; p.tadInvT = 0; p.tadEl = ''; p.tadElT = 0; p.tadElM = 1; p.tadDU = 0; p.tadDUT = 0; p.tadImmFx = 0; p.tadDashV = 6;
     if (typeof TAD_PEND !== 'undefined' && TAD_PEND[p.id]) TAD_PEND[p.id].length = 0;
     const e0 = typeof p1 !== 'undefined' && p1 && p2 ? tadEnemy(p) : null;
     if (e0) { e0.tadIceT = 0; e0.tadBurnT = 0; e0.tadAcidT = 0; }
@@ -62,7 +63,7 @@ CharHooks.register('the_admin', {
     setup() {
         const d = tadData(this);
         d.setups = (d.setups || 0) + 1;
-        d.rrN = 0;   // số lần Reroll lựa chọn ở shop (Cờ Bạc: lần đầu miễn phí)
+        d.swapFree = 1;   // Cờ Bạc: mỗi hiệp 1 lần ĐỔI khe miễn phí
         if (d.setups >= 2) d.freePick = 0;   // chỉ chọn lại Luật #1 miễn phí ở shop đầu tiên
         tadResetRound(this);
         if (d.hpBonus > 0) this.maxHp += d.hpBonus;
@@ -127,6 +128,12 @@ CharHooks.register('the_admin', {
                 const x = p.x + p.w / 2 + dr.s * 24;
                 spawnBullet(p, { x: x - 2, w: 4, h: 10, dmg: 0.35 * dr.m, hook: 'tad', tadR: 1, tadRule: dr.r, tadK: 'drone', tadC: TAD_CYAN });
             }
+        }
+        // KQ xếp hàng chờ hồi chiêu -> chạy ngay khi sẵn sàng
+        if (p.tadQ) for (const k in p.tadQ) {
+            if ((p.tadRC[k] || 0) > 0) continue;
+            const q = p.tadQ[k]; delete p.tadQ[k];
+            if (q && tadData(p).rules[q.ri]) tadApply(p, +k, q.m, q.ri);
         }
         tadTickConds(p);
     },

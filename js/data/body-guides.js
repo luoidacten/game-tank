@@ -879,11 +879,11 @@ const BODY_GUIDES = {
         controls: [
             { input: 'TAP', name: 'Đạn Mã Nguồn', what: '1.1 dame, 4 viên' },
             { input: 'HOLD 0.4s', name: '/execute', what: 'Lướt nhẹ sang ngang + ép chạy mọi Luật 1 lần (CD 8s)' },
-            { input: 'SHOP', name: 'Admin Terminal', what: 'Mua Luật / ĐK / KQ (giá x2), ĐỔI khe, XÓA hoàn 50%; chọn trong 3/5/12 lựa chọn ngẫu nhiên, Reroll $5' }
+            { input: 'SHOP', name: 'Admin Terminal', what: 'Mua Luật / ĐK / KQ (giá x2), ĐỔI khe, XÓA hoàn 50%; chọn tự do, lọc theo Nhóm, xem trước Nhịp & Đồng Bộ' }
         ],
-        passive: ['1 ĐK bất kỳ của Luật nổ -> chạy đồng loạt mọi KQ của Luật', 'Từ ĐK thứ 2 mỗi ĐK +15% hiệu lực KQ', 'Luật #1 miễn phí, chọn lại ở shop đầu tiên', 'Cờ Bạc: Reroll đầu tiên mỗi hiệp miễn phí, +1 ô shop & G.E.A.R'],
-        evo: { e1: '2 ĐK + 2 KQ / Luật, /execute 5.5s, +$15 đầu hiệp', e2: '5 Luật, 3+3 khe, mở ĐK/KQ Evo 2 (Vùng Axit, Bản Sao, Không Kích...), 5 lựa chọn, ĐK nhạy hơn 25%', full: 'Vô hạn Luật & khe, 12 lựa chọn, mở ĐK/KQ Lớn (/ban, /godmode, /sudo_jackpot, Phân Ảnh Chém/Lazer)' },
-        tips: ['Ghép ĐK thường nổ (Chu Kỳ, Xả Đạn) với KQ sát thương', 'Giữ /execute để né đạn và tung toàn bộ Luật đúng lúc']
+        passive: ['1 ĐK bất kỳ của Luật nổ -> chạy đồng loạt mọi KQ của Luật', 'NHỊP: ĐK càng hiếm nổ, KQ càng mạnh (×0.7 → ×1.7)', 'ĐỒNG BỘ: KQ cùng nhóm với mọi ĐK +25%', 'KQ đang hồi chiêu -> xếp hàng, hồi xong tự chạy', 'Luật #1 miễn phí, chọn lại ở shop đầu tiên', 'Cờ Bạc: Reroll đầu tiên mỗi hiệp miễn phí, +1 ô shop & G.E.A.R, 1 lần ĐỔI khe Luật miễn phí'],
+        evo: { e1: '2 ĐK + 2 KQ / Luật, /execute 5.5s, +$15 đầu hiệp', e2: '5 Luật, 3+3 khe, mở ĐK/KQ Evo 2 (Vùng Axit, Bản Sao, Không Kích...), Đồng Bộ +40%, ĐK nhạy hơn 25%', full: 'Vô hạn Luật & khe, hồi chiêu KQ −25%, mở ĐK/KQ Lớn (/ban, /godmode, /sudo_jackpot, Phân Ảnh Chém/Lazer)' },
+        tips: ['Luật Tấn Công: Trúng 1 Hit / Thiện Xạ -> Tên Lửa, Cột Lazer (Đồng Bộ)', 'Luật Phòng Thủ: Nhận Sát Thương / Báo Động Đỏ -> Khiên, Bất Tử, Lướt Ảo', 'Ghép ĐK Hiếm (Báo Động Đỏ, Trúng 5 Hit) với KQ mạnh để ăn ×1.7', 'Giữ /execute để né đạn và tung toàn bộ Luật đúng lúc']
     },
     phao_dien: {
         tag: 'Cột điện tụ sát thương theo thời gian', diff: 2,
