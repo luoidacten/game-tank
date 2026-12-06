@@ -526,8 +526,8 @@ addPilotEvos("ice",
 
 // PILOT paradox BEGIN
 addPilotEvos("paradox",
-    {"id": "evo_paradox_3", "name": "Dấu Nhân Quả", "cost": 160, "desc": "Dư Âm trúng khắc tối đa 4 Dấu; lần tua/về neo kế tiếp nổ 0.3 dame mỗi Dấu."},
-    {"id": "evo_paradox_4", "name": "Quy Neo", "cost": 200, "desc": "Về Neo ngay, chưa có thì đặt Neo (CD 12s). +10 Nộ/lần tua, +4/Dư Âm trúng. VÒNG LẶP VÔ TẬN kéo địch về vị trí 5s trước, tái hiện loạt đạn 5s qua với trần ngân sách dame.", "skill": {"name": "Quy Neo", "cooldown": 12, "ultimateName": "VÒNG LẶP VÔ TẬN", "ultimateTicks": 30, "rageTime": 0.5, "rageDamage": 0}},
+    {"id": "evo_paradox_3", "name": "Thời Khắc", "cost": 160, "desc": "Nhận đòn chí tử -> tua về trạng thái 5s trước (vị trí, máu), 1 lần/hiệp. Địch trúng đạn bạn nhận NHIỄU LOẠN (-8% tốc chạy, -7% dame mỗi tầng, tối đa 5 tầng, mỗi tầng tan sau 2s); đạn bay qua Vết Nứt Thời Gian +1 tầng khi trúng; mỗi lần tua / về neo +2 tầng. Giữ Dấu Nhân Quả: Dư Âm trúng khắc tối đa 4 Dấu, lần tua/về neo kế tiếp nổ 0.3 dame mỗi Dấu."},
+    {"id": "evo_paradox_4", "name": "Quy Neo", "cost": 200, "desc": "Skill (CD 12s): về Neo ngay không cần giữ, chưa có Neo thì đặt Neo tại chỗ. Nộ: +10 mỗi lần tua/về neo, +4 mỗi Dư Âm trúng. Tuyệt Kỹ THỜI KHÔNG NGHỊCH ĐẢO: TỰ kích hoạt khi bạn nhận đòn chí tử lúc Nộ đầy — kéo ngược cả ván (2 xe: vị trí, máu, đạn và mọi viên đạn trên sân) về 10s trước, hồi ĐẦY máu bạn, rồi Vòng Lặp tái hiện loạt đạn 5s qua (trần 55% Max HP địch). MỘT LẦN NỮA: nếu đó là hiệp quyết định (địch chỉ còn 1 hiệp là thắng trận) -> tua lại TOÀN BỘ hiệp từ đầu, chỉ 1 lần mỗi trận. Bấm tay: tua vị trí + đạn cả sân về 10s trước, máu bạn = max(hiện tại, 10s trước), địch giữ máu hiện tại.", "skill": {"name": "Quy Neo", "cooldown": 12, "ultimateName": "THỜI KHÔNG NGHỊCH ĐẢO", "ultimateTicks": 60, "rageTime": 0.5, "rageDamage": 0}},
     {"1+3": {"desc": "Dấu Nhân Quả cũng tích Ấn Thời Gian."}, "2+4": {"desc": "Vòng Lặp tái hiện thêm bóng 3s."}, "1+2+3+4": {"desc": "Mọi Vết Nứt khai hỏa theo Vòng Lặp."}});
 // PILOT paradox END
 

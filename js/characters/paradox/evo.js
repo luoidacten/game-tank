@@ -1,19 +1,172 @@
+// ==========================================
+// Paradox — Evo 3 / Evo 4 (Skill + Nộ + Tuyệt Kỹ)
+// ------------------------------------------
+// Evo 3 THỜI KHẮC: nhận đòn chí tử -> tua về trạng thái 5s trước (vị trí, máu), 1 lần/hiệp.
+//   Địch trúng đạn bạn nhận NHIỄU LOẠN; đạn bạn bay qua Vết Nứt Thời Gian được nạp nhiễu (+1 tầng nữa khi trúng);
+//   mỗi lần tua ngược / về neo gây +2 tầng. NHIỄU LOẠN: mỗi tầng -8% tốc chạy & -7% dame gây ra, tối đa 5 tầng,
+//   mỗi tầng tự tan sau 2s. Giữ Dấu Nhân Quả: Dư Âm trúng khắc tối đa 4 Dấu, lần tua/về neo kế tiếp nổ 0.3/Dấu.
+// Evo 4 QUY NEO (CD 12s): về Neo ngay; chưa có neo -> đặt neo. Nộ: +10 mỗi lần tua/về neo, +4 mỗi Dư Âm trúng.
+// Tuyệt Kỹ THỜI KHÔNG NGHỊCH ĐẢO / MỘT LẦN NỮA:
+//   - TỰ kích hoạt khi bạn nhận đòn chí tử và Nộ đầy: kéo ngược cả ván (2 xe: vị trí, máu, đạn; mọi viên đạn trên sân)
+//     về 10s trước, hồi ĐẦY máu bạn, rồi Vòng Lặp tái hiện loạt đạn 5s qua của bạn (trần 55% Max HP địch).
+//   - MỘT LẦN NỮA: nếu đó là hiệp quyết định (địch chỉ còn 1 hiệp là thắng trận) -> tua lại TOÀN BỘ hiệp
+//     (cả 2 xe về đầu hiệp, đầy máu, xoá đạn). Chỉ 1 lần mỗi trận.
+//   - Bấm tay: tua vị trí + đạn cả sân về 10s trước, máu bạn = max(hiện tại, 10s trước) (địch giữ máu hiện tại),
+//     rồi Vòng Lặp như trên.
+// Online: lịch sử / ảnh chụp ván chỉ là dữ liệu thuần, giữ ở PDX_TL (không gắn vào Player -> không gửi mạng),
+//   chỉ máy host (EvoSystem.authoritative) ghi & tua.
+// ==========================================
+const PDX_TL = {};
+const PDX_NL_MAX = 5, PDX_NL_TICKS = 120;
+function pdxTL(p) { return PDX_TL[p.id] || (PDX_TL[p.id] = { self: [], snaps: [], start: null }); }
+function pdxClone(b) {
+    const o = Object.assign(Object.create(Object.getPrototypeOf(b) || Object.prototype), b);
+    for (const k in o) if (Array.isArray(o[k])) o[k] = o[k].slice();
+    o.hitIds = [];
+    return o;
+}
+function pdxSnap() {
+    const ps = (q) => ({ x: q.x, y: q.y, hp: q.hp, shield: q.shield || 0, ammo: q.ammo });
+    return { p1: ps(p1), p2: ps(p2), b1: p1.bullets.map(pdxClone), b2: p2.bullets.map(pdxClone) };
+}
+// NHIỄU LOẠN: mảng thời gian còn lại của từng tầng (số thuần, gắn trên địch -> client vẽ được)
+function pdxNL(p, e, n) {
+    if (!e || e === p || !(e.hp > 0) || !EvoBodyKit.has(p, 3)) return;
+    const a = Array.isArray(e.pdxNL) ? e.pdxNL : (e.pdxNL = []);
+    for (let i = 0; i < n; i++) {
+        if (a.length < PDX_NL_MAX) a.push(PDX_NL_TICKS);
+        else { let m = 0; for (let j = 1; j < a.length; j++) if (a[j] < a[m]) m = j; a[m] = PDX_NL_TICKS; }
+    }
+}
+function pdxRestore(snap, p, mode) {
+    for (const [q, s, bs] of [[p1, snap.p1, snap.b1], [p2, snap.p2, snap.b2]]) {
+        q.x = Math.max(0, Math.min(canvas.width - q.w, s.x)); q.y = s.y; q.kbX = 0;
+        if (q === p) q.hp = mode === 'manual' ? Math.min(q.maxHp, Math.max(q.hp, s.hp)) : q.maxHp;
+        else if (mode !== 'manual') { q.hp = Math.max(0.1, Math.min(q.maxHp, s.hp)); q.shield = s.shield; }
+        if (s.ammo !== undefined) q.ammo = Math.min(q.maxAmmo || s.ammo, s.ammo);
+        q.bullets.length = 0;
+        for (const b of bs) q.bullets.push(pdxClone(b));
+        q.freezeTimer = 0; q.slowTimer = 0; q.bleedTimer = 0; q.burnTimer = 0; q.burnStacks = 0; q.acidBurnTimer = 0;
+    }
+}
+// Vòng Lặp: tái hiện loạt đạn 5s qua (+ bóng 3s khi 2+4), trần 55% Max HP địch
+function pdxLoop(p) {
+    const K = EvoBodyKit, d = p.evoPilot, e = K.enemy(p);
+    const shots = d.shots.map((s) => ({ ...s }));
+    if (K.combo(p, '2+4'))
+        for (const h of (p.paradoxHistory || []).filter((h) => h.shot).slice(-6))
+            shots.push({ x: h.x + p.w / 2, y: p.id === 1 ? h.y : h.y + p.h, w: 5, h: 5, vx: 0, vy: K.dir(p) * C.bulletSpeed, dmg: p.damage * 0.6, age: 0 });
+    const total = shots.reduce((a, s) => a + s.dmg, 0), scale = Math.min(1, (e.maxHp * 0.55) / Math.max(0.01, total));
+    if (shots.length) K.fx(p, 'pdxLoop', 24, { shots: shots.map((s) => ({ ...s, dmg: s.dmg * scale })) });
+    if (K.combo(p, '1+2+3+4')) p.paradoxFireRifts();
+    return shots;
+}
+function pdxUlt(p, mode) {
+    const K = EvoBodyKit, d = p.evoPilot, e = K.enemy(p), T = pdxTL(p);
+    const from = { x: EvoA.cx(e), y: EvoA.cy(e) };
+    const snap = mode === 'round' ? T.start : T.snaps[0];
+    if (snap) pdxRestore(snap, p, mode);
+    else if (mode !== 'manual') p.hp = p.maxHp;
+    T.self.length = 0; T.snaps.length = 0;
+    p.invincibleTimer = Math.max(p.invincibleTimer || 0, 60); p.pdxShift = 60;
+    let shots = [];
+    if (mode === 'round') { d.shots = []; p.pdxEchoQ = []; e.pdxNL = []; }
+    else { shots = pdxLoop(p); pdxNL(p, e, 3); }
+    K.fx(p, 'pdxRewind', 72, {
+        fromX: from.x, fromY: from.y, toX: EvoA.cx(e), toY: EvoA.cy(e), ew: e.w, eh: e.h,
+        ghosts: shots.slice(-16).map((sh) => [Math.round(sh.x + (sh.w || 5) / 2), Math.round(sh.y + (sh.h || 5) / 2)]),
+    });
+    K.fx(p, 'pdxVhs', mode === 'round' ? 110 : 70, { mode: mode === 'round' ? 2 : mode === 'auto' ? 1 : 0, seed: (Math.random() * 999) | 0 });
+    addFloatingText(EvoA.cx(p), p.y + (p.id === 1 ? -24 : p.h + 28), mode === 'round' ? 'MỘT LẦN NỮA!' : mode === 'auto' ? 'THỜI KHÔNG NGHỊCH ĐẢO!' : '◀◀ NGHỊCH ĐẢO', '#f0abfc', mode === 'manual' ? 14 : 18);
+    triggerScreenShake(mode === 'round' ? 10 : 6, 16);
+    EvoA.sfx('playRevive');
+}
+// Đòn chí tử: Nộ đầy -> Tuyệt Kỹ tự kích hoạt; không thì Thời Khắc (Evo 3)
+function pdxLethal(p) {
+    const K = EvoBodyKit, d = p.evoPilot;
+    if (!d || !EvoSystem.authoritative() || gameState.phase !== 'playing') return false;
+    const cfg = EvoSystem.config(p);
+    if (cfg && K.has(p, 4) && (p.rageUnits || 0) >= 10000 && !(p.ultActiveTicks > 0)) {
+        const e = K.enemy(p), ws = gameState.winScore || 3, es = e.id === 1 ? gameState.p1Score : gameState.p2Score;
+        const once = !p.pdxOnceMore && (es || 0) >= ws - 1 && !!pdxTL(p).start;
+        if (once) p.pdxOnceMore = true;
+        p.rageUnits = 0; p.rage = 0;
+        p.ultActiveTicks = cfg.ultimateTicks || 60; p.ultBannerTicks = 84;
+        p.ultBannerName = once ? 'MỘT LẦN NỮA' : (cfg.ultimateName || 'TUYỆT KỸ');
+        pdxUlt(p, once ? 'round' : 'auto');
+        return true;
+    }
+    if (K.has(p, 3) && !d.tkUsed) {
+        const T = pdxTL(p), s = T.self[0];
+        d.tkUsed = 1; d.tkFx = 60;
+        const ox = EvoA.cx(p), oy = EvoA.cy(p);
+        if (s) { p.x = s[0]; p.y = s[1]; p.hp = Math.max(1, Math.min(p.maxHp, s[2])); }
+        else p.hp = Math.max(1, p.maxHp * 0.3);
+        if (p.hp > p.maxHp) p.hp = p.maxHp;
+        T.self.length = 0;
+        p.invincibleTimer = Math.max(p.invincibleTimer || 0, 45); p.pdxShift = 45;
+        p.freezeTimer = 0; p.slowTimer = 0; p.bleedTimer = 0; p.burnTimer = 0; p.burnStacks = 0; p.acidBurnTimer = 0;
+        if (typeof p.paradoxSpawnRift === 'function') p.paradoxSpawnRift(ox, oy);
+        pdxNL(p, K.enemy(p), 2);
+        EvoSystem.gain(p, 'rewind', 10);
+        K.fx(p, 'pdxVhs', 50, { mode: 0, seed: (Math.random() * 999) | 0 });
+        K.fx(p, 'pdxClock', 42, { rev: true });
+        addFloatingText(EvoA.cx(p), p.y + (p.id === 1 ? -22 : p.h + 26), 'THỜI KHẮC! ◀◀ 5s', '#c4b5fd', 16);
+        EvoA.sfx('playRevive');
+        return true;
+    }
+    return false;
+}
 EvoBodyKit.register('paradox', {
     balance: {
         '1+2': { damage: 0.75, taken: 1.25 },
         '1+4': { damage: 0.55, taken: 1.5 },
     },
     setup(p) {
-        Object.assign(p.evoPilot, { marks: 0, shots: [], enemyHistory: [] });
+        Object.assign(p.evoPilot, { marks: 0, shots: [], tkUsed: 0, tkFx: 0, nlT: -1 });
+        PDX_TL[p.id] = null;
+        // trận mới (0-0) -> nạp lại "Một Lần Nữa"
+        if (!(gameState.p1Score > 0) && !(gameState.p2Score > 0)) p.pdxOnceMore = false;
+        const e = EvoBodyKit.enemy(p);
+        if (e) e.pdxNL = [];
     },
     update(p) {
-        const d = p.evoPilot,
-            e = EvoBodyKit.enemy(p);
-        d.enemyHistory.push({ x: e.x, y: e.y });
-        if (d.enemyHistory.length > 300) d.enemyHistory.shift();
+        const d = p.evoPilot, e = EvoBodyKit.enemy(p);
         d.shots = d.shots.filter((s) => ++s.age <= 300);
+        if (d.tkFx > 0) d.tkFx--;
         for (const b of p.bullets)
             if (b.pdxEcho && !b.hook) b.hook = 'evo_pdx_echo';
+        if (!EvoSystem.authoritative()) return;
+        // dòng thời gian (host): 5s của bản thân + ảnh chụp ván mỗi 0.5s trong 10s
+        const T = pdxTL(p);
+        if (!T.start) T.start = pdxSnap();
+        T.self.push([p.x, p.y, p.hp]);
+        if (T.self.length > 300) T.self.shift();
+        if (d.t % 30 === 0) { T.snaps.push(pdxSnap()); while (T.snaps.length > 21) T.snaps.shift(); }
+        // Nhiễu Loạn: mỗi tầng tự tan sau 2s; làm chậm địch
+        if (e && Array.isArray(e.pdxNL) && e.pdxNL.length) {
+            e.pdxNL = e.pdxNL.map((t) => t - 1).filter((t) => t > 0);
+            if (e.pdxNL.length) addStatusSlow(e, 1 - 0.08 * e.pdxNL.length);
+        }
+        // đạn bay qua Vết Nứt -> nạp nhiễu
+        if (EvoBodyKit.has(p, 3) && typeof PdxRift !== 'undefined') {
+            const rifts = bodyEffects.filter((r) => r instanceof PdxRift && r.active && r.owner === p);
+            if (rifts.length)
+                for (const b of p.bullets) {
+                    if (b.pdxNLb) continue;
+                    const bx = (b.x || 0) + (b.w || 0) / 2, by = (b.y || 0) + (b.h || 0) / 2;
+                    if (rifts.some((r) => Math.abs(r.x - bx) < 24 && Math.abs(r.y - by) < 24)) {
+                        b.pdxNLb = 1; b.color = '#e879f9';
+                        spawnSparkParticles(bx, by, '#e879f9', 3);
+                    }
+                }
+        }
+    },
+    dealt(p, victim) {
+        const d = p.evoPilot;
+        if (!d || d.nlT === d.t) return;
+        d.nlT = d.t;
+        pdxNL(p, victim, 1);
     },
     skill(p) {
         if (groundedBlock(p)) return false;
@@ -32,40 +185,8 @@ EvoBodyKit.register('paradox', {
         }
     },
     ultimate(p) {
-        const d = p.evoPilot,
-            e = EvoBodyKit.enemy(p),
-            past = d.enemyHistory[0],
-            from = { x: e.x + e.w / 2, y: e.y + e.h / 2 };
-        if (past) {
-            e.x = Math.max(0, Math.min(canvas.width - e.w, past.x));
-            e.y = past.y;
-        }
-        const shots = d.shots.map((s) => ({ ...s }));
-        if (EvoBodyKit.combo(p, '2+4'))
-            for (const h of (p.paradoxHistory || [])
-                .filter((h) => h.shot)
-                .slice(-6))
-                shots.push({
-                    x: h.x + p.w / 2,
-                    y: p.id === 1 ? h.y : h.y + p.h,
-                    w: 5,
-                    h: 5,
-                    vx: 0,
-                    vy: EvoBodyKit.dir(p) * C.bulletSpeed,
-                    dmg: p.damage * 0.6,
-                    age: 0,
-                });
-        const total = shots.reduce((a, s) => a + s.dmg, 0),
-            scale = Math.min(1, (e.maxHp * 0.55) / Math.max(0.01, total));
-        EvoBodyKit.fx(p, 'pdxLoop', 24, {
-            shots: shots.map((s) => ({ ...s, dmg: s.dmg * scale })),
-        });
-        if (EvoBodyKit.combo(p, '1+2+3+4')) p.paradoxFireRifts();
-        EvoBodyKit.fx(p, 'pdxRewind', 72, {
-            fromX: from.x, fromY: from.y, toX: e.x + e.w / 2, toY: e.y + e.h / 2, ew: e.w, eh: e.h,
-            ghosts: shots.slice(-16).map((sh) => [Math.round(sh.x + (sh.w || 5) / 2), Math.round(sh.y + (sh.h || 5) / 2)]),
-        });
-        triggerScreenShake(5, 12);
+        if (!EvoSystem.authoritative()) return false;
+        pdxUlt(p, 'manual');
     },
     bot(p, e, aligned, inp, t) {
         if (EvoBodyKit.has(p, 3))
@@ -73,11 +194,34 @@ EvoBodyKit.register('paradox', {
                 p.evoPilot.marks >= 2 && p.paradoxCooldown <= 0
                     ? p.paradoxCharge < 14
                     : aligned && t % 20 < 3;
+        // bot giữ Nộ đầy để Tuyệt Kỹ tự kích khi dính đòn chí tử
+        if ((p.rage || 0) >= 100) inp.k = false;
     },
     botSkill(p) {
         return p.hp < p.maxHp * 0.8 || !p.paradoxAnchor;
     },
 });
+(function () {
+    const h = CharHooks.registry.paradox;
+    if (h) {
+        const prev = h.beforeLethal;
+        h.beforeLethal = function () {
+            if (pdxLethal(this)) return true;
+            return prev ? prev.apply(this, arguments) : false;
+        };
+    }
+    // Nhiễu Loạn giảm dame địch gây ra; đạn nạp nhiễu (qua Vết Nứt) cộng thêm 1 tầng
+    const td = Player.prototype.takeDamage;
+    Player.prototype.takeDamage = function (amount, attacker, options) {
+        const src = attacker && (attacker.owner || attacker);
+        if (src && src !== this && Array.isArray(src.pdxNL) && src.pdxNL.length && (this.weapon === 'paradox'))
+            amount *= 1 - 0.07 * Math.min(PDX_NL_MAX, src.pdxNL.length);
+        const r = td.call(this, amount, attacker, options);
+        const b = options && options.gearBullet;
+        if (b && b.pdxNLb && src && src.weapon === 'paradox' && src !== this) pdxNL(src, this, 1);
+        return r;
+    };
+})();
 BulletHooks.register('evo_pdx_echo', {
     hit(b, p, e) {
         if (!e || e === p) return;
@@ -176,10 +320,39 @@ EvoFx.theme('paradox', {
 });
 EvoFx.body('paradox', {
     over(p) {
-        // Dấu Nhân Quả: tối đa 4 ấn kim đồng hồ quay quanh địch
         const d = p.evoPilot;
-        if (!d || !EvoBodyKit.has(p, 3) || !(d.marks > 0)) return;
-        const e = EvoBodyKit.enemy(p), t = Date.now() / 1000, cx = e.x + e.w / 2, cy = e.y + e.h / 2, R = Math.max(e.w, e.h) * 0.5 + 14;
+        if (!d) return;
+        const e = EvoBodyKit.enemy(p), t = Date.now() / 1000;
+        // Nhiễu Loạn trên địch: vạch nhiễu tím lệch màu + số tầng
+        const nl = e && Array.isArray(e.pdxNL) ? e.pdxNL.length : 0;
+        if (nl > 0 && e.hp > 0) {
+            const ex = e.x + e.w / 2, ty = e.id === 1 ? e.y + e.h + 8 : e.y - 10;
+            ctx.save();
+            for (let i = 0; i < nl + 2; i++) {
+                const y = e.y + ((i * 13 + t * 90) % e.h), off = Math.sin(t * 40 + i * 3) * 4;
+                ctx.globalAlpha = 0.25 + 0.06 * nl; ctx.fillStyle = i % 2 ? 'rgba(240,171,252,.8)' : 'rgba(103,232,249,.7)';
+                ctx.fillRect(e.x + off - 3, y, e.w + 6, 2);
+            }
+            ctx.globalAlpha = 1;
+            for (let i = 0; i < PDX_NL_MAX; i++) {
+                ctx.fillStyle = i < nl ? '#e879f9' : 'rgba(255,255,255,.18)';
+                ctx.fillRect(ex - 15 + i * 6.4, ty, 5, 3);
+            }
+            ctx.restore();
+        }
+        // đồng hồ cát ĐẢO CHIỀU trên xe khi tua (Tuyệt Kỹ / Thời Khắc); nhỏ & mờ khi Thời Khắc còn sẵn
+        const rev = p.ultActiveTicks > 0 || d.tkFx > 0;
+        if (p.hp > 0 && (rev || (EvoBodyKit.has(p, 3) && !d.tkUsed))) {
+            const hx = p.x + p.w + 9, hy = p.id === 1 ? p.y - 6 : p.y + p.h + 6, k = rev ? (Date.now() % 700) / 700 : 0;
+            ctx.save(); ctx.translate(hx, hy); ctx.rotate(rev ? Math.PI * (1 - EvoFx.ease(Math.min(1, k * 1.6))) : 0);
+            ctx.globalAlpha = rev ? 1 : 0.55; ctx.strokeStyle = '#f0abfc'; ctx.fillStyle = 'rgba(240,171,252,.45)'; ctx.lineWidth = 1.5;
+            ctx.shadowColor = '#c084fc'; ctx.shadowBlur = rev ? 12 : 4;
+            pdxEvoHourglass(ctx, rev ? 0.7 : 0.45); ctx.fill(); ctx.stroke();
+            ctx.restore();
+        }
+        // Dấu Nhân Quả: tối đa 4 ấn kim đồng hồ quay quanh địch
+        if (!EvoBodyKit.has(p, 3) || !(d.marks > 0)) return;
+        const cx = e.x + e.w / 2, cy = e.y + e.h / 2, R = Math.max(e.w, e.h) * 0.5 + 14;
         ctx.strokeStyle = 'rgba(196,181,253,.35)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
         ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         for (let i = 0; i < d.marks; i++) {
@@ -271,6 +444,36 @@ EvoBodyKit.effects.pdxRewind = {
             ctx.globalAlpha = a * (0.5 + 0.5 * Math.sin(t * 12 + x));
             ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
         }
+        ctx.restore();
+    },
+};
+
+// Màn tua VHS toàn sân: nhiễu ngang, lệch màu, "◀◀ REWIND" + timecode chạy lùi
+EvoBodyKit.effects.pdxVhs = {
+    draw(f) {
+        const W = canvas.width, H = canvas.height, age = f.maxLife - f.life, a = Math.min(1, f.life / 14) * Math.min(1, (age + 2) / 5);
+        ctx.save();
+        ctx.globalAlpha = a * 0.22; ctx.fillStyle = '#1e0b3a'; ctx.fillRect(0, 0, W, H);
+        // dải nhiễu trắng giật
+        for (let i = 0; i < 9; i++) {
+            const y = EvoA.R(f.seed + age, i) * H, h = 1 + EvoA.R(f.seed, i + age) * 5;
+            ctx.globalAlpha = a * (0.25 + 0.4 * EvoA.R(f.seed + 7, i + age));
+            ctx.fillStyle = i % 3 ? 'rgba(255,255,255,.7)' : 'rgba(240,171,252,.8)';
+            ctx.fillRect(0, y, W, h);
+        }
+        // vệt lệch màu đỏ/xanh hai mép
+        ctx.globalAlpha = a * 0.25; ctx.fillStyle = '#ff3d7f'; ctx.fillRect(0, 0, 4, H); ctx.fillStyle = '#22d3ee'; ctx.fillRect(W - 4, 0, 4, H);
+        // dải tracking cuộn ngược lên
+        const ty = H - ((age * 14) % (H + 60));
+        ctx.globalAlpha = a * 0.35; ctx.fillStyle = 'rgba(167,139,250,.6)'; ctx.fillRect(0, ty, W, 26);
+        // chữ OSD
+        ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.shadowColor = '#f0abfc'; ctx.shadowBlur = 8;
+        if ((age >> 3) % 2 === 0 || f.mode === 2) ctx.fillText(f.mode === 2 ? '◀◀ MỘT LẦN NỮA' : '◀◀ REWIND', 14, 18);
+        const back = f.mode === 2 ? 99 : f.mode === 1 ? 10 : 5, sec = Math.max(0, back - (age / f.maxLife) * back);
+        ctx.font = '13px monospace'; ctx.textAlign = 'right';
+        ctx.fillText('-00:' + String(Math.floor(sec)).padStart(2, '0') + ':' + String(Math.floor((sec % 1) * 60)).padStart(2, '0'), W - 14, 20);
+        ctx.textAlign = 'left'; ctx.fillText('PLAY ◀', 14, H - 30);
         ctx.restore();
     },
 };

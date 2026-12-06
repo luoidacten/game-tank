@@ -430,11 +430,15 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Combo: `'13'` Fuga: lưới Giải để lại lửa; `'24'` Phách Diện Rộng: đường cắt xoá đạn thường địch; `'1234'` Tứ Thủ 5s và kết thúc bằng Fuga miễn phí.
 
 **30. Paradox (`paradox`)** — Thời gian là vũ khí.
-- Evo 3 *Dấu Nhân Quả* (160$): mỗi Dư Âm trúng khắc 1 Dấu lên địch (tối đa 4); lần tua ngược/về neo kế tiếp, mọi Dấu nổ 0.3 dame.
+- Evo 3 *Thời Khắc* (160$, thay Dấu Nhân Quả nhưng giữ cơ chế Dấu): nhận **đòn chí tử** → tua về trạng thái **5s trước** (vị trí, máu; tối thiểu 1 máu), bất tử 0.75s, để lại Vết Nứt ở chỗ "chết" — **1 lần/hiệp**. Địch trúng đạn bạn nhận **NHIỄU LOẠN** (mỗi tầng −8% tốc chạy, −7% dame gây ra cho bạn; tối đa 5 tầng; mỗi tầng tự tan sau 2s); đạn bay qua Vết Nứt Thời Gian được nạp nhiễu (+1 tầng nữa khi trúng); mỗi lần tua/về neo +2 tầng. Dư Âm trúng vẫn khắc Dấu Nhân Quả (tối đa 4), lần tua/về neo kế tiếp nổ 0.3 dame mỗi Dấu.
 - Skill *Quy Neo* (CD 12s, 200$): **về Neo Thời Không ngay lập tức, không cần giữ**; nếu chưa có neo → đặt neo tại chỗ.
 - Nộ: +10 mỗi lần tua ngược/về neo, +4 mỗi Dư Âm trúng.
-- Ultimate *VÒNG LẶP VÔ TẬN*: kéo địch về **vị trí của 5s trước**, và mọi phát bạn đã bắn trong 5s qua **tái hiện đồng loạt** từ đúng chỗ bắn (100% dame).
-- Dấu ấn: màn tua ngược (vệt nhiễu VHS), đồng hồ cát đảo chiều trên xe.
+- Ultimate *THỜI KHÔNG NGHỊCH ĐẢO / MỘT LẦN NỮA* (làm lại thay Vòng Lặp Vô Tận):
+  - **Tự kích hoạt** khi bạn nhận đòn chí tử lúc Nộ đầy: kéo ngược cả ván về **10s trước** — 2 xe (vị trí, máu, khiên, đạn) và mọi viên đạn trên sân (ảnh chụp mỗi 0.5s) — **hồi đầy máu bạn**, rồi *Vòng Lặp* tái hiện loạt đạn 5s qua (trần 55% Max HP địch), địch +3 Nhiễu Loạn.
+  - **MỘT LẦN NỮA**: nếu đó là hiệp quyết định (địch chỉ còn 1 hiệp là thắng trận) → tua lại **toàn bộ hiệp** (cả 2 xe về ảnh chụp đầu hiệp, đầy máu, đạn đầu hiệp). **Chỉ 1 lần mỗi trận** (nạp lại khi tỉ số 0-0).
+  - **Bấm tay**: tua vị trí + đạn cả sân về 10s trước; máu bạn = max(hiện tại, 10s trước); **địch giữ máu hiện tại** (không xoá công sức của bạn); rồi Vòng Lặp.
+  - Online: lịch sử 5s & ảnh chụp ván là dữ liệu thuần giữ ở `PDX_TL` (không gắn lên Player → không gửi mạng), chỉ host ghi/tua; client nhận kết quả qua đồng bộ thường. Bot giữ Nộ đầy để tự kích.
+- Dấu ấn: màn tua VHS toàn sân (nhiễu ngang giật, lệch màu, "◀◀ REWIND" + timecode chạy lùi, dải tracking), đồng hồ cát đảo chiều trên xe (mờ nhỏ khi Thời Khắc còn sẵn), vạch nhiễu tím + thanh 5 tầng Nhiễu Loạn trên địch.
 - Combo: `'13'` Dấu Ấn Thời Gian tính cả Dấu Nhân Quả; `'24'` Nghịch Đảo: Vòng Lặp tái hiện cả bóng 3s; `'1234'` mọi Vết Nứt khai hoả theo Vòng Lặp.
 
 **31. Nhà Ảo Thuật (`magician`)** — Màn diễn, không phải trận đấu.
