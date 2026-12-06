@@ -340,11 +340,12 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 
 **19. Kiếm Tôn (`blade_god`)** — Quang / Ám và nhát thứ 10.
 - Evo 3 *Kiếm Tâm Tự Chọn* (140$): **giữ 0.4s** chọn trước loại kiếm kế tiếp (phá luân phiên), đổi lại nhát đó không tính bộ đếm.
-- Skill *Quy Tông* (CD 10s, 170$): mọi Quang Kiếm đang lơ lửng **phóng tia đồng loạt ngay** (bỏ 2s ngắm).
-- Nộ: +4 mỗi nhát kiếm trúng, +12 mỗi Phá Thiên tự nhiên. **Điều kiện tung: bộ đếm ≥ 5/10.**
-- Ultimate *PHÁ THIÊN GIÁNG THẾ*: tung Phá Thiên Kiếm ngay, cỡ x2, rơi từ trời, câm lặng 2s; bộ đếm về 0. Kết liễu: địch ≤ 30% bị chém đôi.
-- Dấu ấn: trời nứt đôi, thanh kiếm vàng-đen khổng lồ hạ xuống.
-- Combo: `'13'` Quang Kiếm Loạn Ảnh tự chọn đúng loại; `'24'` Phá Thiên kéo theo 4 kiếm Tuyệt Diệt; `'1234'` sau Ultimate bộ đếm bắt đầu ở 5.
+- Skill *Kiếm Quang Ám* (CD 10s, 170$ — thay Quy Tông): gọi 1 Quang Kiếm + 1 Ám Kiếm lơ lửng trước xe 1.5s. **Nhấp Bắn trong lúc đó = HỢP KIẾM**: Kiếm Quang Ám ngắm địch bay ra, mang cả 2 hiệu ứng (sát thương Quang 0.5×Dame+1.1 + Ám 0.85×Dame, nổ Ám, vùng câm lặng, hố đen nếu Evo 2, cột sáng). Không bấm → 2 kiếm tự phóng riêng (Quang khoá cột địch phóng tia sau 0.5s; Ám ngắm rồi bay).
+- Nộ: +4 mỗi nhát kiếm trúng, +12 mỗi Phá Thiên, +10 mỗi Hợp Kiếm trúng. (Bỏ điều kiện bộ đếm.)
+- Ultimate *VẠN KIẾM QUY TÔNG* (3.5s): Kiếm Tôn **đứng yên & bất tử** (giáp 8 kiếm xoay, chữ BẤT TỬ); 5 Kiếm Quang Ám hiện thành quạt, **tự aim** địch (vạch ngắm, khoá đỏ 0.25s) rồi lần lượt phóng (0.6 + nổ Ám + câm lặng); sau đó gọi **Phá Thiên Kiếm** khổng lồ bám địch, khoá 0.5s, giáng 35% Max HP + câm lặng 2s; địch ≤ 30% bị chém đôi. Trần 60% Max HP.
+- Buff Phá Thiên Kiếm thường (nhát thứ 10): nạp 0.9s thay 2s, bám theo cột địch rồi khoá 0.35s (cột vàng → đỏ), rộng 72, 4×Dame (thay 3.5×).
+- Dấu ấn: trời nứt đôi, thanh kiếm vàng-đen khổng lồ hạ xuống; kiếm Quang–Ám bắt chéo.
+- Combo: `'13'` Phá Thiên kéo theo 2 Quang Kiếm; `'24'` Hợp Kiếm để lại hố đen lớn, Phá Thiên của Tuyệt Kỹ kéo theo 4 kiếm Tuyệt Diệt; `'1234'` sau Ultimate bộ đếm bắt đầu ở 5.
 
 **20. Kiếm Trận (`van_kiem`)** — Đạo quân kiếm.
 - Evo 3 *Kiếm Trận Hộ Thân* (130$): **nhấp** (khi không giữ) → kiếm đang treo xếp vòng xoay quanh xe 3s, chặn đạn thường (mỗi kiếm chặn 1).

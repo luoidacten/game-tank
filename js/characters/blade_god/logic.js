@@ -6,6 +6,8 @@
 // Full Evo: Quang/Ám Kiếm tự xuất hiện & tự phóng, hai nội tại được cường hoá.
 // ==========================================
 
+const BG_PT_DELAY = 54, BG_PT_LOCK = 21;
+
 Object.assign(Player.prototype, {
     // [setupForNewRound] Kiếm Tôn
     setupBladeGod() {
@@ -35,7 +37,10 @@ Object.assign(Player.prototype, {
                 let spawnY = this.y + ((this.id === 1) ? 50 : -50);
                 if (spawnY > canvas.height - 125) spawnY = canvas.height - 125;
                 if (spawnY < 5) spawnY = 5;
-                floatingSwords.push(new FloatingSword(this.x - 15, spawnY, 60, 120, 0, dirY * 25, 120, this.damage * 3.5, true, false, this, true));
+                // [BUFF] nạp 0.9s (thay 2s), bám cột địch rồi khoá 0.35s cuối, rộng 72, 4× dame (thay 3.5×)
+                const gs = new FloatingSword(cx - 36, spawnY, 72, 120, 0, dirY * 26, BG_PT_DELAY, this.damage * 4, true, false, this, true);
+                gs.bgTrack = 1;
+                floatingSwords.push(gs);
             } else if (this.bladeShotCount % 2 !== 0) {
                 // 2. Quang Kiếm: lơ lửng tại chỗ trên đầu, 2s sau tự phóng tia (buff: 0.45x+1 → 0.5x+1.1)
                 const y = this.id === 1 ? this.y - 30 : this.y + this.h + 30;
@@ -61,6 +66,13 @@ Object.assign(Player.prototype, {
 
     updateBladeGodPassives() {
         if (gameState.phase !== 'playing' || this.hp <= 0) return;
+        // Phá Thiên Kiếm: bám theo cột địch khi đang nạp, khoá BG_PT_LOCK tick cuối
+        const foe = bgEnemy(this);
+        for (const s of floatingSwords) {
+            if (!s.active || s.owner !== this || !s.bgTrack || !(s.delay > BG_PT_LOCK) || !foe) continue;
+            const tx = foe.x + foe.w / 2 - s.w / 2;
+            s.x += Math.max(-3.2, Math.min(3.2, tx - s.x));
+        }
         const e1 = this.hasUpgrade('evo_blade_1'), e2 = this.hasUpgrade('evo_blade_2'), full = e1 && e2 && hasFullEvo(this, 'blade_god');
         // Evo 1: Quang Kiếm tự rải; Full Evo: thêm Ám Kiếm tự xuất hiện
         if (e1 && --this.bgRandTimer <= 0) {
@@ -94,4 +106,24 @@ Object.assign(Player.prototype, {
 
 CharHooks.register('blade_god', {
     update() { this.updateBladeGodPassives(); },
+});
+
+// Phá Thiên Kiếm đang nạp: cột cảnh báo (vàng = đang bám, đỏ nhấp nháy = đã khoá) — bọc sau tank-art/swords.js
+window.addEventListener('load', function () {
+    if (typeof FloatingSword !== 'function') return;
+    const draw = FloatingSword.prototype.draw;
+    FloatingSword.prototype.draw = function () {
+        if (this.active && this.bgTrack && this.delay > 0 && this.owner) {
+            const locked = this.delay <= BG_PT_LOCK, up = this.owner.id === 1;
+            const cx = this.x + this.w / 2, y0 = up ? 0 : this.y + this.h, y1 = up ? this.y : canvas.height;
+            ctx.save();
+            ctx.globalAlpha = locked ? ((this.delay >> 2) % 2 ? 0.45 : 0.9) : 0.45;
+            ctx.fillStyle = locked ? 'rgba(255,60,60,0.16)' : 'rgba(255,216,77,0.1)';
+            ctx.fillRect(cx - this.w / 2, Math.min(y0, y1), this.w, Math.abs(y1 - y0));
+            ctx.strokeStyle = locked ? '#ff4d4d' : '#ffd84d'; ctx.lineWidth = 1.5; ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.moveTo(cx - this.w / 2, y0); ctx.lineTo(cx - this.w / 2, y1); ctx.moveTo(cx + this.w / 2, y0); ctx.lineTo(cx + this.w / 2, y1); ctx.stroke();
+            ctx.restore();
+        }
+        return draw.apply(this, arguments);
+    };
 });
