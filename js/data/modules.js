@@ -68,7 +68,7 @@ const MODULES = {
         {
             id: 'magician',
             name: 'Nhà Ảo Thuật',
-            desc: 'HP:3 | Dame:1 | Rất Nhanh | Đạn:7. Đánh thường: Phóng Bài (lá bài xoay). Giữ bắn 0.5s tạo Phân Ảnh + Khiên (CD riêng 10s): +Đi = Lướt & Tàng hình, Đứng = Vô địch. Phân ảnh giống hệt bản thể (cùng hình, thanh máu, đạn, khiên). Có >= 2 phân ảnh: địch thấy Khiên Giả & Số Đạn Giả. Thoát Chết: đòn chí mạng -> dịch chuyển đi chỗ khác, để lại phân ảnh mồi (1 lần/hiệp). Mưa mũ ảo thuật khi tạo bóng. Evo 3 Lá Bài Giấu Tay (phân ảnh bị phá nổ lá bài choáng), Evo 4 Màn Nhung (rèm tàng hình rồi xáo vị trí) + Tuyệt Kỹ CƯA NGƯỜI.',
+            desc: 'HP:3 | Dame:1 | Rất Nhanh | Đạn:7. Đánh thường: Phóng Bài (lá bài xoay). Giữ bắn 0.5s tạo Phân Ảnh + Khiên (CD riêng 10s): +Đi = Lướt & Tàng hình, Đứng = Vô địch. Phân ảnh giống hệt bản thể (cùng hình, thanh máu, đạn, khiên). Có >= 2 phân ảnh: địch thấy Khiên Giả & Số Đạn Giả. Thoát Chết: đòn chí mạng -> dịch chuyển đi chỗ khác, để lại phân ảnh mồi (1 lần/hiệp). Mưa mũ ảo thuật khi tạo bóng. Evo 3 Lá Bài Giấu Tay (phân ảnh bị phá nổ lá bài choáng), Evo 4 Màn Nhung (rèm tàng hình rồi xáo vị trí) + Tuyệt Kỹ ĐẠI DIỄN: MÀN BIẾN MẤT.',
             type: 'body', role: ['Cơ Động', 'Sinh Tồn'],
             size: { w: 26, h: 26 },
             stats: { hp: 3, dmg: 1.0, ammo: 7, speedMult: 1.35 }

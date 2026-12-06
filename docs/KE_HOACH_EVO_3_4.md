@@ -445,9 +445,9 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Evo 3 *Lá Bài Giấu Tay* (130$): phân ảnh bị phá → nổ thành lá bài choáng 0.5s.
 - Skill *Màn Nhung* (CD 13s, 160$): kéo rèm đỏ phủ làn mình 1.5s — địch không thấy bạn & phân ảnh; rèm mở ra, mọi phân ảnh **xáo vị trí**.
 - Nộ: +10 mỗi lần địch bắn trúng phân ảnh/mồi, +15 khi Thoát Chết.
-- Ultimate *CƯA NGƯỜI*: nhốt địch trong hộp ảo thuật 2s, 3 lưỡi cưa xuyên hộp (0.8 dame mỗi lưỡi). Kết liễu: địch ≤ 25% → "Biến mất!".
-- Dấu ấn: đèn sân khấu chiếu xuống, mưa mũ & bồ câu trắng.
-- Combo: `'13'` lá bài Hoán Đổi Chủ Động 3 lá; `'24'` Loạn Ảnh: Màn Nhung sinh thêm 1 Ảo Ảnh; `'1234'` hộp nhốt 3s.
+- Ultimate *ĐẠI DIỄN: MÀN BIẾN MẤT* (4s, làm lại thay Cưa Người): sân khấu dựng lên (rèm nhung hai mép, diềm vàng, dãy bóng đèn chạy viền làn địch, 3 đèn chiếu — đèn giữa bám địch, giấy hoa, bồ câu bay). 2.5s **MƯA MŨ**: mỗi 0.3s một chiếc mũ ảo thuật rơi vào làn địch (vòng báo 0.45s, đón đầu nhẹ ±18px, né được) — trúng 0.4 dame; mỗi mũ chạm đất thả 2 bồ câu tự đuổi (25% dame). 1.5s cuối **HỘP BIẾN MẤT**: hộp sọc rơi nhốt địch (không đi, không bắn; Juggernaut chậm 50%), trống dồn, rồi "TA-DA!" nổ 1 + 8% Max HP xuyên khiên. Kết liễu: địch ≤ 25% → "BIẾN MẤT!". Trần 60% Max HP.
+- Dấu ấn: sân khấu, đèn chiếu, mưa mũ & bồ câu trắng.
+- Combo: `'13'` lá bài Hoán Đổi Chủ Động 3 lá; `'24'` Loạn Ảnh: Màn Nhung sinh thêm 1 Ảo Ảnh; `'1234'` Hộp Biến Mất nhốt 3s.
 
 **32. Nhà Phát Minh (`inventor`)** — Drone và sáng chế.
 - Evo 3 *Tay Cầm Điều Khiển* (130$): **giữ Bắn** = lái drone trực tiếp (xe đứng yên), nhấp khi đang lái = drone bắn.
