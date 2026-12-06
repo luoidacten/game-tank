@@ -5,9 +5,12 @@
 //   (tốn 3× Chú Lực một nhát). 1+3 Fuga: nhát lưới trúng để lại lửa 2s (0.1 dame/0.5s).
 // Evo 4 PHÁCH THÍCH ỨNG (CD 9s): nhát chém lớn 0.3 + 8% Max HP địch, xuyên khiên.
 //   Nộ: +1 mỗi Chú Lực tiêu, +12 mỗi Hắc Thiểm.
-// Tuyệt Kỹ PHỤC MA NGỰ TRÙ TỬ (cần Chú Lực ≥ 60): Lĩnh Vực 4s, miếu xương đỏ mọc ở mép làn địch, làn địch bị Giải
-//   liên tục 0.15 dame/0.25s, không chặn/phản được (trần 60% Max HP). Địch ≤ 25% máu -> băm nát (kết liễu).
-//   2+4: Lĩnh Vực xoá đạn thường của địch. 1234: 5s và kết thúc bằng 1 Fuga miễn phí.
+// Tuyệt Kỹ CHÂN THÂN: TỨ THỦ LƯỠNG DIỆN (cần Chú Lực ≥ 60; KHÁC Lãnh Địa/Nhát Chém Thế Giới của Full Evo):
+//   4s hiện chân thân 4 tay. Mỗi 0.33s một bàn tay vạch 1 ĐƯỜNG CẮT dốc (50°–130°) xuyên qua vị trí địch trên làn địch
+//   (vạch đỏ báo trước 0.4s — lách ngang là né), rồi Giải cắt dọc đường: 0.35 dame + khắc 1 VẾT CHÉM (tối đa 6).
+//   Hết chiêu, mặt thứ hai mở mắt: LƯỠNG DIỆN · PHÁCH nổ mọi Vết Chém 0.25 dame/vết, xuyên khiên; địch ≤ 25% sau đó
+//   bị băm nát (kết liễu). Trần 60% Max HP.
+//   2+4: đường cắt xoá đạn thường của địch nằm trên nó. 1234: 5s và kết thúc bằng 1 Fuga miễn phí.
 // Trạng thái thuần trên p.evoPilot / EvoPilotFx (kind sk*).
 // ==========================================
 if (FEATURE_EVO34) (function () {
@@ -39,7 +42,7 @@ if (FEATURE_EVO34) (function () {
             '3+4': { hp: 0.65, damage: 0.65 },
             '1+2+3+4': { hp: 0.2, damage: 0.2, taken: 3 },
         },
-        setup(p) { Object.assign(p.evoPilot, { ult: 0, ultMax: 0, budget: undefined, slashT: 0, lastCE: p.cursedEnergy || 0 }); },
+        setup(p) { Object.assign(p.evoPilot, { ult: 0, ultMax: 0, budget: undefined, slashT: 0, lastCE: p.cursedEnergy || 0, marks: 0, lines: [], seed: 0 }); },
         update(p, inp) {
             const d = p.evoPilot, e = K.enemy(p), dir = K.dir(p), e2 = p.hasUpgrade('evo_sukuna_2');
             // Nộ: Chú Lực tiêu
@@ -72,18 +75,48 @@ if (FEATURE_EVO34) (function () {
             if (d.ult > 0) {
                 d.ult--;
                 const age = d.ultMax - d.ult;
-                if (age % 15 === 0 && e && e.hp > 0) {
-                    EvoA.hit(p, e, 0.15, 0.25, { bypassShield: true });
-                    if (e.hp > 0 && typeof fxSlashHit === 'function') fxSlashHit(EvoA.cx(e) + (Math.random() - 0.5) * 30, EvoA.cy(e), '#ffffff', 16);
+                // vạch đường cắt mới (khoá qua vị trí địch lúc vạch)
+                if (age % 20 === 6 && d.ult > 30 && e && e.hp > 0) {
+                    const sgn = (Math.floor(age / 20) % 2) ? 1 : -1, ang = Math.PI / 2 + sgn * (0.12 + EvoA.R(d.seed, age) * 0.55);
+                    const ln = { x: EvoA.cx(e) + (EvoA.R(d.seed, age + 7) - 0.5) * 16, y: EvoA.cy(e), ang, t: 24, arm: Math.floor(age / 20) % 4 };
+                    d.lines.push(ln);
+                    K.fx(p, 'skLine', 38, { lx: ln.x, ly: ln.y, ang, warn: 24, arm: ln.arm });
                 }
-                if (K.combo(p, '2+4') && e && e.bullets) for (let i = e.bullets.length - 1; i >= 0; i--) {
-                    const b = e.bullets[i];
-                    if (!b.hook && !b.isUltimate && !b.isFuga) { spawnSparkParticles(b.x, b.y, '#ffffff', 2); e.bullets.splice(i, 1); }
+                for (let i = d.lines.length - 1; i >= 0; i--) {
+                    const ln = d.lines[i];
+                    if (--ln.t > 0) continue;
+                    d.lines.splice(i, 1);
+                    const cx = Math.cos(ln.ang), cy = Math.sin(ln.ang);
+                    const dist = (q) => Math.abs((q.x + (q.w || 0) / 2 - ln.x) * cy - (q.y + (q.h || 0) / 2 - ln.y) * cx);
+                    if (e && e.hp > 0 && dist(e) < e.w / 2 + 7) {
+                        EvoA.hit(p, e, 0.35, 0, { isPiercing: true });
+                        d.marks = Math.min(6, d.marks + 1);
+                        if (typeof fxSlashHit === 'function') fxSlashHit(EvoA.cx(e), EvoA.cy(e), '#ffffff', 18);
+                        addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -14 : e.h + 18), 'VẾT CHÉM ×' + d.marks, RED, 12);
+                    }
+                    if (K.combo(p, '2+4') && e && e.bullets) for (let j = e.bullets.length - 1; j >= 0; j--) {
+                        const bb = e.bullets[j];
+                        if (!bb.hook && !bb.isUltimate && !bb.isFuga && dist(bb) < 10) { spawnSparkParticles(bb.x, bb.y, '#ffffff', 2); e.bullets.splice(j, 1); }
+                    }
+                    triggerScreenShake(2, 4);
                 }
-                if (d.ult === 0 && K.combo(p, '1+2+3+4')) { // Fuga miễn phí kết thúc Lĩnh Vực
-                    const s = 45;
-                    p.bullets.push({ type: 'sukuna_fuga', x: EvoA.cx(p) - s / 2, y: p.id === 1 ? p.y - 10 : p.y + p.h, w: s, h: s, vx: 0, vy: dir * 7, dmg: 2.1, owner: p, hitIds: [], isFuga: true, skSeen: 1 });
-                    txt(p, 'FUGA', FIRE, 16);
+                if (d.ult === 0) {
+                    d.lines.length = 0;
+                    // Lưỡng Diện · Phách: nổ mọi Vết Chém
+                    if (e && e.hp > 0) {
+                        const m = d.marks;
+                        K.fx(p, 'skTwin', 50, { marks: m });
+                        if (m > 0) EvoA.hit(p, e, 0.25 * m, 0, { bypassShield: true, isPiercing: true });
+                        if (e.hp > 0 && e.hp / e.maxHp <= 0.25) EvoA.hit(p, e, 0, 0.25, {});
+                        addFloatingText(EvoA.cx(e), EvoA.cy(e) - 28, 'LƯỠNG DIỆN · PHÁCH', RED, 17);
+                        triggerScreenShake(8, 14);
+                    }
+                    d.marks = 0;
+                    if (K.combo(p, '1+2+3+4')) { // Fuga miễn phí kết thúc chân thân
+                        const s = 45;
+                        p.bullets.push({ type: 'sukuna_fuga', x: EvoA.cx(p) - s / 2, y: p.id === 1 ? p.y - 10 : p.y + p.h, w: s, h: s, vx: 0, vy: dir * 7, dmg: 2.1, owner: p, hitIds: [], isFuga: true, skSeen: 1 });
+                        txt(p, 'FUGA', FIRE, 16);
+                    }
                 }
             }
         },
@@ -104,9 +137,10 @@ if (FEATURE_EVO34) (function () {
             const d = p.evoPilot;
             EvoA.budget(p, 0.6);
             d.ult = d.ultMax = K.combo(p, '1+2+3+4') ? 300 : 240;
+            d.marks = 0; d.lines = []; d.seed = (Math.random() * 999) | 0;
             EvoA.cap(p, d.ult + 90);
-            const e = K.enemy(p); // miếu mọc ở góc làn địch, phía xa xe địch để không che
-            K.fx(p, 'skShrine', d.ult, { seed: (Math.random() * 999) | 0, sx: canvas.width * (e && EvoA.cx(e) < canvas.width / 2 ? 0.72 : 0.28) });
+            K.fx(p, 'skArms', d.ult + 10, { seed: d.seed });
+            txt(p, 'CHÂN THÂN · TỨ THỦ', RED, 15);
             triggerScreenShake(6, 12);
         },
         bot(p, e, aligned, inp) {
@@ -166,55 +200,89 @@ if (FEATURE_EVO34) (function () {
             ctx.restore();
         },
     };
-    EvoBodyKit.effects.skShrine = {
+    // Chân thân: 4 cánh tay hư ảnh quanh xe + hoa văn mặt đỏ, màn đỏ thẫm làn địch
+    EvoBodyKit.effects.skArms = {
         draw(f) {
-            const p = f.side === 1 ? p1 : p2, e = K.enemy(p), age = f.maxLife - f.life, a = EvoA.cine(age, f.maxLife, 14, 22);
-            const W = canvas.width, H = canvas.height, top = p.id === 1; // làn địch ở trên với P1
-            const edge = top ? 0 : H, inward = top ? 1 : -1, rise = Math.min(1, age / 30);
+            const p = f.side === 1 ? p1 : p2, age = f.maxLife - f.life, a = EvoA.cine(age, f.maxLife, 14, 18);
+            const W = canvas.width, H = canvas.height, top = p.id === 1;
             ctx.save();
-            // màn đỏ phủ làn địch
-            ctx.globalAlpha = 0.45 * a;
-            const g = ctx.createLinearGradient(0, edge, 0, H / 2);
-            g.addColorStop(0, '#5a0008'); g.addColorStop(1, 'rgba(40,0,0,0)');
+            ctx.globalAlpha = 0.4 * a;
+            const g = ctx.createLinearGradient(0, top ? 0 : H, 0, H / 2);
+            g.addColorStop(0, '#4a0008'); g.addColorStop(1, 'rgba(40,0,0,0)');
             ctx.fillStyle = g; ctx.fillRect(0, top ? 0 : H / 2, W, H / 2);
-            // miếu thờ xương ở mép làn địch
-            ctx.globalAlpha = a;
-            ctx.translate(f.sx || W / 2, edge); ctx.scale(1, inward);
-            const sh = 90 * rise;
-            ctx.fillStyle = '#1a0003'; ctx.strokeStyle = RED; ctx.lineWidth = 2; EvoA.glow(RED, 14);
-            ctx.fillRect(-54, 0, 108, sh * 0.55);                              // thân miếu
-            for (const x of [-46, -18, 18, 46]) ctx.fillRect(x - 3, 0, 6, sh * 0.75); // cột
-            ctx.beginPath(); ctx.moveTo(-80, sh * 0.75); ctx.quadraticCurveTo(0, sh * 0.6, 80, sh * 0.75); // mái cong
-            ctx.lineTo(60, sh * 0.95); ctx.quadraticCurveTo(0, sh * 0.82, -60, sh * 0.95); ctx.closePath();
-            ctx.fill(); ctx.stroke();
-            ctx.shadowBlur = 0; ctx.fillStyle = BONE;                          // đầu lâu & xương sườn
-            for (let i = 0; i < 7; i++) {
-                const x = -60 + i * 20, y = sh * (0.2 + 0.12 * (i % 2));
-                ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#1a0003'; ctx.fillRect(x - 2.5, y - 1, 2, 2); ctx.fillRect(x + 0.5, y - 1, 2, 2); ctx.fillStyle = BONE;
+            EvoA.edge(p.id, '255,42,61', 0.4 * a, 110);
+            // 4 cánh tay: 2 trên vai, 2 dưới — vung theo nhịp chém
+            const x = EvoA.cx(p), y = EvoA.cy(p), dir = K.dir(p);
+            ctx.globalAlpha = a; ctx.lineCap = 'round';
+            for (let i = 0; i < 4; i++) {
+                const side = i % 2 ? 1 : -1, low = i >= 2, phase = ((age - 6 - i * 20) % 80 + 80) % 80, swing = phase < 14 ? Math.sin(phase / 14 * Math.PI) : 0;
+                const sx = x + side * 14, sy = y + (low ? -dir * 4 : dir * 6);
+                const ex = sx + side * (28 + 12 * swing), ey = sy + dir * (low ? 6 : 26) + dir * 22 * swing;
+                const hx = ex + side * 6 - side * 20 * swing, hy = ey + dir * (14 + 18 * swing);
+                ctx.strokeStyle = 'rgba(26,0,3,0.85)'; ctx.lineWidth = 7;
+                ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
+                ctx.strokeStyle = swing > 0.1 ? '#ffffff' : RED; ctx.lineWidth = 2; EvoA.glow(RED, 10 + 10 * swing);
+                ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
+                ctx.fillStyle = BONE; ctx.beginPath(); ctx.arc(hx, hy, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
             }
-            ctx.strokeStyle = BONE; ctx.lineWidth = 2;
-            for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, sh * 0.25, 14 + i * 7, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            // vết chém trắng khắp làn địch (giữ 10 tick mỗi vết)
-            ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; EvoA.glow('#ffd0d6', 8);
-            const n = Math.floor(age / 4);
-            for (let j = Math.max(0, n - 9); j <= n; j++) {
-                const life = 1 - (age - j * 4) / 40;
-                if (life <= 0) continue;
-                const x = EvoA.R(f.seed, j) * W, y = top ? EvoA.R(f.seed, j + 300) * H * 0.5 : H * 0.5 + EvoA.R(f.seed, j + 300) * H * 0.5;
-                const an = EvoA.R(f.seed, j + 600) * Math.PI, L = 30 + EvoA.R(f.seed, j + 900) * 60;
-                ctx.globalAlpha = a * life; ctx.lineWidth = 1 + 2 * life;
-                ctx.beginPath(); ctx.moveTo(x - Math.cos(an) * L, y - Math.sin(an) * L); ctx.lineTo(x + Math.cos(an) * L, y + Math.sin(an) * L); ctx.stroke();
+            ctx.restore();
+        },
+        over(f) {
+            const p = f.side === 1 ? p1 : p2, age = f.maxLife - f.life, a = EvoA.cine(age, f.maxLife, 14, 18);
+            const x = EvoA.cx(p), y = EvoA.cy(p);
+            ctx.globalAlpha = a; ctx.strokeStyle = RED; ctx.lineWidth = 1.6; EvoA.glow(RED, 8);
+            // vằn mặt (hoa văn Sukuna) trên nóc xe
+            for (const s of [-1, 1]) {
+                ctx.beginPath(); ctx.moveTo(x + s * 4, y - 9); ctx.lineTo(x + s * 11, y - 6); ctx.moveTo(x + s * 4, y - 4); ctx.lineTo(x + s * 12, y - 1); ctx.stroke();
+                ctx.beginPath(); ctx.arc(x + s * 6, y + 5, 1.6, 0, Math.PI * 2); ctx.fillStyle = RED; ctx.fill();
             }
-            // lưới chém quanh địch
-            if (e && e.hp > 0) {
-                ctx.globalAlpha = a * 0.8; ctx.lineWidth = 1.5;
-                const ex = EvoA.cx(e), ey = EvoA.cy(e), r = 26, ph = (age % 15) / 15;
-                ctx.beginPath();
-                ctx.moveTo(ex - r, ey - r + ph * 10); ctx.lineTo(ex + r, ey + r - ph * 10);
-                ctx.moveTo(ex + r, ey - r + ph * 10); ctx.lineTo(ex - r, ey + r - ph * 10);
-                ctx.stroke();
+        },
+    };
+    // Đường cắt: vạch đỏ đứt báo trước rồi nhát Giải trắng cắt dọc đường
+    EvoBodyKit.effects.skLine = {
+        draw(f) {
+            const age = f.maxLife - f.life, L = 520, cx = Math.cos(f.ang), cy = Math.sin(f.ang);
+            const x1 = f.lx - cx * L, y1 = f.ly - cy * L, x2 = f.lx + cx * L, y2 = f.ly + cy * L;
+            ctx.save(); ctx.lineCap = 'round';
+            if (age < f.warn) {
+                const k = age / f.warn;
+                ctx.globalAlpha = 0.35 + 0.55 * k; ctx.strokeStyle = '#ff2a3d'; ctx.lineWidth = 1 + 2 * k;
+                ctx.setLineDash([10, 7]); ctx.lineDashOffset = -age * 2; EvoA.glow('#ff2a3d', 6 + 8 * k);
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                ctx.setLineDash([]);
+            } else {
+                const k = (age - f.warn) / (f.maxLife - f.warn);
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ff2a3d'; ctx.lineWidth = 12 * (1 - k) + 2; EvoA.glow('#ff2a3d', 22);
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * (1 - k) + 1;
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            }
+            ctx.restore();
+        },
+    };
+    // Lưỡng Diện: mặt thứ hai mở 4 mắt trên địch, chữ thập Phách nổ
+    EvoBodyKit.effects.skTwin = {
+        draw(f) {
+            const p = f.side === 1 ? p1 : p2, e = K.enemy(p), age = f.maxLife - f.life, k = age / f.maxLife;
+            if (!e) return;
+            const x = EvoA.cx(e), y = EvoA.cy(e), open = Math.min(1, age / 10);
+            ctx.save();
+            ctx.globalAlpha = (1 - k) * 0.9;
+            ctx.fillStyle = 'rgba(30,0,4,0.55)'; ctx.beginPath(); ctx.ellipse(x, y, 70, 48, 0, 0, Math.PI * 2); ctx.fill();
+            for (const [dx, dy, r] of [[-22, -12, 9], [22, -12, 9], [-14, 6, 6], [14, 6, 6]]) {
+                ctx.fillStyle = '#fff1f2'; ctx.beginPath(); ctx.ellipse(x + dx, y + dy, r * 1.6, r * 0.6 * open, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = RED; EvoA.glow(RED, 12); ctx.beginPath(); ctx.arc(x + dx, y + dy, r * 0.45 * open, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+            }
+            if (age > 8) {
+                const c = Math.min(1, (age - 8) / 8), R = 40 + 60 * c;
+                ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * (1 - k) + 1; EvoA.glow(RED, 24);
+                ctx.beginPath(); ctx.moveTo(x - R, y - R); ctx.lineTo(x + R, y + R); ctx.moveTo(x + R, y - R); ctx.lineTo(x - R, y + R); ctx.stroke();
+                for (let i = 0; i < (f.marks || 0); i++) {
+                    const an = i / Math.max(1, f.marks) * Math.PI * 2 + 0.3;
+                    ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * 12, y + Math.sin(an) * 12); ctx.lineTo(x + Math.cos(an) * R * 0.8, y + Math.sin(an) * R * 0.8); ctx.stroke();
+                }
             }
             ctx.restore();
         },
@@ -222,7 +290,7 @@ if (FEATURE_EVO34) (function () {
 })();
 
 EvoFx.theme('sukuna', {
-    c1: '#ff2a3d', c2: '#f5e6d3', dark: '#1a0003', slogan: 'Lĩnh Vực — Phục Ma Ngự Trù Tử',
+    c1: '#ff2a3d', c2: '#f5e6d3', dark: '#1a0003', slogan: 'Chân thân — bốn tay, hai mặt',
     need(p) { return 'cần Chú Lực ≥ 60 · ' + Math.floor(p.cursedEnergy || 0); },
     sfx: [[0, 98, 'sawtooth', 0.5, 0.16], [150, 2200, 'square', 0.05, 0.04], [230, 1900, 'square', 0.05, 0.04], [310, 2500, 'square', 0.05, 0.04], [600, 65, 'sawtooth', 0.6, 0.18]],
     icon(g, mode) {

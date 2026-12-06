@@ -424,9 +424,9 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Evo 3 *Giải Lưới* (150$): **giữ ngay sau một nhát Giải** → 3 nhát Giải tự cắt thành lưới chéo (tốn 3×CL).
 - Skill *Phách Thích Ứng* (CD 9s, 200$): nhát chém gây **0.3 + 8% Max HP địch**, xuyên khiên.
 - Nộ: +1 mỗi Chú Lực tiêu, +12 mỗi Hắc Thiểm. **Điều kiện tung: Chú Lực ≥ 60.**
-- Ultimate *PHỤC MA NGỰ TRÙ TỬ*: Lĩnh Vực 4s: toàn làn địch bị Giải liên tục (0.15 dame/0.25s), không thể chặn/phản. Kết liễu: địch ≤ 25% bị băm nát.
-- Dấu ấn: miếu thờ xương đỏ mọc ở mép làn địch, vết chém trắng khắp sân.
-- Combo: `'13'` Fuga: lưới Giải để lại lửa; `'24'` Phách Diện Rộng: Lĩnh Vực xoá đạn thường; `'1234'` Lĩnh Vực 5s và kết thúc bằng Fuga miễn phí.
+- Ultimate *CHÂN THÂN: TỨ THỦ LƯỠNG DIỆN* (làm lại — Lãnh Địa & Nhát Chém Thế Giới đã có ở Full Evo): 4s hiện chân thân 4 tay; mỗi 0.33s một tay vạch **đường cắt dốc 50°–130°** qua vị trí địch (vạch đỏ báo trước 0.4s, lách ngang để né) rồi Giải cắt 0.35 dame + 1 Vết Chém (tối đa 6). Hết chiêu mặt thứ hai mở mắt: **LƯỠNG DIỆN · PHÁCH** nổ mọi Vết Chém 0.25/vết xuyên khiên; địch ≤ 25% bị băm nát. Trần 60% Max HP.
+- Dấu ấn: 4 cánh tay hư ảnh đỏ vung quanh xe, vằn mặt trên nóc xe, làn địch nhuộm đỏ; Lưỡng Diện mở 4 mắt trên địch + chữ thập Phách.
+- Combo: `'13'` Fuga: lưới Giải để lại lửa; `'24'` Phách Diện Rộng: đường cắt xoá đạn thường địch; `'1234'` Tứ Thủ 5s và kết thúc bằng Fuga miễn phí.
 
 **30. Paradox (`paradox`)** — Thời gian là vũ khí.
 - Evo 3 *Dấu Nhân Quả* (160$): mỗi Dư Âm trúng khắc 1 Dấu lên địch (tối đa 4); lần tua ngược/về neo kế tiếp, mọi Dấu nổ 0.3 dame.

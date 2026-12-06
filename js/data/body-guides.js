@@ -262,7 +262,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1.5s', name: 'Fuga', what: '(Evo 1, CL ≥60) mũi tên lửa 2.1' }
         ],
         passive: ['Chú Lực là năng lượng tấn công', 'Giữ niệm mọc Khiên Chú Lực (đỡ đòn, vỡ thì mất khiên)'],
-        evo: { e3: "Giải Lưới: chém Giải rồi giữ tiếp -> 3 nhát lưới chéo (tốn 3× CL)", e4: "Phách Thích Ứng (CD 9s): 0.3 + 8% Max HP, xuyên khiên. Nộ từ Chú Lực tiêu & Hắc Thiểm. PHỤC MA NGỰ TRÙ TỬ (CL ≥60): 4s Giải liên tục cả làn địch", e1: 'Mở Fuga mũi tên lửa', e2: 'Chém to gấp đôi, phá đạn', full: 'Lãnh Địa + Nhát Chém Thế Giới' },
+        evo: { e3: "Giải Lưới: chém Giải rồi giữ tiếp -> 3 nhát lưới chéo (tốn 3× CL)", e4: "Phách Thích Ứng (CD 9s): 0.3 + 8% Max HP, xuyên khiên. Nộ từ Chú Lực tiêu & Hắc Thiểm. TỨ THỦ LƯỠNG DIỆN (CL ≥60): 4s chân thân 4 tay vạch đường cắt dốc qua địch (báo trước 0.4s, lách ngang né) — mỗi nhát 0.35 + Vết Chém; cuối chiêu nổ mọi Vết Chém, kết liễu ≤ 25%", e1: 'Mở Fuga mũi tên lửa', e2: 'Chém to gấp đôi, phá đạn', full: 'Lãnh Địa + Nhát Chém Thế Giới' },
         tips: ['Chỉ hồi máu khi địch không bắn được bạn']
     },
     paradox: {
