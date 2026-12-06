@@ -548,8 +548,8 @@ addPilotEvos("engineer",
 // PILOT sniper BEGIN
 addPilotEvos("sniper",
     {"id": "evo_sniper_3", "name": "Lỗ Châu Mai", "cost": 130, "desc": "Đạn qua tường mình +40% dame, +30% tốc; chỉ nhận buff một lần."},
-    {"id": "evo_sniper_4", "name": "Dời Tường", "cost": 150, "desc": "Dời tường gần nhất về trục xe (CD 6s). +12 Nộ/phát trúng, +6/đòn tường chặn. ĐIỂM ĐẦU cần trúng ≥2 lần: khóa ngắm 2.5s rồi tia xuyên tường; kết liễu khi ≤40%.", "skill": {"name": "Dời Tường", "cooldown": 6, "ultimateName": "ĐIỂM ĐẦU", "ultimateTicks": 150, "rageTime": 0.5, "rageDamage": 0}},
-    {"1+3": {"desc": "Lỗ Châu Mai tăng 60% dame."}, "2+3": {"desc": "Đạn qua tường thành raycast có cảnh báo."}, "1+2+3+4": {"desc": "Điểm Đầu bắn hai phát, chia cùng ngân sách dame."}});
+    {"id": "evo_sniper_4", "name": "Dời Tường", "cost": 150, "desc": "Dời tường gần nhất về trục xe (CD 6s). +12 Nộ/phát trúng, +6/đòn tường chặn. Tuyệt Kỹ ĐIỂM ĐẦU (3.3s): ống ngắm BÁM theo địch (địch bị ngắm chậm 25%), bắn 3 phát xuyên tường lần lượt — mỗi phát khoá cột của tâm ngắm, báo đỏ 0.25s (né được), 0.6 + 0.5×Dame, trúng liên tiếp +30%; phát cuối HEADSHOT x2 dame xuyên khiên, kết liễu địch ≤ 40% (trần 60% Max HP).", "skill": {"name": "Dời Tường", "cooldown": 6, "ultimateName": "ĐIỂM ĐẦU", "ultimateTicks": 200, "rageTime": 0.5, "rageDamage": 0}},
+    {"1+3": {"desc": "Lỗ Châu Mai tăng 60% dame."}, "2+3": {"desc": "Đạn qua tường thành raycast có cảnh báo."}, "1+2+3+4": {"desc": "Điểm Đầu bắn 4 phát (phát cuối vẫn là Headshot)."}});
 // PILOT sniper END
 
 // PILOT berserker BEGIN

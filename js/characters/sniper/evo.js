@@ -1,3 +1,39 @@
+const SN_ULT_T = 200;
+function snShot(p, x, last) {
+    const d = p.evoPilot, D = (0.6 + 0.5 * p.damage) * (1 + 0.3 * d.chain) * (last ? 2 : 1);
+    scheduleHitscan(p, 15, last ? '#ff1744' : '#fb7185', 28, () => {
+        if (p.hp <= 0 || gameState.phase !== 'playing') return;
+        const e = EvoBodyKit.enemy(p), dir = EvoBodyKit.dir(p), from = EvoA.muzzle(p);
+        EvoBodyKit.fx(p, 'beam', 18, { x, y: from, end: dir < 0 ? 0 : canvas.height, width: last ? 10 : 6, color: last ? '#ff1744' : '#fb7185' });
+        triggerScreenShake(last ? 8 : 4, 8);
+        EvoA.sfx('playLaser');
+        if (e && e.hp > 0 && Math.abs(EvoA.cx(e) - x) <= e.w / 2 + 14) {
+            EvoA.hit(p, e, D, last ? 0.4 : 0, { isPiercing: true, bypassShield: !!last });
+            d.chain++;
+            if (typeof fxSlashHit === 'function') fxSlashHit(EvoA.cx(e), EvoA.cy(e), '#ff1744', 16);
+            addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -20 : e.h + 24), last ? 'HEADSHOT!' : 'TRÚNG ĐIỂM', last ? '#ff1744' : '#fecdd3', last ? 18 : 13);
+        } else d.chain = 0;
+    }, x);
+}
+// Tâm ngắm bám địch + lịch bắn
+function snUlt(p) {
+    const d = p.evoPilot;
+    if (!(d.ult > 0)) return;
+    d.ult--;
+    const e = EvoBodyKit.enemy(p), age = SN_ULT_T - d.ult;
+    if (!e) return;
+    if (e.hp > 0) addStatusSlow(e, 0.75);
+    d.aimX += Math.max(-3.4, Math.min(3.4, EvoA.cx(e) - d.aimX));
+    const gap = Math.floor((SN_ULT_T - 50) / d.shots);
+    if (age >= 36 && (age - 36) % gap === 0 && d.fired < d.shots) {
+        d.fired++;
+        // khoá cột có đón đầu hướng chạy hiện tại (đổi hướng đúng lúc là né được)
+        const lead = Math.max(-40, Math.min(40, (e._vx || 0) * 13));
+        snShot(p, Math.max(10, Math.min(canvas.width - 10, d.aimX + lead)), d.fired === d.shots);
+    }
+    const f = bodyEffects.find(o => o instanceof EvoPilotFx && o.kind === 'sniperScope' && o.side === p.id && o.active);
+    if (f) { f.x = d.aimX; f.hot = d.fired; }
+}
 EvoBodyKit.register('sniper', {
     balance: {
         '1+2': { damage: 0.95 },
@@ -5,9 +41,10 @@ EvoBodyKit.register('sniper', {
         '2+4': { damage: 0.7, taken: 1.25 },
     },
     setup(p) {
-        p.evoPilot.hits = 0;
+        Object.assign(p.evoPilot, { hits: 0, ult: 0, aimX: 0, chain: 0, shots: 3, fired: 0, budget: undefined });
     },
     update(p) {
+        snUlt(p);
         if (!EvoBodyKit.has(p, 3)) return;
         for (const b of p.bullets) {
             const old = b.evoPrevY === undefined ? b.y : b.evoPrevY;
@@ -58,25 +95,17 @@ EvoBodyKit.register('sniper', {
         wall.hitFlash = 12;
         EvoBodyKit.fx(p, 'sniperSlide', 24, { x0: fromX, x1: wall.x + wall.w / 2, y: wall.y + wall.h / 2, ww: wall.w, wh: wall.h });
     },
-    ultimateReady(p) {
-        return p.evoPilot.hits >= 2;
-    },
+    // ĐIỂM ĐẦU (làm lại): ống ngắm BÁM theo địch (địch bị ngắm chậm 25%), 3 phát xuyên tường lần lượt —
+    // mỗi phát khoá cột hiện tại của tâm ngắm, báo đỏ 0.25s rồi bắn (né được); trúng thì phát sau +30%.
+    // Phát cuối là HEADSHOT x2 dame, kết liễu địch ≤ 40%. Trần 60% Max HP. 1234: 4 phát.
     ultimate(p) {
-        p.evoPilot.aimX = EvoBodyKit.enemy(p).x + EvoBodyKit.enemy(p).w / 2;
-        const x = p.evoPilot.aimX,
-            n = EvoBodyKit.combo(p, '1+2+3+4') ? 2 : 1;
-        for (let i = 0; i < n; i++)
-            EvoBodyKit.ray(
-                p,
-                150 + i * 18,
-                (p.damage * 3) / n,
-                24,
-                '#fb7185',
-                0.4,
-                true,
-                x,
-            );
-        EvoBodyKit.fx(p, 'sniperScope', 150, { x, y: EvoBodyKit.enemy(p).y });
+        const d = p.evoPilot, e = EvoBodyKit.enemy(p);
+        if (!e) return false;
+        EvoA.budget(p, 0.6);
+        d.ult = SN_ULT_T; d.aimX = EvoA.cx(e); d.chain = 0;
+        d.shots = EvoBodyKit.combo(p, '1+2+3+4') ? 4 : 3; d.fired = 0;
+        EvoBodyKit.fx(p, 'sniperScope', SN_ULT_T, { x: d.aimX, y: e.y, track: 1 });
+        addFloatingText(EvoA.cx(e), e.y + (e.id === 1 ? -18 : e.h + 22), 'BỊ NGẮM', '#fb7185', 13);
     },
     dealt(p) {
         p.evoPilot.hits++;
@@ -151,7 +180,6 @@ EvoBodyKit.effects.sniperScope = {
 EvoFx.theme('sniper', {
     c1: '#fb7185', c2: '#fecdd3', dark: '#26070f', slogan: 'Một phát · một mạng',
     sfx: [[0, 2400, 'square', 0.03, 0.06], [120, 2400, 'square', 0.03, 0.06], [200, 140, 'sine', 0.9, 0.12]],
-    need(p) { return `Trúng địch ${Math.min(2, p.evoPilot ? p.evoPilot.hits : 0)}/2`; },
     icon(g, mode) {
         if (mode === 'ult') { // tâm ngắm
             g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.stroke();

@@ -401,9 +401,9 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Evo 3 *Lỗ Châu Mai* (130$): đạn bắn **xuyên qua tường của mình** được +40% dame & +30% tốc bay (tường thành điểm tựa bắn tỉa).
 - Skill *Dời Tường* (CD 6s, 150$): tường gần nhất của mình **trượt ngay tới trục X hiện tại** của xe.
 - Nộ: +12 mỗi phát trúng, +6 mỗi đòn tường chặn. **Điều kiện tung: đã bắn trúng địch ≥ 2 lần trong hiệp.**
-- Ultimate *ĐIỂM ĐẦU*: 2.5s ống ngắm khoá (vạch đỏ bám địch, địch thấy), nhả → hitscan x3 xuyên mọi thứ kể cả tường. Kết liễu: trúng địch ≤ 40% → HEADSHOT.
+- Ultimate *ĐIỂM ĐẦU* (làm lại, 3.3s, bỏ điều kiện trúng ≥2): ống ngắm **bám theo địch** (địch bị ngắm chậm 25%), bắn **3 phát xuyên tường** lần lượt — mỗi phát khoá cột của tâm ngắm, báo đỏ 0.25s (né được), 0.6 + 0.5×Dame, trúng liên tiếp +30%; phát cuối **HEADSHOT** x2 dame xuyên khiên, kết liễu ≤ 40%. Trần 60% Max HP.
 - Dấu ấn: hai mép màn đen thành khung ống ngắm tròn, tiếng thở chậm.
-- Combo: `'13'` Tường Thép: Lỗ Châu Mai +60%; `'23'` Xuyên Thủng: đạn qua tường luôn thành Raycast; `'1234'` Điểm Đầu bắn 2 phát.
+- Combo: `'13'` Tường Thép: Lỗ Châu Mai +60%; `'23'` Xuyên Thủng: đạn qua tường luôn thành Raycast; `'1234'` Điểm Đầu bắn 4 phát.
 
 **27. Bow (`cung`)** — Nhạy bén, lùi và bắn.
 - Evo 3 *Chuyển Thế* (110$, thay Tên Ghim — buff cơ chế cũ): đổi kiểu sau khi đã bắn → tung đòn đặc biệt của kiểu vừa rời (Phá Giáp Tiễn / Liên Châu / Quạt Tiễn) + cường hoá 3 phát kế tiếp. Hồi 3s.
