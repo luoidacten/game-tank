@@ -286,9 +286,9 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Evo 3 *Đạn Xuyên Biên* (120$): đạn chạm biên trái/phải **chui ra biên đối diện** (wrap như xe), +20% dame sau mỗi lần xuyên.
 - Skill *Gấp Không Gian* (CD 7s, 150$): **dịch chuyển tức thì sang vị trí đối xứng** ở biên kia (X → W−X), kích hoạt luôn hiệu ứng xuyên biên (Evo 1/2).
 - Nộ: +8 mỗi lần xe xuyên biên, +6 mỗi đạn đã xuyên biên trúng địch.
-- Ultimate *KHÔNG GIAN GẤP KHÚC*: 4s **đạn của bạn xuất hiện từ phía sau làn địch** (sinh ra ở biên xa, bay ngược về địch) xen kẽ đạn thường.
+- Ultimate *KHÔNG GIAN GẤP KHÚC* (làm lại): 6s, mở **dãy 5 cổng sau lưng bạn** (làn của bạn); lần lượt từng cổng khoá vị trí địch (vạch ngắm đỏ 0.33s, né được) rồi bắn đạn chéo (55% dame, nhanh x1.35); nửa sau 2 cổng/lượt; cuối chiêu mọi cổng cùng khai hoả. Trần 60% Max HP.
 - Dấu ấn: sân nứt thành ô kính tím, viền biên nhấp nháy cổng.
-- Combo: `'13'` Cổng Bắn cũng xuyên biên; `'23'` Skill hồi đầy đạn; `'1234'` Ultimate kéo dài 6s và đạn sau lưng nổ.
+- Combo: `'13'` Cổng Bắn cũng xuyên biên; `'23'` Skill hồi đầy đạn; `'1234'` Ultimate mở 7 cổng, đạn cổng nổ.
 
 **13. Phong Trảm (`wind_slash`)** — Chờ đợi là sức mạnh.
 - Evo 3 *Tra Kiếm Vào Vỏ* (120$): **giữ Bắn** = đứng yên tra kiếm, thanh tụ nhanh gấp 3; nhả = Bạt Đao chém ngay.

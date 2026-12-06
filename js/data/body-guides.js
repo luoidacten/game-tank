@@ -94,7 +94,7 @@ const BODY_GUIDES = {
         tag: 'Dịch chuyển đạn & cổng bắn', diff: 2,
         controls: [{ input: 'TAP', name: 'Bắn Cổng', what: 'Đạn kèm hiệu ứng dịch chuyển' }],
         passive: ['Cơ động nhờ dịch chuyển'],
-        evo: { e3: "Đạn Xuyên Biên: đạn wrap qua biên trái/phải, +20% dame mỗi lần; sau khi xe xuyên biên đạn bắn chéo 1s", e4: "Gấp Không Gian (CD 7s): dịch chuyển X -> W−X, kích hoạt hiệu ứng xuyên biên. Nộ từ xuyên biên. KHÔNG GIAN GẤP KHÚC: 4s đạn bay từ sau lưng địch", e1: 'Tự mở Cổng Bắn trên sân mình', e2: 'Dịch chuyển hồi đầy đạn + tốc', full: 'Tối đa 3 cổng bắn' },
+        evo: { e3: "Đạn Xuyên Biên: đạn wrap qua biên trái/phải, +20% dame mỗi lần; sau khi xe xuyên biên đạn bắn chéo 1s", e4: "Gấp Không Gian (CD 7s): dịch chuyển X -> W−X, kích hoạt hiệu ứng xuyên biên. Nộ từ xuyên biên. KHÔNG GIAN GẤP KHÚC (6s): 5 cổng sau lưng bạn khoá mục tiêu (vạch đỏ, né được) rồi bắn đạn chéo về địch, cuối chiêu mọi cổng cùng bắn", e1: 'Tự mở Cổng Bắn trên sân mình', e2: 'Dịch chuyển hồi đầy đạn + tốc', full: 'Tối đa 3 cổng bắn' },
         tips: ['Cổng có tia ngắm báo trước — địch né được']
     },
     wind_slash: {

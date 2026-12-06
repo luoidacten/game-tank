@@ -6,8 +6,9 @@
 //   1+3: đạn Cổng Bắn cũng xuyên biên.
 // Evo 4 GẤP KHÔNG GIAN (CD 7s): dịch chuyển tức thì sang vị trí đối xứng (X -> W−X), kích hoạt luôn hiệu ứng xuyên biên
 //   (Evo 1/2). 2+3: hồi đầy đạn. Nộ: +8 mỗi lần xe xuyên biên, +6 mỗi đạn đã xuyên biên trúng địch.
-// Tuyệt Kỹ KHÔNG GIAN GẤP KHÚC (4s): sân nứt thành ô kính tím; liên tục mở khe sau lưng làn địch (báo trước 0.33s),
-//   đạn của bạn từ biên xa bay ngược về địch (60% dame). Trần 60% Max HP. 1234: 6s và đạn sau lưng nổ.
+// Tuyệt Kỹ KHÔNG GIAN GẤP KHÚC (6s): sân nứt thành ô kính tím; 5 cổng mở thành dãy SAU LƯNG BẠN (làn của bạn).
+//   Mỗi 0.23s một cổng khoá vị trí địch (vạch ngắm đỏ 0.33s, né được) rồi bắn đạn chéo về đó (55% dame, nhanh x1.35);
+//   nửa sau 2 cổng/lượt; 0.5s cuối MỌI cổng cùng khai hoả. Trần 60% Max HP. 1234: 7 cổng, đạn cổng nổ.
 // Trạng thái thuần trên p.evoPilot / EvoPilotFx (kind pt*).
 // ==========================================
 if (FEATURE_EVO34) (function () {
@@ -52,22 +53,33 @@ if (FEATURE_EVO34) (function () {
                     spawnSparkParticles(b.x, b.y, VIO, 4);
                 }
             }
-            // Không Gian Gấp Khúc
+            // Không Gian Gấp Khúc: dãy cổng sau lưng bạn, lần lượt khoá mục tiêu (báo trước 0.3s) rồi bắn về phía địch
             if (d.ult > 0) {
                 d.ult--;
-                const age = d.ultMax - d.ult;
-                if (age % 18 === 1 && d.ult > 20 && e && e.hp > 0) {
-                    const x = Math.max(10, Math.min(W - 10, EvoA.cx(e) + (EvoA.R(age, 1) - 0.5) * 110));
-                    const y = e.id === 2 ? 4 : H - 4;
-                    d.q.push({ x, y, t: 20 });
-                    K.fx(p, 'ptRift', 26, { x, y });
+                const age = d.ultMax - d.ult, n = d.gx.length, big = K.combo(p, '1+2+3+4');
+                const shoot = (i, delay) => {
+                    if (!e || e.hp <= 0) return;
+                    const gx = d.gx[i], gy = d.gy, tx = EvoA.cx(e) + (EvoA.R(age, i) - 0.5) * 30, ty = EvoA.cy(e);
+                    d.q.push({ i, x: gx, y: gy, tx, ty, t: delay });
+                    K.fx(p, 'ptAim', delay + 6, { x: gx, y: gy, tx, ty, warn: delay });
+                };
+                if (age > 24 && d.ult > 30 && age % 14 === 0) {
+                    // xoay vòng cổng theo thứ tự xáo trộn tất định; càng về cuối càng dồn dập (2 cổng/lượt)
+                    const k = Math.floor(age / 14), pick = (k * 3 + (d.seed % n)) % n;
+                    shoot(pick, 20);
+                    if (age > d.ultMax * 0.5) shoot((pick + Math.floor(n / 2)) % n, 24);
+                }
+                if (d.ult === 28) { // loạt kết: mọi cổng cùng khai hoả
+                    for (let i = 0; i < n; i++) shoot(i, 22 + i * 2);
+                    triggerScreenShake(3, 6);
                 }
                 for (let i = d.q.length - 1; i >= 0; i--) {
                     const s = d.q[i];
                     if (--s.t > 0) continue;
                     d.q.splice(i, 1);
-                    const sp = C.bulletSpeed * 1.2, vy = e.id === 2 ? sp : -sp;
-                    spawnBullet(p, { x: s.x - 3, y: s.y - (e.id === 2 ? 0 : 6), vx: 0, vy, dmg: p.damage * 0.6, ptRear: 1, ptSeen: 1, isExplosive: K.combo(p, '1+2+3+4') });
+                    const dx = s.tx - s.x, dy = s.ty - s.y, L = Math.hypot(dx, dy) || 1, sp = C.bulletSpeed * 1.35;
+                    spawnBullet(p, { x: s.x - 4, y: s.y - 4, w: 8, h: 8, vx: dx / L * sp, vy: dy / L * sp, dmg: p.damage * 0.55, ptRear: 1, ptSeen: 1, ptGate: 1, isExplosive: big });
+                    spawnSparkParticles(s.x, s.y, CYA, 5);
                 }
             } else d.q.length = 0;
         },
@@ -88,12 +100,19 @@ if (FEATURE_EVO34) (function () {
             txt(p, 'GẤP KHÔNG GIAN', VIO, 13);
         },
         ultimate(p) {
-            const d = p.evoPilot;
+            const d = p.evoPilot, W = canvas.width, big = K.combo(p, '1+2+3+4');
             EvoA.budget(p, 0.6);
-            d.ult = d.ultMax = K.combo(p, '1+2+3+4') ? 360 : 240;
-            EvoA.cap(p, d.ult + 60);
-            K.fx(p, 'ptWarp', d.ult, { seed: (Math.random() * 999) | 0 });
+            d.ult = d.ultMax = 360;
+            EvoA.cap(p, d.ult + 90);
+            // cổng mở ở làn của bạn, ngay sau lưng xe (P1: phía dưới, P2: phía trên)
+            const n = big ? 7 : 5;
+            d.gx = []; d.seed = (Math.random() * 999) | 0;
+            for (let i = 0; i < n; i++) d.gx.push(Math.round(W * (i + 0.5) / n));
+            d.gy = p.id === 1 ? Math.min(canvas.height - 14, p.y + p.h + 22) : Math.max(14, p.y - 22);
+            d.q = [];
+            K.fx(p, 'ptWarp', d.ult, { seed: d.seed, gx: d.gx.slice(), gy: d.gy });
             triggerScreenShake(4, 8);
+            txt(p, 'KHÔNG GIAN GẤP KHÚC', VIO, 15);
         },
         botSkill(p, e) {
             return (e.bullets || []).some(b => Math.abs((b.x || 0) - EvoA.cx(p)) < 26 && Math.abs((b.y || 0) - EvoA.cy(p)) < 150);
@@ -163,11 +182,35 @@ if (FEATURE_EVO34) (function () {
             for (const [x, c] of [[0, VIO], [W - 6, CYA]]) {
                 ctx.globalAlpha = a * (0.4 + 0.5 * fl); ctx.fillStyle = c; ctx.fillRect(x, 0, 6, H);
             }
-            // vệt cổng sau lưng làn địch
-            if (e) {
-                const ey = e.id === 2 ? 0 : H - 10;
-                ctx.globalAlpha = a * 0.6; ctx.fillStyle = VIO; ctx.fillRect(0, ey, W, 10);
+            // dãy cổng sau lưng người tung
+            if (f.gx) {
+                const open = Math.min(1, age / 20, f.life / 14);
+                ctx.globalAlpha = a * 0.35; ctx.fillStyle = VIO;
+                ctx.fillRect(0, f.gy - 3, W, 6);
+                ctx.globalAlpha = 1;
+                for (let i = 0; i < f.gx.length; i++) {
+                    const pulse = 0.85 + 0.15 * Math.sin(age * 0.2 + i);
+                    gate(f.gx[i], f.gy, 20 * open * pulse, 0.95 * open, age * 0.12 + i * 1.3);
+                }
             }
+            ctx.restore();
+        },
+    };
+    // Cổng khoá mục tiêu: cổng sáng dần + vạch ngắm đỏ nhấp nháy tới điểm khoá (né bằng cách rời điểm đó)
+    EvoBodyKit.effects.ptAim = {
+        draw(f) {
+            const age = f.maxLife - f.life, k = Math.min(1, age / f.warn);
+            ctx.save();
+            const dx = f.tx - f.x, dy = f.ty - f.y, L = Math.hypot(dx, dy) || 1, len = Math.min(L, 90 + 260 * k);
+            if (age <= f.warn) {
+                ctx.globalAlpha = 0.35 + 0.5 * k * (0.6 + 0.4 * Math.sin(age * 1.1));
+                ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 1 + 2 * k; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -age * 1.5;
+                ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + dx / L * len, f.y + dy / L * len); ctx.stroke();
+                ctx.setLineDash([]);
+                EvoA.ring(f.tx, f.ty, 16 * (1.4 - k * 0.6), '#ff2d55', 2, 0.4 + 0.5 * k, 8);
+            }
+            EvoA.bloom(f.x, f.y, 16 + 14 * k, '192,132,252', 0.35 + 0.45 * k);
+            EvoA.ring(f.x, f.y, 26 * (1 - k) + 8, CYA, 2, k, 10);
             ctx.restore();
         },
     };
