@@ -250,7 +250,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Hoán Đổi', what: 'Đổi chỗ với bản sao' }
         ],
         passive: ['Bản sao luôn ở vị trí đối xứng'],
-        evo: { e3: "Ảnh Kép: 1.5s bắn nhanh sau Đổi, mỗi viên kèm viên ảnh đối xứng 60% dame", e4: "Vỡ Gương (CD 10s): Đổi tức thì, chỗ cũ vỡ 6 mảnh kính. Nộ từ Ảnh trúng & Đổi. MÊ CUNG GƯƠNG: 5s, 3 bóng gương bắn 50% + phản đạn", e1: 'Đổi hồi 3s, sau đổi +tốc +dame', e2: 'Ảnh chiếu chia sát thương', full: 'Hoán đổi liên tục, Ảnh chiếu động luôn đối xứng địch (đánh trúng = dame lên địch)' },
+        evo: { e3: "Ảnh Kép: 1.5s bắn nhanh sau Đổi, mỗi viên kèm viên ảnh đối xứng 60% dame", e4: "Vỡ Gương (CD 10s): Đổi tức thì, chỗ cũ vỡ 6 mảnh kính. Nộ từ Ảnh trúng & Đổi. MÊ CUNG GƯƠNG: 5s, Xà Lim Gương 104px nhốt + làm chậm địch, đạn bạn dội vách, 3 bóng gương bắn quạt 55% + phản đạn, cuối chiêu Gương Vỡ 0.5 + 6% Max HP", e1: 'Đổi hồi 3s, sau đổi +tốc +dame', e2: 'Ảnh chiếu chia sát thương', full: 'Hoán đổi liên tục, Ảnh chiếu động luôn đối xứng địch (đánh trúng = dame lên địch)' },
         tips: ['Hoán đổi để né đạn sắp trúng']
     },
     sukuna: {

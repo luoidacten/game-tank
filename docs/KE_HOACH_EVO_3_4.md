@@ -417,7 +417,7 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Evo 3 *Ảnh Kép* (120$): đạn bản sao trúng địch gắn "Ảnh Kép" 3s: phát kế tiếp của bản thể trúng địch x1.5.
 - Skill *Vỡ Gương* (CD 10s, 150$): bản sao **vỡ thành 6 mảnh kính** bay về địch (0.4 dame mỗi mảnh), tái tạo sau 3s.
 - Nộ: +8 mỗi đạn bản sao trúng, +10 mỗi lần Hoán Đổi né được đòn.
-- Ultimate *MÊ CUNG GƯƠNG*: 5s xuất hiện 4 bản sao theo 2 trục đối xứng, tất cả bắn 50% dame; địch bắn trúng bản sao bị phản 50% sát thương.
+- Ultimate *MÊ CUNG GƯƠNG* (làm lại — bản cũ chỉ ~3/6 dame): 5s, 2 vách gương dựng hai bên địch thành XÀ LIM GƯƠNG rộng 104px (không ra được, chậm 30%); đạn của bạn đang ở trong xà lim chạm vách thì dội lại (tối đa 3 lần, +15% dame/lần); 3 bóng gương (1 đối xứng với bạn + 2 bên hông xà lim) mỗi 0.33s bắn quạt 3 viên 55% dame phủ kín xà lim; đạn địch chạm bóng gương bị phản 50%. 0.3s cuối GƯƠNG VỠ: mảnh kính dồn vào giữa 0.5 + 6% Max HP. Trần 60% Max HP (đo: đủ 6/10 cả P1/P2 với địch chạy qua lại). 1234: 6s, 70% dame.
 - Dấu ấn: sân tách thành 4 ô gương phản chiếu nhau.
 - Combo: `'13'` Ảnh Kép x1.8; `'23'` Hình Chiếu: mảnh kính tạo Ảnh chiếu; `'1234'` bản sao Ultimate cũng Hoán Đổi được.
 
