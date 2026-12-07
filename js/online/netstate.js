@@ -130,8 +130,8 @@ const NET_LOADOUT_KEYS = ['upgrades', 'rerollCount', 'upgradeLevel', 'invUpgrade
 const NET_ALWAYS_PLAYER_KEYS = new Set(['x', 'y', 'netInSeq', 'netInTicks']);
 // Trường Player không đồng bộ: trạng thái màn chọn tướng ở shop (mỗi máy tự giữ, khá nặng ~1.7KB)
 const NET_SKIP_PLAYER_KEYS = new Set(['_bodySelectionState']);
-// Gói đầy đủ (keyframe) mỗi NET_KEY_EVERY ảnh chụp (~5 giây, kênh tin cậy nên chỉ để phòng hờ; thiếu gói thì guest xin SYNC_KEY); giữa đó chỉ gửi phần thay đổi (delta)
-const NET_KEY_EVERY = 150;
+// Gói đầy đủ (keyframe) mỗi NET_KEY_EVERY ảnh chụp (~10 giây, kênh tin cậy nên chỉ để phòng hờ; thiếu gói thì guest xin SYNC_KEY); giữa đó chỉ gửi phần thay đổi (delta)
+const NET_KEY_EVERY = 300;
 
 const NetState = {
     // ---------- Tuần tự hoá ----------
@@ -211,19 +211,24 @@ const NetState = {
             }
             return o;
         };
+        dec.reg = (id, o) => objs.set(id, o);
         return dec;
     },
 
     // Cập nhật tại chỗ object người chơi. full = keyframe (xoá trường host không còn); $x = trường đã bị xoá (delta)
     // shared = bộ giải mã dùng chung (ROUND_END: 1 phạm vi) | null = mỗi trường 1 phạm vi (SYNC)
-    decodePlayer(o, v, guestNow, full, shared) {
+    decodePlayer(o, v, guestNow, full, shared, pk) {
         if (!o || !v || typeof v !== 'object') return;
-        if (full) for (const k of Object.keys(o)) if (!(k in v) && !NET_LOCAL_PLAYER_KEYS.includes(k) && !NET_SKIP_PLAYER_KEYS.has(k)) delete o[k];
-        if (Array.isArray(v.$x)) v.$x.forEach(k => { delete o[k]; });
+        // giải trước rồi mới ghi (lỗi thiếu phần tử gốc giữa chừng không để lại xe nửa cũ nửa mới)
+        const vals = {};
         for (const k in v) {
             if (k === '$i' || k === '$c' || k === '$x') continue;
-            o[k] = (shared || this.makeDec(guestNow))(v[k]);
+            const d = shared || this.makeDec(guestNow);
+            vals[k] = (pk && !shared) ? this.decAny(pk + '.' + k, v[k], d, full) : d(v[k]);
         }
+        if (full) for (const k of Object.keys(o)) if (!(k in v) && !NET_LOCAL_PLAYER_KEYS.includes(k) && !NET_SKIP_PLAYER_KEYS.has(k)) delete o[k];
+        if (Array.isArray(v.$x)) v.$x.forEach(k => { delete o[k]; });
+        Object.assign(o, vals);
     },
 
     decode(data, guestNow, reuse) {
@@ -245,6 +250,99 @@ const NetState = {
     _seq: 0, _sinceKey: 0, _forceKey: true, _epoch: 0,
     resetDelta() { this._forceKey = true; this._gotSeq = -1; },
 
+    // ---------- Delta từng PHẦN TỬ mảng (đạn, thực thể) theo _nid ----------
+    // Trước đây mảng đổi 1 chút (đạn bay -> x/y đổi) là gửi lại NGUYÊN mảng, mỗi viên ~45 trường (~1KB/viên)
+    // -> 1-3KB/gói, ~100KB/s, nghẽn máy chủ chuyển tiếp. Giờ phần tử đã gửi chỉ gửi trường đổi:
+    // { $i, $u: nid, <trường đổi>, $x: [trường bị xoá] }. Guest ghép với bản thô (giá trị host) đã lưu theo nid.
+    // Trường chứa tham chiếu tới object khác trong cùng phạm vi ($r >= 3, id đổi theo gói) luôn gửi lại.
+    _elPrev: {},   // host: phạm vi -> Map(nid -> { c: lớp, f: { trường: json } })
+    _elRaw: {},    // guest: phạm vi -> Map(nid -> { proto, raw })
+    diffArr(scope, arr, full) {
+        const prev = this._elPrev[scope], next = new Map();
+        const out = new Array(arr.length);
+        for (let i = 0; i < arr.length; i++) {
+            const e = arr[i];
+            if (!e || typeof e !== 'object' || Array.isArray(e) || e._nid === undefined || !e.$i) { out[i] = e; continue; }
+            const f = {};
+            for (const k in e) if (k !== '$i') f[k] = JSON.stringify(e[k]);
+            next.set(e._nid, { c: e.$c, f });
+            let p = !full && prev && prev.get(e._nid), base = null;
+            if (p && p.c !== e.$c) p = null;
+            if (!p && !full && prev) { // phần tử MỚI: lấy 1 phần tử cùng lớp ở gói trước làm khuôn (đạn mới ~ đạn cũ)
+                for (const [bn, q] of prev) if (q.c === e.$c) { p = q; base = bn; }
+            }
+            if (!p) { out[i] = e; continue; }
+            const d = { $i: e.$i, $u: e._nid };
+            if (base !== null) d.$b = base;
+            for (const k in f) if (k !== '$c' && (p.f[k] !== f[k] || /"\$r":(?:[3-9]|\d\d)/.test(f[k]))) d[k] = e[k];
+            const gone = []; for (const k in p.f) if (!(k in f)) gone.push(k);
+            if (gone.length) d.$x = gone;
+            out[i] = d;
+        }
+        this._elPrev[scope] = next;
+        return out;
+    },
+    // Object (evoPilot, drone, khiên...): chỉ gửi trường con đổi -> { $i, $p: 1, <trường đổi>, $x }
+    _isObjEnc(e) { return e && typeof e === 'object' && !Array.isArray(e) && e.$i && !('$r' in e) && !('$t' in e) && !('$set' in e) && !('$map' in e) && !('$n' in e); },
+    diffAny(scope, e, full) {
+        if (Array.isArray(e)) return this.diffArr(scope, e, full);
+        if (!this._isObjEnc(e)) { delete this._elPrev[scope]; return e; }
+        const f = {};
+        for (const k in e) if (k !== '$i') f[k] = JSON.stringify(e[k]);
+        const p = !full && this._elPrev[scope];
+        this._elPrev[scope] = { c: e.$c, f, obj: true };
+        if (!p || !p.obj || p.c !== e.$c) return e;
+        const d = { $i: e.$i, $p: 1 };
+        for (const k in f) if (k !== '$c' && (p.f[k] !== f[k] || /"\$r":(?:[3-9]|\d\d)/.test(f[k]))) d[k] = e[k];
+        const gone = []; for (const k in p.f) if (!(k in f)) gone.push(k);
+        if (gone.length) d.$x = gone;
+        return d;
+    },
+    decAny(scope, v, dec, full) {
+        if (Array.isArray(v)) return this.decArr(scope, v, dec, full);
+        if (v && typeof v === 'object' && v.$p) {
+            const p = !full && this._elRaw[scope];
+            if (!p || !p.obj) throw new Error('NET_OBJ_MISSING ' + scope);
+            const raw = Object.assign({}, p.raw);
+            for (const k in v) { if (k === '$i' || k === '$p' || k === '$x') continue; raw[k] = dec(v[k]); }
+            if (Array.isArray(v.$x)) v.$x.forEach(k => { delete raw[k]; });
+            const o = Object.create(p.proto); Object.assign(o, raw);
+            dec.reg(v.$i, o);
+            this._elRaw[scope] = { obj: true, proto: p.proto, raw };
+            return o;
+        }
+        const o = dec(v);
+        if (this._isObjEnc(v) && o && typeof o === 'object') this._elRaw[scope] = { obj: true, proto: Object.getPrototypeOf(o), raw: Object.assign({}, o) };
+        else delete this._elRaw[scope];
+        return o;
+    },
+    // Guest: giải 1 mảng có phần tử $u; lưu bản thô theo nid cho gói sau
+    decArr(scope, v, dec, full) {
+        const prev = (!full && this._elRaw[scope]) || new Map(), next = new Map();
+        const out = new Array(v.length);
+        for (let i = 0; i < v.length; i++) {
+            const x = v[i];
+            let o;
+            if (x && typeof x === 'object' && x.$u !== undefined) {
+                const p = prev.get(x.$b !== undefined ? x.$b : x.$u);
+                if (!p) throw new Error('NET_ELEM_MISSING ' + scope); // thiếu bản gốc -> xin keyframe
+                const raw = Object.assign({}, p.raw);
+                for (const k in x) { if (k === '$i' || k === '$u' || k === '$x' || k === '$b') continue; raw[k] = dec(x[k]); }
+                raw._nid = x.$u;
+                if (Array.isArray(x.$x)) x.$x.forEach(k => { delete raw[k]; });
+                o = Object.create(p.proto); Object.assign(o, raw);
+                if (x.$i) dec.reg(x.$i, o);
+                next.set(x.$u, { proto: p.proto, raw });
+            } else {
+                o = dec(x);
+                if (o && typeof o === 'object' && !Array.isArray(o) && o._nid !== undefined) next.set(o._nid, { proto: Object.getPrototypeOf(o), raw: Object.assign({}, o) });
+            }
+            out[i] = o;
+        }
+        this._elRaw[scope] = next;
+        return out;
+    },
+
     // Chuỗi JSON { s: seq, b: seq gói gốc (delta) | 0 (keyframe), e, w: { p1:{trường đổi}, p2:{...}, gs:{...}, <gốc đổi>: ... } }
     captureSync() {
         const now = Date.now();
@@ -253,7 +351,7 @@ const NetState = {
         const ghosts = this.addGhostBullets();
         this.tagNetIds();
         const key = this._forceKey || !this._sent || ++this._sinceKey >= NET_KEY_EVERY;
-        if (key) { this._sinceKey = 0; this._forceKey = false; }
+        if (key) { this._sinceKey = 0; this._forceKey = false; this._elPrev = {}; } // keyframe: xoá mốc delta phần tử
         const prev = key ? {} : this._sent;
         const sent = {}, sentKeys = {}, parts = [];
         const gs = { roundStartTime: gameState.roundStartTime };
@@ -271,7 +369,7 @@ const NetState = {
                 keys.add(k);
                 const js = JSON.stringify(e), id = pk + '.' + k;
                 sent[id] = js;
-                if (prev[id] !== js || (isP && NET_ALWAYS_PLAYER_KEYS.has(k))) fp.push(JSON.stringify(k) + ':' + js);
+                if (prev[id] !== js || (isP && NET_ALWAYS_PLAYER_KEYS.has(k))) { const d = this.diffAny(id, e, key); fp.push(JSON.stringify(k) + ':' + (d === e ? js : JSON.stringify(d))); }
             }
             if (isP && !key && this._sentKeys && this._sentKeys[pk]) {
                 const gone = [...this._sentKeys[pk]].filter(k => !keys.has(k));
@@ -285,7 +383,7 @@ const NetState = {
             if (e === undefined) continue;
             const js = JSON.stringify(e), id = 'r.' + name;
             sent[id] = js;
-            if (prev[id] !== js) parts.push(JSON.stringify(name) + ':' + js);
+            if (prev[id] !== js) { const d = this.diffAny(id, e, key); parts.push(JSON.stringify(name) + ':' + (d === e ? js : JSON.stringify(d))); }
         }
         const base = key ? 0 : this._seq;
         this._seq++;
@@ -323,10 +421,11 @@ const NetState = {
         this.lastLate = est - this._gEpoch;
         const w = pk.w || {};
         const full = !pk.b;
-        if (w.p1 && typeof p1 !== 'undefined') this.decodePlayer(p1, w.p1, base, full, null);
-        if (w.p2 && typeof p2 !== 'undefined') this.decodePlayer(p2, w.p2, base, full, null);
+        if (full) this._elRaw = {};
+        if (w.p1 && typeof p1 !== 'undefined') this.decodePlayer(p1, w.p1, base, full, null, 'p1');
+        if (w.p2 && typeof p2 !== 'undefined') this.decodePlayer(p2, w.p2, base, full, null, 'p2');
         const out = {};
-        for (const k in w) if (k !== 'p1' && k !== 'p2') out[k] = this.makeDec(base)(w[k]);
+        for (const k in w) if (k !== 'p1' && k !== 'p2') { const d = this.makeDec(base); out[k] = this.decAny('r.' + k, w[k], d, full); }
         this._gotSeq = pk.s;
         if (out.gs && typeof out.gs.roundStartTime === 'number') { gameState.roundStartTime = out.gs.roundStartTime; delete out.gs.roundStartTime; }
         this._applyRoots(out, now);
