@@ -125,7 +125,45 @@ function setupControls() {
 
     // Cài đặt: 1 bảng chung cho menu chính & menu tạm dừng
     const settingsModal = document.getElementById('settingsModal');
-    const setSettings = on => { if (settingsModal) settingsModal.style.display = on ? 'flex' : 'none'; };
+    // Mỗi hàng đọc chữ của nút gốc (ẩn trong .set-engine, logic cũ tự cập nhật chữ) -> công tắc hoặc ô giá trị
+    const SET_ROWS = [
+        { g: 'ÂM THANH & HIỂN THỊ' },
+        { sel: '#menuSoundToggleBtn', ico: '🔊', name: 'Âm thanh', sub: 'Hiệu ứng âm thanh trong trận & menu', on: v => !/TẮT/.test(v) },
+        { sel: '.quality-toggle', ico: '🖥', name: 'Đồ hoạ', sub: 'Chạm để đổi · Tự động hạ khi máy giật' },
+        { sel: '.fullscreen-toggle', ico: '⛶', name: 'Toàn màn hình', sub: 'Ẩn thanh trình duyệt', on: v => /THOÁT/.test(v) },
+        { g: 'ĐIỀU KHIỂN' },
+        { sel: '.ctrl-layout-toggle', ico: '🎮', name: 'Kiểu nút', sub: 'Bố cục nút cảm ứng' },
+        { sel: '.feel-vibrate-toggle', ico: '📳', name: 'Rung điện thoại', sub: 'Rung nhẹ khi bấm nút (Android)', on: v => /BẬT/.test(v) },
+        { g: 'CẢM GIÁC CHƠI' },
+        { sel: '.feel-countdown-toggle', ico: '⏱', name: 'Đếm ngược đầu hiệp', sub: '3 · 2 · 1 · CHIẾN! trước mỗi hiệp', on: v => /BẬT/.test(v) },
+        { sel: '.feel-motion-toggle', ico: '🌀', name: 'Rung màn hình', sub: 'Rung, chậm, phóng to khi trúng đòn mạnh', on: v => /ĐẦY ĐỦ/.test(v) },
+    ];
+    const setList = document.getElementById('settingsList');
+    const setSrc = r => settingsModal && settingsModal.querySelector('.set-engine ' + r.sel);
+    const setVal = r => { const b = setSrc(r); const t = b ? b.textContent.trim() : ''; const i = t.indexOf(':'); return i >= 0 ? t.slice(i + 1).trim() : t; };
+    const renderSettings = () => {
+        if (!setList) return;
+        if (!setList.childElementCount) {
+            SET_ROWS.forEach(r => {
+                if (r.g) { const h = document.createElement('div'); h.className = 'set-group'; h.textContent = r.g; setList.appendChild(h); return; }
+                const row = document.createElement('button');
+                row.type = 'button'; row.className = 'set-row' + (r.on ? ' is-switch' : ' is-chip');
+                row.innerHTML = `<span class="set-ico">${r.ico}</span><span class="set-txt"><b>${r.name}</b><small>${r.sub}</small></span>` +
+                    (r.on ? '<span class="set-sw"><i></i></span>' : '<span class="set-chip"></span>');
+                row.addEventListener('click', () => { const b = setSrc(r); if (b) b.click(); setTimeout(renderSettings, 30); setTimeout(renderSettings, 400); });
+                r.el = row; setList.appendChild(row);
+            });
+        }
+        SET_ROWS.forEach(r => {
+            if (!r.el) return;
+            const v = setVal(r);
+            if (r.on) { const on = r.on(v); r.el.classList.toggle('on', on); r.el.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+            else r.el.querySelector('.set-chip').textContent = v || '—';
+        });
+    };
+    const setSettings = on => { if (settingsModal) settingsModal.style.display = on ? 'flex' : 'none'; if (on) renderSettings(); };
+    document.addEventListener('fullscreenchange', renderSettings);
+    document.addEventListener('webkitfullscreenchange', renderSettings);
     document.querySelectorAll('.open-settings-btn').forEach(b => b.addEventListener('click', () => setSettings(true)));
     ['closeSettingsBtn', 'settingsDoneBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => setSettings(false)); });
     if (settingsModal) settingsModal.addEventListener('click', ev => { if (ev.target === settingsModal) setSettings(false); });

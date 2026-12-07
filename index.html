@@ -242,33 +242,24 @@
         </div>
 
         <!-- CÀI ĐẶT: gom mọi tuỳ chọn (mở từ menu chính & menu tạm dừng) -->
-        <div id="settingsModal" class="modal-overlay" style="z-index:950">
-            <div class="modal-card">
-                <div class="modal-header">
-                    <h2>⚙ CÀI ĐẶT</h2>
-                    <button id="closeSettingsBtn" class="close-btn" type="button">&times;</button>
+        <div id="settingsModal" class="modal-overlay hub-settings" style="z-index:950">
+            <div class="set-card">
+                <div class="set-head">
+                    <div class="set-title"><span class="set-gear">⚙</span> CÀI ĐẶT</div>
+                    <button id="closeSettingsBtn" class="set-close" type="button" aria-label="Đóng">&times;</button>
                 </div>
-                <div class="modal-body">
-                    <div class="settings-group-title">ÂM THANH &amp; HIỂN THỊ</div>
-                    <div class="menu-btn-group">
-                        <button id="menuSoundToggleBtn" class="glow-btn btn-secondary">&#128266; &Acirc;M THANH: SFX B&#7852;T</button>
-                        <button class="glow-btn btn-secondary quality-toggle">🖥 ĐỒ HOẠ: TỰ ĐỘNG</button>
-                        <button class="glow-btn btn-secondary fullscreen-toggle"><span class="fs-text">⛶ TOÀN MÀN HÌNH</span></button>
-                    </div>
-                    <div class="settings-group-title">ĐIỀU KHIỂN</div>
-                    <div class="menu-btn-group">
-                        <button class="glow-btn btn-secondary ctrl-layout-toggle">🎮 KIỂU NÚT: MỚI</button>
-                        <button class="glow-btn btn-secondary feel-vibrate-toggle">📳 RUNG ĐIỆN THOẠI: BẬT</button>
-                    </div>
-                    <div class="settings-group-title">CẢM GIÁC CHƠI</div>
-                    <div class="menu-btn-group">
-                        <button class="glow-btn btn-secondary feel-countdown-toggle">⏱ ĐẾM NGƯỢC ĐẦU HIỆP: BẬT</button>
-                        <button class="glow-btn btn-secondary feel-motion-toggle">🌀 RUNG &amp; CHUYỂN ĐỘNG: ĐẦY ĐỦ</button>
-                    </div>
-                    <div class="menu-btn-group">
-                        <button id="settingsDoneBtn" class="glow-btn btn-primary" type="button">✔ XONG</button>
-                    </div>
+                <!-- Hàng cài đặt do js/game/controls.js dựng; các nút gốc bên dưới (ẩn) giữ logic bật/tắt cũ -->
+                <div id="settingsList" class="set-list"></div>
+                <div class="set-engine" hidden>
+                    <button id="menuSoundToggleBtn">&#128266; &Acirc;M THANH: SFX B&#7852;T</button>
+                    <button class="quality-toggle">🖥 ĐỒ HOẠ: TỰ ĐỘNG</button>
+                    <button class="fullscreen-toggle"><span class="fs-text">⛶ TOÀN MÀN HÌNH</span></button>
+                    <button class="ctrl-layout-toggle">🎮 KIỂU NÚT: MỚI</button>
+                    <button class="feel-vibrate-toggle">📳 RUNG ĐIỆN THOẠI: BẬT</button>
+                    <button class="feel-countdown-toggle">⏱ ĐẾM NGƯỢC ĐẦU HIỆP: BẬT</button>
+                    <button class="feel-motion-toggle">🌀 RUNG &amp; CHUYỂN ĐỘNG: ĐẦY ĐỦ</button>
                 </div>
+                <button id="settingsDoneBtn" class="set-done" type="button">✔ XONG</button>
             </div>
         </div>
 
