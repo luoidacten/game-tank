@@ -806,3 +806,66 @@ TankFx.evoLook = function (p, k) {
         return r;
     };
 })();
+
+// ==========================================
+// (D+) Chi tiết Evo RIÊNG theo vũ khí cho các body nổi bật (có Evo 3/4): Evo 2 = phụ kiện đúng chất vũ khí,
+// Evo 4 = vầng sáng chung + biểu tượng vũ khí ở lõi. Body khác dùng phần chung theo nhóm.
+// ==========================================
+const EVO_KITS = {
+    drum(c) { ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(11.5, 8, 4, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#e8b64c'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.fillRect(11.5 + Math.cos(a) * 2.6 - 0.5, 8 + Math.sin(a) * 2.6 - 0.5, 1, 1); } },
+    shells(c) { for (let i = 0; i < 5; i++) { ctx.fillStyle = '#b91c1c'; TA.rr(-7 + i * 3, 11.5, 2.2, 3.6, 0.6); ctx.fill(); ctx.fillStyle = '#fbbf24'; ctx.fillRect(-7 + i * 3, 14.1, 2.2, 1); } ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-8, 13.3); ctx.lineTo(8, 13.3); ctx.stroke(); },
+    missiles(c) { ctx.fillStyle = '#334155'; TA.rr(9.6, -2, 5.6, 10, 1.4); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.stroke(); for (let i = 0; i < 3; i++) { ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(12.4, -0.2 + i * 3.1, 1.1, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ef4444'; ctx.fillRect(11.9, -0.7 + i * 3.1, 1, 1); } },
+    scope(c, k) { ctx.fillStyle = '#111827'; TA.rr(-13.6, -10, 3.6, 12, 1.6); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-11.8, -10, 1.6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.35 + 0.3 * Math.sin(k.t * 6); ctx.fillRect(-12.1, -26, 0.6, 15); },
+    fins(c, k) { ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.45 + 0.55 * Math.max(0, Math.sin(k.t * 7 - i)); ctx.fillStyle = c; EVL.poly([s * 12, 2 + i * 3.6, s * 15.6, 0.6 + i * 3.6, s * 15.6, 2.2 + i * 3.6, s * 12, 3.4 + i * 3.6]); ctx.fill(); } },
+    crystals(c) { ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = c; ctx.lineWidth = 0.7; [[-9, 15, -11, 8], [-4, 15, -5, 9.5], [9, 15, 11, 8], [4, 15, 5, 9.5]].forEach(([x0, y0, x1, y1]) => { EVL.poly([x0 - 1.5, y0, x1, y1, x0 + 1.5, y0]); ctx.fill(); ctx.stroke(); }); },
+    vial(c, k) { ctx.fillStyle = 'rgba(15,23,42,0.9)'; TA.rr(9.6, 2, 5.4, 11, 2.4); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.stroke(); ctx.fillStyle = c; ctx.globalAlpha = 0.85; TA.rr(10.4, 6 + Math.sin(k.t * 3), 3.8, 6, 1.6); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#ecfccb'; for (let i = 0; i < 2; i++) { const ph = (k.t * 0.9 + i * 0.5) % 1; ctx.beginPath(); ctx.arc(12.3 + (i ? 0.8 : -0.6), 11.5 - ph * 7, 0.6, 0, Math.PI * 2); ctx.fill(); } },
+    fuel(c, k) { ctx.fillStyle = '#7f1d1d'; TA.rr(9.8, 3, 5, 10, 1.8); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#fb923c'; const f = 2.5 + Math.sin(k.t * 20) * 0.8; ctx.beginPath(); ctx.moveTo(11, 3); ctx.quadraticCurveTo(12.3, 3 - f * 1.6, 13.6, 3); ctx.fill(); },
+    belt(c) { ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(13, 12); ctx.quadraticCurveTo(15, 2, 8, -4); ctx.stroke(); ctx.fillStyle = '#fbbf24'; for (let i = 0; i < 5; i++) { const f = i / 4, x = 13 + (8 - 13) * f + Math.sin(f * Math.PI) * 3.4, y = 12 + (-4 - 12) * f; ctx.fillRect(x - 1, y - 0.5, 2, 1); } ctx.strokeStyle = c; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(13, 12, 1.4, 0, Math.PI * 2); ctx.stroke(); },
+    quiver(c) { ctx.save(); ctx.translate(11.5, 7); ctx.rotate(0.35); ctx.fillStyle = '#78350f'; TA.rr(-2.2, -5, 4.4, 10, 1.5); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.7; ctx.stroke(); for (let i = -1; i <= 1; i++) { ctx.strokeStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(i * 1.2, -5); ctx.lineTo(i * 1.2, -8.5); ctx.stroke(); ctx.fillStyle = c; ctx.fillRect(i * 1.2 - 0.6, -9.5, 1.2, 1.4); } ctx.restore(); },
+    swords(c, k) { for (let i = 0; i < 2; i++) { const a = k.t * 1.6 + i * Math.PI; ctx.save(); ctx.translate(Math.cos(a) * 15, Math.sin(a) * 15); ctx.rotate(a + Math.PI / 2); ctx.fillStyle = TA.metal(-1, 1, '#94a3b8', '#ffffff'); EVL.poly([0, -5, 1, -1.5, 0.6, 2.5, -0.6, 2.5, -1, -1.5]); ctx.fill(); ctx.fillStyle = c; ctx.fillRect(-1.8, 2.3, 3.6, 0.9); ctx.restore(); } },
+    cards(c, k) { for (let i = 0; i < 3; i++) { const a = k.t * 1.2 + i * 2.094; ctx.save(); ctx.translate(Math.cos(a) * 14.5, Math.sin(a) * 14.5); ctx.rotate(a); ctx.fillStyle = '#f8fafc'; TA.rr(-1.6, -2.3, 3.2, 4.6, 0.6); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.6; ctx.stroke(); ctx.fillStyle = i % 2 ? '#ef4444' : '#111827'; ctx.beginPath(); ctx.arc(0, 0, 0.8, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } },
+    rod(c, k) { ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(12, 13); ctx.lineTo(13.5, 1); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(13.5, 0.5, 1.5, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c; ctx.lineWidth = 0.7; ctx.globalAlpha = Math.sin(k.t * 13) > 0.2 ? 1 : 0.2; tfxZig(13.5, 0.5, 8, -6, Math.floor(k.t * 12), 4, 1.3); },
+    med(c) { ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(11.5, 9, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.9; ctx.stroke(); ctx.fillStyle = '#22c55e'; ctx.fillRect(10.9, 7, 1.2, 4); ctx.fillRect(9.5, 8.4, 4, 1.2); },
+    ram(c) { ctx.fillStyle = TA.metal(-12, 12, '#52525b', '#d4d4d8'); EVL.poly([-12, -14.5, 12, -14.5, 9, -11.5, -9, -11.5]); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.stroke(); ctx.fillStyle = '#e4e4e7'; for (let i = -2; i <= 2; i++) { EVL.poly([i * 4.6 - 1.4, -14.5, i * 4.6, -16.4, i * 4.6 + 1.4, -14.5]); ctx.fill(); } },
+    coins(c) { for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#f59e0b' : '#fde047'; ctx.beginPath(); ctx.ellipse(11.8, 13 - i * 1.6, 3, 1.2, 0, 0, Math.PI * 2); ctx.fill(); } ctx.strokeStyle = c; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.ellipse(11.8, 8.2, 3, 1.2, 0, 0, Math.PI * 2); ctx.stroke(); },
+    glove(c) { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(12, 8, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef2f2'; ctx.fillRect(9.4, 10.5, 5.2, 1.6); ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(12, 8, 3.8, 0, Math.PI * 2); ctx.stroke(); },
+    tome(c, k) { const y = -Math.abs(Math.sin(k.t * 2)) * 1.5; ctx.fillStyle = '#4c1d95'; TA.rr(9, 5 + y, 6.4, 7, 1); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.stroke(); ctx.save(); ctx.translate(12.2, 8.5 + y); ctx.fillStyle = c; tfxStar(5, 0.8, 2, 0); ctx.fill(); ctx.restore(); },
+};
+// Biểu tượng vũ khí ở lõi Evo 4
+const EVO_GLYPHS = {
+    snow(c) { ctx.strokeStyle = c; ctx.lineWidth = 0.9; for (let i = 0; i < 3; i++) { ctx.save(); ctx.rotate(i * Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, -3.2); ctx.lineTo(0, 3.2); ctx.stroke(); ctx.restore(); } },
+    flame(c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-2.2, 2); ctx.quadraticCurveTo(-2.6, -1.5, 0, -3.6); ctx.quadraticCurveTo(2.6, -1.5, 2.2, 2); ctx.closePath(); ctx.fill(); },
+    bolt(c) { ctx.fillStyle = c; EVL.poly([0.8, -3.4, -2, 0.4, -0.2, 0.4, -0.8, 3.4, 2, -0.4, 0.2, -0.4]); ctx.fill(); },
+    cross(c) { ctx.strokeStyle = c; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.moveTo(0, -4); ctx.lineTo(0, 4); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.stroke(); },
+    sword(c) { ctx.fillStyle = c; EVL.poly([0, -4, 0.9, -1, 0.5, 2, -0.5, 2, -0.9, -1]); ctx.fill(); ctx.fillRect(-1.8, 2, 3.6, 0.8); },
+    dollar(c) { ctx.fillStyle = c; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, 0.3); },
+    plus(c) { ctx.fillStyle = c; ctx.fillRect(-0.8, -3, 1.6, 6); ctx.fillRect(-3, -0.8, 6, 1.6); },
+    star(c) { ctx.fillStyle = c; tfxStar(5, 1.3, 3.2, 0); ctx.fill(); },
+    drop(c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -3.4); ctx.quadraticCurveTo(2.8, 0.6, 0, 2.8); ctx.quadraticCurveTo(-2.8, 0.6, 0, -3.4); ctx.fill(); },
+    fist(c) { ctx.fillStyle = c; TA.rr(-2.4, -2, 4.8, 4, 1.2); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.5)'; for (let i = 0; i < 3; i++) ctx.fillRect(-1.8 + i * 1.4, -2, 0.4, 1.8); },
+};
+// body -> [phụ kiện Evo 2, biểu tượng Evo 4]
+const EVO_SIGNATURE = {
+    smg: ['drum', 'cross'], shotgun: ['shells', 'star'], six_barrel: ['belt', 'cross'], revolver: ['drum', 'star'], twin_gun: ['belt', 'cross'],
+    rocket: ['missiles', 'cross'], aaa: ['missiles', 'cross'], mortar: ['shells', 'cross'], cluster_gun: ['shells', 'star'], dynamite: ['fuel', 'flame'],
+    sniper: ['scope', 'cross'], lazer_charge: ['fins', 'bolt'], lazer_auto: ['fins', 'bolt'], lazer_beam: ['fins', 'bolt'], overload: ['fins', 'bolt'],
+    phao_dien: ['rod', 'bolt'], thunder: ['rod', 'bolt'], magnet: ['rod', 'bolt'], ice: ['crystals', 'snow'], acid: ['vial', 'drop'], water_gun: ['vial', 'drop'],
+    furnace: ['fuel', 'flame'], fire_cannon: ['fuel', 'flame'], cung: ['quiver', 'star'],
+    kiem_su: ['swords', 'sword'], blade_god: ['swords', 'sword'], van_kiem: ['swords', 'sword'], anh_kiem: ['swords', 'sword'], wind_slash: ['swords', 'sword'],
+    sukuna: ['swords', 'sword'], kazuki: ['swords', 'sword'], tsukiyo: ['swords', 'sword'], shadow_hunter: ['swords', 'sword'],
+    magician: ['cards', 'star'], am_duong_su: ['tome', 'star'], portal: ['tome', 'star'], paradox: ['tome', 'star'], blood_lord: ['vial', 'drop'],
+    healer: ['med', 'plus'], tank: ['ram', 'cross'], juggernaut: ['ram', 'fist'], one_punch: ['glove', 'fist'], berserker: ['glove', 'fist'],
+    money_tank: ['coins', 'dollar'], engineer: ['missiles', 'cross'], batter: ['glove', 'star'], big_bullet: ['shells', 'star'],
+};
+for (const id in EVO_SIGNATURE) {
+    const [kit, glyph] = EVO_SIGNATURE[id];
+    registerEvoLook(id, {
+        e2(p, k, c) { EVO_KITS[kit](c, k); },
+        e4(p, k, c) {
+            evoLook4(p, k, c);
+            ctx.save(); ctx.translate(0, 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(k.t * 3.2);
+            try { EVO_GLYPHS[glyph](c); } catch (e) { }
+            ctx.restore();
+        },
+    });
+}
