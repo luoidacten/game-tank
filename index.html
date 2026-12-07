@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="tournament.css">
     <link rel="stylesheet" href="train.css">
+    <link rel="stylesheet" href="hub.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&family=Be+Vietnam+Pro:wght@700;800&display=swap" rel="stylesheet">
@@ -490,9 +491,34 @@
 
         <!-- MAIN MENU OVERLAY -->
         <div id="mainMenu" class="menu-overlay">
+            <!-- Nền động HUB (chỉ trang trí, hub.css) -->
+            <div class="hub-bg" aria-hidden="true">
+                <div class="hub-orb hub-orb-a"></div>
+                <div class="hub-orb hub-orb-b"></div>
+                <div class="hub-floor hub-ceil"></div>
+                <div class="hub-floor"></div>
+                <div class="hub-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="hub-scan"></div>
+            </div>
             <div class="menu-container">
+                <div class="hub-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none">
+                        <defs>
+                            <linearGradient id="hubTankG" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#e0fbff"/><stop offset="0.55" stop-color="#22e6ff"/><stop offset="1" stop-color="#0369a1"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="29" y="4" width="6" height="22" rx="2" fill="#bff6ff"/>
+                        <rect x="10" y="18" width="10" height="38" rx="3" fill="#0b2540" stroke="#22e6ff" stroke-width="2"/>
+                        <rect x="44" y="18" width="10" height="38" rx="3" fill="#0b2540" stroke="#22e6ff" stroke-width="2"/>
+                        <path d="M12 24h6M12 32h6M12 40h6M12 48h6M46 24h6M46 32h6M46 40h6M46 48h6" stroke="#22e6ff" stroke-width="1.5" opacity="0.6"/>
+                        <rect x="18" y="22" width="28" height="32" rx="5" fill="url(#hubTankG)"/>
+                        <circle cx="32" cy="36" r="8" fill="#06131f" stroke="#ff2d7a" stroke-width="2"/>
+                        <circle cx="32" cy="36" r="3" fill="#ff2d7a"/>
+                    </svg>
+                </div>
                 <div class="game-badge">&#9889; 1v1 DUAL COMBAT · ONLINE · PVE</div>
-                <h1 class="game-title">CYBER TANK</h1>
+                <h1 class="game-title" data-text="CYBER TANK">CYBER TANK</h1>
                 <div class="game-subtitle">ĐẤU TRƯỜNG XE TĂNG 2 NGƯỜI</div>
 
                 <!-- ===== MÀN 1: TRANG CHỦ ===== -->
@@ -657,6 +683,7 @@
     <script src="js/entities/map-hazards.js" charset="utf-8"></script>
     <script src="js/entities/slash-fx.js" charset="utf-8"></script>
     <script src="js/game/world-hit.js" charset="utf-8"></script>
+    <script src="js/game/hub-fx.js" charset="utf-8"></script>
     <script src="js/render/bullet-art.js" charset="utf-8"></script>
     <script src="js/render/tank-art.js" charset="utf-8"></script>
     <script src="js/player/player.js" charset="utf-8"></script>
