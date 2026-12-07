@@ -425,7 +425,7 @@ function renderShop(playerId, keepItems = false) {
         let availableEvos = [];
         const weaponEvos = EVOLUTIONS[player.weapon];
         if (weaponEvos) {
-            availableEvos = weaponEvos.filter(e => !player.upgrades.includes(e.id) && !(typeof evoShopHidden === 'function' && evoShopHidden(player, e)) && (e.fullEvoGate ? evoShopAvailable(player, e) : (FEATURE_EVO34 || e.evoSlot <= 2))); // thẻ FULL EVO chỉ khi đủ 2 Evo
+            availableEvos = weaponEvos.filter(e => !player.upgrades.includes(e.id) && !(typeof evoShopHidden === 'function' && evoShopHidden(player, e)) && evoShopAvailable(player, e)); // đủ ô Evo (2, Lăng Kính 3, Con Đường 4) -> chỉ còn thẻ FULL EVO; FULL chỉ khi đủ 2 Evo
         }
 
         let shopItems = [];
@@ -460,6 +460,15 @@ function renderShop(playerId, keepItems = false) {
         const price = shopItemPrice(player, item);
         const card = document.createElement('div');
 
+        const slotsFull = item.type === 'evo' && !item.fullEvoGate && !(player.boughtShopItems || []).includes(item.id)
+            && typeof ownedEvos === 'function' && typeof evoSlots === 'function' && ownedEvos(player).length >= evoSlots(player);
+        if (slotsFull) { // đã đủ ô Evo trong lượt hàng này -> thẻ Evo còn lại đóng lại, chỉ còn FULL EVO
+            card.className = 'card sold';
+            card.innerHTML = `<h4>${item.name}</h4><p>🔒 ĐỦ Ô EVO</p>`;
+            card.dataset.icon = '🧬';
+            container.appendChild(card);
+            return;
+        }
         if (player.boughtShopItems && player.boughtShopItems.includes(item.id)) {
             card.className = 'card sold';
             card.innerHTML = `<h4>${item.name}</h4><p>ĐÃ MUA</p>`;
