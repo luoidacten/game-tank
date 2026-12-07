@@ -926,7 +926,12 @@ function canPlayerReady(pid, fromRemote = false) {
     if (typeof getGearMilestoneIndex === 'function') {
         const milestoneIdx = getGearMilestoneIndex(gameState.round);
         if (milestoneIdx >= 0) {
-            const picked = Array.isArray(player.gearPickedMilestones) && player.gearPickedMilestones.includes(milestoneIdx);
+            let picked = Array.isArray(player.gearPickedMilestones) && player.gearPickedMilestones.includes(milestoneIdx);
+            // Bot (Phòng Tập / PVE / giải đấu) lỡ chưa chọn lõi ở mốc này -> tự chọn luôn, không kẹt
+            if (!picked && typeof isGearBotPlayer === 'function' && isGearBotPlayer(pid)) {
+                botPickGear(player, milestoneIdx);
+                picked = player.gearPickedMilestones.includes(milestoneIdx);
+            }
             if (!picked) return false;
         }
     }

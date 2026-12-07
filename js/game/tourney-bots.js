@@ -76,6 +76,7 @@ const TourneyBot = {
         setTimeout(() => {
             const ready = pid === 'p1' ? gameState.p1Ready : gameState.p2Ready;
             if (!this.isBot(pid) || gameState.phase !== 'upgrade' || ready) return;
+            if (typeof botPickGear === 'function') botPickGear(pid === 'p1' ? p1 : p2); // lõi của mốc (nếu chưa chọn)
             try { if (typeof botShopBuy === 'function') botShopBuy(pid); } catch (e) { }
             this.ready(pid);
         }, 400);

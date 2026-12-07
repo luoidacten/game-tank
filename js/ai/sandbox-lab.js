@@ -9,6 +9,7 @@ const SandboxLab = {
     speed: 1, acc: 0, paused: false, stepReq: 0,
     hitbox: false, showDps: true, noCd: false, botFreezeMove: false, botNoFire: false, noZone: false,
     panelOpen: false, target: 'p1', tab: 'body', search: '', gearSearch: '',
+    gearTier: 'ALL', gearCat: 'ALL', gearOnlyOn: false, gearFit: false, // bộ lọc tab ⚙️ GEAR
     secCollapsed: {}, // trạng thái thu gọn từng nhóm nút cũ
     tickNo: 0, samples: [], log: [], totals: { dealt: 0, taken: 0 }, godBucket: { p1: 0, p2: 0 },
     fps: 0, _frames: 0, _fpsT: 0, _uiT: 0,
@@ -284,6 +285,7 @@ const SandboxLab = {
             if (e.target.id === 'labSearch') { this.search = e.target.value; this.renderList(); }
             if (e.target.id === 'labGearSearch') { this.gearSearch = e.target.value; this.renderList(); }
         });
+        panel.addEventListener('change', e => { if (e.target.id === 'labGearCat') { this.gearCat = e.target.value; this.renderList(); } });
         panel.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.key === 'Enter' && e.target.dataset.hp) this.setHp(e.target.dataset.hp, parseFloat(e.target.value)); e.stopPropagation(); });
         panel.addEventListener('keyup', e => e.stopPropagation());
         const dps = document.createElement('div');
@@ -317,8 +319,9 @@ const SandboxLab = {
             h += `<div class="lab-cur">${this.target === 'p1' ? '👤' : '🤖'} <b>${this.bodyName(p.weapon)}</b> <span class="lab-combo">${hasFullEvo(p) ? '★ ' + (key || '') : (key ? 'Tổ hợp ' + key + ' (chưa thẻ)' : '')}</span></div>
                 <div class="lab-seg lab-wrap">
                     <button data-tier="0">CƠ BẢN</button><button data-tier="12">E1+E2</button><button data-tier="full">★ FULL 1+2</button>
+                    ${this.evoCards(p).some(c => c.slot === 4) ? '<button data-evoall="1" title="Evo 1+2+3+4 kèm lõi Con Đường Tiến Hóa">✦ 1+2+3+4</button>' : ''}
                     <button data-rage="1">⚡ Nộ đầy</button><button data-skillcd="1">⏱ Hồi Skill</button></div>
-                <div class="lab-hint">Bấm thẻ để bật/tắt. Số trên thẻ = thứ tự chọn (2 thẻ đầu quyết định tổ hợp).</div>`;
+                <div class="lab-hint">Ô Evo: <b>${ownedEvos(p).length}/${evoSlots(p)}</b> (trận thật: 2 ô; Tiến Hóa Lần Nữa 3; Con Đường Tiến Hóa 4). Phòng Tập cho bật vượt ô để thử. Bấm thẻ để bật/tắt — số = thứ tự chọn (2 thẻ đầu quyết định tổ hợp).</div>`;
             const cards = this.evoCards(p).map(({ e, slot }) => {
                 const on = p.hasUpgrade(e.id), n = order.indexOf(e.id) + 1;
                 return `<button class="lab-card ${on ? 'on' : ''}" data-evo="${e.id}"><b>${on ? (n ? n : '✓') : '○'}</b> E${slot} · ${e.name}<small>${String(e.desc || '').replace(/</g, '&lt;')}</small></button>`;
@@ -326,8 +329,15 @@ const SandboxLab = {
             if (g) cards.push(`<button class="lab-card gate ${p.hasUpgrade(g.id) ? 'on' : ''}" data-gate="1"><b>${p.hasUpgrade(g.id) ? '★' : '○'}</b> ★ FULL EVO ★<small>${String(fullEvoDescription(p, g)).replace(/</g, '&lt;')}</small></button>`);
             h += `<div class="lab-cards">${cards.join('') || '<i>Body này không có Tiến Hóa</i>'}</div>`;
         } else if (this.tab === 'gear') {
-            h += `<div class="lab-cur">${this.target === 'p1' ? '👤' : '🤖'} ${p.equippedGears.length} lõi <button class="lab-mini" data-cleargear="1">Gỡ hết</button></div>
-                <input id="labGearSearch" class="lab-in" placeholder="🔍 Tìm G.E.A.R..." value="${this.gearSearch.replace(/"/g, '')}">`;
+            const cats = typeof GEAR_CATEGORIES !== 'undefined' ? GEAR_CATEGORIES : {};
+            h += `<div class="lab-cur">${this.target === 'p1' ? '👤' : '🤖'} ${p.equippedGears.length} lõi <button class="lab-mini" data-cleargear="1">🗑 Gỡ hết</button></div>
+                <input id="labGearSearch" class="lab-in" placeholder="🔍 Tìm G.E.A.R (tên, mô tả, số)..." value="${this.gearSearch.replace(/"/g, '')}">
+                <div class="lab-seg">${[['ALL', 'Tất cả'], ['SILVER', '🥈 Bạc'], ['GOLD', '🥇 Vàng'], ['PRISMATIC', '💎 LK']].map(([k, l]) => `<button data-gtier="${k}" class="${this.gearTier === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+                <div class="lab-seg lab-gf">
+                    <select id="labGearCat" class="lab-in lab-sel"><option value="ALL">📂 Mọi nhóm</option>${Object.entries(cats).map(([k, c]) => `<option value="${k}" ${this.gearCat === k ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('')}</select>
+                    <button data-gonly="1" class="${this.gearOnlyOn ? 'on' : ''}" title="Chỉ hiện lõi đang bật">✓ Đang bật</button>
+                    <button data-gfit="1" class="${this.gearFit ? 'on' : ''}" title="Chỉ hiện lõi hợp body hiện tại (body / hệ / điều kiện)">🎯 Hợp xe</button>
+                </div>`;
         } else {
             const m = botAI.mode;
             h += `<div class="lab-test">
@@ -353,15 +363,43 @@ const SandboxLab = {
         if (!box) return;
         const p = this.P(this.target);
         if (this.tab === 'body') {
+            box.classList.remove('lab-gears');
             const q = this.norm(this.search);
             box.innerHTML = MODULES.BODY.filter(b => !q || this.norm(b.name + ' ' + b.id).includes(q))
                 .map(b => `<button data-body="${b.id}" class="${p.weapon === b.id ? 'on' : ''}">${b.name}${EVOLUTIONS[b.id] && FULL_EVO_GATE[b.id] ? ' <i>🔒</i>' : ''}</button>`).join('');
         } else if (this.tab === 'gear') {
             const q = this.norm(this.gearSearch);
             const col = { SILVER: '#cbd5e1', GOLD: '#fbbf24', PRISMATIC: '#e879f9' };
-            box.innerHTML = GEARS.filter(g => !q || this.norm(g.name + ' ' + g.desc + ' ' + g.num).includes(q))
-                .map(g => `<button data-gear="${g.id}" class="${p.equippedGears.includes(g.id) ? 'on' : ''}" style="color:${col[g.tier] || '#e2e8f0'}" title="${String(g.desc).replace(/"/g, '')}">#${g.num} ${g.name}</button>`).join('');
+            const ic = { SILVER: '🥈', GOLD: '🥇', PRISMATIC: '💎' };
+            const stg = { EARLY: 'Đầu trận', EARLY_MID: 'Đầu–Giữa', MID_LATE: 'Giữa–Cuối', ALL: 'Mọi mốc' };
+            const cats = typeof GEAR_CATEGORIES !== 'undefined' ? GEAR_CATEGORIES : {};
+            const catOf = g => typeof gearCategoryOf === 'function' ? gearCategoryOf(g) : '';
+            const list = GEARS.filter(g => (!q || this.norm(g.name + ' ' + g.desc + ' ' + g.num + ' ' + g.id).includes(q))
+                && (this.gearTier === 'ALL' || g.tier === this.gearTier)
+                && (this.gearCat === 'ALL' || catOf(g) === this.gearCat)
+                && (!this.gearOnlyOn || p.equippedGears.includes(g.id))
+                && (!this.gearFit || p.equippedGears.includes(g.id) || this.gearFitsBody(g, p)));
+            box.classList.add('lab-gears');
+            box.innerHTML = list.map(g => {
+                const c = cats[catOf(g)] || {}, on = p.equippedGears.includes(g.id);
+                return `<button data-gear="${g.id}" class="${on ? 'on' : ''}" style="--gc:${col[g.tier] || '#e2e8f0'}" title="${String(g.desc).replace(/"/g, '')}">` +
+                    `<span class="lg-n">${on ? '✔' : (ic[g.tier] || '')} #${g.num} ${g.name}</span>` +
+                    `<small>${c.icon || ''} ${c.name || ''} · ${stg[g.stage || 'ALL'] || ''}</small></button>`;
+            }).join('') || '<i class="lab-empty">Không có lõi khớp bộ lọc</i>';
+            return;
         } else box.innerHTML = '';
+        box.classList.remove('lab-gears');
+    },
+    // Lõi hợp body hiện tại (không xét mốc/bậc, không đụng trạng thái người chơi)
+    gearFitsBody(g, p) {
+        const body = p.weapon || 'basic';
+        const mod = MODULES.BODY.find(m => m.id === body);
+        const role = mod && Array.isArray(mod.role) ? mod.role[0] : null;
+        if (g.roleReq && g.roleReq !== role) return false;
+        if (Array.isArray(g.bodies) && !g.bodies.includes(body)) return false;
+        if (Array.isArray(g.excludeBodies) && g.excludeBodies.includes(body)) return false;
+        if (typeof g.cond === 'function') { try { if (!g.cond(p)) return false; } catch (e) { return false; } }
+        return true;
     },
     onPanelClick(e) {
         const b = e.target.closest('button'); if (!b) return;
@@ -377,6 +415,10 @@ const SandboxLab = {
         else if (d.body) this.setBody(this.target, d.body);
         else if (d.gear) { this.toggleGear(this.target, d.gear); }
         else if (d.cleargear) this.clearGears(this.target);
+        else if (d.gtier) { this.gearTier = d.gtier; }
+        else if (d.gonly) { this.gearOnlyOn = !this.gearOnlyOn; }
+        else if (d.gfit) { this.gearFit = !this.gearFit; }
+        else if (d.evoall) { botAI.applyPlayerEvoStage(this.P(this.target), 'all'); this.afterEvoChange(this.P(this.target)); }
         else if (d.mode) botAI.setMode(d.mode);
         else if (d.lv) this.setBotLevel(+d.lv);
         else if (d.spd) this.setSpeed(+d.spd);

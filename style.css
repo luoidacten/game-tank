@@ -3016,6 +3016,16 @@ body.online-active .player-column:has(.body-pick-card) { flex-wrap: nowrap; gap:
 .lab-list:empty { display: none; }
 .lab-list button { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lab-list button i { font-style: normal; font-size: 7px; }
+.lab-list.lab-gears { grid-template-columns: 1fr; }
+.lab-list.lab-gears button { white-space: normal; border-left: 3px solid var(--gc, #94a3b8); }
+.lab-list.lab-gears .lg-n { display: block; color: var(--gc, #e2e8f0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab-list.lab-gears small { display: block; font-size: 7px; font-weight: 400; color: #94a3b8; font-family: system-ui, sans-serif; margin-top: 1px; }
+#labPanel .lab-list.lab-gears button.on { background: rgba(0,240,255,0.18); }
+.lab-empty { grid-column: 1 / -1; color: #64748b; font-size: 8px; padding: 6px; }
+.lab-seg.lab-gf { align-items: stretch; }
+.lab-seg.lab-gf .lab-sel { flex: 1.4; min-width: 0; padding: 2px 4px; font-size: 9px; }
+.lab-seg.lab-gf > button { flex: 1; white-space: nowrap; }
+.lab-hint b { color: #00f0ff; }
 .lab-test { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; }
 .lab-lbl { font-size: 7.5px; color: #94a3b8; font-weight: 800; margin-top: 2px; }
 .lab-hp { display: flex; gap: 3px; }

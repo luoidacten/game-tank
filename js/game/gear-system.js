@@ -1,12 +1,13 @@
 // ==========================================
-// Hệ thống Lõi Công Nghệ G.E.A.R (#1 – #150)
-// ------------------------------------------
-// • Quay trước 3 bậc G.E.A.R đầu trận với cơ chế Dynamic Tier Decay (60/30/10, giảm 50% trọng số khi đã ra).
+// Hệ thống Lõi Công Nghệ G.E.A.R (#1 – #168)
+// • Quay trước 3 bậc G.E.A.R đầu trận (Dynamic Tier Decay 60/30/10) rồi xếp TĂNG DẦN theo mốc, mốc cuối ≥ Vàng.
+// • Mỗi lượt: cùng bậc của mốc (thiếu mới lấy bậc gần nhất), không trùng familyId, không trùng nhóm (category).
 // • Mở chọn G.E.A.R tại 3 mốc:
 //   - BO3 (winScore <= 2): Hiệp 1, Hiệp 2, Hiệp 3
 //   - BO5 / BO7 (winScore >= 3): Hiệp 1, Hiệp 3, Hiệp 5
 // • Lọc theo Giai Đoạn (EARLY, EARLY_MID, MID_LATE, ALL), Khóa Cùng Dòng (familyId khi đã chọn),
 //   Khóa Chéo (incompatibleWith 2 chiều), Vai Trò Chính (roleReq), Body độc quyền / loại trừ và cond(player).
+// • Bot (Phòng Tập / PVE / giải đấu): botPickGear() tự chọn ở mọi mốc (ưu tiên lõi độc quyền body, hệ, bậc).
 // ==========================================
 
 // ------------------------------------------
@@ -31,6 +32,9 @@ function weightedRandomGearTier(weights) {
     return 'SILVER';
 }
 
+const GEAR_TIER_RANK = { SILVER: 0, GOLD: 1, PRISMATIC: 2 };
+// Quay 3 bậc cho 3 mốc (Dynamic Tier Decay 60/30/10, giảm 50% trọng số bậc đã ra) rồi XẾP TĂNG DẦN:
+// mốc sau không bao giờ thấp bậc hơn mốc trước, và mốc cuối tối thiểu là Vàng (vẫn giữ ngẫu nhiên).
 function generateMatchGearTiers() {
     const weights = { SILVER: 60, GOLD: 30, PRISMATIC: 10 };
     const matchTiers = [];
@@ -43,6 +47,8 @@ function generateMatchGearTiers() {
             if (tier !== pickedTier) weights[tier] += decayed / 2;
         }
     }
+    matchTiers.sort((x, y) => GEAR_TIER_RANK[x] - GEAR_TIER_RANK[y]);
+    if (GEAR_TIER_RANK[matchTiers[2]] < GEAR_TIER_RANK.GOLD) matchTiers[2] = 'GOLD';
     return matchTiers;
 }
 
@@ -164,52 +170,46 @@ function canGearAppearForPlayer(g, player, milestoneIdx, targetTier, ignoreTier 
     return true;
 }
 
-function rollPlayerGearChoices(player, milestoneIdx) {
+// Bậc dự phòng khi bể bậc chính thiếu: ưu tiên bậc gần nhất
+const GEAR_TIER_FALLBACK = { SILVER: ['GOLD', 'PRISMATIC'], GOLD: ['SILVER', 'PRISMATIC'], PRISMATIC: ['GOLD', 'SILVER'] };
+function gearPickWeight(g) { return (Array.isArray(g.bodies) && g.bodies.length <= 4) ? 2 : 1; } // lõi hợp tướng dễ gặp hơn
+function gearWeightedTake(list) {
+    let total = 0; list.forEach(g => { total += gearPickWeight(g); });
+    let r = Math.random() * total;
+    for (const g of list) { r -= gearPickWeight(g); if (r <= 0) return g; }
+    return list[list.length - 1];
+}
+// Rút `n` thẻ mới cho mốc `milestoneIdx`, tránh trùng id/family/nhóm với `fixed` (các thẻ đang nằm trên bàn).
+// Thứ tự nới lỏng: bậc của mốc (khác nhóm) -> bậc của mốc (cho trùng nhóm) -> bậc gần nhất (khác nhóm) -> ...
+// Không bao giờ ra 2 thẻ cùng familyId.
+function drawGearCards(player, milestoneIdx, n, fixed = [], exclude = null) {
     ensurePlayerGearState(player);
     const targetTier = player.gearTiers[milestoneIdx] || 'SILVER';
-    let pool = GEARS.filter(g => canGearAppearForPlayer(g, player, milestoneIdx, targetTier, false));
-
-    // Fallback an toàn nếu bể của bậc đó quá hẹp (< 3 lõi)
-    if (pool.length < 3) {
-        const extra = GEARS.filter(g => !pool.includes(g) && canGearAppearForPlayer(g, player, milestoneIdx, targetTier, true));
-        pool = pool.concat(extra);
-    }
-
-    // Ưu tiên nhẹ cho các G.E.A.R độc quyền theo Xe hoặc theo Vai Trò để người chơi dễ gặp lõi hợp tướng
-    const weightedPool = [];
-    pool.forEach(g => {
-        let copies = 1;
-        if (Array.isArray(g.bodies) && g.bodies.length <= 4) copies = 2;
-        for (let i = 0; i < copies; i++) weightedPool.push(g);
-    });
-
-    const nPick = 3 + ((typeof isGamblerBody === 'function' && isGamblerBody(player)) ? 1 : 0); // Cờ Bạc: +1 lựa chọn
+    const tiers = [targetTier, ...(GEAR_TIER_FALLBACK[targetTier] || [])];
     const chosen = [];
-    const usedIds = new Set();
-    const usedFamiliesInHand = new Set();
-    const shuffled = [...weightedPool].sort(() => 0.5 - Math.random());
-
-    for (const g of shuffled) {
-        if (usedIds.has(g.id)) continue;
-        if (g.familyId && usedFamiliesInHand.has(g.familyId)) continue;
-        usedIds.add(g.id);
-        if (g.familyId) usedFamiliesInHand.add(g.familyId);
-        chosen.push(g);
-        if (chosen.length >= nPick) break;
-    }
-
-    // Nếu vẫn chưa đủ 3 (do lọc family trong cùng 1 lượt), lấy bù từ pool
-    if (chosen.length < nPick) {
-        for (const g of pool) {
-            if (!usedIds.has(g.id)) {
-                usedIds.add(g.id);
-                chosen.push(g);
-                if (chosen.length >= nPick) break;
+    const onTable = () => fixed.concat(chosen).filter(Boolean);
+    for (const tier of tiers) {
+        if (chosen.length >= n) break;
+        const valid = GEARS.filter(g => !(exclude && exclude.has(g.id)) && canGearAppearForPlayer(g, player, milestoneIdx, tier, false));
+        for (const strictCat of [true, false]) {
+            while (chosen.length < n) {
+                const table = onTable();
+                const ids = new Set(table.map(c => c.id));
+                const fams = new Set(table.map(c => c.familyId).filter(Boolean));
+                const cats = new Set(table.map(c => gearCategoryOf(c)));
+                const cand = valid.filter(g => !ids.has(g.id) && (!g.familyId || !fams.has(g.familyId)) && (!strictCat || !cats.has(gearCategoryOf(g))));
+                if (!cand.length) break;
+                chosen.push(gearWeightedTake(cand));
             }
         }
     }
-
     return chosen;
+}
+
+function rollPlayerGearChoices(player, milestoneIdx) {
+    ensurePlayerGearState(player);
+    const nPick = 3 + ((typeof isGamblerBody === 'function' && isGamblerBody(player)) ? 1 : 0); // Cờ Bạc: +1 lựa chọn
+    return drawGearCards(player, milestoneIdx, nPick);
 }
 
 // ------------------------------------------
@@ -255,10 +255,9 @@ function applyGearImmediateEffect(player, gearId) {
             player.upgrades.push('interest', 'interest');
             break;
         case 'gear_early_evo_p': { // #12 Tiến Hóa Sớm
-            const evos = EVOLUTIONS[player.weapon] || [];
-            const unowned = evos.filter(e => !e.fullEvoGate && !e.mainOnly && !player.upgrades.includes(e.id)).sort((a, b) => (a.cost || 0) - (b.cost || 0));
-            if (unowned.length > 0) {
-                player.addUpgrade(unowned[0].id);
+            const gift = typeof gearEarlyEvoPick === 'function' ? gearEarlyEvoPick(player) : null;
+            if (gift && player.addUpgrade(gift.id) !== false) {
+                // đã tặng Evo (tôn trọng số ô Evo)
             } else {
                 addPlayerCoins(player, 220);
                 player.gearEarlyEvoFallback = true;
@@ -376,56 +375,64 @@ function renderEquippedGearStrip(playerOrId, container = null) {
 
 function rollSingleGearReplacement(player, milestoneIdx, currentChoices, slotIdx, seenIds) {
     ensurePlayerGearState(player);
-    const targetTier = player.gearTiers[milestoneIdx] || 'SILVER';
-    const currentIds = new Set((currentChoices || []).map(c => c && c.id).filter(Boolean));
-    const otherFamilies = new Set(
-        (currentChoices || [])
-            .filter((c, idx) => idx !== slotIdx && c && c.familyId)
-            .map(c => c.familyId)
-    );
+    const others = (currentChoices || []).filter((c, idx) => idx !== slotIdx && c);
+    const current = new Set((currentChoices || []).map(c => c && c.id).filter(Boolean));
+    // 1. Chưa từng xuất hiện ở mốc này; 2. nếu cạn thì cho phép thẻ đã thấy (trừ các thẻ đang trên bàn)
+    let pick = drawGearCards(player, milestoneIdx, 1, others, new Set([...(seenIds || []), ...current]))[0];
+    if (!pick) pick = drawGearCards(player, milestoneIdx, 1, others, current)[0];
+    return pick || currentChoices[slotIdx];
+}
 
-    // 1. Ưu tiên cùng bậc, chưa từng xuất hiện ở mốc này và không trùng family với 2 thẻ còn lại trên bàn
-    let pool = GEARS.filter(g =>
-        !seenIds.has(g.id) &&
-        !currentIds.has(g.id) &&
-        (!g.familyId || !otherFamilies.has(g.familyId)) &&
-        canGearAppearForPlayer(g, player, milestoneIdx, targetTier, false)
-    );
+// ------------------------------------------
+// CHỌN LÕI (dùng chung cho người & bot)
+// ------------------------------------------
+function commitGearPick(player, playerId, milestoneIdx, gearId) {
+    if (!player || !gearId) return false;
+    ensurePlayerGearState(player);
+    if (player.gearPickedMilestones.includes(milestoneIdx)) return false;
+    player.gearPickedMilestones.push(milestoneIdx);
+    player._gearSelectionState = null;
+    player.addGear(gearId);
+    if (typeof onlineManager !== 'undefined' && onlineManager.isOnline) onlineManager.sendLoadout(playerId);
+    return true;
+}
 
-    // 2. Fallback cùng bậc (nếu bể hẹp)
-    if (pool.length === 0) {
-        pool = GEARS.filter(g =>
-            !seenIds.has(g.id) &&
-            !currentIds.has(g.id) &&
-            canGearAppearForPlayer(g, player, milestoneIdx, targetTier, false)
-        );
-    }
+// Xe do máy điều khiển (Phòng Tập / Giải PVE / bot giải đấu) -> tự chọn lõi, không vẽ thẻ chờ bấm
+function isGearBotPlayer(playerId) {
+    if (typeof TourneyBot !== 'undefined' && TourneyBot.isBot && TourneyBot.isBot(playerId)) return true;
+    if (playerId !== 'p2') return false;
+    if (typeof onlineManager !== 'undefined' && onlineManager.isOnline) return false;
+    return (typeof botAI !== 'undefined' && botAI.enabled) || (typeof PVE !== 'undefined' && PVE.active);
+}
 
-    // 3. Fallback khác bậc chưa xuất hiện
-    if (pool.length === 0) {
-        pool = GEARS.filter(g =>
-            !seenIds.has(g.id) &&
-            !currentIds.has(g.id) &&
-            canGearAppearForPlayer(g, player, milestoneIdx, targetTier, true)
-        );
-    }
+// Điểm ưu tiên của bot cho 1 lõi: độc quyền body > hệ (vai trò) > bậc; kinh tế mất giá ở mốc muộn
+function botGearScore(player, g, milestoneIdx = 0) {
+    const body = player.weapon || 'basic';
+    let s = Math.random() * 1.5;
+    if (Array.isArray(g.bodies) && g.bodies.includes(body)) s += 10 - Math.min(6, g.bodies.length);
+    if (g.roleReq) s += 4;
+    s += (GEAR_TIER_RANK[g.tier] || 0) * 1.2;
+    const cat = gearCategoryOf(g);
+    if (cat === 'econ' || cat === 'crate') s -= 1 + milestoneIdx * 1.5;
+    if (cat === 'rage') s += 1;
+    if (g.id === 'gear_evo_path_p') s -= 4;       // bot mua đồ chủ yếu bằng FEET -> Con Đường Tiến Hóa cấm FEET
+    if (g.id === 'gear_protagonist_p' || g.id === 'gear_glass_cannon_g') s -= 2;
+    return s;
+}
 
-    // 4. Fallback cuối cùng: bất kỳ lõi hợp lệ nào không trùng 3 thẻ hiện tại
-    if (pool.length === 0) {
-        pool = GEARS.filter(g =>
-            !currentIds.has(g.id) &&
-            canGearAppearForPlayer(g, player, milestoneIdx, targetTier, true)
-        );
-    }
-
-    if (pool.length === 0) return currentChoices[slotIdx];
-
-    const weightedPool = [];
-    pool.forEach(g => {
-        const copies = (Array.isArray(g.bodies) && g.bodies.length <= 4) ? 2 : 1;
-        for (let i = 0; i < copies; i++) weightedPool.push(g);
-    });
-    return weightedPool[Math.floor(Math.random() * weightedPool.length)];
+// Bot tự chọn lõi của mốc `milestoneIdx` (mặc định: mốc của hiệp hiện tại). Trả id lõi đã chọn hoặc null.
+function botPickGear(player, milestoneIdx) {
+    if (!player || !gearsEnabled()) return null;
+    ensurePlayerGearState(player);
+    syncPlayerBodyPreviewForGear(player);
+    const m = milestoneIdx === undefined ? getGearMilestoneIndex(gameState.round) : milestoneIdx;
+    if (m < 0 || player.gearPickedMilestones.includes(m)) return null;
+    const st = player._gearSelectionState;
+    const choices = (st && st.milestoneIdx === m && st.round === gameState.round && st.choices && st.choices.length) ? st.choices : rollPlayerGearChoices(player, m);
+    if (!choices.length) { player.gearPickedMilestones.push(m); player._gearSelectionState = null; return null; }
+    const best = choices.map(g => ({ g, s: botGearScore(player, g, m) })).sort((a, b) => b.s - a.s)[0].g;
+    commitGearPick(player, player.id === 1 ? 'p1' : 'p2', m, best.id);
+    return best.id;
 }
 
 function showGearSelectionIfNeeded(playerId, onComplete) {
@@ -436,6 +443,12 @@ function showGearSelectionIfNeeded(playerId, onComplete) {
 
     const milestoneIdx = getGearMilestoneIndex(gameState.round);
     if (milestoneIdx < 0 || player.gearPickedMilestones.includes(milestoneIdx)) {
+        if (onComplete) onComplete();
+        return;
+    }
+
+    if (isGearBotPlayer(playerId)) {
+        botPickGear(player, milestoneIdx);
         if (onComplete) onComplete();
         return;
     }
@@ -488,7 +501,8 @@ function renderGearSelection(playerId, milestoneIdx, onComplete) {
         div.className = `card pick-card gear-card gear-tier-${g.tier.toLowerCase()}` +
             (state.justRerolledSlot === slotIdx ? ' gear-card-reroll-anim' : '');
 
-        let tagLabel = '⚡ CHUNG';
+        const gCat = (typeof GEAR_CATEGORIES !== 'undefined' && GEAR_CATEGORIES[gearCategoryOf(g)]) || null;
+        let tagLabel = gCat ? `${gCat.icon} ${gCat.name.toUpperCase()}` : '⚡ CHUNG';
         if (Array.isArray(g.bodies) && g.bodies.length === 1) {
             const bMod = MODULES.BODY.find(m => m.id === g.bodies[0]);
             tagLabel = `🌟 ĐỘC QUYỀN: ${bMod ? bMod.name : g.bodies[0]}`;
@@ -530,15 +544,8 @@ function renderGearSelection(playerId, milestoneIdx, onComplete) {
         }
 
         div.onclick = () => {
-            if (player.gearPickedMilestones.includes(milestoneIdx)) return;
-            player.gearPickedMilestones.push(milestoneIdx);
-            player._gearSelectionState = null;
-            player.addGear(g.id);
+            if (!commitGearPick(player, playerId, milestoneIdx, g.id)) return;
             if (soundSystem && !soundSystem.muted) soundSystem.playPowerup();
-
-            if (typeof onlineManager !== 'undefined' && onlineManager.isOnline) {
-                onlineManager.sendLoadout(playerId);
-            }
 
             // Hiển thị phản hồi ngắn hoặc chuyển tiếp mượt sang bước kế tiếp
             if (gameState.round === 1) {
@@ -566,21 +573,7 @@ function renderGearSelection(playerId, milestoneIdx, onComplete) {
     });
     state.justRerolledSlot = -1;
 
-    // Tự động chọn G.E.A.R cho Bot (Practice hoặc PVE) nếu đây là p2
-    if ((playerId === 'p2' && ((typeof botAI !== 'undefined' && botAI.enabled) || (typeof PVE !== 'undefined' && PVE.active)))
-        || (typeof TourneyBot !== 'undefined' && TourneyBot.isBot(playerId))) {
-        setTimeout(() => {
-            if (gameState.phase === 'upgrade' && !player.gearPickedMilestones.includes(milestoneIdx)) {
-                const cards = container.querySelectorAll('.gear-card');
-                if (cards.length > 0) {
-                    const pickIdx = Math.floor(Math.random() * cards.length);
-                    cards[pickIdx].click();
-                } else if (onComplete) {
-                    onComplete();
-                }
-            }
-        }, 260);
-    }
+    // Bot không đi qua bảng thẻ này: showGearSelectionIfNeeded gọi botPickGear trực tiếp.
 }
 
 // ------------------------------------------

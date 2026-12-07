@@ -29,6 +29,16 @@ function gear34RageBody(p) {
     if (body === 'basic' && !evoIsMainBasic(p)) return false;
     return bodyEvos(body).some(e => e.evoSlot === 4 && e.skill);
 }
+// Người chơi còn có thể sở hữu đủ các Evo ở các ô `slots` không (đã có, hoặc còn đủ ô Evo trống để mua)
+function gear34CanReach(p, slots) {
+    const body = p.weapon || 'basic';
+    if (body === 'basic') return evoIsMainBasic(p); // MAIN có sẵn Evo 3/4
+    const list = bodyEvos(body);
+    const owned = ownedEvos(p);
+    const missing = slots.filter(n => !owned.some(e => e.evoSlot === n));
+    if (slots.some(n => !list.some(e => e.evoSlot === n))) return false;
+    return !missing.length || owned.length + missing.length <= evoSlots(p);
+}
 // Điều kiện xuất hiện (gọi qua `cond` trong gears.js)
 function gearEvo34Cond(p, kind) {
     if (!FEATURE_EVO34 || !p) return false;
@@ -37,10 +47,11 @@ function gearEvo34Cond(p, kind) {
     switch (kind) {
         case 'evo2': return slotBody && ownedEvos(p).length < 2;           // còn mua Evo thứ 2
         case 'combo': return slotBody && !hasFullEvo(p);                   // chưa có Full Evo
-        case 'rage': return gear34RageBody(p);
-        case 'radar': return !!opp && gear34RageBody(opp);
-        case 'loose': return gear34RageBody(p) && !!GEAR34_LOOSE[body];
-        case 'antiExec': return !!opp && gear34RageBody(opp) && GEAR34_FINISHER_BODIES.includes(opp.weapon || 'basic');
+        case 'rage': return gear34RageBody(p) && gear34CanReach(p, [4]);       // có Evo 4 hoặc còn ô để mua
+        case 'resonance': return gear34RageBody(p) && gear34CanReach(p, [3, 4]); // cần cả Evo 3 + Evo 4
+        case 'radar': return !!opp && gear34RageBody(opp) && gear34CanReach(opp, [4]);
+        case 'loose': return gear34RageBody(p) && gear34CanReach(p, [4]) && !!GEAR34_LOOSE[body];
+        case 'antiExec': return !!opp && gear34RageBody(opp) && gear34CanReach(opp, [4]) && GEAR34_FINISHER_BODIES.includes(opp.weapon || 'basic');
     }
     return false;
 }

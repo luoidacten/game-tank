@@ -23,6 +23,25 @@ const GEAR_BODY_GROUPS = {
     RAPID_BODIES: ['smg', 'six_barrel', 'lazer_auto', 'sprayer', 'water_gun', 'furnace', 'lazer_beam', 'dj', 'berserker']
 };
 
+// Tiến Hóa Sớm (#12): Evo sẽ được tặng (còn ô Evo, chưa sở hữu, ưu tiên Evo 1/2 rẻ nhất) — null nếu không tặng được
+function gearEarlyEvoPick(p) {
+    if (!p || typeof EVOLUTIONS === 'undefined') return null;
+    const list = (typeof bodyEvos === 'function' ? bodyEvos(p.weapon) : (EVOLUTIONS[p.weapon] || []).filter(e => !e.fullEvoGate))
+        .filter(e => !e.mainOnly && !(p.hasUpgrade ? p.hasUpgrade(e.id) : (p.upgrades || []).includes(e.id)));
+    const ok = list.filter(e => typeof evoPurchaseLock !== 'function' || !evoPurchaseLock(p, e));
+    ok.sort((a, b) => ((a.evoSlot || 1) > 2) - ((b.evoSlot || 1) > 2) || (a.cost || 0) - (b.cost || 0));
+    return ok[0] || null;
+}
+
+// Lõi mở ô Evo (#151 / #152): body phải có đủ Evo để lấp các ô mở thêm (≥ 3 / đủ Evo 1–4)
+function gearEvoSlotCond(p, need) {
+    if (!p || typeof bodyEvos !== 'function') return false;
+    const list = bodyEvos(p.weapon || 'basic').filter(e => !e.mainOnly);
+    if (list.length < need) return false;
+    if (need >= 4) return [1, 2, 3, 4].every(n => list.some(e => (e.evoSlot || (list.indexOf(e) + 1)) === n));
+    return true;
+}
+
 const GEARS = [
     // =========================================================================
     // 📦 NHÓM 1: KINH TẾ, CỬA HÀNG & THÙNG TIẾP TẾ (#1 – #14)
@@ -35,7 +54,7 @@ const GEARS = [
     },
     {
         num: 2, id: 'gear_ally_crate_p', name: 'Đại Đội Tiếp Tế Phản Công',
-        tier: 'PRISMATIC', stage: 'ALL', familyId: 'fam_ally_crate',
+        tier: 'PRISMATIC', stage: 'EARLY_MID', familyId: 'fam_ally_crate',
         desc: 'Bao gồm hiệu ứng Đồng Minh Tiếp Tế. Tăng +50% Xe Tiền xuất hiện; mỗi khi bạn bắn phá Xe Tiền, nó bốc lửa lao thẳng sang làn kẻ địch gây 1.5 sát thương nổ!'
     },
     {
@@ -56,7 +75,7 @@ const GEARS = [
     },
     {
         num: 6, id: 'gear_comeback_g', name: 'Lật Kèo',
-        tier: 'GOLD', stage: 'EARLY',
+        tier: 'GOLD', stage: 'EARLY_MID',
         desc: 'Khi thua liên tiếp từ 2 ván trở lên, ngoài $60 chuỗi thua mặc định, bạn nhận thêm +$70 tiền mặt, +1 Max HP vĩnh viễn và +15% Sát thương ở hiệp tiếp theo!'
     },
     {
@@ -67,7 +86,7 @@ const GEARS = [
     },
     {
         num: 8, id: 'gear_tycoon_p', name: 'Tài Phiệt Phố Alano',
-        tier: 'PRISMATIC', stage: 'ALL', familyId: 'fam_interest',
+        tier: 'PRISMATIC', stage: 'EARLY_MID', familyId: 'fam_interest',
         excludeBodies: ['money_tank'],
         desc: 'Nhận ngay +$100 và 2 tầng Lợi Tức. Cứ mỗi $50 tiền mặt giữ trong túi lúc bắt đầu hiệp, nhận thêm +8% Sát thương và +0.5 Giáp Trắng đầu hiệp (tối đa mốc $250 = +40% Dame & +2.5 Giáp).'
     },
@@ -89,14 +108,9 @@ const GEARS = [
     },
     {
         num: 12, id: 'gear_early_evo_p', name: 'Tiến Hóa Sớm',
-        tier: 'PRISMATIC', stage: 'MID_LATE',
-        cond: (p) => {
-            if (!p) return false;
-            const evos = (typeof EVOLUTIONS !== 'undefined' && EVOLUTIONS[p.weapon]) || [];
-            if (!evos.length) return !p.isFullEvoInventor;
-            return evos.some(e => !e.fullEvoGate && !e.mainOnly && !p.hasUpgrade(e.id));
-        },
-        desc: 'Mở khóa miễn phí ngay lập tức 1 Tiến Hóa (Evo 1 hoặc Evo 2 giá thấp hơn) của Body bạn đang chơi! Nếu đã có đủ 2 Evo, nhận +$220 và +25% mọi chỉ số.'
+        tier: 'PRISMATIC', stage: 'EARLY_MID',
+        cond: (p) => !!gearEarlyEvoPick(p),
+        desc: 'Mở khóa miễn phí ngay lập tức 1 Tiến Hóa (ưu tiên Evo 1 / Evo 2 giá thấp hơn) của Body bạn đang chơi! Chỉ xuất hiện khi Body còn ô Evo trống để nhận.'
     },
     {
         num: 13, id: 'gear_crate_magnet_s', name: 'Kẻ Cướp Tiếp Tế',
@@ -114,12 +128,12 @@ const GEARS = [
     // =========================================================================
     {
         num: 15, id: 'gear_uncap_speed_g', name: 'Phá Bỏ Giới Hạn Gia Tốc',
-        tier: 'GOLD', stage: 'ALL', familyId: 'fam_uncap_speed',
+        tier: 'GOLD', stage: 'EARLY_MID', familyId: 'fam_uncap_speed',
         desc: 'Xóa bỏ giới hạn mua tối đa 3 lần của Động Cơ trong Shop — mua tốc độ không giới hạn! Tặng kèm ngay 1 cấp Động Cơ miễn phí và giảm 20% giá mua Động Cơ.'
     },
     {
         num: 16, id: 'gear_speed_heal_p', name: 'Đột Phá Tốc Ảnh',
-        tier: 'PRISMATIC', stage: 'ALL', familyId: 'fam_uncap_speed',
+        tier: 'PRISMATIC', stage: 'EARLY_MID', familyId: 'fam_uncap_speed',
         desc: 'Mua Động Cơ không giới hạn trong Shop và nhận ngay +18% Tốc chạy. Hồi Phục Động Năng: Mỗi khi di chuyển ngang đủ 260px, tự động hồi +0.3 HP!'
     },
     {
@@ -134,25 +148,25 @@ const GEARS = [
     },
     {
         num: 19, id: 'gear_all_in_gamble_p', name: 'Ván Cược Tất Thắng',
-        tier: 'PRISMATIC', stage: 'ALL',
+        tier: 'PRISMATIC', stage: 'EARLY_MID',
         desc: 'Quay bánh xe định mệnh nhận ngẫu nhiên 1 trong 5 Siêu Hiệu Ứng Độc Đắc: (1) Thần Tài +$250 | (2) Bất Tử Thân +6 HP & hồi 0.4 HP/s | (3) Cuồng Sát +55% Dame & Xuyên Khiên | (4) Thần Tốc +45% Tốc chạy & +40% Tốc bắn | (5) Song Bản 2 Khiên/hiệp & 1 Drone 100% dame!'
     },
     {
         num: 20, id: 'gear_mini_tank_s', name: 'Thu Nhỏ Siêu Thanh',
-        tier: 'SILVER', stage: 'ALL',
+        tier: 'SILVER', stage: 'EARLY_MID',
         excludeBodies: ['customize'],
         incompatibleWith: ['gear_giant_tank_g'],
         desc: 'Kích thước thân xe của bạn thu nhỏ đi 20% (khó bị bắn trúng hơn hẳn) và nhận thêm +15% Tốc độ di chuyển, +10% Tốc độ bắn.'
     },
     {
         num: 21, id: 'gear_giant_tank_g', name: 'Pháo Đài Khổng Lồ',
-        tier: 'GOLD', stage: 'ALL',
+        tier: 'GOLD', stage: 'EARLY_MID',
         incompatibleWith: ['gear_mini_tank_s'],
         desc: 'Kích thước thân xe phóng to lên +25%, bù lại nhận ngay +2.0 Max HP, +10% Sát thương và miễn nhiễm hiệu ứng bị đẩy lùi/kéo lệch ngang!'
     },
     {
         num: 22, id: 'gear_heavy_tread_s', name: 'Bánh Xích Hạng Nặng',
-        tier: 'SILVER', stage: 'ALL',
+        tier: 'SILVER', stage: 'EARLY_MID',
         desc: 'Nhận ngay 1 cấp Bánh Xích miễn phí (x1.25 Sát thương). Ngoài ra, 3 lần mua Bánh Xích tiếp theo trong Shop đều giữ nguyên hệ số x1.25 không bị giảm dần.'
     },
     {
@@ -167,7 +181,7 @@ const GEARS = [
     },
     {
         num: 25, id: 'gear_glass_cannon_g', name: 'Đánh Đổi Liều Lĩnh',
-        tier: 'GOLD', stage: 'ALL',
+        tier: 'GOLD', stage: 'EARLY_MID',
         incompatibleWith: ['gear_anti_burst_g'],
         cond: (p) => p && (p.maxHp || 0) >= 4,
         desc: 'Khấu trừ đi 30% Max HP hiện tại của bạn, đổi lại tăng vĩnh viễn +45% Sát thương gây ra và +15% Tốc độ đạn!'
@@ -393,7 +407,7 @@ const GEARS = [
     },
     {
         num: 61, id: 'gear_mob_phantom_p', name: 'Siêu Thanh Vô Ảnh',
-        tier: 'PRISMATIC', stage: 'ALL', roleReq: 'Cơ Động',
+        tier: 'PRISMATIC', stage: 'EARLY_MID', roleReq: 'Cơ Động',
         desc: 'Tăng +20% Tốc độ di chuyển. Cứ mỗi 20% Tốc độ di chuyển cộng thêm (so với tốc gốc 3.5), nhận thêm +12% Sát thương và +8% tỉ lệ Tự Né hoàn toàn đạn thường (tối đa 25% né)!'
     },
     {
@@ -512,7 +526,7 @@ const GEARS = [
     },
     {
         num: 82, id: 'gear_blood_pact_p', name: 'Đổi Máu Lấy Sức Mạnh',
-        tier: 'PRISMATIC', stage: 'ALL',
+        tier: 'PRISMATIC', stage: 'EARLY_MID',
         cond: (p) => p && (p.maxHp || 0) >= 5,
         desc: 'Mỗi khi mua Giáp Thép (+1 HP) trong Shop (hoặc nhận thêm Max HP từ mọi nguồn), bạn được cộng thêm vĩnh viễn +12% Sát thương và +8% Tốc độ bắn cho mỗi 1 HP tăng thêm!'
     },
@@ -910,7 +924,7 @@ const GEARS = [
     },
     {
         num: 149, id: 'gear_hero_adapt_p', name: 'Đột Biến Vô Cực',
-        tier: 'PRISMATIC', stage: 'ALL',
+        tier: 'PRISMATIC', stage: 'EARLY_MID',
         bodies: ['evolution', 'customize', 'joker'],
         desc: 'Nhận ngay +$80 vàng và tăng vĩnh viễn +22% toàn bộ chỉ số (Max HP, Sát thương, Tốc chạy, Tốc bắn) kèm +1.0 Giáp Trắng đầu mỗi hiệp đấu!'
     },
@@ -923,8 +937,8 @@ const GEARS = [
 ];
 
 if (FEATURE_EVO34) GEARS.push(
-    { num: 151, id: 'gear_evo_again_p', name: 'Tiến Hóa Lần Nữa', tier: 'PRISMATIC', stage: 'MID_LATE', familyId: 'fam_evo_slot', excludeBodies: ['basic'], desc: 'Mở ô Evo thứ 3. Full Evo giữ tổ hợp của hai Evo mua đầu tiên.' },
-    { num: 152, id: 'gear_evo_path_p', name: 'Con Đường Tiến Hóa', tier: 'PRISMATIC', stage: 'MID_LATE', familyId: 'fam_evo_slot', excludeBodies: ['basic'], desc: 'Mở 4 ô Evo, đủ 4 mở tổ hợp Full Evo riêng. Mỗi Evo +12% dame, −4% sát thương nhận, +3% tốc, −7% khống chế. Max HP theo mốc +3/+5/+6/+10. Cấm mua FEET trừ Lợi Tức; đối thủ +$200 và 1 lượt chọn lõi Vàng.' }
+    { num: 151, id: 'gear_evo_again_p', name: 'Tiến Hóa Lần Nữa', tier: 'PRISMATIC', stage: 'EARLY_MID', familyId: 'fam_evo_slot', excludeBodies: ['basic'], cond: p => gearEvoSlotCond(p, 3), desc: 'Mở ô Evo thứ 3. Full Evo giữ tổ hợp của hai Evo mua đầu tiên.' },
+    { num: 152, id: 'gear_evo_path_p', name: 'Con Đường Tiến Hóa', tier: 'PRISMATIC', stage: 'EARLY_MID', familyId: 'fam_evo_slot', excludeBodies: ['basic'], cond: p => gearEvoSlotCond(p, 4), desc: 'Mở 4 ô Evo, đủ 4 mở tổ hợp Full Evo riêng. Mỗi Evo +12% dame, −4% sát thương nhận, +3% tốc, −7% khống chế. Max HP theo mốc +3/+5/+6/+10. Cấm mua FEET trừ Lợi Tức; đối thủ +$200 và 1 lượt chọn lõi Vàng.' }
 );
 // G.E.A.R hỗ trợ Evo 3/4 / Skill / Nộ (kế hoạch mục 2, số 3 → 18). Điều kiện xuất hiện & hiệu ứng: js/game/gear-evo34.js
 if (FEATURE_EVO34) GEARS.push(
@@ -938,9 +952,9 @@ if (FEATURE_EVO34) GEARS.push(
       desc: 'Mỗi khi Nộ vừa đầy: nhận ngay 1 Khiên và +20% tốc bắn trong 4s.' },
     { num: 157, id: 'gear_evo_badge_g', name: 'Huy Hiệu Đa Năng', tier: 'GOLD', stage: 'EARLY_MID', cond: p => gearEvo34Cond(p, 'evo2'),
       desc: 'Evo thứ 2 mua trong trận giảm 25% (1 lần, cộng dồn với Bản Đồ Tiến Hóa).' },
-    { num: 158, id: 'gear_combo_piece_g', name: 'Mảnh Ghép Tổ Hợp', tier: 'GOLD', stage: 'ALL', cond: p => gearEvo34Cond(p, 'combo'),
+    { num: 158, id: 'gear_combo_piece_g', name: 'Mảnh Ghép Tổ Hợp', tier: 'GOLD', stage: 'EARLY_MID', cond: p => gearEvo34Cond(p, 'combo'),
       desc: 'Thẻ ★ FULL EVO ★ giảm 20%. Tổ hợp không có hiệu ứng riêng nhận phần chung ×1.5 (+1.5 Max HP, +15% sát thương, 1 Khiên + 0.5 Giáp Trắng đầu hiệp).' },
-    { num: 159, id: 'gear_rage_resonance_p', name: 'Lõi Cộng Hưởng', tier: 'PRISMATIC', stage: 'MID_LATE', cond: p => gearEvo34Cond(p, 'rage'),
+    { num: 159, id: 'gear_rage_resonance_p', name: 'Lõi Cộng Hưởng', tier: 'PRISMATIC', stage: 'MID_LATE', cond: p => gearEvo34Cond(p, 'resonance'),
       desc: 'Khi có cả Evo 3 và Evo 4: mỗi lần cơ chế riêng của xe nạp Nộ (nảy tường, nuốt đạn, ụ, ấn...) nạp thêm +8 Nộ (tối đa 1 lần/giây; cộng dồn với tổ hợp 3+4).' },
     { num: 160, id: 'gear_rage_counter_s', name: 'Hộp Sạc Phản Đòn', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'rage'),
       desc: 'Mỗi đòn trúng bạn nạp thêm +3 Nộ; Nộ theo thời gian −25%.' },
@@ -950,7 +964,7 @@ if (FEATURE_EVO34) GEARS.push(
       desc: 'Khi Tuyệt Kỹ kết thúc: Skill hồi ngay 50% thời gian hồi, và hồi 1 máu trong 3s kế tiếp.' },
     { num: 163, id: 'gear_rage_radar_s', name: 'Bản Đồ Chiến Thuật Nộ', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'radar'),
       desc: 'Thấy Nộ của đối thủ: xe địch phát viền đỏ cam khi Nộ ≥ 80 (kèm số Nộ). Đổi lại Nộ theo thời gian của bạn −10%.' },
-    { num: 164, id: 'gear_combo_lens_s', name: 'Kính Soi Tổ Hợp', tier: 'SILVER', stage: 'ALL', cond: p => gearEvo34Cond(p, 'combo'),
+    { num: 164, id: 'gear_combo_lens_s', name: 'Kính Soi Tổ Hợp', tier: 'SILVER', stage: 'EARLY_MID', cond: p => gearEvo34Cond(p, 'combo'),
       desc: 'Thẻ Evo và thẻ ★ FULL EVO ★ hiện trước mọi tổ hợp Full Evo của xe. Thẻ Full Evo rẻ hơn $15.' },
     { num: 165, id: 'gear_spare_heart_p', name: 'Tim Dự Phòng', tier: 'PRISMATIC', stage: 'MID_LATE', cond: p => gearEvo34Cond(p, 'rage'),
       desc: 'Lần đầu mỗi hiệp HP chạm 0, nếu Nộ ≥ 50: tiêu 50 Nộ, hồi 40% Max HP và bất tử 1.5s.' },
@@ -963,3 +977,54 @@ if (FEATURE_EVO34) GEARS.push(
 );
 const GEAR_BY_ID = {};
 GEARS.forEach(g => { GEAR_BY_ID[g.id] = g; });
+
+// ------------------------------------------
+// NHÓM / CHỦ ĐỀ (category): trong 1 lượt chọn không ra 2 thẻ cùng nhóm (nếu bể đủ rộng).
+// Reroll 1 ô cũng tránh trùng nhóm với các thẻ còn lại.
+// ------------------------------------------
+const GEAR_CATEGORIES = {
+    econ:    { name: 'Kinh Tế',        icon: '💰' },
+    crate:   { name: 'Tiếp Tế',        icon: '📦' },
+    evo:     { name: 'Tiến Hóa',       icon: '🧬' },
+    rage:    { name: 'Nộ & Skill',     icon: '⚡' },
+    stat:    { name: 'Chỉ Số',         icon: '📈' },
+    bullet:  { name: 'Đạn',            icon: '🔫' },
+    element: { name: 'Hiệu Ứng Đạn',   icon: '🔥' },
+    atk:     { name: 'Sát Thương',     icon: '⚔️' },
+    shield:  { name: 'Khiên & Giáp',   icon: '🛡️' },
+    surv:    { name: 'Sinh Tồn',       icon: '❤️' },
+    mob:     { name: 'Cơ Động',        icon: '💨' },
+    ctrl:    { name: 'Khống Chế',      icon: '🌀' },
+    summon:  { name: 'Triệu Hồi',      icon: '🤖' },
+    field:   { name: 'Sân Đấu',        icon: '🗺️' },
+    tac:     { name: 'Chiến Thuật',    icon: '🧠' },
+    hero:    { name: 'Độc Quyền',      icon: '🌟' },
+};
+(function assignGearCategories() {
+    const byNum = {
+        econ: [3, 4, 5, 6, 7, 8, 9, 11, 14, 19, 81, 101, 102, 103, 104, 105, 141],
+        crate: [1, 2, 10, 13, 130],
+        evo: [12, 106, 151, 152, 153, 157, 158, 164],
+        rage: [154, 155, 156, 159, 160, 161, 162, 163, 165, 166, 167, 168],
+        stat: [15, 16, 17, 18, 20, 21, 22, 24, 26, 82],
+        bullet: [27, 28, 31, 35, 36, 37, 39, 40, 109, 117, 120, 121, 122],
+        element: [29, 30, 32, 33, 107, 108, 110, 111, 112, 116, 118, 119],
+        atk: [25, 34, 51, 52, 53, 54, 80, 113, 114, 115, 136],
+        shield: [42, 43, 44, 45, 47, 63, 64, 124, 135],
+        surv: [41, 46, 48, 49, 50, 65, 66, 140],
+        mob: [23, 59, 60, 61, 62, 127, 137],
+        ctrl: [55, 56, 57, 58, 126, 131],
+        summon: [67, 68, 69, 70, 123, 125, 129, 132, 133, 134],
+        field: [74, 75, 76, 77, 78, 79, 128],
+        tac: [138, 139, 142],
+    };
+    const catOfNum = {};
+    Object.entries(byNum).forEach(([cat, nums]) => nums.forEach(n => { catOfNum[n] = cat; }));
+    GEARS.forEach(g => {
+        if (g.category) return;
+        if (catOfNum[g.num]) g.category = catOfNum[g.num];
+        else if (/^gear_hero_/.test(g.id) || (Array.isArray(g.bodies) && g.bodies.length)) g.category = 'hero';
+        else g.category = 'tac';
+    });
+})();
+function gearCategoryOf(g) { return (g && g.category) || 'tac'; }

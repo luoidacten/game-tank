@@ -125,6 +125,7 @@ const PVE = {
     // Các hiệp sau: thưởng thêm tiền theo vòng rồi tự mua đồ
     botShop() {
         gameState.p2Coins += PVE_STAGES[this.stage].bonus;
+        if (typeof botPickGear === 'function') botPickGear(p2); // chắc chắn có lõi của mốc này (Hiệp 2/3 BO3, Hiệp 3/5 BO5)
         botShopBuy('p2');
         handlePlayerReady('p2');
     },
