@@ -54,7 +54,7 @@ const FIRE_STYLE_BY_BODY = {
     shotgun: 'shotgun', shortgunATK: { style: 'shotgun', muzzles: [[-4, -15], [4, -15]] },
     big_bullet: 'cannon', aaa: { style: 'cannon', muzzles: [[-3.5, -17], [3.5, -17]] }, cluster_gun: 'cannon', hellrider: { style: 'cannon', color: '#fb923c' },
     one_punch: 'impact', steel_hook: 'throw', batter: 'throw', dynamite: 'throw', boomerang: 'throw', engineer: 'gun',
-    rocket: { style: 'rocket', muzzles: [[-5.5, -15], [5.5, -15]] }, jet_pilot: { style: 'rocket', muzzles: [[-8, -6], [8, -6]] },
+    rocket: { style: 'rocket', muzzles: [[0, -16]] }, jet_pilot: { style: 'rocket', muzzles: [[-8, -6], [8, -6]] },
     mortar: { style: 'mortar', muzzles: [[0, -6]] },
     lazer_charge: { style: 'energy', color: '#38bdf8' }, lazer_auto: { style: 'energy', color: '#60a5fa', muzzles: [[-3.5, -17], [3.5, -17]] },
     lazer_beam: { style: 'energy', color: '#e879f9' }, overload: { style: 'energy', color: '#22d3ee' }, railgun: { style: 'energy', color: '#67e8f9', muzzles: [[0, -19]] },

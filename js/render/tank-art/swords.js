@@ -1061,107 +1061,137 @@ registerTankArt('blade_god', (p, k) => {
     }
 });
 
-// Phong Trảm (30): thân mỏng trắng xanh, lưỡi gió cong phía trước như kiếm ngang
+// Phong Trảm (30): xe kiếm sĩ "bạt đao" — thanh katana nằm ngang trong vỏ ngay mũi xe (nhát chém gió bay ra là
+// một lưỡi trăng khuyết nằm ngang). Giữ tụ lực: lưỡi kiếm rút dần khỏi vỏ (vệt sáng chạy từ chuôi sang), gió cuộn
+// quanh vỏ; đủ lực: cả vỏ loé màu đội. Đuôi xe có tua-bin gió quay theo lực tụ. Evo 1/2: cánh gió đuôi; Evo 3
+// (Tra Kiếm Vào Vỏ): dải lụa buộc vỏ; Full: vòng gió quanh xe.
 registerTankArt('wind_slash', (p, k) => {
     const ch = Math.min(1, (p.chargeLevel || 0) / 7);
-    TA.treads(-13.5, 3.5, -4, 14, k.t, '#0f2a3a', '#3e6b80');
-    // Thân mỏng
-    ctx.fillStyle = TA.metal(-9.5, 9.5, '#164e63', '#e0f2fe');
-    TA.rr(-9.5, -4, 19, 17, 5); ctx.fill();
-    SWT.rim(k, 1.4);
-    // Gân gió chạy dọc thân
-    ctx.strokeStyle = 'rgba(103, 232, 249, 0.75)'; ctx.lineWidth = 1.1;
-    const off = (k.t * 14) % 6;
-    for (const sx of [-5, 0, 5]) {
-        ctx.beginPath(); ctx.moveTo(sx, 11 - off); ctx.lineTo(sx, 7 - off); ctx.stroke();
-    }
-    // Lõi đội
-    SWT.gem(0, 6, 2.6, k.team, k.teamDark);
-    // Lưỡi cong phía trước (trăng khuyết ngang)
-    ctx.save();
-    ctx.translate(0, -5);
-    const g = ctx.createLinearGradient(0, 2, 0, -10);
-    g.addColorStop(0, '#0e7490'); g.addColorStop(0.6, '#a5f3fc'); g.addColorStop(1, '#ffffff');
-    ctx.fillStyle = g;
-    TA.glow('#22d3ee', 4 + ch * 14);
+    const sheathe = p.hasUpgrade && p.hasUpgrade('evo_wind_3');
+    TA.treads(-14.5, 4, -9, 14, k.t, '#0f2a3a', '#3e6b80');
+    // Thân thon kiểu giọt nước, vát mũi
     ctx.beginPath();
-    ctx.moveTo(-15.5, 1.5);
-    ctx.quadraticCurveTo(0, -17, 15.5, 1.5);
-    ctx.quadraticCurveTo(0, -8, -15.5, 1.5);
-    ctx.fill(); TA.noGlow();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(-14.5, 0.8); ctx.quadraticCurveTo(0, -16.2, 14.5, 0.8); ctx.stroke();
-    // Tụ lực: lưỡi sáng dần + gió cuộn
-    if (ch > 0.05) {
-        ctx.globalAlpha = ch;
-        ctx.strokeStyle = ch >= 0.98 ? k.team : '#67e8f9'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(-11, -1.5); ctx.quadraticCurveTo(0, -12.5, 11, -1.5); ctx.stroke();
-        ctx.globalAlpha = 1;
-    }
+    ctx.moveTo(-10.5, 13); ctx.lineTo(-10.5, -3); ctx.quadraticCurveTo(-9, -9.5, 0, -10.5);
+    ctx.quadraticCurveTo(9, -9.5, 10.5, -3); ctx.lineTo(10.5, 13); ctx.closePath();
+    ctx.fillStyle = TA.metal(-10.5, 10.5, '#155e75', '#e0f2fe'); ctx.fill();
+    SWT.rim(k, 1.3);
+    // khe gió xiên hai bên thân
+    ctx.strokeStyle = 'rgba(8, 47, 73, 0.8)'; ctx.lineWidth = 1.1;
+    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const y = -2 + i * 3.6; ctx.beginPath(); ctx.moveTo(sx * 9, y); ctx.lineTo(sx * 6, y + 2.2); ctx.stroke(); }
+    // Tua-bin gió đuôi
+    ctx.save(); ctx.translate(0, 7.5);
+    ctx.fillStyle = '#082f49'; ctx.beginPath(); ctx.arc(0, 0, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = k.team; ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.rotate(k.t * (4 + ch * 20));
+    ctx.fillStyle = '#a5f3fc';
+    for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(2.6, -1.6, 1, -4); ctx.quadraticCurveTo(-0.4, -2.2, 0, 0); ctx.fill(); }
     ctx.restore();
-    // Trục đỡ lưỡi
-    ctx.fillStyle = '#334155'; ctx.fillRect(-1.5, -6, 3, 3);
-    if (k.evo1 || k.evo2) { // cánh gió sau đuôi
-        ctx.fillStyle = 'rgba(165, 243, 252, 0.8)';
-        for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 9.5, 8); ctx.lineTo(sx * 13, 15); ctx.lineTo(sx * 8, 12.5); ctx.closePath(); ctx.fill(); }
+    SWT.gem(0, 7.5, 1.3, k.team, k.teamDark);
+    // Vỏ kiếm (saya) nằm ngang trước mũi + chuôi bên phải
+    const yS = -12.6;
+    ctx.fillStyle = TA.metal(-14, 9, '#0c1a2b', '#334155');
+    TA.rr(-14.8, yS - 1.7, 24.4, 3.4, 1.7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 0.6; ctx.stroke();
+    ctx.fillStyle = k.team; ctx.fillRect(-12.2, yS - 1.7, 1.2, 3.4); ctx.fillRect(-3.5, yS - 1.7, 1.2, 3.4);
+    // tsuba (chắn kiếm) + chuôi quấn dây
+    ctx.fillStyle = '#facc15'; TA.rr(9.6, yS - 2.6, 1.6, 5.2, 0.6); ctx.fill();
+    ctx.fillStyle = '#1e293b'; TA.rr(11.2, yS - 1.3, 4.6, 2.6, 1); ctx.fill();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.5;
+    for (let i = 0; i < 3; i++) { const x = 11.8 + i * 1.4; ctx.beginPath(); ctx.moveTo(x, yS - 1.3); ctx.lineTo(x + 0.9, yS + 1.3); ctx.stroke(); }
+    // giá đỡ vỏ trên thân
+    ctx.fillStyle = '#334155'; ctx.fillRect(-7.5, yS + 1.5, 2, 2.4); ctx.fillRect(5.5, yS + 1.5, 2, 2.4);
+    // Tụ lực: lưỡi rút khỏi vỏ — vệt thép sáng chạy từ tsuba sang trái phía trên vỏ
+    if (ch > 0.02) {
+        const L = 23 * ch;
+        ctx.save();
+        const g = ctx.createLinearGradient(9.6, 0, 9.6 - L, 0);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, '#a5f3fc'); g.addColorStop(1, ch >= 0.98 ? k.team : '#22d3ee');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(9.6, yS - 1.9); ctx.lineTo(9.6 - L, yS - 1.9); ctx.lineTo(9.6 - L - 1.6, yS - 0.6); ctx.lineTo(9.6, yS - 0.6); ctx.closePath(); ctx.fill();
+        // gió cuộn quanh vỏ
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(103,232,249,${(0.25 + 0.5 * ch).toFixed(3)})`; ctx.lineWidth = 0.9;
+        for (let i = 0; i < 3; i++) { const ph = (k.t * (1.5 + ch * 3) + i / 3) % 1, x = 8 - ph * 22; ctx.beginPath(); ctx.ellipse(x, yS, 1.8, 3.2 * (1 - ph * 0.5), 0, 0, Math.PI * 2); ctx.stroke(); }
+        if (ch >= 0.98) { ctx.strokeStyle = k.team; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(k.t * 14); ctx.lineWidth = 1.2; TA.rr(-15.3, yS - 2.3, 25.5, 4.6, 2.3); ctx.stroke(); }
+        ctx.restore();
+    }
+    if (sheathe) { // dải lụa buộc vỏ
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-8, yS + 1.6); ctx.quadraticCurveTo(-9.5 + Math.sin(k.t * 5), yS + 6, -7 + Math.sin(k.t * 4), yS + 8.5); ctx.stroke();
+    }
+    if (k.evo1 || k.evo2) { // cánh gió đuôi
+        ctx.fillStyle = 'rgba(165, 243, 252, 0.85)';
+        for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 10.5, 9); ctx.lineTo(sx * 14.5, 15.5); ctx.lineTo(sx * 9.5, 13); ctx.closePath(); ctx.fill(); }
     }
     if (k.full) {
         ctx.strokeStyle = 'rgba(224, 242, 254, 0.7)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(0, 4, 13, k.t * 4, k.t * 4 + 1.2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 4, 13, k.t * 4 + Math.PI, k.t * 4 + Math.PI + 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 2, 14, k.t * 4, k.t * 4 + 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 2, 14, k.t * 4 + Math.PI, k.t * 4 + Math.PI + 1.2); ctx.stroke();
     }
 });
 
-// Cuồng Phong (30): thân tròn xanh ngọc, 2 cánh quạt xoáy hai bên
+// Cuồng Phong (30): phi thuyền "mắt bão" lơ lửng — đĩa tròn với vành mây xoáy quay quanh mắt bão (lõi màu đội),
+// hai lưỡi gió cong như sừng phía trước (nhát chém cuối cú lao). Tụ lực: vành xoáy quay nhanh dần, dải mây dày lên;
+// ≥ 50% (Gió Lốc) vành sáng ngọc; 100% (Lôi Bão) tia sét tím chạy quanh vành. Lao thân: xe xoay tít, mờ vào lốc.
+// Evo 1: vây đuôi; Evo 2: vòng khiên gió; Full: vành đôi.
 registerTankArt('storm', (p, k) => {
     const ch = Math.min(1, p.stormChargeRatio || 0);
-    const spin = k.t * (5 + ch * 22);
-    // Lao thân: xe xoay tít, mờ dần hòa vào lốc xoáy (vẽ lốc ở drawStorm)
     if (p.stHidden) return; // ẩn trong Gió Lốc / Lôi Bão
     if (p.stormDashState === 1) { ctx.rotate(k.t * 40); ctx.globalAlpha *= 0.4; ctx.scale(0.8, 0.8); }
-    // Hai cánh quạt
+    const thunder = ch >= 0.99, tier = ch >= 0.5;
+    // Hai lưỡi gió (sừng) phía trước
     for (const sx of [-1, 1]) {
-        ctx.save();
-        ctx.translate(sx * 10, 2);
-        ctx.fillStyle = '#0f3d3a';
-        ctx.beginPath(); ctx.arc(0, 0, 5.8, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = k.team; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.rotate(spin * sx);
+        ctx.beginPath();
+        ctx.moveTo(sx * 4, -9); ctx.quadraticCurveTo(sx * 11, -11, sx * 6.5, -16);
+        ctx.quadraticCurveTo(sx * 8, -12, sx * 2.2, -10.5); ctx.closePath();
+        const g = ctx.createLinearGradient(0, -9, 0, -16);
+        g.addColorStop(0, '#0f766e'); g.addColorStop(1, '#f0fdfa');
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(204,251,241,0.9)'; ctx.lineWidth = 0.6; ctx.stroke();
+    }
+    // Đĩa thân
+    ctx.fillStyle = TA.metal(-12.5, 12.5, '#134e4a', '#5eead4');
+    ctx.beginPath(); ctx.arc(0, 1, 12.5, 0, Math.PI * 2); ctx.fill();
+    SWT.rim(k, 1.4);
+    // Vành mây xoáy (3 dải xoắn) — quay theo lực tụ
+    ctx.save(); ctx.translate(0, 1); ctx.rotate(-k.t * (1.6 + ch * 9));
+    const band = 1.6 + ch * 1.6;
+    for (let i = 0; i < 3; i++) {
+        ctx.rotate(Math.PI * 2 / 3);
+        ctx.strokeStyle = tier ? (thunder ? '#ddd6fe' : '#ccfbf1') : 'rgba(240,253,250,0.85)';
+        ctx.lineWidth = band;
+        ctx.beginPath(); ctx.arc(0, 0, 9.4, 0, 1.5); ctx.stroke();
+        ctx.lineWidth = band * 0.55; ctx.strokeStyle = 'rgba(153,246,228,0.7)';
+        ctx.beginPath(); ctx.arc(0, 0, 6.6, 0.6, 1.9); ctx.stroke();
+    }
+    ctx.restore();
+    // Mắt bão: lõi tối + vòng màu đội + gem
+    ctx.fillStyle = '#042f2e'; ctx.beginPath(); ctx.arc(0, 1, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = k.team; ctx.lineWidth = 1; ctx.stroke();
+    SWT.gem(0, 1, 2.2, thunder ? '#a78bfa' : k.team, k.teamDark);
+    // Lôi Bão: sét quanh vành
+    if (thunder) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 0.9;
+        const s0 = Math.floor(k.t * 14);
         for (let i = 0; i < 3; i++) {
-            ctx.rotate(Math.PI * 2 / 3);
-            const g = ctx.createLinearGradient(0, 0, 0, -5.4);
-            g.addColorStop(0, '#5eead4'); g.addColorStop(1, '#f0fdfa');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(3.6, -2.5, 1.2, -5.4); ctx.quadraticCurveTo(-0.8, -3, 0, 0); ctx.fill();
-        }
-        ctx.fillStyle = '#ccfbf1'; ctx.beginPath(); ctx.arc(0, 0, 1.2, 0, Math.PI * 2); ctx.fill();
-        // vệt xoáy mờ khi quay nhanh
-        if (ch > 0.2) {
-            ctx.strokeStyle = `rgba(204, 251, 241, ${0.3 + ch * 0.4})`; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.arc(0, 0, 5, 0, 2.5); ctx.stroke();
+            const a0 = s0 * 0.9 + i * 2.1, a1 = a0 + 0.9;
+            ctx.beginPath(); ctx.moveTo(Math.cos(a0) * 12, 1 + Math.sin(a0) * 12);
+            ctx.lineTo(Math.cos(a0 + 0.45) * (9 + (i % 2) * 2), 1 + Math.sin(a0 + 0.45) * (9 + (i % 2) * 2));
+            ctx.lineTo(Math.cos(a1) * 12, 1 + Math.sin(a1) * 12); ctx.stroke();
         }
         ctx.restore();
     }
-    // Thân giữa
-    ctx.fillStyle = TA.metal(-6.5, 6.5, '#115e59', '#99f6e4');
-    ctx.beginPath(); ctx.ellipse(0, 1, 6.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
-    SWT.rim(k, 1.4);
-    // Mắt bão trên nắp
-    ctx.save(); ctx.translate(0, 1.5); ctx.rotate(-k.t * 3);
-    ctx.strokeStyle = 'rgba(240, 253, 250, 0.85)'; ctx.lineWidth = 1.1;
-    for (let i = 0; i < 3; i++) { ctx.rotate(Math.PI * 2 / 3); ctx.beginPath(); ctx.arc(1.5, 0, 3.2, Math.PI * 0.9, Math.PI * 1.8); ctx.stroke(); }
-    ctx.restore();
-    SWT.gem(0, 1.5, 1.8, k.team, k.teamDark);
-    // Nòng gió ngắn
-    ctx.fillStyle = TA.metal(-2, 2, '#134e4a', '#ccfbf1');
-    TA.rr(-2, -15.5, 4, 6, 1.2); ctx.fill();
-    ctx.fillStyle = k.team; ctx.fillRect(-2.3, -15.8, 4.6, 1.5);
     if (k.evo1) { // vây đuôi
         ctx.fillStyle = 'rgba(94, 234, 212, 0.85)';
-        ctx.beginPath(); ctx.moveTo(-3.5, 11); ctx.lineTo(0, 15.5); ctx.lineTo(3.5, 11); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-3.5, 12.5); ctx.lineTo(0, 16); ctx.lineTo(3.5, 12.5); ctx.closePath(); ctx.fill();
     }
-    if (k.evo2) { // ăng-ten khiên gió
-        ctx.strokeStyle = 'rgba(204, 251, 241, 0.7)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(0, 1, 9, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+    if (k.evo2) { // khiên gió
+        ctx.strokeStyle = 'rgba(204, 251, 241, 0.6)'; ctx.lineWidth = 1; ctx.setLineDash([2.5, 2.5]); ctx.lineDashOffset = -k.t * 10;
+        ctx.beginPath(); ctx.arc(0, 1, 14.8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (k.full) {
+        ctx.strokeStyle = 'rgba(240,253,250,0.55)'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(0, 1, 11.2, k.t * 3, k.t * 3 + 2); ctx.stroke();
     }
 });
+

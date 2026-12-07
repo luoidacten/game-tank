@@ -554,55 +554,98 @@
     });
 
     // ==========================================
-    // PHÁO TÊN LỬA (rocket) — hai ống phóng trên nắp
+    // PHÁO TÊN LỬA (rocket) — xe phóng tên lửa bánh xích: 1 ống phóng lớn giữa thân (tên lửa bay ra đúng giữa xe),
+    // tên lửa nằm sẵn trong ống khi nạp xong (0.8s), giá đạn 2 bên hiện số tên lửa còn lại (ammo), nắp sau xả khói.
+    // Evo 1 hạt nhân: đầu đạn xanh + biểu tượng phóng xạ; Evo 2 đầu đạn lớn: ống to hơn; Evo 3 đầu dò lái tay:
+    // ăng-ten dẫn đường; Evo 4 / Tuyệt Kỹ liên lục địa: đèn khoá mục tiêu đỏ trên nóc.
     // ==========================================
+    function rkMissile(x, y, L, w, head, fin) {
+        // tên lửa nhìn từ trên: thân trụ + đầu nhọn + 4 cánh đuôi
+        ctx.fillStyle = H.lin(x - w / 2, 0, x + w / 2, 0, [[0, '#9ca3af'], [0.5, '#f8fafc'], [1, '#6b7280']]);
+        TA.rr(x - w / 2, y, w, L, w * 0.35); ctx.fill();
+        ctx.fillStyle = head;
+        H.poly([x - w / 2, y + w * 0.6, x, y - w * 0.9, x + w / 2, y + w * 0.6]); ctx.fill();
+        ctx.fillStyle = fin;
+        H.poly([x - w / 2, y + L - w * 1.1, x - w * 1.05, y + L + 0.2, x - w / 2, y + L]); ctx.fill();
+        H.poly([x + w / 2, y + L - w * 1.1, x + w * 1.05, y + L + 0.2, x + w / 2, y + L]); ctx.fill();
+    }
     registerTankArt('rocket', (p, k) => {
-        const nuke = k.evo1 || k.full;
-        const tw = (k.evo2 || k.full) ? 8 : 7;
-        H.treads(-15.5, 4, -10, 14.5, k.t, '#1c1f24', '#4b5160');
-        // thân thép
-        TA.rr(-11.5, -9, 23, 23.5, 4);
-        ctx.fillStyle = H.lin(0, -9, 0, 14.5, [[0, '#6b7280'], [0.5, '#4b5563'], [1, '#262b33']]);
-        ctx.fill(); H.rim(k);
-        // vạch cam
-        ctx.fillStyle = '#f97316';
-        H.poly([-11.5, 9, -7, 9, -9, 12.5, -11.5, 12.5]); ctx.fill();
-        H.poly([11.5, 9, 7, 9, 9, 12.5, 11.5, 12.5]); ctx.fill();
-        // biểu tượng phóng xạ (Evo 1)
-        if (nuke) {
-            ctx.save(); ctx.translate(0, 9.5);
-            H.circle(0, 0, 3.4); ctx.fillStyle = '#facc15'; ctx.fill();
-            ctx.fillStyle = '#111827';
-            for (let i = 0; i < 3; i++) {
-                const a = -Math.PI / 2 + i * PI2 / 3;
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 3, a - 0.5, a + 0.5); ctx.closePath(); ctx.fill();
+        const nuke = k.evo1 || k.full, big = k.evo2 || k.full;
+        const steer = p.hasUpgrade && p.hasUpgrade('evo_rocket_3');
+        const icbm = p.hasUpgrade && p.hasUpgrade('evo_rocket_4');
+        const head = nuke ? '#4ade80' : '#f97316';
+        const ammo = Math.max(0, p.ammo || 0), maxA = Math.max(ammo, p.maxAmmo || 3);
+        const since = Date.now() - (p.lastShot || 0);
+        const reload = Math.max(0, Math.min(1, since / 800));
+        const loaded = ammo > 0 && reload >= 1;
+        // bánh xích suốt chiều dài
+        H.treads(-15.5, 4.2, -13.5, 14.5, k.t, '#1c1f24', '#4b5160');
+        // thân: khung thép vát mũi
+        H.poly([-11.3, -9.5, -7.5, -13.5, 7.5, -13.5, 11.3, -9.5, 11.3, 14, -11.3, 14]);
+        ctx.fillStyle = H.lin(0, -13.5, 0, 14, [[0, '#6b7280'], [0.45, '#4b5563'], [1, '#262b33']]);
+        ctx.fill(); H.rim(k, 1.4);
+        // giá đạn 2 bên: tên lửa dự trữ (ammo − 1 quả trong ống), xếp xen kẽ trái/phải từ trước ra sau
+        const slots = Math.max(2, Math.min(6, maxA - 1)), reserve = Math.max(0, ammo - 1);
+        const rows = Math.ceil(slots / 2), gap = Math.min(5.6, 16 / rows);
+        for (const sx of [-1, 1]) {
+            TA.rr(sx * 9.6 - 2.1, -8, 4.2, 18, 1.4); ctx.fillStyle = '#1f2937'; ctx.fill(); H.dark(0.6);
+            for (let i = 0; i < rows; i++) {
+                const idx = i * 2 + (sx < 0 ? 0 : 1);
+                if (idx >= slots) continue;
+                const y = -6.6 + i * gap;
+                if (idx < reserve) {
+                    ctx.fillStyle = '#d1d5db'; ctx.fillRect(sx * 9.6 - 0.9, y + 1.2, 1.8, Math.min(3.4, gap - 1.6));
+                    ctx.fillStyle = head; H.poly([sx * 9.6 - 0.9, y + 1.3, sx * 9.6, y - 0.4, sx * 9.6 + 0.9, y + 1.3]); ctx.fill();
+                } else { ctx.fillStyle = '#0b0f17'; ctx.fillRect(sx * 9.6 - 0.9, y, 1.8, Math.min(4.6, gap - 0.4)); }
             }
-            H.circle(0, 0, 0.8); ctx.fillStyle = '#facc15'; ctx.fill();
+        }
+        // ống phóng giữa
+        const tw = big ? 8.6 : 7.2;
+        ctx.fillStyle = H.lin(-tw / 2, 0, tw / 2, 0, [[0, '#1f2937'], [0.5, '#64748b'], [1, '#1f2937']]);
+        TA.rr(-tw / 2, -16, tw, 24, 2.2); ctx.fill(); H.dark(0.8);
+        ctx.fillStyle = '#f97316'; ctx.fillRect(-tw / 2, -9.5, tw, 1.3); ctx.fillRect(-tw / 2, 4, tw, 1.3);
+        // lòng ống (tối) + tên lửa đang nạp / sẵn sàng
+        TA.rr(-tw / 2 + 1.2, -15.4, tw - 2.4, 21.5, 1.6); ctx.fillStyle = '#0b0f17'; ctx.fill();
+        if (ammo > 0) {
+            const mw = tw - 3, L = 15;
+            const y = -14.2 + (1 - reload) * 9; // trượt từ sau ra trước khi nạp
+            ctx.save(); ctx.beginPath(); TA.rr(-tw / 2 + 1.2, -15.4, tw - 2.4, 21.5, 1.6); ctx.clip();
+            rkMissile(0, y, L, mw, head, '#475569');
+            ctx.restore();
+            if (loaded) {
+                ctx.save(); TA.glow(head, 5); ctx.fillStyle = head;
+                H.poly([-mw / 2, -14.2 + mw * 0.6, 0, -14.2 - mw * 0.9, mw / 2, -14.2 + mw * 0.6]); ctx.fill(); ctx.restore();
+            }
+        } else if (since < 1500) { // vừa phóng hết: miệng ống còn nóng
+            ctx.fillStyle = `rgba(251,146,60,${(0.5 * (1 - since / 1500)).toFixed(3)})`;
+            TA.rr(-tw / 2 + 1.2, -15.4, tw - 2.4, 6, 1.6); ctx.fill();
+        }
+        // vành miệng ống màu đội
+        TA.rr(-tw / 2 - 0.4, -16.4, tw + 0.8, 2, 1); ctx.fillStyle = '#111827'; ctx.fill();
+        ctx.strokeStyle = k.team; ctx.lineWidth = 1; ctx.stroke();
+        // nắp xả sau ống
+        ctx.fillStyle = '#111827'; TA.rr(-tw / 2 + 0.6, 8.4, tw - 1.2, 3.2, 1); ctx.fill();
+        ctx.fillStyle = '#374151'; for (let i = 0; i < 3; i++) ctx.fillRect(-tw / 2 + 1.4 + i * (tw - 2.8) / 3, 9, (tw - 2.8) / 3 - 0.6, 2);
+        // cabin lái (sau, lệch trái) + đèn
+        TA.rr(-8.2, 10.2, 5, 3, 1); ctx.fillStyle = '#1e293b'; ctx.fill();
+        H.light(-5.7, 11.7, 0.9, loaded ? k.team : '#57534e', 4);
+        // phóng xạ (Evo 1) trên nắp sau phải
+        if (nuke) {
+            ctx.save(); ctx.translate(6, 11.7);
+            H.circle(0, 0, 2.2); ctx.fillStyle = '#facc15'; ctx.fill();
+            ctx.fillStyle = '#111827';
+            for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * PI2 / 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1.9, a - 0.5, a + 0.5); ctx.closePath(); ctx.fill(); }
             ctx.restore();
         }
-        // hai ống phóng
-        const ready = p.ammo > 0;
-        [-5.2, 5.2].forEach((x, i) => {
-            ctx.fillStyle = H.lin(x - tw / 2, 0, x + tw / 2, 0, [[0, '#1f2937'], [0.5, '#9ca3af'], [1, '#1f2937']]);
-            TA.rr(x - tw / 2, -15.5, tw, 21, 2); ctx.fill();
-            H.dark(0.8);
-            // đai ống
-            ctx.fillStyle = '#f97316'; ctx.fillRect(x - tw / 2, -8, tw, 1.5);
-            ctx.fillStyle = '#374151'; ctx.fillRect(x - tw / 2, 1, tw, 1.5);
-            // miệng ống + đầu tên lửa nhô ra
-            TA.rr(x - tw / 2 - 0.5, -16, tw + 1, 2.2, 1); ctx.fillStyle = '#111827'; ctx.fill();
-            ctx.strokeStyle = k.team; ctx.lineWidth = 1; ctx.stroke();
-            if (ready) {
-                ctx.save(); TA.glow(nuke ? '#4ade80' : k.team, 6);
-                ctx.fillStyle = nuke ? '#4ade80' : k.team;
-                H.poly([x - tw * 0.32, -14, x, -16, x + tw * 0.32, -14]); ctx.fill();
-                ctx.restore();
-            }
-        });
-        // nắp điều khiển giữa
-        TA.rr(-2, -4, 4, 9, 1.5); ctx.fillStyle = '#1f2937'; ctx.fill();
-        H.light(0, -2, 1.2, k.team, 6);
-        H.light(0, 2, 1, ready ? '#f97316' : '#57534e', 4);
+        // Evo 3: ăng-ten dẫn đường (nhấp nháy khi đang lái tên lửa)
+        if (steer) {
+            const on = p.evoPilot && p.evoPilot.steer;
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.moveTo(9.6, 11); ctx.lineTo(12.5, 15.2); ctx.stroke();
+            H.light(12.5, 15.2, 0.9, on && Math.sin(k.t * 20) > 0 ? '#f43f5e' : '#94a3b8', on ? 5 : 0);
+        }
+        // Evo 4: đèn khoá mục tiêu trên nóc ống
+        if (icbm) H.light(0, 6.6, 1, (p.rageUnits || 0) >= 10000 ? '#ef4444' : '#7f1d1d', 5);
     });
     registerBulletArt('rocket', (b, color, o, k) => {
         if (!b.isRocket) return false;
