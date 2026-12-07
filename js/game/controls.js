@@ -123,6 +123,13 @@ function setupControls() {
     if (soundBtn) soundBtn.addEventListener('click', toggleSound);
     updateSoundUI();
 
+    // Cài đặt: 1 bảng chung cho menu chính & menu tạm dừng
+    const settingsModal = document.getElementById('settingsModal');
+    const setSettings = on => { if (settingsModal) settingsModal.style.display = on ? 'flex' : 'none'; };
+    document.querySelectorAll('.open-settings-btn').forEach(b => b.addEventListener('click', () => setSettings(true)));
+    ['closeSettingsBtn', 'settingsDoneBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => setSettings(false)); });
+    if (settingsModal) settingsModal.addEventListener('click', ev => { if (ev.target === settingsModal) setSettings(false); });
+
     // Guide Modal
     const guideModal = document.getElementById('guideModal');
     const openGuide = () => { if (guideModal) guideModal.style.display = 'flex'; };
