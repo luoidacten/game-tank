@@ -66,7 +66,15 @@ const EvoSystem = {
     },
     prepareGold(p) {
         if (!(p.evoGoldPending > 0) || (p.evoGoldChoices || []).length) return;
-        p.evoGoldChoices = GEARS.filter(g => canGearAppearForPlayer(g, p, 1, 'GOLD')).sort(() => Math.random() - 0.5).slice(0, 3).map(g => g.id);
+        const pool = GEARS.filter(g => canGearAppearForPlayer(g, p, 1, 'GOLD')).sort(() => Math.random() - 0.5);
+        const pick = [], fams = new Set(), cats = new Set();
+        for (const strict of [true, false]) for (const g of pool) {
+            if (pick.length >= 3 || pick.includes(g) || (g.familyId && fams.has(g.familyId))) continue;
+            const cat = typeof gearCategoryOf === 'function' ? gearCategoryOf(g) : '';
+            if (strict && cats.has(cat)) continue;
+            pick.push(g); if (g.familyId) fams.add(g.familyId); cats.add(cat);
+        }
+        p.evoGoldChoices = pick.map(g => g.id);
     },
     sendGoldState() {
         onlineManager.sendNetworkMessage({ type: 'EVO_GOLD_STATE', pending: p2.evoGoldPending || 0, choices: p2.evoGoldChoices || [], gears: p2.equippedGears, coins: gameState.p2Coins });
@@ -94,9 +102,24 @@ const EvoSystem = {
         this.prepareGold(p);
         return true;
     },
+    // Bot: tự chọn lõi Vàng bồi thường (ưu tiên lõi hợp body như botPickGear)
+    botGold(p) {
+        for (let guard = 0; guard < 6 && p.evoGoldPending > 0; guard++) {
+            this.prepareGold(p);
+            const ids = p.evoGoldChoices || [];
+            if (!ids.length) { addPlayerCoins(p, 100); p.evoGoldPending--; continue; }
+            const best = ids.map(id => ({ id, s: typeof botGearScore === 'function' ? botGearScore(p, GEAR_BY_ID[id], 1) : Math.random() })).sort((a, b) => b.s - a.s)[0].id;
+            if (!this.pickGold(p, best)) { p.evoGoldChoices = []; p.evoGoldPending--; }
+        }
+    },
     renderGold(pid, complete) {
         const p = pid === 'p1' ? p1 : p2;
-        if (!(p.evoGoldPending > 0)) { complete(); return; }
+        if (!(p.evoGoldPending > 0)) {
+            // Dọn thẻ bồi thường đã chọn xong, nếu không canPlayerReady thấy .gear-card còn sót -> kẹt nút Sẵn Sàng
+            const old = document.getElementById(`${pid}-upgrades`);
+            if (old && old.querySelector(".evo-gold-title")) old.innerHTML = "";
+            complete(); return;
+        }
         if (this.authoritative()) this.prepareGold(p);
         const box = document.getElementById(`${pid}-upgrades`);
         if (!box) return;
@@ -201,6 +224,7 @@ const EvoSystem = {
     handlePlayerReady = function (pid, remote) {
         const p = pid === 'p1' ? p1 : p2;
         EvoSystem.reconcile();
+        if (p.evoGoldPending > 0 && typeof isGearBotPlayer === 'function' && isGearBotPlayer(pid) && EvoSystem.authoritative()) EvoSystem.botGold(p);
         if (p.evoGoldPending > 0) { EvoSystem.renderGold(pid, () => handlePlayerReady(pid, remote)); return false; }
         return ready(pid, remote);
     };
@@ -208,6 +232,7 @@ const EvoSystem = {
     renderShop = function (pid, ...args) {
         EvoSystem.reconcile();
         const p = pid === 'p1' ? p1 : p2;
+        if (p.evoGoldPending > 0 && typeof isGearBotPlayer === 'function' && isGearBotPlayer(pid) && EvoSystem.authoritative()) EvoSystem.botGold(p);
         if (p.evoGoldPending > 0) return EvoSystem.renderGold(pid, () => renderShop(pid, ...args));
         return shop(pid, ...args);
     };
