@@ -53,7 +53,7 @@ const BODY_GUIDES = {
         tag: 'Tự tụ điện, phát sạc nổ to', diff: 1,
         controls: [
             { input: 'TAP', name: 'Bắn thường', what: 'Đạn 0.7 dame' },
-            { input: 'AUTO', name: 'Đạn Sạc', what: 'Thanh đầy 2.4s -> phát kế nổ điện' }
+            { input: 'AUTO', name: 'Đạn Sạc', what: 'Thanh đầy 2.4s -> phát kế nổ điện + EMP nhỏ 1s' }
         ],
         passive: ['Thanh năng lượng tự tụ, không cần giữ'],
         evo: { e3: 'Trữ Áp: thanh đầy, giữ Bắn đẩy 100% -> 200% rồi nhả; >150% tự giật 0.2 HP/s', e4: 'Đoản Mạch (CD 10s): vòng điện xoá đạn quanh xe + sét có cảnh báo vào cột địch. Nộ từ Đạn Sạc trúng/quá áp. SIÊU TÂN TINH ĐIỆN (5s): tụ sao rồi nổ EMP TOÀN SÂN (địch EMP 3s + mất đạn, triệu hồi tê liệt, đạn/bẫy địch bị xoá), sau đó xả Đạn Sạc + Sét Tàn Tinh', e1: 'Thêm thanh phụ, trữ 2 Đạn Sạc', e2: 'Đạn Sạc nổ EMP câm lặng 2s', full: '5 thanh nạp cùng lúc, nổ cực to' },
@@ -197,7 +197,7 @@ const BODY_GUIDES = {
         tag: 'Bùa Âm Dương nổ & choáng', diff: 2,
         controls: [{ input: 'TAP', name: 'Bùa Chú', what: 'Âm / Dương luân phiên, kích nổ nhanh' }],
         passive: ['Phối 2 loại bùa để nổ & choáng'],
-        evo: { e3: "Đảo Cực: giữ Bắn 0.4s đảo cực bùa trên địch (chồng cùng cực thành cặp nổ); bùa lâu gấp đôi; 3 Âm chồng = Băng Phong Ấn (trói 1s), 3 Dương = Liệt Dương Thiêu (nổ + thiêu 3s)", e4: "Thái Cực Đồ (CD 14s): pháp đồ 3s, nửa Âm làm chậm đạn, nửa Dương phản đạn. Nộ từ cặp bùa nổ. CỬU VĨ THỨC THẦN: 9 Hồ Phù tự đuổi & dán lên địch, mỗi cặp nổ liên hoàn (nổ bùa + choáng + 7% Max HP), lá 9 kết liễu ≤30%", e1: 'Nổ/choáng rộng & lâu hơn', e2: 'Để lại Pháp Trận gây sát thương', full: 'Trận pháp phủ sân' },
+        evo: { e3: "Đảo Cực: giữ Bắn 0.4s đảo cực bùa trên địch (chồng cùng cực thành cặp nổ); bùa lâu gấp đôi; 2 Âm chồng = Băng Phong Ấn (trói 1s, câm lặng + EMP 2s), 2 Dương = Liệt Dương Thiêu (nổ rất đau + choáng 0.8s, thiêu 3s)", e4: "Thái Cực Đồ (CD 14s): pháp đồ 3s, nửa Âm làm chậm đạn, nửa Dương phản đạn. Nộ từ cặp bùa nổ. CỬU VĨ THỨC THẦN: 9 Hồ Phù tự đuổi & dán lên địch, mỗi cặp nổ liên hoàn (nổ bùa + choáng + 7% Max HP), lá 9 kết liễu ≤30%", e1: 'Nổ/choáng rộng & lâu hơn', e2: 'Để lại Pháp Trận gây sát thương', full: 'Trận pháp phủ sân' },
         tips: ['Bắn 2 bùa liên tiếp trúng cùng chỗ']
     },
     six_barrel: {
@@ -219,7 +219,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 5s', name: 'Lãnh Địa', what: '(Evo 1) Địch câm lặng & chậm 5s' }
         ],
         passive: ['Chú Lực chặn sát thương — hết CL là chết', 'Giữ niệm mọc Khiên Chú Lực (đỡ đòn, vỡ thì mất khiên)'],
-        evo: { e3: "Hắc Thiểm Liên Hoàn: Hắc Thiểm trúng -> nhấp trong 0.5s nối Hắc Thiểm miễn phí (tối đa 2)", e4: "Vô Hạn (CD 12s): 1.5s mọi đòn dừng trước xe. Nộ từ Chú Lực tiêu & đòn bị đỡ. HƯ THỨC: TỬ — CỰC ĐẠI (CL ≥60%): Lam kéo địch về tâm + nghiền đạn, rồi tia Tử rộng 100px xuyên sân 2.4 dame (báo trước 0.6s)", e1: 'Dùng Xanh+Đỏ -> mở Tím; mở Lãnh Địa', e2: 'Chú Lực nhiều & hồi nhanh', full: 'Xanh hút, Đỏ choáng, Tím xuyên' },
+        evo: { e3: "Hắc Thiểm Liên Hoàn: Hắc Thiểm trúng -> nhấp trong 0.5s nối Hắc Thiểm miễn phí (tối đa 2)", e4: "Dịch Chuyển (CD 5s): giữ ←/→ nhảy 150px; không giữ: né đạn sát xe hoặc hiện ra đúng cột địch; Vô Hạn 0.3s, tàn ảnh Lam nuốt đạn, bắn 1s sau +25% dame. Nộ từ Chú Lực tiêu & đòn bị đỡ. HƯ THỨC: TỬ — CỰC ĐẠI (CL ≥60%): Lam kéo địch về tâm + nghiền đạn, rồi tia Tử rộng 100px xuyên sân 2.4 dame (báo trước 0.6s)", e1: 'Dùng Xanh+Đỏ -> mở Tím; mở Lãnh Địa', e2: 'Chú Lực nhiều & hồi nhanh', full: 'Xanh hút, Đỏ choáng, Tím xuyên' },
         tips: ['Giữ Chú Lực — đó là máu của bạn']
     },
     sniper: {

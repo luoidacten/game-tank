@@ -1,7 +1,7 @@
 // ==========================================
 // Cuộn Quá Tải (overload) — Logic (tụ lực, thanh phụ, đạn sạc, EMP)
 // ------------------------------------------
-// Thanh CHÍNH tự tụ theo thời gian (2.4s). Đầy -> phát bắn kế tiếp là ĐẠN SẠC (nổ xung kích điện).
+// Thanh CHÍNH tự tụ theo thời gian (2.4s). Đầy -> phát bắn kế tiếp là ĐẠN SẠC (nổ xung kích điện + EMP nhỏ 46px / 1s).
 // Evo 1: +1 thanh PHỤ, chỉ nạp khi thanh chính đã đầy -> trữ được 2 đạn sạc, bắn liền 2 phát.
 // Evo 2: đạn sạc nổ phát ra VÒNG EMP rộng hơn vụ nổ: EMP địch 2s (Câm Lặng + tắt mọi nội tại/Skill/Nộ) + vô hiệu vật triệu hồi 2s.
 // FULL EVO: +4 thanh phụ nữa (5 thanh phụ nạp ĐỒNG THỜI), vụ nổ & vòng EMP to hơn hẳn.
@@ -13,6 +13,7 @@ const OV_AUX_TICKS = 150;    // 2.5s nạp đầy 1 thanh phụ
 const OV_CHAIN_GAP = 12;     // khoảng nghỉ giữa 2 đạn sạc bắn liền
 const OV_SHOT_DELAY = 18;    // nghỉ 0.3s sau phát thường rồi mới tụ tiếp
 const OV_EMP_TICKS = 120;    // EMP: câm lặng / vô hiệu 2s
+const OV_EMP_SMALL_R = 46, OV_EMP_SMALL_T = 60; // EMP nhỏ của Đạn Sạc khi chưa có Evo 2 (bán kính 46px, 1s)
 
 function ovAuxCount(p) {
     if (!p.hasUpgrade('evo_over_1')) return 0;
@@ -74,16 +75,16 @@ function ovMark(target, kind) {
     bodyEffects.push(new OvEmpMark(target, kind, OV_EMP_TICKS));
 }
 
-function ovEmp(owner, x, y) {
+function ovEmp(owner, x, y, rOver, tOver) {
     ovPatchEmpClasses();
-    const R = ovEmpR(owner);
+    const R = rOver || ovEmpR(owner), T = tOver || OV_EMP_TICKS;
     const enemy = owner.id === 1 ? p2 : p1;
     bodyEffects.push(new OvEmpRing(x, y, R));
     let hits = 0, ownerHit = false;
     if (enemy && enemy.hp > 0) {
         const nx = Math.max(enemy.x, Math.min(x, enemy.x + enemy.w)), ny = Math.max(enemy.y, Math.min(y, enemy.y + enemy.h));
         if (Math.hypot(x - nx, y - ny) <= R) {
-            applyEMP(enemy, OV_EMP_TICKS, owner); // Câm Lặng + tắt nội tại
+            applyEMP(enemy, T, owner); // Câm Lặng + tắt nội tại
             addFloatingText(enemy.x + enemy.w / 2, enemy.id === 1 ? enemy.y - 16 : enemy.y + enemy.h + 22, 'EMP · CÂM LẶNG', '#c4b5fd', 12);
             hits++; ownerHit = true;
         }
@@ -93,13 +94,13 @@ function ovEmp(owner, x, y) {
             const cx = o.x + (o.w || 0) / 2, cy = o.y + (o.h || 0) / 2;
             // Chủ dính EMP -> toàn bộ vật triệu hồi của chủ cũng bị đóng băng (bất kể khoảng cách)
             if (!ownerHit && Math.hypot(cx - x, cy - y) > R + Math.max(o.w || 0, o.h || 0) / 2) continue;
-            o.empDisabled = Math.max(o.empDisabled || 0, OV_EMP_TICKS);
+            o.empDisabled = Math.max(o.empDisabled || 0, T);
             ovMark(o, 'obj');
             hits++;
         }
     }
     // Vật triệu hồi lưu trên player (vd. Oca của Raven) -> helper chung
-    if (enemy && typeof disableSummonEMP === 'function' && disableSummonEMP(enemy, OV_EMP_TICKS, x, y, R, ownerHit)) hits++;
+    if (enemy && typeof disableSummonEMP === 'function' && disableSummonEMP(enemy, T, x, y, R, ownerHit)) hits++;
     if (hits) spawnSparkParticles(x, y, '#a5f3fc', 14);
 }
 
@@ -115,6 +116,7 @@ function ovBurst(b, owner) {
     triggerScreenShake(full ? 7 : 4, 12);
     if (typeof soundSystem !== 'undefined' && soundSystem && !soundSystem.muted && soundSystem.playExplosion) soundSystem.playExplosion();
     if (owner.hasUpgrade('evo_over_2')) ovEmp(owner, x, y);
+    else ovEmp(owner, x, y, OV_EMP_SMALL_R, OV_EMP_SMALL_T); // Đạn Sạc cơ bản: EMP phạm vi nhỏ 1s
 }
 
 BulletHooks.register('overload', {
