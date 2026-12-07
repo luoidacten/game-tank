@@ -389,6 +389,7 @@ class BgSkySword {
             e.takeDamage(this.dmg, this.owner);
             fxSlashHit(e.x + e.w / 2, e.y + e.h / 2, '#d946ef', this.giant ? 30 : 18);
         }
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(this.owner, this.x, this.y, this.r, this.dmg, 'blade'); // vật của địch / trung lập
         explosions.push(new Explosion(this.x, this.y, this.r + 8, 'rgba(147, 51, 234,', 0, this.owner));
         if (this.giant) { triggerScreenShake(7, 12); this.state = 'plant'; }
         else { triggerScreenShake(2, 4); this.state = 'fade'; this.fade = 12; }

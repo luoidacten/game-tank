@@ -426,6 +426,9 @@ class DjBeam {
         const o = this.owner, swDir = o.id === 1 ? -1 : 1;
         const swW = sniperWallBlockY(o, this.x, o.id === 1 ? o.y : o.y + o.h, swDir, 4, this.dmg); // Tường Sniper chặn tia
         if (swW) this.stopY = sniperWallStopY(swW, swDir);
+        // Vật của địch / trung lập trên cột sóng âm (dừng ở tường Sniper)
+        if (typeof hitWorldColumn === 'function') hitWorldColumn(o, this.x, 8, o.id === 1 ? o.y : o.y + o.h, swDir, this.dmg, 'shock', this.stopY != null ? { stopY: this.stopY } : null);
+        if (swW) { /* tia bị chặn */ }
         else if (enemy && enemy.hp > 0 && this.x > enemy.x - half && this.x < enemy.x + enemy.w + half) {
             enemy.takeDamage(this.dmg, this.owner);
             enemy.djSlowT = Math.max(enemy.djSlowT || 0, 54);

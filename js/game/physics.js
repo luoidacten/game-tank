@@ -238,7 +238,10 @@ function tickPhysics() {
     // Shortgun FireZones
     for (let i = shortgunFireZones.length - 1; i >= 0; i--) {
         let fz = shortgunFireZones[i];
-        let targets = [p1, p2, ...turrets, ...crates, ...moneyTrucks].filter(t => t && t !== fz.owner);
+        // [FIX] trước đây gồm cả ụ súng của chính mình; nay: xe địch + mọi vật của địch / trung lập (js/game/world-hit.js)
+        let targets = [p1, p2].filter(t => t && t !== fz.owner);
+        if (typeof worldObjectsFor === 'function') targets.push(...worldObjectsFor(fz.owner).filter(o => typeof o.hp === 'number'));
+        else targets.push(...turrets.filter(t => t.owner !== fz.owner), ...moneyTrucks);
         if (typeof gmExtraTargets === 'function') targets.push(...gmExtraTargets(fz.owner)); // Gemini: Bản Sao AI
         fz.update(targets);
         if (!fz.active) shortgunFireZones.splice(i, 1);
@@ -269,6 +272,8 @@ function tickPhysics() {
 
             if (rectIntersect(b.x, b.y, b.w, b.h, enemy.x, enemy.y, enemy.w, enemy.h)) { enemy.takeDamage(1, (b.ownerId === 1 ? p1 : p2)); }
             if (enemy.weapon === 'gemini' && typeof gmRectHitTwin === 'function') gmRectHitTwin(enemy, b.x, b.y, b.w, b.h, 1, owner); // Gemini: Bản Sao AI
+            // Vật triệu hồi / chướng ngại của địch (thùng & xe tiền xử lý riêng ngay dưới) — js/game/world-hit.js
+            if (typeof hitWorldRect === 'function') hitWorldRect(owner, b.x, b.y, b.w, b.h, 1, 'laser', { skip: o => (typeof Crate !== 'undefined' && o instanceof Crate) || (typeof MoneyTruck !== 'undefined' && o instanceof MoneyTruck) });
 
             crates.forEach(c => {
                 if (c.active && rectIntersect(b.x, b.y, b.w, b.h, c.x, c.y, c.w, c.h)) {
@@ -332,6 +337,8 @@ function tickPhysics() {
         bodyEffects[i].update();
         if (!bodyEffects[i].active) bodyEffects.splice(i, 1);
     }
+    // Vùng DOT (lửa, độc, điện, băng, axit...) ăn mòn cả vật triệu hồi / xe tiền / hộp tiếp tế / chướng ngại
+    if (typeof worldZonesTick === 'function') worldZonesTick();
 
     if (typeof mapHazardEnsure === 'function') mapHazardEnsure();
     const iceMap = gameState.currentMap === 'ice_rink' && gameState.phase === 'playing';

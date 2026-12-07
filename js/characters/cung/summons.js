@@ -112,6 +112,7 @@ class ArrowDropMarker {
         if (e && Math.abs(e.x + e.w / 2 - this.x) < this.r + e.w / 2 && Math.abs(e.y + e.h / 2 - this.y) < this.r + e.h / 2) {
             e.takeDamage(this.dmg, this.owner);
         }
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(this.owner, this.x, this.y, this.r, this.dmg, 'blade'); // vật của địch / trung lập
         explosions.push(new Explosion(this.x, this.y, 16, 'rgba(255, 190, 70,', 0, this.owner));
     }
 
@@ -155,6 +156,7 @@ class BowSkyShot {
             addFloatingText(this.x, this.y - 20, 'THIÊN TIỄN!', '#ff3355', 15);
         }
         if (typeof gmZoneHitTwin === 'function') gmZoneHitTwin(this.owner, this.x, this.y, this.r, this.dmg);
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(this.owner, this.x, this.y, this.r, this.dmg, 'blade'); // vật của địch / trung lập
         explosions.push(new Explosion(this.x, this.y, this.r + 14, 'rgba(255, 60, 70,', 0, this.owner));
         spawnSparkParticles(this.x, this.y, '#ffd23f', 14);
         triggerScreenShake(5, 8);

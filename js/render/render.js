@@ -249,6 +249,8 @@ function renderFrame() {
         if (p && p.creatorShield) p.creatorShield.draw();
         if (p && p.creatorDrone) p.creatorDrone.draw();
     });
+    // Vật đang bị ăn mòn axit (sủi bọt xanh) / thiêu / điện giật - js/game/world-hit.js
+    if (typeof drawWorldHitFx === 'function') drawWorldHitFx();
 
     p1.draw(); p2.draw();
 

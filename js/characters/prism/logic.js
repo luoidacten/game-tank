@@ -105,6 +105,7 @@ function prEmitRay(p, dmg, fast) {
         e.takeDamage(d, p, { isPiercing: true });
         spawnSparkParticles(e.x + e.w / 2, top ? e.y + e.h : e.y, fast ? PR_GOLD : PR_CYAN, 8);
     }
+    if (typeof hitWorldColumn === 'function') hitWorldColumn(p, cx, 6, m.y, top ? -1 : 1, d, 'laser', { stopY: yEnd }); // vật của địch / trung lập trên tia
     spawnSparkParticles(m.x, m.y, fast ? PR_GOLD : PR_WHITE, fast ? 10 : 5);
     prTxt(p, (fast ? 'PHẢN TIA TUYỆT ĐỐI ' : 'PHẢN TIA ') + d.toFixed(2), fast ? PR_GOLD : PR_CYAN, fast ? 14 : 11);
     prSfx('playLaser');

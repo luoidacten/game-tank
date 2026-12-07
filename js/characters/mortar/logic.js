@@ -68,6 +68,7 @@ class MrShell {
             }
         }
         if (typeof gmZoneHitTwin === 'function') gmZoneHitTwin(p, this.x, this.y, this.r, this.dmg);
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(p, this.x, this.y, this.r, this.dmg, 'blast'); // vật của địch / trung lập
         if ((this.kind === 'main' || big) && mrE2(p)) bodyEffects.push(new MrCrater(p, this.x, this.y));
         if (big) [-70, 70].forEach(o => bodyEffects.push(new MrShell(p, this.x + o, this.y, 'frag', 21)));
     }

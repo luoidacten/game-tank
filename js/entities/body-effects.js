@@ -149,6 +149,7 @@ class SkyStrike {
             enemy.takeDamage(this.dmg, this.owner);
         }
         if (typeof gmZoneHitTwin === 'function') gmZoneHitTwin(this.owner, this.x, this.y, this.r, this.dmg); // Gemini: Bản Sao AI
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(this.owner, this.x, this.y, this.r, this.dmg, 'blade'); // vật của địch / trung lập
         explosions.push(new Explosion(this.x, this.y, this.r + 10, 'gold', 0, this.owner));
         triggerScreenShake(5, 8);
     }
@@ -199,6 +200,8 @@ class HitscanTelegraph {
             if (this.onFire) BulletHooks.call({ hook: this.onFire, x: this.x, y: enemy.y + enemy.h / 2, owner: this.owner, isHitscan: true }, 'hit', this.owner, enemy, d);
         }
         if (!swW && typeof gmTwinAlso === 'function') gmTwinAlso(enemy, t => this.x > t.x - 4 && this.x < t.x + t.w + 4, this.dmg, this.owner); // Gemini: Bản Sao AI
+        // Vật triệu hồi của địch / xe tiền / hộp tiếp tế trên cột (dừng ở tường Sniper) — js/game/world-hit.js
+        if (typeof hitWorldColumn === 'function') hitWorldColumn(o, this.x, 4, o.id === 1 ? o.y : o.y + o.h, swDir, this.dmg, 'laser', this.stopY != null ? { stopY: this.stopY } : null);
         if (soundSystem && !soundSystem.muted) soundSystem.playLaser();
     }
     draw() {

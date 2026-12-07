@@ -27,6 +27,7 @@ class ThrownMecha {
         explosions.push(new Explosion(cx, cy, this.radius, '#ff1744', 0, this.owner));
         const enemy = this.owner === p1 ? p2 : p1;
         if (typeof gmTwinAlso === 'function') gmTwinAlso(enemy, t => Math.hypot(t.x + t.w / 2 - cx, t.y + t.h / 2 - cy) <= this.radius, this.dmg, this.owner); // Gemini: Bản Sao AI
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(this.owner, cx, cy, this.radius, this.dmg, 'blast'); // vật của địch / trung lập
         if (enemy && enemy.hp > 0 && Math.hypot(enemy.x + enemy.w / 2 - cx, enemy.y + enemy.h / 2 - cy) <= this.radius) {
             enemy.takeDamage(this.dmg, this.owner);
         }

@@ -57,6 +57,7 @@ class JpBomb {
         if (e && e.hp > 0 && Math.abs(e.x + e.w / 2 - this.x) < this.r + e.w / 2 && Math.abs(e.y + e.h / 2 - this.y) < this.r + e.h / 2) {
             e.takeDamage(this.dmg, owner);
         }
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(owner, this.x, this.y, this.r, this.dmg, 'blast'); // vật của địch / trung lập
         explosions.push(new Explosion(this.x, this.y, this.r + 8, this.kind === 'mortar' ? 'rgba(34, 211, 238,' : 'rgba(251, 146, 60,', 0, owner));
         if (this.fire && typeof BodyZone === 'function') bodyEffects.push(new BodyZone(this.x, this.y, 22, 'fire', owner, 150, 0.8));
         triggerScreenShake(this.kind === 'mortar' ? 2 : 3, 6);
@@ -287,6 +288,7 @@ function jpUpdateBullets(p) {
             p.bullets.splice(i, 1);
             const bx = b.x + b.w / 2, R = 40;
             if (e.hp > 0 && Math.abs(e.x + e.w / 2 - bx) < R + e.w / 2 && Math.abs(ly - by) < R) e.takeDamage(b.dmg * 0.6, p);
+            if (typeof hitWorldObjects === 'function') hitWorldObjects(p, bx, by, R, b.dmg * 0.6, 'blast');
             explosions.push(new Explosion(bx, by, R, 'rgba(34, 211, 238,', 0, p));
         }
     }

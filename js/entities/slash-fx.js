@@ -153,7 +153,10 @@ class HitscanWarning {
                 if (typeof this.fire === 'function' && gameState.phase === 'playing' && (!o || o.hp === undefined || o.hp > 0)) {
                     const ox = o ? o.x : 0;
                     if (o && typeof o.x === 'number' && o.w) o.x = this.x - o.w / 2; // bắn đúng cột đã khoá
-                    try { if (typeof gmHitscanFire === 'function') gmHitscanFire(this, this.fire); else this.fire(); } finally { if (o && typeof o.x === 'number' && o.w) o.x = ox; }
+                    const shootFn = this.fire;
+                    const run = () => { if (typeof gmHitscanFire === 'function') gmHitscanFire(this, shootFn); else shootFn.call(this); };
+                    // Vật triệu hồi / xe tiền / hộp tiếp tế trên cột cũng trúng đòn (js/game/world-hit.js)
+                    try { if (typeof whHitscanFire === 'function') whHitscanFire(o, this.x, this.width / 2, this.fromY, this.dirY, run, 'laser'); else run(); } finally { if (o && typeof o.x === 'number' && o.w) o.x = ox; }
                 }
                 this.fire = null;
                 this.flash = 10;

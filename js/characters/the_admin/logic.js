@@ -334,6 +334,7 @@ class TadPhantom {
             this.hitDone = true;
             const e = tadEnemy(o), R = 46;
             explosions.push(new Explosion(this.tx, this.ty, R, 'rgba(168, 85, 247,', 0, null));
+            if (gameState.phase === 'playing') if (typeof hitWorldObjects === 'function') hitWorldObjects(o, this.tx, this.ty, R, 1.6 * this.m, 'blast');
             triggerScreenShake(4, 8); tadSfx('playExplosion');
             if (e && e.hp > 0 && gameState.phase === 'playing' && Math.hypot(e.x + e.w / 2 - this.tx, e.y + e.h / 2 - this.ty) < R + e.w * 0.4) {
                 e.takeDamage(1.6 * this.m, o, {});
@@ -357,6 +358,7 @@ class TadMark {
         if (this.t >= this.dur) {
             this.active = false;
             explosions.push(new Explosion(this.x, this.y, this.r, 'rgba(255, 59, 92,', 0, null));
+            if (o && gameState.phase === 'playing') if (typeof hitWorldObjects === 'function') hitWorldObjects(o, this.x, this.y, this.r, 1.3 * this.m, 'blast');
             spawnSparkParticles(this.x, this.y, TAD_RED, 14); tadSfx('playExplosion');
             if (o && o.hp > 0 && e && e.hp > 0 && gameState.phase === 'playing' && Math.abs(e.x + e.w / 2 - this.x) < this.r + e.w / 2 - 6) {
                 e.takeDamage(1.3 * this.m, o, {});

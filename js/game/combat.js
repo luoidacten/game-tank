@@ -7,6 +7,11 @@
 function checkHits(attacker, victim) {
     let prevHp = victim.hp;
     let applyDamage = true;
+    // Vật triệu hồi của nạn nhân mà đạn trước đây không chạm được (xem mục 1.3)
+    const EXTRA_SUMMON_CLS = ['CreatorDrone', 'CreatorRobot', 'GearSupportDrone', 'GearFieldDevice', 'TadClone', 'ClClone'];
+    const extraSummons = (typeof worldObjectsFor === 'function' && attacker.bullets.length)
+        ? worldObjectsFor(attacker).filter(o => o.constructor && EXTRA_SUMMON_CLS.includes(o.constructor.name) && whTeamOf(o) === victim.id)
+        : [];
 
     for (let i = 0; i < attacker.bullets.length; i++) {
         let b = attacker.bullets[i];
@@ -236,6 +241,23 @@ function checkHits(attacker, victim) {
             }
         }
         if (hitNecroMinion) continue;
+
+        // --- 1.3. VẬT TRIỆU HỒI KHÁC CỦA ĐỊCH (drone/robot Kẻ Sáng Tạo, drone & thiết bị G.E.A.R, bản sao...) ---
+        // Trước đây đạn bay xuyên qua các vật này. Dùng bộ sát thương chung js/game/world-hit.js
+        let hitSummon = false;
+        for (const o of extraSummons) {
+            if (o.active === false || !rectIntersect(b.x, b.y, b.w, b.h, o.x, o.y, o.w, o.h || o.w)) continue;
+            if (b.hitIds && b.hitIds.includes(o)) continue;
+            const isAcidB = b.isAcid || attacker.weapon === 'acid';
+            worldDamageObj(o, isAcidB ? whHitDmg(o, currentFinalDmg, 'acid') : currentFinalDmg, attacker, isAcidB ? 'acid' : 'bullet');
+            BulletHooks.call(b, 'obstacle', attacker, o, 'turret');
+            applyBulletEffectsToStructure(o, b.x, b.y);
+            if (o.active === false) handleEntityKilledByAttacker(o, o.x + o.w / 2, o.y + (o.h || o.w) / 2);
+            if (!b.hitIds) b.hitIds = [];
+            b.hitIds.push(o);
+            if (!b.isPiercing) { attacker.bullets.splice(i, 1); i--; hitSummon = true; break; }
+        }
+        if (hitSummon) continue;
 
         // --- 1.5. ĐẶC BIỆT: TƯỜNG SNIPER VÀ THANH NGANG ---
         let hitWall = false;

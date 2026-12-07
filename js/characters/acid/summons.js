@@ -21,6 +21,8 @@ function acidIsTruck(o) { return (typeof MoneyTruck !== 'undefined' && o instanc
 // Gây sát thương axit lên vật thể bất kỳ (tự xử lý takeDamage / takeHit / hp, phá thùng, thưởng xe tiền)
 function acidDamageObj(o, dmg, attacker) {
     if (!o || o.active === false || o.isImmortal || dmg <= 0) return;
+    // Dùng bộ sát thương chung (thùng, xe tiền + thưởng, takeDamage/takeHit/hp) + hiệu ứng sủi bọt xanh
+    if (typeof worldDamageObj === 'function') { worldDamageObj(o, dmg, attacker, 'acid'); return; }
     if (typeof Crate !== 'undefined' && o instanceof Crate) {
         o.active = false; crateOnBreak(o, attacker); grantCrateLoot(o, attacker); return;
     }
@@ -41,6 +43,8 @@ function acidDamageObj(o, dmg, attacker) {
 
 // Danh sách vật thể axit ăn mòn được (không thuộc phe attacker)
 function acidObjectsFor(attacker) {
+    // Danh sách chung (gồm cả hộp tiếp tế, drone Kẻ Sáng Tạo, thiết bị G.E.A.R...) — js/game/world-hit.js
+    if (typeof worldObjectsFor === 'function') return worldObjectsFor(attacker);
     const out = [];
     const add = (o) => {
         if (!o || o.active === false || o === p1 || o === p2 || typeof o.x !== 'number' || !o.w) return;

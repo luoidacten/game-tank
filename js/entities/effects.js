@@ -82,7 +82,13 @@ class Explosion {
             }
         });
 
-        // (Nếu muốn nổ tác động lên trụ thì thêm checkTurret tại đây, tương tự checkTarget)
+        // Vật triệu hồi của địch, hộp tiếp tế, chướng ngại phá được (xe tiền đã tính ở trên) — js/game/world-hit.js
+        if (this.dmg > 0 && typeof hitWorldObjects === 'function') {
+            const ow = typeof whPlayerOf === 'function' ? whPlayerOf(this.owner) : null;
+            const kind = (ow && ow.weapon === 'acid') || this.isAcid ? 'acid' : 'blast'; // nổ của Axit Hóa ăn mòn vật
+            hitWorldObjects(this.owner, this.x, this.y, this.maxR, this.dmg * (typeof feetBreakMult === 'function' ? feetBreakMult(ow) : 1), kind,
+                { falloff: this.hasFalloff, skip: o => typeof MoneyTruck !== 'undefined' && o instanceof MoneyTruck });
+        }
     }
 
     update() {
