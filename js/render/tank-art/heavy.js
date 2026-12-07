@@ -52,7 +52,7 @@
                 ctx.fillStyle = H.lin(tx, 0, tx + w, 0, [[0, body], [0.5, '#262d38'], [1, body]]);
                 TA.rr(tx, y0, w, y1 - y0, Math.min(2.5, w / 2)); ctx.fill();
                 ctx.fillStyle = link;
-                const off = (t * speed) % 3.5;
+                const off = ((((typeof TA.treadT === 'number' ? TA.treadT : t) * speed) % 3.5) + 3.5) % 3.5;
                 for (let yy = y0 + 1 + off; yy < y1 - 1.5; yy += 3.5) ctx.fillRect(tx + 0.7, yy, w - 1.4, 1.6);
             });
         },

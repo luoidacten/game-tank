@@ -19,6 +19,7 @@ const TEAM_COLORS = {
 
 // --- Tiện ích vẽ (dùng trong hệ lưới) ---
 const TA = {
+    treadT: null,   // khi khác null: pha xích theo quãng đường xe đã đi (js/render/tank-fx.js)
     rr(x, y, w, h, r) {
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
@@ -41,7 +42,7 @@ const TA = {
         [x, -x - w].forEach(tx => {
             ctx.fillStyle = color; TA.rr(tx, y0, w, y1 - y0, 2); ctx.fill();
             ctx.fillStyle = link;
-            const off = (t * 20) % 4;
+            const off = (((typeof TA.treadT === 'number' ? TA.treadT : t) * 20) % 4 + 4) % 4; // treadT: xích chạy theo quãng đường (tank-fx.js)
             for (let yy = y0 + off; yy < y1 - 1; yy += 4) ctx.fillRect(tx + 0.6, yy, w - 1.2, 1.5);
         });
     },

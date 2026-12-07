@@ -101,8 +101,12 @@ const GameFeel = {
             const vx = s.lastX === null ? 0 : (p.x - s.lastX) / fr;
             s.lastX = p.x;
             s.vx += (Math.max(-8, Math.min(8, vx)) - s.vx) * Math.min(1, 0.25 * fr);
-            const target = Math.max(-0.085, Math.min(0.085, s.vx * 0.028)) * this.motion();
-            s.tilt += (target - s.tilt) * Math.min(1, 0.22 * fr);
+            // Lò xo nhẹ: nghiêng theo tốc, dừng đột ngột thì lắc lại một nhịp (xe bay nghiêng mạnh hơn)
+            const tm = this.tiltMult ? this.tiltMult(p) : 1;
+            const target = Math.max(-0.085 * tm, Math.min(0.085 * tm, s.vx * 0.028 * tm)) * this.motion();
+            s.tiltV = ((s.tiltV || 0) + (target - s.tilt) * Math.min(1, 0.16 * fr)) * Math.pow(0.7, fr);
+            s.tilt += s.tiltV * fr;
+            if (Math.abs(s.tilt) > 0.2) s.tilt = Math.sign(s.tilt) * 0.2;
         }
     },
 
@@ -113,9 +117,11 @@ const GameFeel = {
         const now = performance.now(), m = this.motion();
         let dy = 0;
         if (s.recoilT) {
-            const k = (now - s.recoilT) / 120;
+            // Biên độ / thời gian giật theo kiểu vũ khí (js/render/tank-fx.js); âm = lao tới (kiếm, đấm)
+            const rp = this.recoilProfile ? this.recoilProfile(p) : { amp: 2.4, dur: 120 };
+            const k = (now - s.recoilT) / Math.max(1, rp.dur);
             if (k >= 1) s.recoilT = 0;
-            else { const e = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8; dy = (p.id === 1 ? 1 : -1) * 2.4 * e * m * (p.h / 30); }
+            else { const e = k < 0.2 ? k / 0.2 : (1 - (k - 0.2) / 0.8) * (1 - (k - 0.2) / 0.8); dy = (p.id === 1 ? 1 : -1) * rp.amp * e * m * (p.h / 30); }
         }
         let flash = 0;
         if (s.flashT) { const k = (now - s.flashT) / 110; if (k >= 1) s.flashT = 0; else flash = 1 - k; }
@@ -222,23 +228,31 @@ const GameFeel = {
         return r;
     };
     // Xe: giật nòng, nghiêng, nháy sáng khi trúng đạn (vẽ lại hình xe cộng sáng 1 lần, chỉ ~6 khung)
+    // + móc TankFx (js/render/tank-fx.js): vệt bánh/bụi (đất), lửa phản lực (dưới), Evo + chớp đầu nòng (trên), khói (không)
     if (typeof drawTankArt === 'function') {
         const dta = drawTankArt;
+        const gridTf = (p) => { const s = p.w / 32; ctx.translate(p.x + p.w / 2, p.y + p.h / 2); ctx.scale(s, p.id === 1 ? s : -s); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; };
         drawTankArt = function (p, statusColor) {
-            const fx = GameFeel.tankFx(p);
-            if (!fx) return dta(p, statusColor);
+            if (typeof TANK_ART === 'undefined' || !TANK_ART[p.weapon]) return dta(p, statusColor);
+            const H = GameFeel.tankHooks, real = !!H && H.real(p);
+            const fx = real ? GameFeel.tankFx(p) : null;
             const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+            const kk = Object.assign({ t: Date.now() / 1000, s: p.w / 32 }, TEAM_COLORS[p.id] || TEAM_COLORS[1]);
+            if (real) { try { H.ground(p); } catch (e) { } }
             ctx.save();
-            ctx.translate(cx, cy + fx.dy); if (fx.rot) ctx.rotate(fx.rot); ctx.translate(-cx, -cy);
-            const ok = dta(p, statusColor);
-            if (ok && fx.flash > 0 && typeof TANK_ART !== 'undefined' && TANK_ART[p.weapon]) {
-                const s = p.w / 32;
+            if (fx) { ctx.translate(cx, cy + fx.dy); if (fx.rot) ctx.rotate(fx.rot); ctx.translate(-cx, -cy); }
+            if (real) { ctx.save(); gridTf(p); try { H.under(p, kk); } catch (e) { } ctx.restore(); }
+            // xích chạy theo quãng đường đã đi (đứng yên thì xích đứng yên)
+            const st = real && H.st[p.id];
+            TA.treadT = st ? st.dist / 20 : null;
+            let ok;
+            try { ok = dta(p, statusColor); } finally { TA.treadT = null; }
+            if (ok && fx && fx.flash > 0) {
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
                 ctx.globalAlpha *= 0.85 * fx.flash;
-                ctx.translate(cx, cy); ctx.scale(s, p.id === 1 ? s : -s);
-                ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-                try { TANK_ART[p.weapon](p, Object.assign({ t: Date.now() / 1000, s }, TEAM_COLORS[p.id] || TEAM_COLORS[1], tankArtEvoState(p))); } catch (e) { }
+                gridTf(p);
+                try { TANK_ART[p.weapon](p, Object.assign({}, kk, tankArtEvoState(p))); } catch (e) { }
                 ctx.restore();
                 // lõi trắng mờ giữa xe
                 ctx.save();
@@ -247,7 +261,9 @@ const GameFeel = {
                 ctx.beginPath(); ctx.arc(cx, cy, p.w * 0.42, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             }
+            if (ok && H) { ctx.save(); gridTf(p); try { H.over(p, kk); } catch (e) { } ctx.restore(); }
             ctx.restore();
+            if (real) { try { H.air(p); } catch (e) { } }
             return ok;
         };
     }
