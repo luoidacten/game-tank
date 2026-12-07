@@ -9,6 +9,7 @@
 // ============================================================================
 let screenShake = { x: 0, y: 0, intensity: 0, duration: 0 };
 function triggerScreenShake(intensity = 6, duration = 10) {
+    if (screenShake.duration <= 0) screenShake.intensity = 0; // lần rung cũ đã hết -> không giữ biên độ lớn cũ
     screenShake.intensity = Math.max(screenShake.intensity, intensity);
     screenShake.duration = Math.max(screenShake.duration, duration);
 }

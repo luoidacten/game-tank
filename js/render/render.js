@@ -81,7 +81,9 @@ function renderFrame() {
         ctx.scale(finisherCam.zoom, finisherCam.zoom);
         ctx.translate(-finisherCam.x, -finisherCam.y);
     }
-    if (screenShake.duration > 0) {
+    // Rung mượt (nhiễu sin, giảm dần) + camera "thở" / giật zoom nhẹ - js/game/game-feel.js
+    if (typeof GameFeel !== 'undefined') GameFeel.applyCamera(ctx, !!finisherCam);
+    else if (screenShake.duration > 0) {
         let sMag = screenShake.intensity * (screenShake.duration / 10);
         screenShake.x = (Math.random() - 0.5) * sMag;
         screenShake.y = (Math.random() - 0.5) * sMag;
@@ -252,6 +254,8 @@ function renderFrame() {
     // Vật đang bị ăn mòn axit (sủi bọt xanh) / thiêu / điện giật - js/game/world-hit.js
     if (typeof drawWorldHitFx === 'function') drawWorldHitFx();
 
+    // Vệt sáng đạn nhanh + hạt vụn đạn chạm mép sân - js/game/game-feel.js
+    if (typeof GameFeel !== 'undefined') GameFeel.drawUnder();
     p1.draw(); p2.draw();
 
     // Tụ lực Lôi Thần (3 giai đoạn): vòng 3 ô cạnh xe + biểu tượng trên nút Bắn (js/render/empower-providers.js)

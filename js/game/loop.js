@@ -76,7 +76,9 @@ function gameLoop(timestamp) {
 
     // Xem trận bot giải đấu ở tốc độ x2
     const simSpeed = (typeof TourneyBot !== 'undefined' && TourneyBot.on && !isOnlineMatch) ? TourneyBot.speed : 1;
-    fixedPhysicsAccumulator += dt * simSpeed;
+    // Hit-stop / slow-mo kết liễu: chỉ offline (GameFeel.timeScale luôn = 1 khi online)
+    const feelScale = (typeof GameFeel !== 'undefined') ? GameFeel.timeScale(dt) : 1;
+    fixedPhysicsAccumulator += dt * simSpeed * feelScale;
 
     let ticksRan = 0;
     while (fixedPhysicsAccumulator >= TICK_TIME && ticksRan < 5 * simSpeed) {
