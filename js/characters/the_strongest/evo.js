@@ -3,8 +3,11 @@
 // ------------------------------------------
 // Evo 3 HẮC THIỂM LIÊN HOÀN (buff Hắc Thiểm có sẵn): Hắc Thiểm trúng -> 0.5s cửa sổ (vòng đỏ quanh xe),
 //   NHẤP Bắn tung Hắc Thiểm nữa không hồi chiêu, không tốn Chú Lực (tối đa 2 lần nối). 1+3: mỗi lần nối hoàn 30 CL.
-// Evo 4 VÔ HẠN (CD 12s): 1.5s không đòn nào chạm tới — đạn địch dừng cách xe ~34px rồi tan, mọi sát thương từ
-//   địch bị vô hiệu; không tốn Chú Lực, không ngắt niệm. Nộ: +0.5 mỗi Chú Lực tiêu, +10 mỗi đòn bị Chú Lực đỡ.
+// Evo 4 DỊCH CHUYỂN (CD 5s, Skill cơ động): biến mất & hiện ra tức thì, không tốn Chú Lực, không ngắt niệm.
+//   Giữ ←/→: dịch chuyển 150px theo hướng đó. Không giữ: có đạn địch sát xe -> né sang phía an toàn;
+//   không có -> hiện ra ĐÚNG CỘT địch (canh Hắc Thiểm / Hư Thức). Vô Hạn 0.3s khi hiện ra; chỗ cũ để lại
+//   tàn ảnh Lam 0.5s nuốt đạn địch bay vào. Bắn trong 1s sau dịch chuyển: đạn +25% dame.
+//   Nộ: +0.5 mỗi Chú Lực tiêu, +10 mỗi đòn bị Chú Lực đỡ, +4 mỗi lần dịch chuyển né được đạn.
 // Tuyệt Kỹ HƯ THỨC: TỬ — CỰC ĐẠI (cần Chú Lực ≥ 60%, tốn 60%; KHÁC Hư Thức: Tử của Evo 1 = cầu tím bay chậm):
 //   Gojo đứng yên niệm, Vô Hạn tự duy trì suốt chiêu (2.5s).
 //   0–1.15s LAM CỰC ĐẠI: điểm kỳ dị xanh khổng lồ mở trên làn địch (khoá cột địch lúc tung) — kéo địch về tâm
@@ -77,6 +80,19 @@ if (FEATURE_EVO34) (function () {
         update(p) {
             const d = p.evoPilot;
             if (d.chainWin > 0) d.chainWin--;
+            if (d.tpBuff > 0) {
+                d.tpBuff--;
+                for (const b of p.bullets) if (!b.gjTpSeen) { b.gjTpSeen = 1; b.dmg *= 1.25; }
+            }
+            // tàn ảnh Lam ở chỗ cũ nuốt đạn địch
+            if (d.tpOld && d.tpOld.t > 0) {
+                d.tpOld.t--;
+                const eb = K.enemy(p).bullets || [];
+                for (let i = eb.length - 1; i >= 0; i--) {
+                    const b = eb[i];
+                    if (!b.isHitscan && Math.hypot((b.x || 0) + (b.w || 0) / 2 - d.tpOld.x, (b.y || 0) + (b.h || 0) / 2 - d.tpOld.y) < 34) { spawnSparkParticles(b.x, b.y, BLUE, 3); eb.splice(i, 1); }
+                }
+            }
             if (d.inf > 0) {
                 d.inf--;
                 const eb = K.enemy(p).bullets || [];
@@ -113,10 +129,32 @@ if (FEATURE_EVO34) (function () {
             d.lastCL = cl;
         },
         skill(p) {
-            p.evoPilot.inf = 90;
-            K.fx(p, 'gjInf', 90, {});
-            txt(p, 'VÔ HẠN', BLUE, 14);
-            if (soundSystem && !soundSystem.muted && soundSystem.playPowerup) soundSystem.playPowerup();
+            const d = p.evoPilot, e = K.enemy(p), W = canvas.width, inp = typeof inputs !== 'undefined' ? inputs['p' + p.id] : null;
+            const cx = EvoA.cx(p), cy = EvoA.cy(p);
+            const eb = e ? (e.bullets || []) : [];
+            const near = eb.filter(b => Math.hypot((b.x || 0) + (b.w || 0) / 2 - cx, (b.y || 0) + (b.h || 0) / 2 - cy) < 120);
+            let tx;
+            if (inp && inp.l && !inp.r) tx = cx - 150;
+            else if (inp && inp.r && !inp.l) tx = cx + 150;
+            else if (near.length) {
+                // né: chọn phía có ít đạn hơn
+                const left = near.filter(b => (b.x || 0) + (b.w || 0) / 2 < cx).length, right = near.length - left;
+                let dir = left > right ? 1 : (right > left ? -1 : (cx < W / 2 ? 1 : -1));
+                if ((dir < 0 && cx < 90) || (dir > 0 && cx > W - 90)) dir = -dir;
+                tx = cx + dir * 150;
+            } else tx = e ? EvoA.cx(e) : cx;
+            tx = Math.max(p.w / 2, Math.min(W - p.w / 2, tx));
+            if (Math.abs(tx - cx) < 4) tx = Math.max(p.w / 2, Math.min(W - p.w / 2, cx + (cx < W / 2 ? 120 : -120)));
+            K.fx(p, 'gjTp', 30, { x0: cx, x1: tx, y: cy });
+            p.x = tx - p.w / 2;
+            d.tpOld = { x: cx, y: cy, t: 30 };
+            d.inf = Math.max(d.inf, 18);
+            d.tpBuff = 60;
+            for (const b of p.bullets) b.gjTpSeen = 1;
+            if (near.length) EvoSystem.gain(p, 'tp', 4);
+            if (typeof spawnSparkParticles === 'function') { spawnSparkParticles(cx, cy, BLUE, 10); spawnSparkParticles(tx, cy, '#e0f2fe', 10); }
+            txt(p, 'DỊCH CHUYỂN', BLUE, 13);
+            EvoA.sfx('playPowerup');
         },
         ultimateReady(p) { return (p.chuLuc || 0) >= (p.maxChuLuc || 75) * 0.6; },
         ultimate(p) {
@@ -135,7 +173,9 @@ if (FEATURE_EVO34) (function () {
             if (K.has(p, 3) && p.evoPilot.chainWin > 0 && p.evoPilot.chainWin < 26) inp.s = p.evoPilot.chainWin % 4 < 2;
         },
         botSkill(p, e) {
-            return (e.bullets || []).some(b => Math.hypot((b.x || 0) - EvoA.cx(p), (b.y || 0) - EvoA.cy(p)) < 110) && (p.chuLuc || 0) < 30;
+            // né đạn sát xe, hoặc áp cột địch khi đủ Chú Lực
+            return (e.bullets || []).some(b => Math.hypot((b.x || 0) - EvoA.cx(p), (b.y || 0) - EvoA.cy(p)) < 90)
+                || ((p.chuLuc || 0) > 40 && Math.abs(EvoA.cx(e) - EvoA.cx(p)) > 120);
         },
     });
     // Vô Hạn chặn mọi sát thương từ địch; Hắc Thiểm trúng mở cửa sổ nối; đòn bị Chú Lực đỡ -> Nộ
@@ -175,6 +215,21 @@ if (FEATURE_EVO34) (function () {
             ctx.globalAlpha = a;
             for (let i = 0; i < 3; i++) EvoA.ring(EvoA.cx(p), EvoA.cy(p), 30 + i * 4 + Math.sin(age * 0.2 + i) * 1.5, i === 1 ? '#e0f2fe' : BLUE, 1.2, 0.5, 10);
             EvoA.bloom(EvoA.cx(p), EvoA.cy(p), 40, '96,165,250', 0.25);
+            ctx.restore();
+        },
+    };
+    // Dịch chuyển: vệt mờ xanh nối 2 vị trí + tàn ảnh Lam ở chỗ cũ + vòng hiện ra ở chỗ mới
+    EvoBodyKit.effects.gjTp = {
+        draw(f) {
+            const age = f.maxLife - f.life, k = f.life / f.maxLife, d = f.data || f;
+            const x0 = d.x0, x1 = d.x1, y = d.y;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.strokeStyle = `rgba(147,197,253,${0.5 * k})`; ctx.lineWidth = 2;
+            ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]);
+            EvoA.ring(x0, y, 10 + age * 0.9, BLUE, 2, 0.8 * k, 12);
+            EvoA.bloom(x0, y, 26, '96,165,250', 0.5 * k);
+            EvoA.ring(x1, y, 26 - Math.min(16, age * 1.2), '#e0f2fe', 2, 0.9 * k, 14);
             ctx.restore();
         },
     };
