@@ -255,13 +255,15 @@ function setupControls() {
     const allBtns = [...document.querySelectorAll('.btn')];
     const touchOwner = new Map(); // touch.identifier -> btn
     const heldCount = new Map();  // btn -> số ngón đang giữ
-    const pressBtn = (btn) => {
+    // Phản hồi (gợn sóng / rung / click / vòng tụ nút Bắn) chạy SAU khi đã gửi input, bọc try/catch: js/game/input-feel.js
+    const feel = (fn, ...a) => { if (typeof InputFeel !== 'undefined') { try { InputFeel[fn](...a); } catch (err) {} } };
+    const pressBtn = (btn, x, y) => {
         const n = (heldCount.get(btn) || 0) + 1;
         heldCount.set(btn, n);
         if (n === 1) {
             btn.classList.add('pressed');
-            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) {} }
             handleInput(btn.dataset.p, btn.dataset.a, true);
+            feel('press', btn, x, y);
         }
     };
     const releaseBtn = (btn) => {
@@ -270,6 +272,7 @@ function setupControls() {
             heldCount.delete(btn);
             btn.classList.remove('pressed');
             handleInput(btn.dataset.p, btn.dataset.a, false);
+            feel('release', btn);
         } else heldCount.set(btn, n);
     };
     const btnAt = (x, y) => {
@@ -317,7 +320,7 @@ function setupControls() {
             if (prev || now) handled = true;
             if (prev === now) continue;
             if (prev) releaseBtn(prev);
-            if (now) { pressBtn(now); touchOwner.set(t.identifier, now); }
+            if (now) { pressBtn(now, t.clientX, t.clientY); touchOwner.set(t.identifier, now); }
             else touchOwner.delete(t.identifier);
         }
         if (handled) { lastTouchActionTimestamp = Date.now(); if (e.cancelable) e.preventDefault(); }
@@ -348,20 +351,25 @@ function setupControls() {
 
     allBtns.forEach(btn => {
         const p = btn.dataset.p; const a = btn.dataset.a;
-        btn.addEventListener('mousedown', () => {
+        btn.addEventListener('mousedown', (e) => {
             if (Date.now() - lastTouchActionTimestamp < 500) return; // Chống double input do touch sinh ra mousedown
             btn.classList.add('pressed');
             handleInput(p, a, true);
+            feel('press', btn, e.clientX, e.clientY);
         });
         btn.addEventListener('mouseup', () => {
             if (Date.now() - lastTouchActionTimestamp < 500) return;
+            const was = btn.classList.contains('pressed');
             btn.classList.remove('pressed');
             handleInput(p, a, false);
+            if (was) feel('release', btn);
         });
         btn.addEventListener('mouseleave', () => {
             if (Date.now() - lastTouchActionTimestamp < 500) return;
+            const was = btn.classList.contains('pressed');
             btn.classList.remove('pressed');
             handleInput(p, a, false);
+            if (was) feel('release', btn);
         });
     });
 

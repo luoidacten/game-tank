@@ -13,9 +13,11 @@
 const FeelOpts = {
     countdown: true,
     reduceMotion: false, // giảm rung / phóng to / camera thở
+    vibrate: true,       // rung điện thoại khi nhấn nút (js/game/input-feel.js)
     load() {
         try {
             if (localStorage.getItem('cy_countdown') === '0') this.countdown = false;
+            if (localStorage.getItem('cy_vibrate') === '0') this.vibrate = false;
             const m = localStorage.getItem('cy_reduce_motion');
             if (m === '1') this.reduceMotion = true;
             else if (m === null && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.reduceMotion = true;
@@ -26,6 +28,7 @@ const FeelOpts = {
         try {
             localStorage.setItem('cy_countdown', this.countdown ? '1' : '0');
             localStorage.setItem('cy_reduce_motion', this.reduceMotion ? '1' : '0');
+            localStorage.setItem('cy_vibrate', this.vibrate ? '1' : '0');
         } catch (e) { }
         document.body.classList.toggle('feel-reduce-motion', this.reduceMotion);
         this.updateButtons();
@@ -33,6 +36,7 @@ const FeelOpts = {
     updateButtons() {
         document.querySelectorAll('.feel-countdown-toggle').forEach(b => { b.textContent = '⏱ ĐẾM NGƯỢC: ' + (this.countdown ? 'BẬT' : 'TẮT'); });
         document.querySelectorAll('.feel-motion-toggle').forEach(b => { b.textContent = '🌀 RUNG MÀN HÌNH: ' + (this.reduceMotion ? 'GIẢM' : 'ĐẦY ĐỦ'); });
+        document.querySelectorAll('.feel-vibrate-toggle').forEach(b => { b.textContent = '📳 RUNG ĐIỆN THOẠI: ' + (this.vibrate ? 'BẬT' : 'TẮT'); });
     },
     online() { return typeof onlineManager !== 'undefined' && onlineManager && onlineManager.isOnline; },
     low() { return typeof Quality !== 'undefined' && Quality.level === 'low'; },
@@ -299,6 +303,10 @@ const RoundCountdown = {
     document.querySelectorAll('.feel-motion-toggle').forEach(b => b.addEventListener('click', () => {
         if (typeof soundSystem !== 'undefined' && soundSystem && !soundSystem.muted) soundSystem.playClick();
         FeelOpts.reduceMotion = !FeelOpts.reduceMotion; FeelOpts.save();
+    }));
+    document.querySelectorAll('.feel-vibrate-toggle').forEach(b => b.addEventListener('click', () => {
+        FeelOpts.vibrate = !FeelOpts.vibrate; FeelOpts.save();
+        if (FeelOpts.vibrate && typeof InputFeel !== 'undefined') InputFeel.buzz(25); // thử rung
     }));
     FeelOpts.updateButtons();
 })();

@@ -393,7 +393,7 @@ const EvoFx = {
             const s = this.drawButton(btn, p, cfg, now);
             const title = s.full ? `${cfg.ultimateName}${s.ready ? '' : ' — Chưa đủ điều kiện'}` : cfg.name;
             if (btn.title !== title) { btn.title = title; btn.setAttribute('aria-label', title); }
-            if (s.full && btn.dataset.full !== 'true' && navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+            if (s.full && btn.dataset.full !== 'true') { if (typeof InputFeel !== 'undefined') InputFeel.buzz(10); }
             btn.dataset.full = String(s.full);
         }
     },

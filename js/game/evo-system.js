@@ -225,7 +225,10 @@ const EvoSystem = {
                 inputs[pid].k = down;
                 if (onlineManager.isOnline) onlineManager.sendNetworkMessage({ type: onlineManager.role === 'guest' ? 'INPUT' : 'HOST_INPUT', input: { ...inputs[pid] } });
             };
-            button.addEventListener('pointerdown', event => { event.preventDefault(); button.setPointerCapture(event.pointerId); press(true); });
+            button.addEventListener('pointerdown', event => {
+                event.preventDefault(); button.setPointerCapture(event.pointerId); press(true);
+                if (typeof InputFeel !== 'undefined') { try { InputFeel.skill(button, side, event); } catch (e) {} } // rung/lắc/từ chối (chỉ hình ảnh)
+            });
             for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(ev, () => press(false));
         }
         function key(event, down) {
