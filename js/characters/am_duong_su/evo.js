@@ -5,10 +5,9 @@
 //   - GIỮ Bắn 0.4s (hồi 1s): mọi bùa đang dán trên địch đảo Âm <-> Dương — trừ lá cũ nhất giữ nguyên cực, nên một
 //     chồng ≥ 2 lá cùng cực thành cặp lệch -> kích nổ ngay; còn 1 lá thì đổi cực (đổi loại chồng bùa).
 //   - Bùa tồn tại lâu gấp đôi.
-//   - CHỒNG BÙA: 3 lá CÙNG CỰC dán chồng trên địch hoá thành ấn mạnh hơn (tiêu 3 lá):
-//       3 Âm  = BĂNG PHONG ẤN: trói 1s + chậm 2s + vùng băng, 0.3 dame.
-//       3 Dương = LIỆT DƯƠNG THIÊU: nổ 0.6 dame + thiêu đốt 0.12 dame/0.5s trong 3s (bám theo địch).
-//     2 lá cùng cực: Âm làm chậm nhẹ / Dương hun nóng 0.05 dame/0.5s.
+//   - CHỒNG BÙA: 2 lá CÙNG CỰC dán chồng trên địch hoá thành ấn mạnh hơn (tiêu 2 lá):
+//       2 Âm  = BĂNG PHONG ẤN: trói 1s + chậm 2s + vùng băng, 0.3 dame; vụ nổ gây CÂM LẶNG + EMP 2s.
+//       2 Dương = LIỆT DƯƠNG THIÊU: nổ 1.5 dame xuyên khiên + CHOÁNG 0.8s + thiêu đốt 0.12 dame/0.5s trong 3s.
 //   1+3: đảo cực gây choáng 0.3s.
 // Evo 4 THÁI CỰC ĐỒ (CD 14s): đặt pháp đồ âm dương 3s quanh xe (bán kính 80): đạn địch vào nửa ÂM chậm 60%,
 //   vào nửa DƯƠNG bị đảo ngược về chủ. 2+4: hết giờ để lại Pháp Trận. Nộ: +10 mỗi cặp bùa nổ.
@@ -52,25 +51,29 @@ if (FEATURE_EVO34) (function () {
         const d = p.evoPilot, on = onEnemy(p, e);
         if (!on.length || e.hp <= 0) return;
         const type = on[0].type, n = on.filter(t => t.type === type).length;
-        if (n >= 3) {
-            const used = on.filter(t => t.type === type).slice(0, 3);
+        if (n >= 2) {
+            const used = on.filter(t => t.type === type).slice(0, 2);
             used.forEach(t => { t.active = false; });
             if (type === 'am') {
                 e.rootTimer = Math.max(e.rootTimer || 0, 60); e.slowTimer = Math.max(e.slowTimer || 0, 120);
                 iceZones.push(new IceZone(EvoA.cx(e), EvoA.cy(e), 50, 120, p));
                 e.takeDamage(0.3, p);
+                // vụ nổ hàn băng: câm lặng + EMP 2s
+                if (typeof applyEMP === 'function') applyEMP(e, 120, p);
+                e.silenceTimer = Math.max(e.silenceTimer || 0, 120);
+                explosions.push(new Explosion(EvoA.cx(e), EvoA.cy(e), 54, 'rgba(129, 140, 248,', 0, p));
                 K.fx(p, 'adsSeal', 60, { am: 1 });
                 addFloatingText(EvoA.cx(e), EvoA.cy(e) - 26, 'BĂNG PHONG ẤN', '#a5b4fc', 15);
             } else {
-                explosions.push(new Explosion(EvoA.cx(e), EvoA.cy(e), 60, 'rgba(255, 120, 0,', 0.6, p));
+                explosions.push(new Explosion(EvoA.cx(e), EvoA.cy(e), 64, 'rgba(255, 120, 0,', 0, p));
+                // vụ nổ rất đau + choáng 0.8s
+                e.takeDamage(1.5, p, { isPiercing: true });
+                e.freezeTimer = Math.max(e.freezeTimer || 0, 48);
                 K.fx(p, 'adsBurn', 180, {});
                 K.fx(p, 'adsSeal', 60, { am: 0 });
                 addFloatingText(EvoA.cx(e), EvoA.cy(e) - 26, 'LIỆT DƯƠNG THIÊU', SUN, 15);
             }
-            triggerScreenShake(4, 8);
-        } else if (n === 2) {
-            if (type === 'am') addStatusSlow(e, 0.7);
-            else if (++d.heatT % 30 === 0) e.takeDamage(0.05, p, { isDot: true });
+            triggerScreenShake(type === 'am' ? 5 : 8, 10);
         }
     }
     K.register('am_duong_su', {

@@ -372,7 +372,7 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 - Combo: `'13'` than hồng tồn tại 5s; `'23'` Tích Tụ: Mở Cửa Lò để lại Vùng Lửa; `'1234'` Ultimate kéo dài 7s.
 
 **23. Âm Dương Sư (`am_duong_su`)** — Cân bằng Âm – Dương.
-- Evo 3 *Đảo Cực* (130$): **giữ Bắn 0.4s** (hồi 1s) đảo cực mọi bùa đang dán trên địch (Âm ↔ Dương), trừ lá cũ nhất → chồng cùng cực thành cặp lệch và kích nổ. **Bùa tồn tại lâu gấp đôi.** **Chồng bùa**: 3 lá CÙNG CỰC dán chồng hoá Ấn (tiêu 3 lá) — 3 Âm = *Băng Phong Ấn* (trói 1s, chậm 2s, vùng băng, 0.3 dame); 3 Dương = *Liệt Dương Thiêu* (nổ 0.6 + thiêu 0.12/0.5s trong 3s bám theo địch). 2 lá cùng cực: Âm làm chậm nhẹ, Dương hun nóng 0.05/0.5s.
+- Evo 3 *Đảo Cực* (130$): **giữ Bắn 0.4s** (hồi 1s) đảo cực mọi bùa đang dán trên địch (Âm ↔ Dương), trừ lá cũ nhất → chồng cùng cực thành cặp lệch và kích nổ. **Bùa tồn tại lâu gấp đôi.** **Chồng bùa**: 2 lá CÙNG CỰC dán chồng hoá Ấn (tiêu 2 lá) — 2 Âm = *Băng Phong Ấn* (trói 1s, chậm 2s, vùng băng, 0.3 dame; vụ nổ gây câm lặng + EMP 2s); 2 Dương = *Liệt Dương Thiêu* (nổ 1.5 dame xuyên khiên + choáng 0.8s, thiêu 0.12/0.5s trong 3s bám theo địch).
 - Skill *Thái Cực Đồ* (CD 14s, 160$): đặt pháp đồ âm dương dưới chân 3s: đạn địch vào nửa Âm bị chậm 60%, vào nửa Dương bị **đảo ngược** về chủ.
 - Nộ: +10 mỗi cặp bùa nổ.
 - Ultimate *CỬU VĨ THỨC THẦN* (buff): cáo chín đuôi 5s — mỗi 0.5s một đuôi phóng 1 lá **Hồ Phù tự đuổi** (bẻ lái, tăng tốc) và **dán lên địch** theo cặp Âm-Dương → mỗi cặp nổ như bùa thường (1.25, choáng, câm) + 7% Max HP *nổ liên hoàn*. Kết liễu: lá thứ 9 dán khi địch ≤ 30%. Trần 60% Max HP.
@@ -391,7 +391,7 @@ Tỷ lệ rơi: hai món ô Evo theo tỷ lệ Lăng Kính hiện tại nhưng *
 
 **25. Kẻ Mạnh Nhất (`the_strongest`)** — Vô Hạn & Lục Nhãn.
 - Evo 3 *Hắc Thiểm Liên Hoàn* (160$): Hắc Thiểm trúng → mở cửa sổ 0.5s **nhấp đúp lần 2** tung Hắc Thiểm nữa không hồi chiêu (tối đa 2 lần nối).
-- Skill *Vô Hạn* (CD 12s, 200$): 2s **không đòn nào chạm tới** — đạn, tia, cận chiến dừng ở cách xe 30px rồi tan (không bắt, không trả); không tốn Chú Lực, không ngắt niệm.
+- Skill *Dịch Chuyển* (CD 5s, 200$) — làm lại cho cơ động: dịch chuyển tức thì, không tốn Chú Lực, không ngắt niệm. Giữ ←/→ nhảy 150px; không giữ: có đạn sát xe → né sang phía an toàn, không có → hiện ra đúng cột địch. Vô Hạn 0.3s khi hiện ra, chỗ cũ để tàn ảnh Lam 0.5s nuốt đạn; bắn trong 1s sau đó +25% dame.
 - Nộ: +1 mỗi Chú Lực tiêu, +10 mỗi đòn bị vô hiệu bằng Chú Lực. **Điều kiện tung: Chú Lực ≥ 80.**
 - Ultimate *HƯ THỨC: TỬ — CỰC ĐẠI* (làm lại; Lãnh Địa/Tím đã có ở Evo 1 nên Nộ đổi hẳn): cần & tốn 60% CL, 2.5s đứng yên niệm (Vô Hạn tự duy trì). LAM CỰC ĐẠI: điểm kỳ dị xanh trên làn địch 1.15s kéo địch về tâm + hút nghiền mọi đạn địch → HÁCH CỰC ĐẠI lao gặp Lam → cột tím 100px báo trước 0.6s → tia TỬ xuyên sân 2.4 dame (sượt 0.8), xoá đạn, phá hòm; kết liễu ≤ 20%. 2+4 hồi đầy CL; 1234 thêm tia thứ 2.
 - Dấu ấn: màn tím tối, chữ 茈 mờ giữa sân, điểm kỳ dị xanh xoáy hút sao, cầu đỏ lao gặp, tia tím trắng xuyên sân.
