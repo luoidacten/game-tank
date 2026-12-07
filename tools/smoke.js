@@ -5,6 +5,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
   const errs=[]; page.on('pageerror', e => errs.push(e.message));
   await page.goto('file://' + (process.argv[2] || require('path').resolve(__dirname, '..')) + '/index.html');
   await page.waitForTimeout(400);
+  await page.evaluate(() => { window.__noCountdown = true; }); // bỏ đếm ngược đầu hiệp để kịp thử từng body
   const bodies = await page.evaluate(() => MODULES.BODY.map(m => m.id));
   for (const id of bodies) {
     const evos = await page.evaluate((id) => {

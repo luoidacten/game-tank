@@ -56,7 +56,16 @@ function gameLoop(timestamp) {
         gameState.roundStartTime += paused;
         gameState.lastObstacleSpawn += paused;
         lastCrateSpawn += paused;
+        if (typeof RoundCountdown !== 'undefined') RoundCountdown.shift(paused);
         gameState.pauseStartedAt = 0;
+    }
+
+    // Đếm ngược đầu hiệp (js/game/game-feel.js): đóng băng mô phỏng, chỉ vẽ
+    if (typeof RoundCountdown !== 'undefined' && RoundCountdown.holding()) {
+        fixedPhysicsAccumulator = 0;
+        renderFrame();
+        animationId = requestAnimationFrame(gameLoop);
+        return;
     }
 
     PerfMonitor.sample(dt);
