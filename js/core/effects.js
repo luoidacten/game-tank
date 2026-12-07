@@ -132,7 +132,48 @@ function drawVictoryBanner(winnerId, timer, maxTimer) {
 
 let floatingTexts = [];
 const MAX_FLOATING_TEXTS = 60;
+// Số sát thương ("-1.5" màu #ff0055 từ takeDamage): bật to rồi bay vòng cung + mờ dần; các số nhỏ liên tiếp
+// trên cùng 1 xe trong ~0.4s được GỘP thành 1 số (cộng dồn, bật lại) để khỏi rối mắt. Màu/cỡ theo độ lớn.
+const DMG_TEXT_RE = /^-(\d+(?:\.\d+)?)$/;
+function dmgTextStyle(v) {
+    if (v >= 6) return { color: '#ffd23f', size: 21 };
+    if (v >= 3) return { color: '#ff9f1a', size: 18 };
+    if (v >= 1) return { color: '#ff2d55', size: 15 };
+    return { color: '#ff8fa3', size: 12 };
+}
+function dmgTextFmt(v) { return '-' + (v >= 10 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toString()); }
 function addFloatingText(x, y, text, color = '#fff', size = 14) {
+    const side = (typeof canvas !== 'undefined' && y < canvas.height / 2) ? 2 : 1; // nửa sân P2 (trên) hay P1 (dưới)
+    const dm = (color === '#ff0055' && typeof text === 'string') ? DMG_TEXT_RE.exec(text) : null;
+    if (dm) {
+        const v = parseFloat(dm[1]) || 0;
+        for (let ft of floatingTexts) {
+            if (ft.dmg && ft.side === side && ft.life > ft.maxLife - 24 && Math.abs(ft.baseX - x) < 40 && Math.abs(ft.y0 - y) < 34) {
+                ft.val += v;
+                const st = dmgTextStyle(ft.val);
+                ft.text = dmgTextFmt(ft.val); ft.color = st.color; ft.size = st.size;
+                ft.bump = ft.maxLife - ft.life; // bật lại từ "tuổi" hiện tại
+                ft.life = Math.max(ft.life, ft.maxLife - 8);
+                return;
+            }
+        }
+        if (floatingTexts.length >= MAX_FLOATING_TEXTS) floatingTexts.shift();
+        const st = dmgTextStyle(v);
+        // số khác còn mới ở cùng chỗ -> đặt lệch ra để không đè
+        let off = 0;
+        for (let ft of floatingTexts) {
+            if (ft.life > ft.maxLife - 18 && Math.abs(ft.baseX - x) < 40 && Math.abs(ft.y - (y + off)) < st.size) off += st.size + 2;
+        }
+        y += Math.min(off, 40);
+        floatingTexts.push({
+            dmg: true, val: v, bump: 0,
+            baseX: x, x: x + (Math.random() - 0.5) * 10, y: y, y0: y, side,
+            vx: (Math.random() - 0.5) * 1.1, vy: -2.3,
+            text: dmgTextFmt(v), color: st.color, size: st.size,
+            life: 52, maxLife: 52
+        });
+        return;
+    }
     // Gộp chữ trùng lặp vừa xuất hiện gần đó (tránh chồng chữ khi bị trúng liên tục)
     for (let ft of floatingTexts) {
         if (ft.text === text && ft.life > ft.maxLife - 12 && Math.abs(ft.baseX - x) < 30 && Math.abs(ft.y - y) < 20) {
@@ -153,7 +194,7 @@ function addFloatingText(x, y, text, color = '#fff', size = 14) {
         x: x + (Math.random() - 0.5) * 12,
         y: y + Math.min(stackOffset, 48),
         y0: y + Math.min(stackOffset, 48),
-        side: (typeof canvas !== 'undefined' && y < canvas.height / 2) ? 2 : 1, // nửa sân P2 (trên) hay P1 (dưới)
+        side,
         text: text,
         color: color,
         size: size,
@@ -169,10 +210,11 @@ function updateAndDrawFloatingTexts() {
     const ftGuest = (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest');
     const ftLocal2P = !(typeof onlineManager !== 'undefined' && onlineManager.isOnline) &&
         !(typeof botAI !== 'undefined' && botAI.enabled);
+    const lowQ = typeof Quality !== 'undefined' && Quality.level === 'low';
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
         let ft = floatingTexts[i];
-        ft.y += ft.vy;
-        ft.vy *= 0.97;
+        if (ft.dmg) { ft.x += ft.vx; ft.vx *= 0.96; ft.y += ft.vy; ft.vy = ft.vy * 0.93 + 0.02; }
+        else { ft.y += ft.vy; ft.vy *= 0.97; }
         ft.life--;
         if (ft.life <= 0) {
             floatingTexts.splice(i, 1);
@@ -180,10 +222,18 @@ function updateAndDrawFloatingTexts() {
         }
         let alpha = Math.min(1, ft.life / 15);
         let age = ft.maxLife - ft.life;
-        let pop = age < 6 ? 0.6 + (age / 6) * 0.55 : (age < 10 ? 1.15 - ((age - 6) / 4) * 0.15 : 1);
+        let pop;
+        if (ft.dmg) {
+            // bật mạnh (1.7 -> 1) lúc xuất hiện, bật nhẹ (1.35 -> 1) mỗi lần cộng dồn
+            const a0 = age - (ft.bump || 0), peak = ft.bump ? 1.35 : 1.7;
+            pop = a0 < 7 ? peak - (peak - 1) * (a0 / 7) * (2 - a0 / 7) : 1;
+            if (ft.val >= 3 && age < 14) pop *= 1 + 0.04 * Math.sin(age * 1.9);
+        } else {
+            pop = age < 6 ? 0.6 + (age / 6) * 0.55 : (age < 10 ? 1.15 - ((age - 6) / 4) * 0.15 : 1);
+        }
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.font = "bold " + ft.size + "px 'Orbitron', Arial, sans-serif";
+        ctx.font = (ft.dmg ? "900 " : "bold ") + ft.size + "px 'Orbitron', Arial, sans-serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         // Giữ chữ nằm trong sân đấu (không tràn ra mép trái/phải/trên/dưới)
@@ -196,14 +246,22 @@ function updateAndDrawFloatingTexts() {
         ctx.translate(drawX, drawY);
         ctx.scale(pop, pop);
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(5, 8, 18, 0.85)';
-        ctx.fillStyle = ft.color;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = ft.color;
         if (flipT) ctx.rotate(Math.PI);
-        ctx.strokeText(ft.text, 0, 0);
-        ctx.fillText(ft.text, 0, 0);
+        if (ft.dmg) {
+            // viền sáng màu + viền tối (không dùng shadowBlur cho số sát thương: nhiều số cùng lúc vẫn nhẹ)
+            if (!lowQ) { ctx.globalAlpha = alpha * 0.35; ctx.strokeStyle = ft.color; ctx.lineWidth = 7; ctx.strokeText(ft.text, 0, 0); ctx.globalAlpha = alpha; }
+            ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(5, 8, 18, 0.92)'; ctx.strokeText(ft.text, 0, 0);
+            ctx.fillStyle = ft.color; ctx.fillText(ft.text, 0, 0);
+            if (age - (ft.bump || 0) < 4) { ctx.globalAlpha = alpha * 0.6; ctx.fillStyle = '#ffffff'; ctx.fillText(ft.text, 0, 0); }
+        } else {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(5, 8, 18, 0.85)';
+            ctx.fillStyle = ft.color;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = ft.color;
+            ctx.strokeText(ft.text, 0, 0);
+            ctx.fillText(ft.text, 0, 0);
+        }
         ctx.restore();
     }
 }

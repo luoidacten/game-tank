@@ -268,6 +268,18 @@ function hudReloadPct(p) {
     return Math.max(0, Math.min(1, (now - start) / (due - start)));
 }
 
+// Trạng thái vẽ thanh máu theo từng xe (chỉ máy cục bộ): thời điểm trúng, giữ vệt trễ, máu hiển thị khi hồi
+const HUD_FX = new WeakMap();
+function hudFx(p, t) {
+    let f = HUD_FX.get(p);
+    if (!f) { f = { last: p.hp, hitT: -1e9, hold: 0, disp: p.hp }; HUD_FX.set(p, f); }
+    if (p.hp < f.last - 1e-4) { f.hitT = t; f.hold = t + 350; }
+    if (p.hp > f.disp) f.disp = Math.min(p.hp, f.disp + Math.max(0.03, (p.hp - f.disp) * 0.12));
+    else f.disp = p.hp;
+    f.last = p.hp;
+    return f;
+}
+
 function drawTankHUD(p) {
     const F = hudFrame(p);
     const T = hudTeam(p);
@@ -280,27 +292,47 @@ function drawTankHUD(p) {
 
     ctx.save();
     // ---- Thanh HP ----
+    // Vệt trễ: máu vừa mất giữ ~0.35s (trắng -> đỏ) rồi tụt êm; hồi máu: phần mới hồi sáng xanh và dâng dần;
+    // trúng đòn: cả thanh loé trắng; máu thấp: nhấp nháy. Trạng thái vẽ để ở HUD_FX (WeakMap, không vào đồng bộ online).
+    const fx = hudFx(p, t);
     if (p.ghostHp === undefined) p.ghostHp = p.hp;
-    if (p.ghostHp > p.hp) { p.ghostHp = Math.max(p.hp, p.ghostHp - 0.05); } else p.ghostHp = p.hp;
+    if (p.ghostHp > p.hp) {
+        if (t >= fx.hold) p.ghostHp = Math.max(p.hp, p.ghostHp - Math.max(0.02, (p.ghostHp - p.hp) * 0.085));
+    } else p.ghostHp = p.hp;
     const maxHp = Math.max(0.01, p.maxHp);
-    const k = Math.max(0, Math.min(1, p.hp / maxHp));
+    const kReal = Math.max(0, Math.min(1, p.hp / maxHp));
+    const k = Math.max(0, Math.min(1, Math.min(p.hp, fx.disp) / maxHp));
     const kg = Math.max(0, Math.min(1, p.ghostHp / maxHp));
+    const hitAge = t - fx.hitT;
 
     ctx.fillStyle = 'rgba(4, 8, 18, 0.9)';
     hudRRect(F, bx - 1.5, dHp - 1.5, BW + 3, hpH + 3, 2.5); ctx.fill();
-    // máu vừa mất (vệt trắng-vàng tụt dần)
-    ctx.fillStyle = 'rgba(255, 236, 160, 0.75)';
-    hudFill(F, bx, dHp, BW * kg, hpH);
+    // máu vừa mất: trắng lúc mới trúng rồi chuyển đỏ khi tụt
+    if (kg > k) {
+        ctx.fillStyle = hitAge < 140 ? 'rgba(255, 255, 255, 0.95)' : (hitAge < 300 ? 'rgba(255, 196, 196, 0.9)' : 'rgba(255, 64, 88, 0.85)');
+        hudFill(F, bx + BW * k, dHp, BW * (kg - k), hpH);
+    }
     // máu hiện tại (gradient theo team, đỏ cam khi thấp)
-    const low = k <= 0.3;
+    const low = kReal <= 0.3;
     const r = hudRect(F, bx, dHp, BW * k, hpH);
     const g = ctx.createLinearGradient(0, r[1], 0, r[1] + r[3]);
     if (low) { g.addColorStop(0, '#ffd27a'); g.addColorStop(1, '#ff6a00'); }
     else { g.addColorStop(0, T.hi); g.addColorStop(0.55, T.main); g.addColorStop(1, T.lo); }
     ctx.fillStyle = g;
+    if (low) ctx.globalAlpha = 0.72 + 0.28 * Math.sin(t / (kReal < 0.15 ? 70 : 110));
     ctx.shadowBlur = low ? 6 + 4 * Math.sin(t / 120) : 5; ctx.shadowColor = low ? '#ff6a00' : T.glow;
     ctx.fillRect(r[0], r[1], r[2], r[3]);
-    ctx.shadowBlur = 0;
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    // phần vừa hồi (đang dâng lên)
+    if (kReal > k + 0.001) {
+        ctx.fillStyle = 'rgba(120, 255, 170, 0.85)';
+        hudFill(F, bx + BW * k, dHp, BW * (kReal - k), hpH);
+    }
+    // loé trắng khi trúng đòn
+    if (hitAge < 120) {
+        ctx.fillStyle = `rgba(255,255,255,${(0.75 * (1 - hitAge / 120)).toFixed(3)})`;
+        hudFill(F, bx, dHp, BW * Math.max(k, kg), hpH);
+    }
     // vạch chia mỗi 1 HP (máu lớn -> mỗi 5 HP)
     const step = (BW / maxHp >= 3) ? 1 : 5;
     ctx.fillStyle = 'rgba(4, 8, 18, 0.85)';
@@ -399,6 +431,39 @@ function drawTankHUD(p) {
             }
         }
     }
+    hudReadyPing(p, F, t, fx);
+    ctx.restore();
+}
+
+// Skill hồi xong / Nộ vừa đầy: vòng sáng nở quanh xe + nhãn ngắn phía trước mũi xe (0.8s)
+function hudReadyPing(p, F, t, fx) {
+    if (typeof EvoSystem === 'undefined' || !EvoSystem.config || !EvoSystem.config(p)) return;
+    const cd = p.skillCd || 0, full = (p.rageUnits || 0) >= 10000;
+    if (fx.cdWas > 0 && cd <= 0 && !full) { fx.pingT = t; fx.pingFull = false; }
+    if (full && !fx.fullWas) { fx.pingT = t; fx.pingFull = true; }
+    fx.cdWas = cd; fx.fullWas = full;
+    if (!fx.pingT) return;
+    const k = (t - fx.pingT) / 800;
+    if (k >= 1 || k < 0) { fx.pingT = 0; return; }
+    const col = fx.pingFull ? '#ffb020' : (p.id === 1 ? '#7ff6ff' : '#ff8fa8');
+    const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    ctx.save();
+    ctx.globalAlpha = (1 - k) * 0.9;
+    ctx.strokeStyle = col; ctx.lineWidth = 2.6 * (1 - k) + 0.8;
+    ctx.beginPath(); ctx.arc(cx, cy, p.w * (0.6 + k * 0.85), 0, Math.PI * 2); ctx.stroke();
+    if (k < 0.35) { ctx.globalAlpha = 0.5 * (1 - k / 0.35); ctx.beginPath(); ctx.arc(cx, cy, p.w * (0.55 + k * 1.4), 0, Math.PI * 2); ctx.stroke(); }
+    // nhãn: bật lên rồi mờ
+    const a = k < 0.1 ? k / 0.1 : (k > 0.7 ? (1 - k) / 0.3 : 1);
+    ctx.globalAlpha = a;
+    const sc = k < 0.12 ? 1.4 - (k / 0.12) * 0.4 : 1;
+    ctx.font = `900 ${Math.round(9 * sc)}px 'Be Vietnam Pro', 'Orbitron', Arial`;
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,8,18,0.9)';
+    const s = fx.pingFull ? 'NỘ ĐẦY!' : 'SKILL SẴN SÀNG';
+    const d = -(p.h + 9 + k * 6);
+    const x = F.X(0), y = F.Y(d);
+    ctx.translate(x, y); if (F.flip) ctx.rotate(Math.PI);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeText(s, 0, 0); ctx.fillStyle = col; ctx.fillText(s, 0, 0);
     ctx.restore();
 }
 
