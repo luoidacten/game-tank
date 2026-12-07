@@ -301,23 +301,10 @@ Object.assign(Player.prototype, {
         const swW = sniperWallBlockY(this, startX, startY, dirY, 4, dmg); // Tường Sniper chặn tia
         if (swW) endY = sniperWallStopY(swW, dirY);
 
-        // 1. Tạo hiệu ứng hình ảnh tia kiếm (tồn tại trong 10 frame)
-        explosions.push({
-            active: true, life: 10,
-            update: function () { this.life--; if (this.life <= 0) this.active = false; },
-            draw: function () {
-                if (!this.active) return;
-                ctx.save();
-                ctx.strokeStyle = color; ctx.lineWidth = 6;
-                ctx.shadowBlur = 15; ctx.shadowColor = color;
-                ctx.globalCompositeOperation = "lighter";
-                ctx.beginPath();
-                ctx.moveTo(startX, startY);
-                ctx.lineTo(startX, endY);
-                ctx.stroke();
-                ctx.restore();
-            }
-        });
+        // 1. Hiệu ứng tia kiếm (10 khung). Lớp dữ liệu thuần HitscanSlashFx (NET_CLASSES) -> guest online cũng thấy
+        //    (trước đây là object chứa hàm draw -> bị lọc mất khi đồng bộ). Điểm cuối cập nhật bên dưới khi tia dừng.
+        const slashFx = new HitscanSlashFx(startX, startY, endY, color);
+        explosions.push(slashFx);
 
         // 2. Logic sát thương Hitscan (Kiểm tra theo đường thẳng đứng)
         const checkLineHit = (target) => {
@@ -372,6 +359,7 @@ Object.assign(Player.prototype, {
                 explosions.push(new Explosion(c.x, c.y, 30, 'white', 0, this));
             }
         });
+        slashFx.y1 = endY;
     },
 
     fireBullet(multiplier, isFullCharge = false, type = 'normal') {

@@ -309,6 +309,26 @@ class IceZone {
     }
 }
 
+// Tia kiếm hitscan (fireAnhMinhHitscan: Kiếm Thần, Súng Nước...) — chỉ dữ liệu thuần để đồng bộ online
+class HitscanSlashFx {
+    constructor(x, y0, y1, color) { this.x = x; this.y0 = y0; this.y1 = y1; this.color = color; this.life = 10; this.active = true; }
+    update() { this.life--; if (this.life <= 0) this.active = false; }
+    draw() {
+        if (!this.active) return;
+        const k = Math.max(0, this.life / 10);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = this.color; ctx.globalAlpha = 0.35 * k; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(this.x, this.y0); ctx.lineTo(this.x, this.y1); ctx.stroke();
+        ctx.globalAlpha = k; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(this.x, this.y0); ctx.lineTo(this.x, this.y1); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(this.x, this.y0); ctx.lineTo(this.x, this.y1); ctx.stroke();
+        ctx.restore();
+    }
+}
+
 class Beam {
     constructor(x, y, w, h, ownerId, isEvo) {
         this.x = x; this.y = y;
