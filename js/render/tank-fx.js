@@ -1,7 +1,8 @@
 // ==========================================
 // TANK FX — mở rộng GameFeel (js/game/game-feel.js) cho phần VẼ xe:
 //  (B) Hoạt ảnh BẮN theo từng KIỂU VŨ KHÍ: giật nòng + chớp đầu nòng + hạt riêng (vỏ đạn, khói, tia điện,
-//      tinh thể băng, bọt axit, giọt nước, lửa, dây cung bật, vệt chém, vòng phép...).
+//      tinh thể băng, bọt axit, giọt nước, lửa, dây cung bật, kiếm khí nhỏ, vòng phép...).
+//      Mọi kiểu đều GIẬT LÙI nhẹ (amp > 0): đã bỏ kiểu xe "lao tới" + vệt chém vòng cung quanh xe (nhìn kỳ cục).
 //      Bảng FIRE_STYLE_BY_BODY (theo body id) + registerFireStyle(id, {...}) để body tự ghi đè.
 //  (C) Hiệu ứng DI CHUYỂN: xích chạy theo vận tốc (TA.treadT), bụi + vệt bánh mờ sau xe, lửa phản lực /
 //      quầng lơ lửng cho xe bay; nghiêng xe có lò xo (game-feel.js).
@@ -15,7 +16,7 @@
 // ==========================================
 
 // ---------- (B) Kiểu bắn ----------
-// amp: biên độ giật (px ở xe cao 30; âm = lao tới trước như vung kiếm), dur: ms
+// amp: biên độ giật lùi (px ở xe cao 30), dur: ms
 const FIRE_STYLES = {
     gun:     { amp: 2.2, dur: 110, cat: 'gun' },
     rapid:   { amp: 1.3, dur: 70,  cat: 'gun' },
@@ -25,10 +26,10 @@ const FIRE_STYLES = {
     cannon:  { amp: 4.6, dur: 260, cat: 'heavy' },
     rocket:  { amp: 3.0, dur: 230, cat: 'heavy' },
     mortar:  { amp: 2.8, dur: 260, cat: 'heavy' },
-    impact:  { amp: -3.0, dur: 170, cat: 'heavy' },
-    throw:   { amp: -1.4, dur: 160, cat: 'heavy' },
+    impact:  { amp: 2.6, dur: 180, cat: 'heavy' },
+    throw:   { amp: 1.2, dur: 140, cat: 'heavy' },
     energy:  { amp: 1.4, dur: 120, cat: 'energy' },
-    blade:   { amp: -2.2, dur: 160, cat: 'blade' },
+    edge:    { amp: 1.2, dur: 120, cat: 'blade' },   // kiếm khí: chớp năng lượng hình lưỡi nhỏ ở đầu nòng
     bow:     { amp: 1.0, dur: 120, cat: 'blade' },
     ice:     { amp: 1.8, dur: 130, cat: 'elem' },
     acid:    { amp: 1.5, dur: 130, cat: 'elem' },
@@ -59,10 +60,10 @@ const FIRE_STYLE_BY_BODY = {
     lazer_beam: { style: 'energy', color: '#e879f9' }, overload: { style: 'energy', color: '#22d3ee' }, railgun: { style: 'energy', color: '#67e8f9', muzzles: [[0, -19]] },
     phao_dien: { style: 'energy', color: '#facc15' }, thunder: { style: 'energy', color: '#fde047' }, prism: { style: 'energy', color: '#e0f2fe' },
     the_strongest: { style: 'energy', color: '#a78bfa' }, magnet: { style: 'energy', color: '#f43f5e' },
-    wind_slash: { style: 'blade', color: '#bae6fd' }, blade_god: { style: 'blade', color: '#fef9c3' }, van_kiem: { style: 'blade', color: '#cbd5e1' },
-    kiem_khach: { style: 'blade', color: '#5eead4' }, kiem_su: { style: 'blade', color: '#fde68a' }, kiem_vu: { style: 'blade', color: '#f8fafc' },
-    sukuna: { style: 'blade', color: '#f87171' }, kazuki: { style: 'blade', color: '#f9a8d4' }, tat_sat: { style: 'blade', color: '#ff2d55' },
-    anh_kiem: { style: 'blade', color: '#e2e8f0' }, tsukiyo: { style: 'blade', color: '#a5b4fc' }, kusarigama: { style: 'blade', color: '#d1d5db' },
+    wind_slash: { style: 'edge', color: '#bae6fd' }, blade_god: { style: 'edge', color: '#fef9c3' }, van_kiem: { style: 'edge', color: '#cbd5e1' },
+    kiem_khach: { style: 'edge', color: '#5eead4' }, kiem_su: { style: 'edge', color: '#fde68a' }, kiem_vu: { style: 'edge', color: '#f8fafc' },
+    sukuna: { style: 'edge', color: '#f87171' }, kazuki: { style: 'edge', color: '#f9a8d4' }, tat_sat: { style: 'edge', color: '#ff2d55' },
+    anh_kiem: { style: 'edge', color: '#e2e8f0' }, tsukiyo: { style: 'edge', color: '#a5b4fc' }, kusarigama: { style: 'edge', color: '#d1d5db' },
     storm: { style: 'wind', color: '#5eead4' }, diep_thanh_phong: { style: 'wind', color: '#6ee7b7' }, wind: { style: 'wind', color: '#a5f3fc' },
     ice: 'ice', acid: 'acid', arachnid: { style: 'acid', color: '#a3e635' }, water_gun: 'water', furnace: 'fire', fire_cannon: 'fire',
     sprayer: 'fire', cung: { style: 'bow', color: '#86efac' }, sniper: { style: 'sniper', muzzles: [[0, -17]] },
@@ -71,7 +72,7 @@ const FIRE_STYLE_BY_BODY = {
     dj: { style: 'sound', color: '#22d3ee' }, idol: { style: 'sound', color: '#f472b6' },
     tank: 'none', t_zero: 'energy',
 };
-const STYLE_COLOR = { gun: '#ffd27a', rapid: '#ffe08a', gatling: '#ffc35a', shotgun: '#ffb347', sniper: '#fff1c1', cannon: '#ffb04a', rocket: '#ff9a3c', mortar: '#ffb04a', impact: '#fde68a', throw: '#e2e8f0', energy: '#67e8f9', blade: '#e0f2fe', bow: '#86efac', ice: '#bae6fd', acid: '#84cc16', water: '#38bdf8', fire: '#fb923c', magic: '#c084fc', sound: '#22d3ee', wind: '#a5f3fc', none: '#ffffff' };
+const STYLE_COLOR = { gun: '#ffd27a', rapid: '#ffe08a', gatling: '#ffc35a', shotgun: '#ffb347', sniper: '#fff1c1', cannon: '#ffb04a', rocket: '#ff9a3c', mortar: '#ffb04a', impact: '#fde68a', throw: '#e2e8f0', energy: '#67e8f9', edge: '#e0f2fe', bow: '#86efac', ice: '#bae6fd', acid: '#84cc16', water: '#38bdf8', fire: '#fb923c', magic: '#c084fc', sound: '#22d3ee', wind: '#a5f3fc', none: '#ffffff' };
 function registerFireStyle(id, opts) { FIRE_STYLE_BY_BODY[id] = Object.assign({}, typeof FIRE_STYLE_BY_BODY[id] === 'object' ? FIRE_STYLE_BY_BODY[id] : { style: FIRE_STYLE_BY_BODY[id] || 'gun' }, opts); }
 
 // Xe bay: không bụi / vệt bánh; 'jet' = lửa phản lực, 'hover' = quầng lơ lửng
@@ -170,7 +171,11 @@ const TankFx = {
                 for (let i = 0; i < N(4); i++) { const a = (dir < 0 ? -Math.PI / 2 : Math.PI / 2) + R(-0.9, 0.9), sp = R(0.8, 2.2); this.add({ k: sty.name === 'ice' ? 'shard' : 'drop', x: mp.x, y: mp.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: R(12, 22), max: 22, r: R(0.8, 1.6), rot: a, col, o: p.id }); }
                 break;
             }
-            case 'throw': case 'blade': case 'bow': default: break;
+            case 'edge': {
+                for (let i = 0; i < N(3); i++) { const a = (dir < 0 ? -Math.PI / 2 : Math.PI / 2) + R(-0.9, 0.9), sp = R(1, 2.2); this.add({ k: 'mote', x: mp.x, y: mp.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: R(8, 14), max: 14, col: sty.color, r: 0.9, o: p.id }); }
+                break;
+            }
+            case 'throw': case 'bow': default: break;
         }
     },
     step(fdt) {
@@ -447,20 +452,24 @@ const MUZZLE_FX = {
         for (const r0 of [0, 0.18]) { const kk = Math.max(0, k - r0); ctx.lineWidth = 1.4 * (1 - kk); ctx.beginPath(); ctx.arc(0, 0, 4 + kk * 16, 0, Math.PI * 2); ctx.stroke(); }
     },
     impact(age, sty, e) {
-        if (age > 170) return;
-        const k = age / 170;
+        // Đấm: sóng nén hình bầu dục trước nắm đấm + vài vệt tốc độ thẳng về trước (xe chỉ giật lùi nhẹ)
+        if (age > 190) return;
+        const k = age / 190;
         ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = `rgba(255,240,200,${(1 - k).toFixed(3)})`; ctx.lineWidth = 1.4;
-        for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.32, r0 = 3 + k * 6, r1 = r0 + 4 * (1 - k); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.stroke(); }
-        ctx.beginPath(); ctx.arc(0, -2, 2 + k * 10, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        if (k < 0.3) { ctx.save(); ctx.translate(0, -2); tfxFlash(5.5, sty.color, 1 - k / 0.3); ctx.restore(); }
+        ctx.strokeStyle = `rgba(255,240,200,${(0.9 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 1.4 * (1 - k) + 0.4;
+        ctx.beginPath(); ctx.ellipse(0, -3 - k * 6, 3 + k * 7, 1.6 + k * 3, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 0.8; ctx.globalAlpha = 1 - k;
+        for (let i = -1; i <= 1; i++) { const y0 = -4 - k * 10; ctx.beginPath(); ctx.moveTo(i * 3, y0); ctx.lineTo(i * 3, y0 - 4 * (1 - k)); ctx.stroke(); }
     },
     throw(age, sty, e) {
-        if (age > 180) return;
-        const k = age / 180;
+        // Ném: luồng gió nhỏ thẳng trước đầu nòng (không còn vòng cung vung sang bên)
+        if (age > 160) return;
+        const k = age / 160;
         ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = `rgba(226,232,240,${(0.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 1.2;
-        const sgn = e.i % 2 ? 1 : -1;
-        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(sgn * 4, 2, 6 + i * 2.5, -Math.PI / 2 - sgn * (0.2 + k * 1.2), -Math.PI / 2 - sgn * (1 + k * 1.2), sgn > 0); ctx.stroke(); }
+        ctx.strokeStyle = `rgba(226,232,240,${(0.7 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 1;
+        for (let i = -1; i <= 1; i += 2) { ctx.beginPath(); ctx.moveTo(i * 2, -1 - k * 3); ctx.quadraticCurveTo(i * 3.2, -5 - k * 5, i * 1.2, -9 - k * 6); ctx.stroke(); }
+        if (k < 0.35) { ctx.save(); ctx.translate(0, -2); tfxFlash(3.5, sty.color, 0.7 * (1 - k / 0.35)); ctx.restore(); }
     },
     energy(age, sty, e) {
         if (age > 160) return;
@@ -475,21 +484,25 @@ const MUZZLE_FX = {
         }
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(0, -1, 1.5 + k * 6, 0, Math.PI * 2); ctx.stroke();
     },
-    blade(age, sty, e, k0) {
-        if (age > 200) return;
-        const k = age / 200, sgn = e.i % 2 ? 1 : -1;
-        ctx.translate(-e.m[0], -e.m[1]); // vung quanh tâm xe
+    edge(age, sty, e) {
+        // Kiếm khí: lưỡi sáng mảnh hình trăng khuyết bay ra trước đầu nòng theo màu body + tia sáng nhỏ.
+        // Chỉ nằm trước nòng (không vung quanh thân xe), lật nghiêng xen kẽ mỗi phát.
+        if (age > 170) return;
+        const k = age / 170, sgn = e.i % 2 ? 1 : -1;
         ctx.globalCompositeOperation = 'lighter';
-        const a0 = -Math.PI / 2 - sgn * 1.25, sweep = sgn * 2.5 * Math.min(1, k * 1.6);
-        const R = 17;
-        const g = ctx.createRadialGradient(0, 0, R - 5, 0, 0, R + 2);
-        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, sty.color); g.addColorStop(1, `rgba(255,255,255,${(1 - k).toFixed(3)})`);
-        ctx.fillStyle = g; ctx.globalAlpha = 1 - k * k;
-        ctx.beginPath(); ctx.arc(0, 0, R + 2, a0, a0 + sweep, sgn < 0); ctx.arc(0, 0, R - 4, a0 + sweep, a0, sgn > 0); ctx.closePath(); ctx.fill();
-        // lưỡi kiếm ở đầu vệt
-        const ae = a0 + sweep;
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.globalAlpha = 1 - k;
-        ctx.beginPath(); ctx.moveTo(Math.cos(ae) * 6, Math.sin(ae) * 6); ctx.lineTo(Math.cos(ae) * (R + 3), Math.sin(ae) * (R + 3)); ctx.stroke();
+        if (k < 0.4) { ctx.save(); ctx.translate(0, -1.5); tfxFlash(5, sty.color, 1 - k / 0.4); ctx.restore(); }
+        ctx.save();
+        ctx.translate(0, -3 - k * 9); ctx.rotate(sgn * 0.18);
+        const W = 5.5 + k * 2.5, H = 2.4;
+        ctx.globalAlpha = 1 - k * k;
+        ctx.fillStyle = sty.color;
+        ctx.beginPath(); ctx.moveTo(-W, 0.6); ctx.quadraticCurveTo(0, -H * 2, W, 0.6); ctx.quadraticCurveTo(0, -H * 0.6, -W, 0.6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(-W * 0.8, 0.2); ctx.quadraticCurveTo(0, -H * 1.75, W * 0.8, 0.2); ctx.stroke();
+        ctx.restore();
+        // tia sáng nhỏ 2 bên
+        ctx.strokeStyle = sty.color; ctx.lineWidth = 0.7; ctx.globalAlpha = 1 - k;
+        for (const s of [-1, 1]) { const a = -Math.PI / 2 + s * (0.7 + k * 0.3), r0 = 2 + k * 3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * (r0 + 3), Math.sin(a) * (r0 + 3)); ctx.stroke(); }
     },
     bow(age, sty, e) {
         if (age > 260) return;

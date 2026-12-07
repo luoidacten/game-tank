@@ -117,7 +117,7 @@ const GameFeel = {
         const now = performance.now(), m = this.motion();
         let dy = 0;
         if (s.recoilT) {
-            // Biên độ / thời gian giật theo kiểu vũ khí (js/render/tank-fx.js); âm = lao tới (kiếm, đấm)
+            // Biên độ / thời gian giật lùi theo kiểu vũ khí (js/render/tank-fx.js)
             const rp = this.recoilProfile ? this.recoilProfile(p) : { amp: 2.4, dur: 120 };
             const k = (now - s.recoilT) / Math.max(1, rp.dur);
             if (k >= 1) s.recoilT = 0;
