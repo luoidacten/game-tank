@@ -7,31 +7,46 @@
 function wdNow() { return (Date.now() % 1e6) / 1000; }
 
 // ---------- Xe ----------
+// Vẽ lại: phi thuyền gió lơ lửng — quạt ống dẫn (turbine) giữa thân, 2 cánh lá gió vuốt ngược, phễu thổi gió ở mũi.
+// (bản cũ chỉ là 1 chấm + 1 que trên dải xích -> không đọc được hình xe / vũ khí)
 registerTankArt('wind', (p, k) => {
-    const t = k.t, rc = (p.wdRecoil || 0) / 6, ch = Math.min(1, (p.wdCharge || 0) / WD_MAXCH);
-    TA.treads(-12, 3.5, -10, 11, t, '#0b1220', '#334155');
-    // nòng mảnh
-    TA.glow(WD_CYAN, 6);
-    ctx.fillStyle = TA.metal(-1.5, 1.5, '#0e7490', '#ecfeff');
-    ctx.fillRect(-1.5, -16 + rc * 3, 3, 8);
-    // thân: 3 cánh gió cong xoay
-    const spin = t * (2 + ch * 6 + (p.wdStacks || 0) * 0.6);
-    TA.glow(ch >= 0.999 ? WD_GOLD : k.teamGlow, 8 + ch * 10);
-    for (let i = 0; i < 3; i++) {
-        const a = spin + i * Math.PI * 2 / 3;
-        ctx.save(); ctx.rotate(a);
-        const g = ctx.createLinearGradient(0, 0, 10, -6);
-        g.addColorStop(0, '#0f766e'); g.addColorStop(1, ch >= 0.999 ? WD_GOLD : WD_MINT);
+    const t = k.t, rc = (p.wdRecoil || 0) / 6, ch = Math.min(1, (p.wdCharge || 0) / WD_MAXCH), full = ch >= 0.999;
+    const acc = full ? WD_GOLD : WD_MINT;
+    // 2 cánh lá gió vuốt ngược (silhouette chữ V mềm)
+    for (const s of [-1, 1]) {
+        const g = ctx.createLinearGradient(s * 4, -4, s * 15, 12);
+        g.addColorStop(0, '#14b8a6'); g.addColorStop(1, '#134e4a');
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(7, -9, 11, -2); ctx.quadraticCurveTo(5, -2, 0, 0); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(s * 5, -8); ctx.quadraticCurveTo(s * 15.5, -5, s * 15, 13.5); ctx.quadraticCurveTo(s * 10, 8, s * 5, 9.5); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = k.team; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(204,251,241,0.6)'; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.moveTo(s * 7, -4); ctx.quadraticCurveTo(s * 12, 1, s * 13.5, 10.5); ctx.stroke();
+    }
+    // phễu thổi gió ở mũi (loe ra phía trước) + giật khi bắn
+    ctx.fillStyle = TA.metal(-5, 5, '#155e75', '#e0f2fe');
+    ctx.beginPath(); ctx.moveTo(-2.4, -7 + rc * 2); ctx.lineTo(-5.2, -15.5 + rc * 3); ctx.lineTo(5.2, -15.5 + rc * 3); ctx.lineTo(2.4, -7 + rc * 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = acc; ctx.fillRect(-5.2, -16 + rc * 3, 10.4, 1.5);
+    // vỏ quạt (vòng kim loại)
+    ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.arc(0, 2.5, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = TA.metal(-10, 10, '#334155', '#cbd5e1'); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 2.5, 9.6, 0, Math.PI * 2); ctx.stroke();
+    // vạch tụ NGƯNG PHONG chạy quanh vỏ
+    if (ch > 0) { ctx.strokeStyle = acc; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 2.5, 9.6, -Math.PI / 2, -Math.PI / 2 + ch * Math.PI * 2); ctx.stroke(); }
+    // 3 cánh quạt cong xoay (nhanh hơn theo tụ & Liên Phong)
+    const spin = t * (2 + ch * 6 + (p.wdStacks || 0) * 0.6);
+    ctx.save(); ctx.translate(0, 2.5);
+    for (let i = 0; i < 3; i++) {
+        ctx.save(); ctx.rotate(spin + i * Math.PI * 2 / 3);
+        const g = ctx.createLinearGradient(0, 0, 8, -5); g.addColorStop(0, '#0f766e'); g.addColorStop(1, acc);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(5, -7.5, 8.6, -1.5); ctx.quadraticCurveTo(4, -1.6, 0, 0); ctx.fill();
         ctx.restore();
     }
-    TA.noGlow();
-    ctx.strokeStyle = k.team; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = WD_WHITE; ctx.beginPath(); ctx.arc(0, 0, 2 + ch * 1.2, 0, Math.PI * 2); ctx.fill();
-    if (k.evo1) { ctx.strokeStyle = WD_GOLD; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(0, 0, 12, -Math.PI * 0.8, -Math.PI * 0.2); ctx.stroke(); }
-    if (k.evo2) { ctx.strokeStyle = 'rgba(153,246,228,0.85)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(0, 0, 12, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke(); }
-    if (k.full) { TA.glow(WD_WHITE, 8); ctx.fillStyle = WD_WHITE; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(s * 12, 0, 1.3, 0, Math.PI * 2); ctx.fill(); }); TA.noGlow(); }
+    ctx.restore();
+    ctx.fillStyle = WD_WHITE; ctx.beginPath(); ctx.arc(0, 2.5, 2 + ch * 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = k.team; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 2.5, 3.4, 0, Math.PI * 2); ctx.stroke();
+    if (k.evo1) { ctx.strokeStyle = WD_GOLD; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0, 2.5, 12.3, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke(); }
+    if (k.evo2) { ctx.strokeStyle = 'rgba(153,246,228,0.9)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0, 2.5, 12.3, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
+    if (k.full) { ctx.fillStyle = WD_WHITE; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(s * 12.3, 2.5, 1.4, 0, Math.PI * 2); ctx.fill(); }); }
 });
 
 // ---------- Đạn gió: lưỡi liềm gió ----------

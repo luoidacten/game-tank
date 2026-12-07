@@ -19,30 +19,42 @@ function rgArc(x0, y0, x1, y1, seed, jag, seg) {
 }
 
 // ---------- Xe ----------
+// Vẽ lại: pháo ray thật — 2 thanh ray dày song song nhô ra trước, cuộn đồng quấn ray, 2 dàn tụ điện hai hông
+// (sáng dần theo cấp cầu), thân lục giác. (bản cũ: "cái thang" mảnh trên hộp nhỏ, tỉ lệ sai, trông như ống khói)
 registerTankArt('railgun', (p, k) => {
     const t = k.t, f = (p.rgOrbs || []).find(o => !o.z), lv = f ? rgLv(p, f.c) : -1, col = lv >= 0 ? RG_LV_COL[lv] : RG_CYAN;
-    TA.treads(-13, 4, -11, 12, t, '#0b1220', '#334155');
-    // thân
-    ctx.fillStyle = TA.vgrad(-9, 11, '#1e293b', '#0f172a');
-    TA.rr(-9, -7, 18, 18, 4); ctx.fill();
-    ctx.strokeStyle = k.team; ctx.lineWidth = 1; TA.rr(-9, -7, 18, 18, 4); ctx.stroke();
-    // 2 thanh ray dẫn điện
-    TA.glow(col, lv >= 0 ? 10 : 5);
-    ctx.fillStyle = TA.metal(-6, -3, '#475569', '#e2e8f0'); ctx.fillRect(-6, -19, 3, 16);
-    ctx.fillStyle = TA.metal(3, 6, '#475569', '#e2e8f0'); ctx.fillRect(3, -19, 3, 16);
-    // cuộn cảm giữa 2 ray
+    TA.treads(-15, 4, -6, 14, t, '#0b1220', '#334155');
+    for (const s of [-1, 1]) {
+        ctx.fillStyle = '#0f172a'; TA.rr(s * 10.3 - 2.4, -2, 4.8, 13, 1.4); ctx.fill();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.6; ctx.stroke();
+        for (let i = 0; i < 3; i++) { ctx.fillStyle = (lv >= i) ? col : '#1e3a5f'; TA.rr(s * 10.3 - 1.5, 0 + i * 3.6, 3, 2.4, 0.8); ctx.fill(); }
+    }
+    ctx.fillStyle = TA.vgrad(-8, 13, '#24324a', '#0f172a');
+    ctx.beginPath(); ctx.moveTo(-5, -7); ctx.lineTo(5, -7); ctx.lineTo(8, -1); ctx.lineTo(8, 10); ctx.lineTo(5, 13.5); ctx.lineTo(-5, 13.5); ctx.lineTo(-8, 10); ctx.lineTo(-8, -1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = k.team; ctx.lineWidth = 1.2; ctx.stroke();
+    // 2 thanh ray dày
+    for (const s of [-1, 1]) {
+        ctx.fillStyle = TA.metal(s * 4.6 - 1.7, s * 4.6 + 1.7, '#475569', '#f1f5f9');
+        TA.rr(s * 4.6 - 1.7, -17, 3.4, 15, 0.8); ctx.fill();
+    }
+    // kênh dẫn tối giữa 2 ray + cuộn đồng quấn quanh TỪNG ray
+    ctx.fillStyle = '#020617'; ctx.fillRect(-2.9, -16.5, 5.8, 14);
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+        const y = -15 + i * 3.2;
+        ctx.fillStyle = '#b45309'; TA.rr(s * 4.6 - 2.3, y, 4.6, 1.7, 0.8); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(s * 4.6 - 2.3, y, 4.6, 0.55);
+    }
+    // năng lượng chạy giữa 2 ray
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = col; ctx.lineWidth = 1;
-    for (let i = 0; i < 4; i++) { const y = -17 + i * 3.5 + ((t * 8) % 3.5); ctx.globalAlpha = 0.5 + 0.5 * (lv >= 0 ? 1 : 0.4); ctx.beginPath(); ctx.moveTo(-3, y); ctx.lineTo(3, y); ctx.stroke(); }
-    ctx.globalAlpha = 1;
-    // hồ quang nhảy giữa 2 ray khi đang giữ cầu
-    if (lv >= 0) { ctx.lineWidth = 0.8; ctx.strokeStyle = RG_WHITE; rgArc(-3, -16, 3, -10, Math.floor(t * 20), 2, 4); }
-    TA.noGlow();
-    // lõi
-    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(0, 4, 4.5, 0, Math.PI * 2); ctx.fill();
-    TA.glow(col, 8); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 4, 2.2 + Math.sin(t * 6) * 0.4, 0, Math.PI * 2); ctx.fill(); TA.noGlow();
-    if (k.evo1) { ctx.strokeStyle = RG_BLUE; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 7, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
-    if (k.evo2) { ctx.strokeStyle = RG_VIO; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 7, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
-    if (k.full) { TA.glow(RG_GOLD, 8); ctx.fillStyle = RG_GOLD; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(s * 9, 9, 1.3, 0, Math.PI * 2); ctx.fill(); }); TA.noGlow(); }
+    for (let i = 0; i < 4; i++) { const y = -16 - ((i * 3.8 + t * (lv >= 0 ? 18 : 6)) % 14) + 14; ctx.globalAlpha = lv >= 0 ? 0.9 : 0.4; ctx.beginPath(); ctx.moveTo(-2.6, y); ctx.lineTo(2.6, y); ctx.stroke(); }
+    if (lv >= 0) { ctx.globalAlpha = 1; ctx.lineWidth = 0.8; ctx.strokeStyle = RG_WHITE; rgArc(-2.8, -16, 2.8, -6, Math.floor(t * 20), 2, 4); }
+    ctx.restore();
+    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(0, 5, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 5, 2.1 + Math.sin(t * 6) * 0.4, 0, Math.PI * 2); ctx.fill();
+    if (k.evo1) { ctx.strokeStyle = RG_BLUE; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5, 6, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
+    if (k.evo2) { ctx.strokeStyle = RG_VIO; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5, 6, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+    if (k.full) { ctx.fillStyle = RG_GOLD; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(s * 6.4, 12, 1.3, 0, Math.PI * 2); ctx.fill(); }); }
 });
 
 // ---------- Cầu năng lượng ----------

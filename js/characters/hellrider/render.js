@@ -2,35 +2,55 @@
 // Hellrider — Hình ảnh: xe độ bánh lớn, ống xả, lửa bốc khi chạy nhanh, Đạn Xích Lửa, kết liễu HIGHWAY TO HELL.
 // ==========================================
 
+// Vẽ lại: chiến xa hot-rod — 2 bánh sau to + 2 bánh trước nhỏ, mui dài sơn hình lửa, ống xả đôi, mũi húc gai + pháo.
+// (bản cũ: hộp tối + nòng + đồng hồ, cùng dáng nhiều xe khác, không ra "chiến xa địa ngục")
 registerTankArt('hellrider', (p, k) => {
     const t = k.t, fire = hlOnFire(p), nitro = p.hlNitroT > 0;
-    if (fire) {   // lửa phía sau
+    const frac = Math.max(0, Math.min(1, (hlSpeedNow(p) - HL_BASE) / 3.5));
+    if (fire || nitro) {   // lửa phụt sau ống xả
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < 3; i++) {
-            const fl = 7 + Math.sin(t * 25 + i * 2) * 3 + (nitro ? 6 : 0);
-            ctx.fillStyle = i === 1 ? HL_YEL : (i ? HL_ORG : HL_RED);
-            ctx.globalAlpha = 0.55;
-            ctx.beginPath(); ctx.moveTo(-8 + i * 8, 12); ctx.lineTo(-5 + i * 8, 12 + fl); ctx.lineTo(-2 + i * 8, 12); ctx.fill();
+        for (const s of [-1, 1]) for (let i = 0; i < 2; i++) {
+            const fl = 5 + Math.sin(t * 25 + i * 2 + s) * 2 + (nitro ? 6 : 0);
+            ctx.fillStyle = i ? HL_YEL : HL_ORG; ctx.globalAlpha = 0.75;
+            ctx.beginPath(); ctx.moveTo(s * 6.5 - 1.6 + i * 0.6, 14.5); ctx.quadraticCurveTo(s * 6.5, 14.5 + fl * (1 - i * 0.35), s * 6.5 + 1.6 - i * 0.6, 14.5); ctx.fill();
         }
         ctx.restore();
     }
-    TA.treads(-14, 5, -12, 14, t, '#1c0b0b', '#7f1d1d');
-    ctx.fillStyle = TA.vgrad(-8, 12, '#3b1111', '#12060a');
-    TA.rr(-10, -6, 20, 18, 4); ctx.fill();
-    ctx.strokeStyle = fire ? HL_ORG : k.team; ctx.lineWidth = 1; TA.rr(-10, -6, 20, 18, 4); ctx.stroke();
-    TA.barrel(0, -3 + (p.hlRecoil > 0 ? p.hlRecoil * 0.4 : 0), 11, 3.8, '#e2e8f0', HL_RED);
-    // 2 ống xả bên hông
-    ctx.fillStyle = '#94a3b8'; ctx.fillRect(-12, 7, 3, 7); ctx.fillRect(9, 7, 3, 7);
+    // bánh xe: sau to, trước nhỏ (gai lốp chạy theo quãng đường)
+    const tp = (typeof TA.treadT === 'number' ? TA.treadT : t) * 20;
+    const wheel = (x, y, w, h) => {
+        ctx.fillStyle = '#0a0a0a'; TA.rr(x - w / 2, y - h / 2, w, h, 1.8); ctx.fill();
+        ctx.fillStyle = '#5b2121';
+        for (let yy = y - h / 2 + ((tp % 2.5) + 2.5) % 2.5; yy < y + h / 2 - 0.8; yy += 2.5) ctx.fillRect(x - w / 2 + 0.6, yy, w - 1.2, 1);
+        ctx.fillStyle = fire ? HL_ORG : '#b91c1c'; ctx.fillRect(x - 0.8, y - 1.2, 1.6, 2.4);
+    };
+    wheel(-12.8, 8, 5.6, 11.5); wheel(12.8, 8, 5.6, 11.5);
+    wheel(-11.8, -9.5, 4.2, 7.5); wheel(11.8, -9.5, 4.2, 7.5);
+    ctx.fillStyle = '#52525b'; ctx.fillRect(-11, 7.4, 22, 1.4); ctx.fillRect(-10, -10.1, 20, 1.2);
+    // thân: mui dài thuôn về trước
+    ctx.fillStyle = TA.vgrad(-15, 14, '#5b0f0f', '#1a0508');
+    ctx.beginPath(); ctx.moveTo(-4.5, -15); ctx.lineTo(4.5, -15); ctx.lineTo(8, -6); ctx.lineTo(9.6, 4); ctx.lineTo(9, 13.5); ctx.lineTo(-9, 13.5); ctx.lineTo(-9.6, 4); ctx.lineTo(-8, -6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = fire ? HL_ORG : k.team; ctx.lineWidth = 1.2; ctx.stroke();
+    // hình lửa sơn trên mui
+    ctx.fillStyle = fire ? HL_YEL : HL_ORG; ctx.globalAlpha = 0.9;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 1.6, -2.5); ctx.quadraticCurveTo(s * 7, -6, s * 5.8, -12.5); ctx.quadraticCurveTo(s * 5, -8, s * 3.2, -8.5); ctx.quadraticCurveTo(s * 4.4, -5.5, s * 1.6, -2.5); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    // mũi húc gai + pháo
+    ctx.fillStyle = '#d4d4d8';
+    for (const x of [-4, 4]) { ctx.beginPath(); ctx.moveTo(x - 1.5, -15); ctx.lineTo(x, -16.8); ctx.lineTo(x + 1.5, -15); ctx.fill(); }
+    TA.barrel(0, -3 + (p.hlRecoil > 0 ? p.hlRecoil * 0.4 : 0), 13, 3.4, '#e2e8f0', HL_RED);
+    // ống xả đôi
+    ctx.fillStyle = TA.metal(-8, -5, '#52525b', '#e4e4e7'); TA.rr(-8, 10, 3, 4.8, 1); ctx.fill();
+    ctx.fillStyle = TA.metal(5, 8, '#52525b', '#e4e4e7'); TA.rr(5, 10, 3, 4.8, 1); ctx.fill();
     // công-tơ-mét
-    const frac = Math.max(0, Math.min(1, (hlSpeedNow(p) - HL_BASE) / 3.5));
-    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(0, 5, 5.4, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = fire ? HL_RED : '#64748b'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5, 5, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
+    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(0, 5.5, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = fire ? HL_RED : '#64748b'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5.5, 4.2, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
     const a = Math.PI * 0.8 + frac * Math.PI * 1.4;
-    TA.glow(fire ? HL_ORG : k.team, 5); ctx.strokeStyle = fire ? HL_YEL : k.team; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(Math.cos(a) * 4.4, 5 + Math.sin(a) * 4.4); ctx.stroke(); TA.noGlow();
-    if (p.hlCd <= 0) { ctx.fillStyle = HL_RED; ctx.beginPath(); ctx.arc(0, -1, 1.2, 0, Math.PI * 2); ctx.fill(); }
-    if (k.evo1) { ctx.strokeStyle = HL_RED; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5, 7.5, t * 3, t * 3 + Math.PI * 1.2); ctx.stroke(); }
-    if (k.evo2) { ctx.strokeStyle = HL_YEL; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5, 7.5, -t * 3, -t * 3 + Math.PI * 1.2); ctx.stroke(); }
+    ctx.strokeStyle = fire ? HL_YEL : k.team; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(0, 5.5); ctx.lineTo(Math.cos(a) * 3.6, 5.5 + Math.sin(a) * 3.6); ctx.stroke();
+    if (p.hlCd <= 0) { ctx.fillStyle = HL_RED; ctx.beginPath(); ctx.arc(0, 11.8, 1.1, 0, Math.PI * 2); ctx.fill(); }
+    if (k.evo1) { ctx.strokeStyle = HL_RED; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5.5, 6.4, t * 3, t * 3 + Math.PI * 1.2); ctx.stroke(); }
+    if (k.evo2) { ctx.strokeStyle = HL_YEL; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 5.5, 6.4, -t * 3, -t * 3 + Math.PI * 1.2); ctx.stroke(); }
 });
 
 Object.assign(BulletHooks.registry.hellrider, {

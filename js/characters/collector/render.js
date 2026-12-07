@@ -3,25 +3,41 @@
 // kết liễu ĐÓNG HỘP SƯU TẦM (khung kính trưng bày + nhãn COLLECTED #99).
 // ==========================================
 
+// Vẽ lại: két bảo tàng bát giác viền vàng, vòm kính trưng bày viên đạn đang cầm, 4 ô kính góc chứa "bộ sưu tập",
+// vòng cổng dữ liệu phía sau. (bản cũ: hộp tối + nòng, trùng dáng nhiều xe, không ra "Kẻ Thu Thập")
 registerTankArt('collector', (p, k) => {
     const t = k.t, kc = COL_COLOR[p.colKind] || '#e2e8f0', fl = p.colFlash > 0;
-    TA.treads(-14, 5, -12, 14, t, '#0f172a', '#155e75');
-    ctx.fillStyle = TA.vgrad(-8, 12, '#134e4a', '#0b1220');
-    TA.rr(-10, -6, 20, 18, 4); ctx.fill();
-    ctx.strokeStyle = k.team; ctx.lineWidth = 1; TA.rr(-10, -6, 20, 18, 4); ctx.stroke();
-    // nắp tủ kính trưng bày trên thân xe
-    ctx.fillStyle = 'rgba(103,232,249,0.18)'; TA.rr(-7, -1, 14, 11, 2); ctx.fill();
-    ctx.strokeStyle = COL_GOLD; ctx.lineWidth = 0.9; TA.rr(-7, -1, 14, 11, 2); ctx.stroke();
-    // viên đạn đang cầm lơ lửng trong tủ
-    TA.glow(kc, fl ? 12 : 6);
-    ctx.fillStyle = kc; ctx.beginPath(); ctx.arc(0, 4.5 + Math.sin(t * 3) * 0.8, 2.6 + (fl ? 1.2 : 0), 0, Math.PI * 2); ctx.fill();
-    TA.noGlow();
-    TA.barrel(0, -4, 11, 3.6, '#e2e8f0', kc);
-    // nhãn giá nhỏ hai bên
-    ctx.fillStyle = COL_GOLD; ctx.fillRect(-12, 0, 2, 4); ctx.fillRect(10, 0, 2, 4);
-    if (p.colCd <= 0) { ctx.fillStyle = COL_CYAN; ctx.beginPath(); ctx.arc(0, -1.8, 1, 0, Math.PI * 2); ctx.fill(); }
-    if (k.evo1) { ctx.strokeStyle = COL_CYAN; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4.5, 8.3, t * 2, t * 2 + Math.PI * 1.1); ctx.stroke(); }
-    if (k.evo2) { ctx.strokeStyle = COL_GOLD; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4.5, 8.3, -t * 2, -t * 2 + Math.PI * 1.1); ctx.stroke(); }
+    TA.treads(-15, 4, -12, 14, t, '#0f172a', '#155e75');
+    const oct = (r, cx, cy) => { ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } ctx.closePath(); };
+    // thân két bát giác
+    oct(12.4, 0, 1); ctx.strokeStyle = k.team; ctx.lineWidth = 1.2; ctx.stroke();
+    oct(11.6, 0, 1); ctx.fillStyle = TA.vgrad(-10, 12, '#1f4747', '#0b1220'); ctx.fill();
+    ctx.strokeStyle = COL_GOLD; ctx.lineWidth = 1.1; ctx.stroke();
+    // 4 ô kính góc: bộ sưu tập đạn
+    const shelf = ['#7dd3fc', '#fb923c', '#a3e635', '#f472b6'];
+    [[-6.8, -4.6], [6.8, -4.6], [-6.8, 7], [6.8, 7]].forEach(([x, y], i) => {
+        ctx.fillStyle = 'rgba(103,232,249,0.16)'; TA.rr(x - 2.5, y - 2.5, 5, 5, 1); ctx.fill();
+        ctx.strokeStyle = 'rgba(252,211,77,0.8)'; ctx.lineWidth = 0.6; ctx.stroke();
+        ctx.fillStyle = shelf[i]; ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
+    });
+    // nòng
+    TA.barrel(0, -6, 10.5, 3.6, '#e2e8f0', kc);
+    // vòng cổng dữ liệu (đuôi)
+    ctx.strokeStyle = COL_CYAN; ctx.lineWidth = 1; ctx.globalAlpha = 0.8;
+    ctx.beginPath(); ctx.ellipse(0, 12.2, 5.5, 1.8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    // vòm kính trưng bày + viên đạn đang cầm lơ lửng
+    ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.beginPath(); ctx.arc(0, 1, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const r = 2.3 + (fl ? 1.2 : 0), by = 1 + Math.sin(t * 3) * 0.7;
+    const bg = ctx.createRadialGradient(0, by, 0, 0, by, r * 2); bg.addColorStop(0, '#fff'); bg.addColorStop(0.45, kc); bg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, by, r * 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    const rg = ctx.createRadialGradient(-1.8, -1, 0.3, 0, 1, 5);
+    rg.addColorStop(0, 'rgba(255,255,255,0.4)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.05)'); rg.addColorStop(1, 'rgba(103,232,249,0.12)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 1, 4.8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = COL_GOLD; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 1, 5.2, 0, Math.PI * 2); ctx.stroke();
+    if (p.colCd <= 0) { ctx.fillStyle = COL_CYAN; ctx.beginPath(); ctx.arc(0, 9.2, 1.1, 0, Math.PI * 2); ctx.fill(); }
+    if (k.evo1) { ctx.strokeStyle = COL_CYAN; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 1, 7.4, t * 2, t * 2 + Math.PI * 1.1); ctx.stroke(); }
+    if (k.evo2) { ctx.strokeStyle = COL_GOLD; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 1, 7.4, -t * 2, -t * 2 + Math.PI * 1.1); ctx.stroke(); }
 });
 
 // vòng giữ 0.5s Khui Kho + cổng dữ liệu khi triệu hồi

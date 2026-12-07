@@ -2,26 +2,42 @@
 // Batter — Hình ảnh: xe có gậy bóng chày, vòng cung vung gậy, bóng chày/bóng lửa, HUD hồi chiêu, kết liễu HOME RUN.
 // ==========================================
 
+// Vẽ lại: thân hình "đĩa nhà" (home plate) trắng kem viền chỉ khâu đỏ, máy ném bóng 2 bánh xe ở mũi (bóng chờ giữa
+// 2 bánh, cam khi lượt sau là Bóng Lửa), gậy gỗ gắn giá bên phải vung theo cú đánh.
+// (bản cũ: hộp tối + nòng + que gỗ chéo, không ra chủ đề bóng chày)
 registerTankArt('batter', (p, k) => {
-    const t = k.t;
-    TA.treads(-14, 4, -11, 13, t, '#0b1220', '#334155');
-    ctx.fillStyle = TA.vgrad(-8, 12, '#1e293b', '#0b1020');
-    TA.rr(-10, -6, 20, 18, 4); ctx.fill();
-    ctx.strokeStyle = k.team; ctx.lineWidth = 1; TA.rr(-10, -6, 20, 18, 4); ctx.stroke();
-    TA.barrel(0, -2 + (p.btRecoil > 0 ? p.btRecoil * 0.4 : 0), 12, 3.6, '#e2e8f0', BT_RED);
-    // gậy bên hông (xoay theo tiến trình vung)
+    const t = k.t, rec = p.btRecoil > 0 ? p.btRecoil * 0.4 : 0;
+    TA.treads(-15, 4, -10, 14, t, '#0b1220', '#334155');
+    ctx.fillStyle = TA.vgrad(-10, 14, '#f8fafc', '#cbd5e1');
+    ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(10.5, -2); ctx.lineTo(10.5, 13); ctx.lineTo(-10.5, 13); ctx.lineTo(-10.5, -2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = k.team; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.strokeStyle = BT_RED; ctx.lineWidth = 0.7; ctx.setLineDash([1.2, 1.2]);
+    ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.lineTo(8.3, -1); ctx.lineTo(8.3, 11); ctx.lineTo(-8.3, 11); ctx.lineTo(-8.3, -1); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+    // máy ném bóng: máng giữa + 2 bánh quay
+    ctx.fillStyle = '#374151'; TA.rr(-1.7, -15.5 + rec, 3.4, 9.5, 1); ctx.fill();
+    for (const s of [-1, 1]) {
+        ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(s * 4.2, -11 + rec, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.save(); ctx.translate(s * 4.2, -11 + rec); ctx.rotate(t * 10 * s); ctx.fillStyle = BT_RED; ctx.fillRect(-0.5, -2.6, 1, 2); ctx.restore();
+    }
+    const fireNext = (p.btPitches || 0) % 4 === 3;
+    ctx.fillStyle = fireNext ? BT_ORG : '#f8fafc'; ctx.beginPath(); ctx.arc(0, -14 + rec, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = BT_RED; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.arc(-1.8, -14 + rec, 1.6, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(1.8, -14 + rec, 1.6, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+    // gậy gỗ trên giá bên phải (vung theo tiến trình)
     const sw = p.btSwing > 0 ? 1 - p.btSwing / BT_SWING : 0;
-    const ang = p.btSwing > 0 ? -1.4 + 2.8 * sw : -0.35;
-    ctx.save(); ctx.translate(8, 2); ctx.rotate(ang);
-    ctx.fillStyle = '#d6a05a'; ctx.strokeStyle = '#7c4a1e'; ctx.lineWidth = 0.8;
-    ctx.beginPath(); ctx.moveTo(-1, 0); ctx.lineTo(1, 0); ctx.lineTo(2.6, -20); ctx.lineTo(-2.6, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const ang = p.btSwing > 0 ? -1.4 + 2.8 * sw : -0.22;
+    ctx.save(); ctx.translate(9, 8); ctx.rotate(ang);
+    const bg = ctx.createLinearGradient(-2.3, 0, 2.3, 0); bg.addColorStop(0, '#92400e'); bg.addColorStop(0.5, '#f0c27b'); bg.addColorStop(1, '#92400e');
+    ctx.fillStyle = bg; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(-0.9, 1.5); ctx.lineTo(0.9, 1.5); ctx.lineTo(2.3, -17); ctx.quadraticCurveTo(0, -19, -2.3, -17); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#111827'; ctx.fillRect(-1.1, -1.5, 2.2, 3);
     ctx.restore();
-    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(0, 4, 5, 0, Math.PI * 2); ctx.fill();
     const ready = p.btCd <= 0;
-    TA.glow(ready ? BT_GOLD : k.team, 6); ctx.fillStyle = ready ? BT_GOLD : k.team;
-    ctx.beginPath(); ctx.arc(0, 4, 2.3, 0, Math.PI * 2); ctx.fill(); TA.noGlow();
-    if (k.evo1) { ctx.strokeStyle = BT_RED; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 7.5, t * 3, t * 3 + Math.PI * 1.2); ctx.stroke(); }
-    if (k.evo2) { ctx.strokeStyle = BT_GOLD; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 7.5, -t * 3, -t * 3 + Math.PI * 1.2); ctx.stroke(); }
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-3.5, 5.5, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ready ? BT_GOLD : k.team; ctx.beginPath(); ctx.arc(-3.5, 5.5, 2, 0, Math.PI * 2); ctx.fill();
+    if (k.evo1) { ctx.strokeStyle = BT_RED; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(-3.5, 5.5, 4.8, t * 3, t * 3 + Math.PI * 1.2); ctx.stroke(); }
+    if (k.evo2) { ctx.strokeStyle = BT_GOLD; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(-3.5, 5.5, 4.8, -t * 3, -t * 3 + Math.PI * 1.2); ctx.stroke(); }
 });
 
 function btDrawBall(cx, cy, r, fire, gold, dir) {

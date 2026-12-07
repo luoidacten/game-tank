@@ -3,29 +3,38 @@
 // vạch ngắm 2 làn đạn, HUD chế độ nòng, kết liễu "SONG XẠ GIAO THOA". Chỉ đọc state.
 // ==========================================
 
+// Vẽ lại: khung rộng, 2 nòng nặng tách hẳn hai bên (đúng 2 làn đạn song song), ốp tản nhiệt + hãm nòng mỗi bên
+// một màu, 2 trống đạn hông, giá nối co giãn theo chế độ nòng. (bản cũ: 2 que mảnh trên hộp tối, khó đọc)
 registerTankArt('twin_gun', (p, k) => {
     const t = k.t, mode = p.tgMode || 'std';
-    const bx = mode === 'wide' ? 9.5 : (mode === 'narrow' ? 4 : 6);
-    TA.treads(-14, 4, -11, 13, t, '#0b1220', '#334155');
-    ctx.fillStyle = TA.vgrad(-8, 12, '#1f2a44', '#0b1020');
-    TA.rr(-10, -6, 20, 18, 4); ctx.fill();
-    ctx.strokeStyle = k.team; ctx.lineWidth = 1; TA.rr(-10, -6, 20, 18, 4); ctx.stroke();
-    // 2 nòng: giật luân phiên
+    const bx = mode === 'wide' ? 10 : (mode === 'narrow' ? 4.5 : 6.5);
+    TA.treads(-15.5, 4, -9, 14, t, '#0b1220', '#334155');
+    ctx.fillStyle = TA.vgrad(-6, 14, '#273449', '#0b1020');
+    TA.rr(-11.5, -4, 23, 17, 4); ctx.fill();
+    ctx.strokeStyle = k.team; ctx.lineWidth = 1.1; ctx.stroke();
+    // giá nối ngang 2 nòng
+    ctx.fillStyle = '#475569'; TA.rr(-bx - 2.4, -7, bx * 2 + 4.8, 4, 1.5); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(-bx - 1, -6, bx * 2 + 2, 0.8);
     [-1, 1].forEach(s => {
         const rec = (p.tgRecoil > 0 && p.tgFlash === s) ? p.tgRecoil * 0.5 : 0;
-        const col = s < 0 ? TG_C1 : TG_C2;
-        TA.barrel(s * bx, -2 + rec, 15, 3.4, '#e2e8f0', col);
-        if (rec > 1.5) { TA.glow(col, 10); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(s * bx, -18 + rec, 2.4, 0, Math.PI * 2); ctx.fill(); TA.noGlow(); }
+        const col = s < 0 ? TG_C1 : TG_C2, x = s * bx;
+        ctx.fillStyle = TA.metal(x - 2.3, x + 2.3, '#334155', '#e2e8f0'); TA.rr(x - 2.3, -16 + rec, 4.6, 13.5, 1.2); ctx.fill();
+        ctx.fillStyle = '#1e293b'; for (let i = 0; i < 3; i++) ctx.fillRect(x - 2.6, -11 + rec + i * 2.4, 5.2, 1);
+        ctx.fillStyle = col; TA.rr(x - 2.8, -17 + rec, 5.6, 2.2, 0.8); ctx.fill();
+        // trống đạn hông
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(s * 7.6, 6.5, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+        ctx.save(); ctx.translate(s * 7.6, 6.5); ctx.rotate(t * 2 * s); ctx.fillStyle = col;
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.fillRect(-0.5, -2.7, 1, 1.4); }
+        ctx.restore();
     });
-    // khớp nối 2 nòng (thanh ngang co giãn theo chế độ)
-    ctx.fillStyle = '#475569'; ctx.fillRect(-bx - 1, -6, bx * 2 + 2, 2.5);
-    // lõi tháp pháo
-    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(0, 4, 5, 0, Math.PI * 2); ctx.fill();
+    // lõi giữa: vàng khi có thưởng 2 viên cùng trúng
+    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(0, 4, 3, 0, Math.PI * 2); ctx.fill();
     const lc = p.tgBonus ? TG_GOLD : k.team;
-    TA.glow(lc, p.tgBonus ? 12 : 6); ctx.fillStyle = lc; ctx.beginPath(); ctx.arc(0, 4, 2.4 + Math.sin(t * 6) * 0.3, 0, Math.PI * 2); ctx.fill(); TA.noGlow();
-    if (k.evo1) { ctx.strokeStyle = TG_C1; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 7.5, t * 3, t * 3 + Math.PI * 1.2); ctx.stroke(); }
-    if (k.evo2) { ctx.strokeStyle = TG_C2; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 7.5, -t * 3, -t * 3 + Math.PI * 1.2); ctx.stroke(); }
-    if (k.full) { TA.barrel(0, -1, 11, 2.2, '#fef9c3', TG_GOLD); }
+    ctx.fillStyle = lc; ctx.beginPath(); ctx.arc(0, 4, 1.8 + Math.sin(t * 6) * 0.3, 0, Math.PI * 2); ctx.fill();
+    if (k.evo1) { ctx.strokeStyle = TG_C1; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 4.6, t * 3, t * 3 + Math.PI * 1.2); ctx.stroke(); }
+    if (k.evo2) { ctx.strokeStyle = TG_C2; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 4, 4.6, -t * 3, -t * 3 + Math.PI * 1.2); ctx.stroke(); }
+    if (k.full) { TA.barrel(0, -3, 9, 2.2, '#fef9c3', TG_GOLD); }
 });
 
 Object.assign(BulletHooks.registry.twin_gun, {
