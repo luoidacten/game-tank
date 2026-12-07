@@ -547,3 +547,43 @@ body.low-quality .hub-orb { display: none; }
     #mainMenu .game-title, #mainMenu .game-title::before, #mainMenu .game-title::after,
     #mainMenu #menuPlayBtn, #mainMenu .menu-screen.active .menu-actions > * { animation: none !important; }
 }
+
+/* ---------- Chuyển cảnh neon (js/render/transitions.js) — không chặn chạm ---------- */
+#neonWipe { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; display: none; }
+#neonWipe.run { display: block; }
+#neonWipe i { position: absolute; display: block; }
+#neonWipe .nw-tint { inset: 0; background: radial-gradient(ellipse at center, rgba(6, 10, 24, 0.0) 30%, rgba(6, 10, 24, 0.55) 100%); opacity: 0; }
+#neonWipe .nw-band { top: -20%; height: 140%; width: 60vw; left: -70vw; transform: skewX(-18deg); will-change: transform; }
+#neonWipe .nw-a { background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.10) 30%, rgba(0, 229, 255, 0.45) 72%, rgba(220, 255, 255, 0.85) 92%, transparent); }
+#neonWipe .nw-b { width: 28vw; background: linear-gradient(90deg, transparent, rgba(255, 45, 107, 0.35) 70%, rgba(255, 200, 220, 0.7) 94%, transparent); }
+#neonWipe .nw-line { top: 50%; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #fff, transparent); opacity: 0; transform: scaleX(0); }
+#neonWipe.run .nw-tint { animation: nwTint 0.55s ease-out both; }
+#neonWipe.run .nw-a { animation: nwSweep 0.55s cubic-bezier(0.65, 0, 0.35, 1) both; }
+#neonWipe.run .nw-b { animation: nwSweep 0.5s 0.06s cubic-bezier(0.65, 0, 0.35, 1) both; }
+#neonWipe.run .nw-line { animation: nwLine 0.45s 0.08s ease-out both; }
+#neonWipe.shop .nw-a { background: linear-gradient(90deg, transparent, rgba(255, 215, 64, 0.12) 30%, rgba(255, 215, 64, 0.45) 72%, rgba(255, 250, 220, 0.85) 92%, transparent); }
+#neonWipe.in .nw-tint { background: rgba(4, 8, 20, 0.5); }
+@keyframes nwSweep { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(200vw) skewX(-18deg); } }
+@keyframes nwTint { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nwLine { 0% { opacity: 0; transform: scaleX(0); } 40% { opacity: 0.9; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+
+/* Bảng cửa hàng / màn vô địch / menu hiện ra mượt (chạy mỗi lần đổi display) */
+#upgradeScreen { animation: feelIn 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+#endScreen { animation: feelIn 0.4s ease-out both; }
+#endScreen #finalWinner { animation: feelPop 0.6s 0.12s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+#endScreen .final-score-summary { animation: feelUp 0.45s 0.3s ease-out both; }
+#endScreen .end-actions { animation: feelUp 0.45s 0.42s ease-out both; }
+#mainMenu { animation: feelFade 0.3s ease-out both; }
+@keyframes feelIn { from { opacity: 0; transform: scale(1.035); } to { opacity: 1; transform: none; } }
+@keyframes feelPop { from { opacity: 0; transform: scale(2.2); letter-spacing: 10px; } to { opacity: 1; transform: none; } }
+@keyframes feelUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes feelFade { from { opacity: 0; } to { opacity: 1; } }
+body.low-quality #upgradeScreen, body.low-quality #endScreen { animation-duration: 0.2s; }
+body.feel-reduce-motion #neonWipe, body.feel-reduce-motion #upgradeScreen, body.feel-reduce-motion #endScreen,
+body.feel-reduce-motion #endScreen * , body.feel-reduce-motion #mainMenu { animation: none !important; }
+body.feel-reduce-motion #neonWipe { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    #neonWipe { display: none !important; }
+    #upgradeScreen, #endScreen, #endScreen #finalWinner, #endScreen .final-score-summary, #endScreen .end-actions, #mainMenu { animation: none !important; }
+}
+#endScreen .final-score-summary { font-family: 'Be Vietnam Pro', 'Rajdhani', sans-serif; font-weight: 800; letter-spacing: 0.5px; }
