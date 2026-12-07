@@ -332,6 +332,21 @@ class BotAIController {
         if (p1) addFloatingText(p1.x + p1.w / 2, p1.y - 15, "+$200 • +10 LK/GEAR/CP", "#f1c40f", 14);
     }
 
+    // Evo theo mốc chọn sẵn trong Phòng Tập. 'full' = Evo 1 + Evo 2 + thẻ ★ FULL EVO (đúng 2 ô Evo mặc định),
+    // KHÔNG tự thêm Evo 3/4 (muốn thử 1+2+3+4 thì bật tay trong bảng ⚡ → 🧬 EVO). Riêng MAIN có sẵn đủ Evo.
+    sbPresetEvoIds(p, bodyId, preset) {
+        const all = (typeof EVOLUTIONS !== 'undefined' && EVOLUTIONS[bodyId]) ? EVOLUTIONS[bodyId] : [];
+        const list = typeof bodyEvos === 'function' ? bodyEvos(bodyId) : all.filter(e => !e.fullEvoGate);
+        const slot = n => list.find(e => (e.evoSlot || (list.indexOf(e) + 1)) === n);
+        const gate = all.find(e => e.fullEvoGate);
+        const main = bodyId === 'basic' && p && (p.mainEgg || p.mainAwakened || p.isMainChar);
+        if (preset === '1') return slot(1) ? [slot(1).id] : [];
+        if (preset === '2') return slot(2) ? [slot(2).id] : [];
+        if (preset !== 'full') return [];
+        if (main) return all.map(e => e.id);
+        return [slot(1), slot(2), gate].filter(Boolean).map(e => e.id);
+    }
+
     changeBotWeapon(bodyId, evoPreset = null) {
         if (!p2) return;
         const mod = MODULES.BODY.find(m => m.id === bodyId);
@@ -344,10 +359,9 @@ class BotAIController {
         p2.upgrades.push(bodyId);
 
         const targetEvo = evoPreset !== null ? evoPreset : this.weaponEvoPreset;
-        const evos = (EVOLUTIONS && EVOLUTIONS[bodyId]) ? EVOLUTIONS[bodyId] : [];
-        if (targetEvo === '1' && evos[0]) p2.upgrades.push(evos[0].id);
-        else if (targetEvo === '2' && evos[1]) p2.upgrades.push(evos[1].id);
-        else if (targetEvo === 'full') evos.forEach(e => p2.upgrades.push(e.id));
+        const presetIds = this.sbPresetEvoIds(p2, bodyId, targetEvo);
+        p2.upgrades.push(...presetIds);
+        p2.evoOrder = presetIds.filter(id => !(EVOLUTIONS[bodyId] || []).some(e => e.id === id && e.fullEvoGate));
 
         const curCX = p2.x + (p2.w || C.tankW) / 2;
         clearOwnedSummons(p2);
@@ -383,10 +397,9 @@ class BotAIController {
         p1.upgrades.push(bodyId);
 
         const targetEvo = evoPreset !== null ? evoPreset : this.weaponEvoPreset;
-        const evos = (EVOLUTIONS && EVOLUTIONS[bodyId]) ? EVOLUTIONS[bodyId] : [];
-        if (targetEvo === '1' && evos[0]) p1.upgrades.push(evos[0].id);
-        else if (targetEvo === '2' && evos[1]) p1.upgrades.push(evos[1].id);
-        else if (targetEvo === 'full') evos.forEach(e => p1.upgrades.push(e.id));
+        const presetIds = this.sbPresetEvoIds(p1, bodyId, targetEvo);
+        p1.upgrades.push(...presetIds);
+        p1.evoOrder = presetIds.filter(id => !(EVOLUTIONS[bodyId] || []).some(e => e.id === id && e.fullEvoGate));
 
         const curCX = p1.x + (p1.w || C.tankW) / 2;
         clearOwnedSummons(p1);
