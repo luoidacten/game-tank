@@ -126,8 +126,12 @@ const GameFeel = {
         let flash = 0;
         if (s.flashT) { const k = (now - s.flashT) / 110; if (k >= 1) s.flashT = 0; else flash = 1 - k; }
         const rot = (p.id === 1 ? 1 : -1) * s.tilt;
-        if (!dy && !flash && Math.abs(rot) < 0.002) return null;
-        return { dy, rot, flash };
+        // Đẩy lùi hình ảnh khi trúng đòn (js/render/impact-fx.js) — không đổi vị trí logic
+        let dx = 0;
+        const kb = typeof ImpactFx !== 'undefined' ? ImpactFx.kick(p) : null;
+        if (kb) { dx = kb.dx; dy += kb.dy; }
+        if (!dy && !dx && !flash && Math.abs(rot) < 0.002) return null;
+        return { dx, dy, rot, flash };
     },
 
     // ---------- Dưới xe: vệt sáng đạn nhanh + hạt vụn đạn chạm mép sân ----------
@@ -240,7 +244,7 @@ const GameFeel = {
             const kk = Object.assign({ t: Date.now() / 1000, s: p.w / 32 }, TEAM_COLORS[p.id] || TEAM_COLORS[1]);
             if (real) { try { H.ground(p); } catch (e) { } }
             ctx.save();
-            if (fx) { ctx.translate(cx, cy + fx.dy); if (fx.rot) ctx.rotate(fx.rot); ctx.translate(-cx, -cy); }
+            if (fx) { ctx.translate(cx + (fx.dx || 0), cy + fx.dy); if (fx.rot) ctx.rotate(fx.rot); ctx.translate(-cx, -cy); }
             if (real) { ctx.save(); gridTf(p); try { H.under(p, kk); } catch (e) { } ctx.restore(); }
             // xích chạy theo quãng đường đã đi (đứng yên thì xích đứng yên)
             const st = real && H.st[p.id];

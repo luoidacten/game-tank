@@ -257,6 +257,8 @@ function renderFrame() {
     // Vệt sáng đạn nhanh + hạt vụn đạn chạm mép sân - js/game/game-feel.js
     if (typeof GameFeel !== 'undefined') GameFeel.drawUnder();
     p1.draw(); p2.draw();
+    // Độ lực khi trúng đòn: chớp theo hướng đạn, tia lửa, vòng xung kích, gợn khiên - js/render/impact-fx.js
+    if (typeof ImpactFx !== 'undefined') ImpactFx.draw();
 
     // Tụ lực Lôi Thần (3 giai đoạn): vòng 3 ô cạnh xe + biểu tượng trên nút Bắn (js/render/empower-providers.js)
 
