@@ -460,8 +460,9 @@ function shAutoTarget(p) {
     shStructs(p).forEach(o => { if (!o.isImmortal) consider(o, 'obj'); });
     return best;
 }
-// Thuộc tính không liệt kê (enumerable:false) -> NetState bỏ qua khi tuần tự hoá
-function shSetAutoObj(p, o) { Object.defineProperty(p, 'shAutoObj', { value: o, writable: true, enumerable: false, configurable: true }); }
+// Tham chiếu tạm giữ ngoài Player (NetState không tuần tự hoá), trong bảng SH_AUTO_OBJ (Snapshot lưu/khôi phục được khi rollback)
+const SH_AUTO_OBJ = { 1: null, 2: null };
+function shSetAutoObj(p, o) { SH_AUTO_OBJ[p.id] = o; }
 function shAutoUpdate(p) {
     if (!p.hasUpgrade('evo_hook_2')) return;
     const enemy = shEnemy(p);
@@ -478,7 +479,7 @@ function shAutoUpdate(p) {
     }
     a.t++;
     if (a.st === 'out') {
-        const o = p.shAutoObj;
+        const o = SH_AUTO_OBJ[p.id];
         if (o && o.active !== false) { a.tx = o.x + o.w / 2; a.ty = o.y + o.h / 2; }
         const dx = a.tx - a.x, dy = a.ty - a.y, L = Math.hypot(dx, dy);
         const spd = 15;

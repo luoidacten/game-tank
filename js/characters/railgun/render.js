@@ -166,10 +166,10 @@ CharHooks.register('railgun', Object.assign(CharHooks.registry.railgun || {}, {
             }
             rgDrawOrb(q.x, q.y, o.c, p, t, o.sp || 0);
             if (o.bd && typeof rfDrawAs === 'function') { // FULL: đạn gốc bị bắt nằm trong cầu (giữ nguyên hình)
-                const b = o.bd, sx = b.x, sy = b.y, so = b.owner;
+                const b = o.bd, sx = b.x, sy = b.y, so = b.owner, had = Object.prototype.hasOwnProperty.call(b, 'owner');
                 b.x = q.x - (b.w || 6) / 2; b.y = q.y - (b.h || 6) / 2; b.owner = p;
                 ctx.save(); ctx.globalAlpha = 0.85; rfDrawAs(b, b.rfOH, b.rfW, b.rfId); ctx.restore();
-                b.x = sx; b.y = sy; b.owner = so;
+                b.x = sx; b.y = sy; if (had) b.owner = so; else delete b.owner; // không để lại trường mới (mô phỏng xác định)
             }
             if (!o.z) { ctx.strokeStyle = RG_LV_COL[rgLv(p, o.c)]; ctx.globalAlpha = 0.6; ctx.lineWidth = 0.8; rgArc(cx - 4, rgFront(p), q.x, q.y, Math.floor(t * 18), 2, 3); rgArc(cx + 4, rgFront(p), q.x, q.y, Math.floor(t * 18) + 5, 2, 3); ctx.globalAlpha = 1; }
         }

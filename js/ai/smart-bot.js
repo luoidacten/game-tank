@@ -47,8 +47,9 @@ class SmartBot {
     }
     reset() {
         this.t = 0;
-        this.seen = new WeakMap();      // vật thể -> tick lần đầu nhìn thấy (mô phỏng phản xạ)
-        this.noticed = new WeakMap();   // vật thể -> có để ý né hay không (theo tỉ lệ né)
+        // Map (không phải WeakMap) để rollback lưu/khôi phục được; tự dọn khi quá lớn
+        this.seen = new Map();          // vật thể -> tick lần đầu nhìn thấy (mô phỏng phản xạ)
+        this.noticed = new Map();       // vật thể -> có để ý né hay không (theo tỉ lệ né)
         this.moveX = null;
         this.aimNoise = 0;
         this.hold = 0;
@@ -96,6 +97,7 @@ class SmartBot {
     perceive(obj) {
         if (!obj || typeof obj !== 'object') return false;
         let t0 = this.seen.get(obj);
+        if (t0 === undefined && this.seen.size > 1500) { this.seen.clear(); this.noticed.clear(); }
         if (t0 === undefined) { t0 = this.t; this.seen.set(obj, t0); this.noticed.set(obj, Math.random() < this.L.dodge); }
         return this.t - t0 >= this.L.react && this.noticed.get(obj);
     }

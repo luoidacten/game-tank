@@ -111,7 +111,7 @@ Crate.prototype.draw = function () {
 
 MoneyTruck.prototype.draw = function () {
     if (!this.active) return;
-    if (!this.maxHp) this.maxHp = Math.max(6, this.hp);
+    if (!this.maxHp && !this._vMaxHp) this._vMaxHp = Math.max(6, this.hp); // chỉ để vẽ (_v*: không ảnh hưởng mô phỏng)
     const x = this.x, y = this.y, w = this.w, h = this.h, d = this.dir || 1;
     ctx.save();
     // bóng
@@ -154,7 +154,7 @@ MoneyTruck.prototype.draw = function () {
     ctx.fillStyle = '#7c5800'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center';
     drawWorldText(ctx, '$', lx, ly + 3.5);
     // thanh máu
-    const pct = Math.max(0, Math.min(1, this.hp / this.maxHp));
+    const pct = Math.max(0, Math.min(1, this.hp / (this.maxHp || this._vMaxHp)));
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x + 4, y - 8, w - 8, 4);
     ctx.fillStyle = pct > 0.5 ? '#facc15' : (pct > 0.25 ? '#fb923c' : '#ef4444');
     ctx.fillRect(x + 4, y - 8, (w - 8) * pct, 4);

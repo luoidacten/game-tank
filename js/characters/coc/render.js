@@ -149,7 +149,7 @@ function cocDrawDoll(x, y, side, ready, charging, fx, t) {
 }
 function cocDrawShade(p, t) {
     const sh = p.cocSh; if (!sh || typeof cocShadeX !== 'function') return;
-    const x = cocShadeX(p), y = p.y + p.h / 2, d = COC_W[sh.w];
+    const x = cocShadeX(p, true), y = p.y + p.h / 2, d = COC_W[sh.w];
     ctx.save(); ctx.globalAlpha = 0.55 + 0.15 * Math.sin(t * 5);
     TA.glow(d.c, 12);
     ctx.fillStyle = 'rgba(124,58,237,0.6)'; TA.rr(x - 9, y - 9, 18, 18, 4); ctx.fill();

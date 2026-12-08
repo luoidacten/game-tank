@@ -345,9 +345,10 @@ function cocCannonBlast(o, x, y, direct, b) {
 }
 
 // ---------- Phân Ảnh Vũ Khí (Full Evo) ----------
-function cocShadeX(p) {
-    const sh = p.cocSh; let x = p.x + p.w / 2 + sh.side * 40;
-    if (x < 14 || x > canvas.width - 14) { sh.side = -sh.side; x = p.x + p.w / 2 + sh.side * 40; }
+// peek = true (khi vẽ): không đổi phía của Bóng (chỉ logic mới được đổi state)
+function cocShadeX(p, peek) {
+    const sh = p.cocSh; let side = sh.side, x = p.x + p.w / 2 + side * 40;
+    if (x < 14 || x > canvas.width - 14) { side = -side; if (!peek) sh.side = side; x = p.x + p.w / 2 + side * 40; }
     return Math.max(14, Math.min(canvas.width - 14, x));
 }
 function cocShadeTick(p) {
