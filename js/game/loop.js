@@ -5,6 +5,8 @@
 
 
 function gameLoop(timestamp) {
+    // Online rollback (js/online/rollback.js): vòng khung hình riêng (dự đoán / lùi / mô phỏng lại)
+    if (typeof Rollback !== 'undefined' && Rollback.active) return Rollback.frame(timestamp);
     // --- CHECK CINEMATIC MODE ---
     if (cinematicMode) {
         cinematicTimer--;

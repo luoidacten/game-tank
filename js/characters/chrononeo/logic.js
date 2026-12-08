@@ -239,7 +239,7 @@ function cnEmpowerChrono(p) {
     const n = Math.max(2, p.ammo) + extra;
     p.ammo = 0;
     const r = new CnRadar(p, n);
-    CN_TARGETS.set(r, cnCollectTargets(p));
+    r._cnTargets = cnCollectTargets(p);
     bodyEffects.push(r);
     p.cnUnstop = 30;
     addFloatingText(p.x + p.w / 2, p.y + (p.id === 1 ? -22 : p.h + 26), '⏳ LIÊN XẠ', CN_GOLD, 14);
@@ -368,14 +368,13 @@ function cnReload(p) {
 }
 
 // Đạn tự tìm của Liên Xạ: mục tiêu giữ trong WeakMap (chỉ host)
-const CN_HOME = new WeakMap();
-const CN_TARGETS = new WeakMap();
+// Mục tiêu nhớ trên chính object (_cnHome / _cnTargets) thay vì WeakMap -> lưu/khôi phục được khi rollback
 function cnAlive(o) { return o && o.active !== false && !(typeof o.hp === 'number' && o.hp <= 0); }
 function cnSteer(p) {
     for (const b of p.bullets) {
         if (b.cnKind !== 'home') continue;
-        let t = CN_HOME.get(b);
-        if (!cnAlive(t)) { const e = cnEnemy(p); t = e && e.hp > 0 ? e : null; if (t) CN_HOME.set(b, t); }
+        let t = b._cnHome;
+        if (!cnAlive(t)) { const e = cnEnemy(p); t = e && e.hp > 0 ? e : null; if (t) b._cnHome = t; }
         if (!t) continue;
         const tx = t.x + (t.w || 0) / 2, ty = t.y + (t.h || 0) / 2;
         const want = Math.atan2(ty - (b.y + b.h / 2), tx - (b.x + b.w / 2));
@@ -425,7 +424,7 @@ class CnRadar {
     update() {
         const p = this.owner;
         this.t++;
-        const tg = (CN_TARGETS.get(this) || []).filter(cnAlive);
+        const tg = (this._cnTargets || []).filter(cnAlive);
         this.marks = [];
         tg.forEach(o => this.marks.push(o.x + (o.w || 0) / 2, o.y + (o.h || 0) / 2));
         // Không Thể Cản Phá (entity vẫn chạy khi xe bị đóng băng)
@@ -446,7 +445,7 @@ class CnRadar {
                 dmg: cnDmg(p) * 0.5, hook: 'chrononeo', cnKind: 'home', cnShred: true,
                 cnStun: this.stun && i === this.n - 1,
             });
-            if (target) CN_HOME.set(b, target);
+            if (target) b._cnHome = target;
             cnFx(p, { k: 'flash', x: m.x, y: m.y, life: 5, max: 5, c: CN_GOLD });
         }
         if (this.t > 60) this.active = false;

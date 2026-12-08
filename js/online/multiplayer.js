@@ -107,7 +107,7 @@ class OnlineMultiplayerManager {
             }
         }
         if (transportId && data._from && this.role === 'host') this.peerToClient[transportId] = data._from;
-        this.lastHeard = Date.now();
+        this.lastHeard = Sim.realNow();
 
         // Thăm dò Ghép nhanh: trả lời riêng kết nối thăm dò, không tính là người chơi
         if (data.type === 'QM_PROBE') { this.answerQuickProbe(transportId); return; }
@@ -122,6 +122,8 @@ class OnlineMultiplayerManager {
             return;
         }
         if (data.type === 'PING') { this.sendNetworkMessage({ type: 'PONG', t: data.t }); return; }
+        // Netcode rollback: phím theo tick / băm chống lệch / ảnh chụp sửa lệch (js/online/rollback.js)
+        if (typeof Rollback !== 'undefined' && Rollback.onMessage(data)) return;
         if (data.type === 'PONG') { this.onPong(data.t); return; }
         // Chat / biểu cảm của guest -> chuyển tiếp cho khán giả
         if (this.role === 'host' && (data.type === 'CHAT' || data.type === 'EMOTE') && typeof NetSpec !== 'undefined' && NetSpec.n) NetSpec.fwd(data);
@@ -134,7 +136,7 @@ class OnlineMultiplayerManager {
 
     onPong(t) {
         if (typeof t !== 'number') return;
-        const rtt = Math.max(1, Date.now() - t);
+        const rtt = Math.max(1, Sim.realNow() - t);
         this.pingMs = this.pingMs ? Math.round(this.pingMs * 0.7 + rtt * 0.3) : rtt;
         const pingEl = document.getElementById('pingValueText');
         const hudPingText = document.getElementById('hudPingText');
@@ -181,6 +183,8 @@ class OnlineMultiplayerManager {
             if (payload && payload.type === 'SYNC_KEY' && w && w.conn && w.conn.open) { try { w.conn.send(JSON.stringify({ type: 'SYNC_KEY' })); } catch (e) {} }
             return;
         }
+        // Đang mô phỏng (lại) trong phiên rollback: logic trận không được gửi gì (2 máy cùng chạy nhánh host)
+        if (typeof Rollback !== 'undefined' && Rollback.active && typeof Sim !== 'undefined' && Sim.inTick) return;
         payload = Object.assign({}, payload, { _from: this.clientId, _seq: ++this.sendSeq });
         if (this.role === 'host' && typeof NetSpec !== 'undefined' && NetSpec.n) NetSpec.fwd(payload);
         // 1. Send to local broadcast channel (for same-machine multi-tab/window testing)
@@ -629,6 +633,7 @@ class OnlineMultiplayerManager {
 
             case 'INPUT':
             case 'INPUT_UPDATE':
+                if (typeof Rollback !== 'undefined' && Rollback.active) break; // rollback: phím đi qua gói RBI theo tick
                 if (data.input && inputs && inputs.p2) {
                     // Số thứ tự phím (guest tăng mỗi lần đổi phím): bỏ gói cũ đến trễ,
                     // đếm số tick đã chạy với phím hiện tại để guest đối chiếu dự đoán
@@ -731,6 +736,7 @@ class OnlineMultiplayerManager {
                 if (data.round) gameState.round = data.round;
                 if (data.map) gameState.currentMap = data.map;
                 this.resetNetPrediction();
+                if (typeof Rollback !== 'undefined' && !this.spectator) Rollback.guestPrepare(data.rb);
                 startRound();
                 break;
 
@@ -776,8 +782,10 @@ class OnlineMultiplayerManager {
     // Host: thông báo bắt đầu hiệp kèm trang bị chuẩn của cả 2 bên
     sendStartRound() {
         NetState.resetDelta();
+        const rb = typeof Rollback !== 'undefined' ? Rollback.hostPrepare() : null; // null = chế độ cũ host-authoritative
         this.sendNetworkMessage({
             type: 'START_ROUND',
+            rb,
             round: gameState.round,
             map: gameState.currentMap,
             p1Loadout: NetState.captureLoadout(p1, gameState.p1Coins),
@@ -801,6 +809,7 @@ class OnlineMultiplayerManager {
 
     // Guest: hiển thị kết thúc hiệp theo kết quả host
     guestEndRound(data) {
+        if (typeof Rollback !== 'undefined') { Rollback.stop('round_end_msg'); delete gameState.rbEndW; delete gameState.rbEndAt; }
         if (data.world) { try { NetState.applyWorld(data.world); } catch (e) { console.warn('ROUND_END world', e); } }
         NetState.replayEvents(data.ev);
         if (data.p1Loadout) NetState.applyLoadout(p1, 'p1', data.p1Loadout);
@@ -837,7 +846,7 @@ class OnlineMultiplayerManager {
         const statusText = document.getElementById('quickMatchStatusText');
         if (loadQuick) loadQuick.style.display = 'flex';
         if (statusText) statusText.innerText = '⚡ Đang quét tìm các phòng .IO đang chờ...';
-        this.qmStart = Date.now();
+        this.qmStart = Sim.realNow();
         this.qmPhase = 'search';
         this.startQuickTicker();
 
@@ -898,7 +907,7 @@ class OnlineMultiplayerManager {
         if (statusText) statusText.innerText = 'Đã mở phòng .IO! Đang chờ đối thủ vào ghép trận...';
         this.isQuickMatch = true;
         this.qmPhase = 'hosting';
-        this.qmHostSince = Date.now();
+        this.qmHostSince = Sim.realNow();
         this.qmProbePeers = {};
         this.startQuickTicker();
 
@@ -953,7 +962,7 @@ class OnlineMultiplayerManager {
         if (!this.qmProbePeers) this.qmProbePeers = {};
         this.qmProbePeers[tid] = true;
         const waiting = !this.matchActive && this.playersLobbyData.length < 2;
-        try { if (conn && conn.open) conn.send({ type: 'QM_STATUS', waiting, waitMs: this.qmHostSince ? Date.now() - this.qmHostSince : 0 }); } catch (e) {}
+        try { if (conn && conn.open) conn.send({ type: 'QM_STATUS', waiting, waitMs: this.qmHostSince ? Sim.realNow() - this.qmHostSince : 0 }); } catch (e) {}
     }
 
     // Thăm dò (không vào phòng) xem có ai đang mở phòng Ghép nhanh không
@@ -1003,12 +1012,12 @@ class OnlineMultiplayerManager {
                 return;
             }
             if (this.qmPhase === 'search') {
-                this.setQuickNotice('scan', `🔎 Đang tìm đối thủ... ${this.fmtElapsed(Date.now() - this.qmStart)}`);
+                this.setQuickNotice('scan', `🔎 Đang tìm đối thủ... ${this.fmtElapsed(Sim.realNow() - this.qmStart)}`);
             } else if (this.qmPhase === 'joined' || (this.role === 'guest' && this.isJoinedSuccess)) {
                 this.setQuickNotice('found', '✅ Đã tìm thấy người đang chờ — đã vào phòng của họ! Chờ chủ phòng bắt đầu.');
             } else if (this.role === 'host') {
                 if (this.playersLobbyData.length >= 2) this.setQuickNotice('found', '✅ Đã ghép được đối thủ! Bấm BẮT ĐẦU để vào trận.');
-                else this.setQuickNotice('wait', `⏳ Chưa có ai khác đang ghép — bạn đang mở phòng công khai và chờ người tiếp theo (${this.fmtElapsed(Date.now() - (this.qmHostSince || this.qmStart))}). Có thể mời bạn bè bấm Ghép nhanh.`);
+                else this.setQuickNotice('wait', `⏳ Chưa có ai khác đang ghép — bạn đang mở phòng công khai và chờ người tiếp theo (${this.fmtElapsed(Sim.realNow() - (this.qmHostSince || this.qmStart))}). Có thể mời bạn bè bấm Ghép nhanh.`);
             }
         };
         tick();
@@ -1146,7 +1155,7 @@ class OnlineMultiplayerManager {
         NetState.installHooks();
         this.matchActive = true;
         this.updateAd();
-        this.lastHeard = Date.now();
+        this.lastHeard = Sim.realNow();
         gameState.winScore = winScore || 3;
         startBattle();
         // Dùng cấp G.E.A.R do host gửi (startBattle vừa random riêng trên máy này)
@@ -1160,6 +1169,7 @@ class OnlineMultiplayerManager {
     // Gọi mỗi tick vật lý (host & guest)
     onGameLoopTick() {
         if (!this.isOnline) return;
+        if (typeof Rollback !== 'undefined' && Rollback.active) return; // rollback: phím gửi theo tick trong Rollback.frame
         this.netTick++;
         // Gửi lại phím định kỳ (phòng mất gói) + khi có thay đổi
         const pid = this.myPid();
@@ -1178,6 +1188,7 @@ class OnlineMultiplayerManager {
     // Host: cuối mỗi tick, gửi ảnh chụp thế giới ~30 lần/giây
     onTickEnd() {
         if (!this.isOnline || this.role !== 'host') return;
+        if (typeof Rollback !== 'undefined' && Rollback.active) return; // rollback: không gửi ảnh chụp (khán giả: Rollback.afterRealTick)
         NetState.recording = true;
         if (this.netTick % 2 !== 0) { NetState.noteTickBullets(); return; }
         let world;
@@ -1226,10 +1237,10 @@ class OnlineMultiplayerManager {
         if (pk.b && pk.b !== NetState._gotSeq) {
             if (pk.s <= NetState._gotSeq) { NetState.replayEvents(data.ev); return; } // gói cũ đến trễ
             // delta đến trước gói gốc của nó (lệch thứ tự): giữ lại chờ; chờ lâu / nhiều quá -> xin keyframe
-            this.syncPending.set(pk.b, { pk, ev: data.ev, at: Date.now() });
+            this.syncPending.set(pk.b, { pk, ev: data.ev, at: Sim.realNow() });
             const oldest = Math.min(...[...this.syncPending.values()].map(x => x.at));
-            if ((this.syncPending.size > 6 || Date.now() - oldest > 200) && Date.now() - (this.lastKeyAsk || 0) > 250) {
-                this.lastKeyAsk = Date.now();
+            if ((this.syncPending.size > 6 || Sim.realNow() - oldest > 200) && Sim.realNow() - (this.lastKeyAsk || 0) > 250) {
+                this.lastKeyAsk = Sim.realNow();
                 this.sendNetworkMessage({ type: 'SYNC_KEY' });
             }
             if (this.syncPending.size > 40) this.syncPending.clear();
@@ -1256,7 +1267,7 @@ class OnlineMultiplayerManager {
     // Guest: sau khi áp 1 ảnh chụp: phát sự kiện, nội suy, hoà giải dự đoán xe mình
     afterHostSync(ev) {
         const shownX = this.predX === null ? p2.x : this.predX + this.predOff;
-        this.lastSnapshotAt = Date.now();
+        this.lastSnapshotAt = Sim.realNow();
         NetState.replayEvents(ev);
         if (NetState.lastHostT === null) NetSmooth.reset();
         else NetSmooth.onSnapshot(NetState.lastHostT, NetState.lastLate);
@@ -1300,11 +1311,11 @@ class OnlineMultiplayerManager {
     // Ping thật (PING/PONG) + phát hiện mất kết nối
     startPingMonitor() {
         if (this.pingTimer) clearInterval(this.pingTimer);
-        this.lastHeard = Date.now();
+        this.lastHeard = Sim.realNow();
         this.pingTimer = setInterval(() => {
             if (!this.isOnline) return;
-            this.sendNetworkMessage({ type: 'PING', t: Date.now() });
-            const silence = Date.now() - this.lastHeard;
+            this.sendNetworkMessage({ type: 'PING', t: Sim.realNow() });
+            const silence = Sim.realNow() - this.lastHeard;
             const hudPing = document.getElementById('hudOnlinePing');
             if (hudPing) hudPing.classList.toggle('ping-bad', silence > 2500);
             if (this.matchActive && silence > 8000) this.onDisconnected();
@@ -1347,6 +1358,7 @@ class OnlineMultiplayerManager {
     }
 
     onDisconnected() {
+        if (typeof Rollback !== 'undefined') Rollback.stop('disconnect');
         if (typeof TourneyNet !== 'undefined' && TourneyNet.onRoomDrop()) return; // trận của giải online: giải tự xử lý
         // Chủ phòng đã nhường vai host cho máy kia, máy kia rời khi còn ở sảnh -> lấy lại vai host, chờ người mới
         if (this.isOnline && this.roomOwner && this.role === 'guest' && !this.matchActive) {
@@ -1390,6 +1402,7 @@ class OnlineMultiplayerManager {
     }
 
     cleanup(preserveErrors = false) {
+        if (typeof Rollback !== 'undefined') Rollback.stop('disconnect');
         if (typeof NetSpec !== 'undefined') NetSpec.stopServe(); // đóng kênh khán giả của trận (máy chủ trận)
         this.spectator = false;
         if (this.adActive && typeof lobbyDir !== 'undefined') { lobbyDir.setAd(null); this.adActive = false; }
@@ -1540,7 +1553,7 @@ class OnlineMultiplayerManager {
         if (!rooms.length) {
             if (list) list.innerHTML = '';
             // Máy này vừa giành sổ phòng: các chủ phòng cần vài giây để quảng cáo lại -> tự làm mới 1 lần
-            if (lobbyDir.mode === 'registry' && Date.now() - (lobbyDir.regSince || 0) < LOBBY.beat + 1000 && !this._autoRetry) {
+            if (lobbyDir.mode === 'registry' && Sim.realNow() - (lobbyDir.regSince || 0) < LOBBY.beat + 1000 && !this._autoRetry) {
                 this._autoRetry = true;
                 setTimeout(() => { if (token === this.browseToken) this.refreshRooms(); this._autoRetry = false; }, LOBBY.beat + 500);
             }

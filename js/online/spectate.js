@@ -54,7 +54,7 @@ const NetSpec = {
     },
     // Ép keyframe ở lần chụp tới (giới hạn 4 lần/giây để khán giả không làm nặng máy chủ trận)
     wantKey(s) {
-        const now = Date.now();
+        const now = Sim.realNow();
         if (now - s.keyAt < 250) return;
         s.keyAt = now;
         if (typeof NetState !== 'undefined') NetState._forceKey = true;
@@ -93,7 +93,7 @@ const NetSpec = {
         if (!om || !opts || !opts.peerId) return false;
         this.stop(true);
         try { om.leaveRoom(); } catch (e) {}
-        const w = { key: opts.key, peerId: opts.peerId, n1: opts.n1 || 'P1', n2: opts.n2 || 'P2', phase: 'connecting', final: false, at: Date.now(), heard: Date.now(), onEnd: opts.onEnd };
+        const w = { key: opts.key, peerId: opts.peerId, n1: opts.n1 || 'P1', n2: opts.n2 || 'P2', phase: 'connecting', final: false, at: Sim.realNow(), heard: Sim.realNow(), onEnd: opts.onEnd };
         this.watching = w;
         this.showUi();
         let p;
@@ -105,7 +105,7 @@ const NetSpec = {
             w.conn = c;
             const hello = () => { if (this.watching !== w || w.phase !== 'connecting') return; try { c.send(JSON.stringify({ type: 'SPEC_HELLO', nick: om.nick })); } catch (e) {} setTimeout(hello, 1500); };
             c.on('open', hello);
-            c.on('data', (raw) => { if (this.watching !== w) return; let m; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; } w.heard = Date.now(); try { this.onData(w, m); } catch (e) { console.warn('NetSpec', e); } });
+            c.on('data', (raw) => { if (this.watching !== w) return; let m; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; } w.heard = Sim.realNow(); try { this.onData(w, m); } catch (e) { console.warn('NetSpec', e); } });
             c.on('close', () => { if (this.watching === w) this.end(w.final ? '' : '🔌 Trận đã kết thúc hoặc mất kết nối với máy chủ trận.'); });
         });
         p.on('error', (e) => { if (this.watching === w && w.phase === 'connecting') this.end('❌ Không vào xem được trận này' + (e && e.type ? ' (' + e.type + ')' : '') + '.'); });
@@ -161,14 +161,14 @@ const NetSpec = {
     onRoundEnd() {
         const w = this.watching; if (!w) return;
         const t = gameState.winScore || 3;
-        if (gameState.p1Score >= t || gameState.p2Score >= t) { w.final = true; w.phase = 'final'; w.finalAt = Date.now(); }
+        if (gameState.p1Score >= t || gameState.p2Score >= t) { w.final = true; w.phase = 'final'; w.finalAt = Sim.realNow(); }
         else { w.phase = 'wait'; gameState.round++; }
         this.showUi();
     },
     tick() {
         const w = this.watching;
         if (!w) { clearInterval(this._iv); this._iv = null; return; }
-        const now = Date.now();
+        const now = Sim.realNow();
         if (w.phase === 'connecting' && now - w.at > 25000) return this.end('❌ Không vào xem được trận (máy chủ trận không trả lời).');
         if (w.phase === 'final' && now - w.finalAt > 5000) return this.end('');
         if (w.phase !== 'connecting' && !w.final && now - w.heard > 15000) return this.end('🔌 Mất tín hiệu trận đang xem.');

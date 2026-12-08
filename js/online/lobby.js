@@ -254,11 +254,11 @@ class LobbyDirectory {
     }
 
     _becomeRegistry(p, i) {
-        this.regPeer = p; this.slot = i; this.mode = 'registry'; this.regSince = Date.now();
+        this.regPeer = p; this.slot = i; this.mode = 'registry'; this.regSince = Sim.realNow();
         p.on('connection', (c) => {
             c.on('data', (d) => {
                 if (!d || !d.t) return;
-                const now = Date.now();
+                const now = Sim.realNow();
                 try {
                     if (d.t === 'HELLO') c.send({ t: 'WELCOME', slot: i });
                     else if (d.t === 'ANN') { this.reg.put(d.ad, now); c.send({ t: 'ACK', rid: d.rid }); }
@@ -328,7 +328,7 @@ class LobbyDirectory {
     async list() {
         for (let attempt = 0; attempt < 2; attempt++) {
             if (!(await this.start())) return null;
-            if (this.mode === 'registry') return this.reg.list(Date.now());
+            if (this.mode === 'registry') return this.reg.list(Sim.realNow());
             const r = await this._req({ t: 'LIST' });
             if (r) return r;
             // sổ phòng không trả lời -> bỏ kết nối, thử lại từ đầu (máy khác / máy này giành ID)
@@ -356,7 +356,7 @@ class LobbyDirectory {
         if (!(await this.start())) return false;
         const ads = Object.values(this.myAds);
         if (!ads.length) return false;
-        if (this.mode === 'registry') { ads.forEach(a => this.reg.put(a, Date.now())); return true; }
+        if (this.mode === 'registry') { ads.forEach(a => this.reg.put(a, Sim.realNow())); return true; }
         let ok = true;
         for (const a of ads) ok = (await this._req({ t: 'ANN', ad: a })) && ok;
         if (!ok) { try { this.conn && this.conn.close(); } catch (e) {} this.conn = null; this.mode = 'idle'; }
@@ -367,7 +367,7 @@ class LobbyDirectory {
         if (this.beatTimer) return;
         this.beatTimer = setInterval(() => {
             if (this.hasAds()) this._announce();
-            if (this.mode === 'registry') { this.reg.prune(Date.now()); this._maybeResign(); }
+            if (this.mode === 'registry') { this.reg.prune(Sim.realNow()); this._maybeResign(); }
         }, LOBBY.beat);
     }
 
