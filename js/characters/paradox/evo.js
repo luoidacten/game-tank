@@ -90,7 +90,9 @@ function pdxLethal(p) {
         const e = K.enemy(p), ws = gameState.winScore || 3, es = e.id === 1 ? gameState.p1Score : gameState.p2Score;
         const once = !p.pdxOnceMore && (es || 0) >= ws - 1 && !!pdxTL(p).start;
         if (once) p.pdxOnceMore = true;
-        p.rageUnits = 0; p.rage = 0;
+        p.rageUnits = 0; p.rage = 0; p.pdxRageAcc = 0;
+        // [NERF] hồi sinh bằng Nộ: lần sau cần nạp GẤP ĐÔI Nộ (x2, x4, x8... cả trận)
+        p.pdxRevN = (p.pdxRevN || 0) + 1;
         p.ultActiveTicks = cfg.ultimateTicks || 60; p.ultBannerTicks = 84;
         p.ultBannerName = once ? 'MỘT LẦN NỮA' : (cfg.ultimateName || 'TUYỆT KỸ');
         pdxUlt(p, once ? 'round' : 'auto');
@@ -126,7 +128,7 @@ EvoBodyKit.register('paradox', {
         Object.assign(p.evoPilot, { marks: 0, shots: [], tkUsed: 0, tkFx: 0, nlT: -1 });
         PDX_TL[p.id] = null;
         // trận mới (0-0) -> nạp lại "Một Lần Nữa"
-        if (!(gameState.p1Score > 0) && !(gameState.p2Score > 0)) p.pdxOnceMore = false;
+        if (!(gameState.p1Score > 0) && !(gameState.p2Score > 0)) { p.pdxOnceMore = false; p.pdxRevN = 0; p.pdxRageAcc = 0; }
         const e = EvoBodyKit.enemy(p);
         if (e) e.pdxNL = [];
     },
@@ -477,3 +479,23 @@ EvoBodyKit.effects.pdxVhs = {
         ctx.restore();
     },
 };
+
+// [NERF] Nộ sau mỗi lần hồi sinh bằng Nộ: tốc nạp chia 2^n (n = số lần đã hồi sinh bằng Nộ trong trận).
+// Phần lẻ tích ở p.pdxRageAcc (trường thuần trên Player -> lưu/khôi phục & đồng bộ được).
+window.addEventListener('load', function () { // EvoSystem nạp sau file này
+    if (typeof EvoSystem === 'undefined') return;
+    const gain = EvoSystem.gain;
+    EvoSystem.gain = function (p, kind, amount) {
+        const n = p && p.weapon === 'paradox' ? (p.pdxRevN || 0) : 0;
+        if (!n || !(amount > 0)) return gain.apply(this, arguments);
+        const before = p.rageUnits || 0;
+        gain.call(this, p, kind, amount);
+        const added = (p.rageUnits || 0) - before;
+        if (added <= 0) return;
+        const div = Math.pow(2, Math.min(n, 10));
+        const acc = (p.pdxRageAcc || 0) + added;
+        const keep = Math.floor(acc / div);
+        p.pdxRageAcc = acc - keep * div;
+        p.rageUnits = before + keep; p.rage = Math.floor(p.rageUnits / 100);
+    };
+});

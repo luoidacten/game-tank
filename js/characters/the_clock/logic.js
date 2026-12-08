@@ -301,7 +301,13 @@ window.addEventListener('load', function () {
     const origTP = tickPhysics;
     tickPhysics = function () {
         const guest = typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest';
-        const frozenE = guest || typeof p1 === 'undefined' ? null : [p1, p2].find(pp => pp && tcZoneOn(pp) && !pp.tcFreeE);
+        if (guest) return origTP.apply(this, arguments);
+        const before = tcWorldStopPre();
+        try { return tcFreezeTP.apply(this, arguments); }
+        finally { tcWorldStopPost(before); }
+    };
+    function tcFreezeTP() {
+        const frozenE = typeof p1 === 'undefined' ? null : [p1, p2].find(pp => pp && tcZoneOn(pp) && !pp.tcFreeE);
         if (!frozenE) return origTP.apply(this, arguments);
         const held = [];
         TC_FREEZE_ROOTS.forEach((g, gi) => {
@@ -310,8 +316,70 @@ window.addEventListener('load', function () {
         });
         try { return origTP.apply(this, arguments); }
         finally { for (let i = held.length - 1; i >= 0; i--) { const a = TC_FREEZE_ROOTS[held[i][0]](); if (a) a.push(held[i][1]); } }
-    };
+    }
 });
+
+// ---------- [NERF] Time Zone dừng cả THẾ GIỚI: bo, hòm, xe tiền, xe tiếp tế (xe đặc biệt), chướng ngại di động ----------
+// -> Đồng Hồ không còn được lợi từ bo thu hẹp / xe chạy trong lúc địch bị treo. Giữ nguyên ĐẶC TRƯNG MAP:
+//    Bo Thần Tốc (fast_shrink) vẫn thu, Giờ Cao Điểm (rush_hour) xe tiền vẫn chạy, Thả Hàng (supply_drop) hòm vẫn rơi,
+//    Pháo Kích / Sân Băng / Gió / Lazer vẫn hoạt động.
+function tcWorldStop() {
+    if (typeof gameState === 'undefined' || gameState.phase !== 'playing' || typeof p1 === 'undefined') return false;
+    return [p1, p2].some(c => tcIs(c) && c.tcTZ > 0 && c.hp > 0);
+}
+const TC_DT = 1000 / 60;
+window.addEventListener('load', function () { // MapVehicle / mvSpawnTick nạp sau file này
+    const map = () => gameState.currentMap;
+    if (typeof MoneyTruck !== 'undefined') {
+        const u = MoneyTruck.prototype.update;
+        MoneyTruck.prototype.update = function () {
+            if (this.active && map() !== 'rush_hour' && tcWorldStop()) return;
+            return u.apply(this, arguments);
+        };
+    }
+    if (typeof MapVehicle !== 'undefined') {
+        const u = MapVehicle.prototype.update;
+        MapVehicle.prototype.update = function () {
+            if (this.active && !this._dead && this._hp > 0 && tcWorldStop()) return; // chết vẫn xử lý bình thường
+            return u.apply(this, arguments);
+        };
+    }
+    if (typeof Crate !== 'undefined') {
+        const u = Crate.prototype.update;
+        Crate.prototype.update = function () {
+            if (this.active && map() !== 'supply_drop' && tcWorldStop()) { if (typeof this.spawnTime === 'number') this.spawnTime += TC_DT; return; }
+            return u.apply(this, arguments);
+        };
+    }
+    if (typeof MovingObstacle !== 'undefined') {
+        const u = MovingObstacle.prototype.update;
+        MovingObstacle.prototype.update = function () {
+            if (this.active && tcWorldStop()) { if (typeof this.spawnTime === 'number') this.spawnTime += TC_DT; return; }
+            return u.apply(this, arguments);
+        };
+    }
+    if (typeof mvSpawnTick === 'function') {
+        const s = mvSpawnTick;
+        mvSpawnTick = function () { if (tcWorldStop()) return; return s.apply(this, arguments); };
+    }
+});
+// Gọi trong tickPhysics (trước vật lý gốc): lùi mốc thời gian để bo & lịch xuất hiện đứng yên
+function tcWorldStopPre() {
+    if (!tcWorldStop()) return null;
+    const m = gameState.currentMap;
+    if (m !== 'fast_shrink' && typeof gameState.roundStartTime === 'number') gameState.roundStartTime += TC_DT;
+    if (m !== 'supply_drop' && typeof lastCrateSpawn === 'number') lastCrateSpawn += TC_DT;
+    if (typeof gameState.lastObstacleSpawn === 'number') gameState.lastObstacleSpawn += TC_DT;
+    return m === 'rush_hour' ? null : new Set(moneyTrucks);
+}
+// Sau vật lý gốc: bỏ xe tiền thường vừa sinh ngẫu nhiên trong lúc thời gian ngưng (trừ Giờ Cao Điểm)
+function tcWorldStopPost(before) {
+    if (!before || typeof moneyTrucks === 'undefined') return;
+    for (let i = moneyTrucks.length - 1; i >= 0; i--) {
+        const t = moneyTrucks[i];
+        if (t && t.constructor === MoneyTruck && !before.has(t)) moneyTrucks.splice(i, 1);
+    }
+}
 
 // Bot: 'tz' (giữ mở Time_Zone) | 'end' (giữ tắt sớm) | 'tap' | null
 function tcBotAction(p, e) {

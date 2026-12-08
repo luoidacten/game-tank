@@ -273,7 +273,7 @@ const BODY_GUIDES = {
             { input: 'HOLD', name: 'Neo Thời Không', what: 'Giữ tới mốc cuối: đặt Neo 10s' }
         ],
         passive: ['Bóng 3s đi sau tái hiện phát bắn', 'Tua ngược để lại Vết Nứt khai hỏa'],
-        evo: { e3: "Thời Khắc: đòn chí tử -> tua về 5s trước (1 lần/hiệp). Đạn trúng gây Nhiễu Loạn (chậm & giảm dame, 5 tầng, 2s/tầng); Dư Âm khắc Dấu Nhân Quả.", e4: "Quy Neo: Về Neo ngay, chưa có thì đặt Neo (CD 12s). +10 Nộ/lần tua, +4/Dư Âm trúng. THỜI KHÔNG NGHỊCH ĐẢO: tự kích khi dính đòn chí tử lúc Nộ đầy — tua cả ván về 10s trước + hồi đầy máu; hiệp quyết định: MỘT LẦN NỮA tua lại cả hiệp (1 lần/trận).", e1: 'Tích ấn -> Bóng Đứng + choáng', e2: 'Tua hồi 5.5s, kéo địch gây chậm', full: 'Vết nứt & bóng mạnh hơn nhiều' },
+        evo: { e3: "Thời Khắc: đòn chí tử -> tua về 5s trước (1 lần/hiệp). Đạn trúng gây Nhiễu Loạn (chậm & giảm dame, 5 tầng, 2s/tầng); Dư Âm khắc Dấu Nhân Quả.", e4: "Quy Neo: Về Neo ngay, chưa có thì đặt Neo (CD 12s). +10 Nộ/lần tua, +4/Dư Âm trúng. THỜI KHÔNG NGHỊCH ĐẢO: tự kích khi dính đòn chí tử lúc Nộ đầy — tua cả ván về 10s trước + hồi đầy máu (mỗi lần hồi sinh, lần sau cần Nộ gấp đôi); hiệp quyết định: MỘT LẦN NỮA tua lại cả hiệp (1 lần/trận).", e1: 'Tích ấn -> Bóng Đứng + choáng', e2: 'Tua hồi 5.5s, kéo địch gây chậm', full: 'Vết nứt & bóng mạnh hơn nhiều' },
         tips: ['Đặt Neo khi đầy máu, tua về khi sắp chết']
     },
     magician: {
@@ -708,7 +708,7 @@ const BODY_GUIDES = {
             { input: 'TAP', name: 'Kim Giây', what: 'Trúng +1 nhịp, 3 nhịp choáng 1s' },
             { input: 'HOLD 0.33s', name: 'Time Zone', what: 'Ngưng đọng toàn sân 5s (hồi 14s)' }
         ],
-        passive: ['20 nhịp -> kết liễu tức thì', 'Hết Time Zone: đạn địch bị đảo chiều'],
+        passive: ['20 nhịp -> kết liễu tức thì', 'Hết Time Zone: đạn địch bị đảo chiều', 'Time Zone dừng cả bo, hòm, xe tiếp tế (trừ đặc trưng map)'],
         evo: { e1: '5 đạn, Time Zone hồi +2 viên', e2: 'Time Zone hồi 10s, kim nhanh', full: 'Chỉ cần 16 nhịp để kết liễu' },
         tips: ['Trong Time Zone bắn thật nhiều kim treo']
     },
