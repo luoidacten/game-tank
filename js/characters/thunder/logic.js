@@ -27,6 +27,8 @@ const THUNDER_SKYSPEAR_WARN = 180; // 3s cảnh báo thương rơi từ trời
 const THUNDER_BUFF_TICKS = 150;    // 2.5s buff sau Lôi Trảm
 const THUNDER_BUFF_SPD = 1.2;
 const THUNDER_BUFF_DMG = 1.1;
+// [NERF] Lôi Trảm (dịch chuyển chém tới các cây thương): hồi 12s, Evo 2 (Rẽ Mây) còn 8s — tính từ lúc bắt đầu chém
+function thunderSlashCdMax(p) { return p.hasUpgrade('evo_thun_2') ? 480 : 720; }
 
 // Số thương tối đa: 3 / có Evo: 5 / Full Evo: 9
 function thunderSpearCap(p) {
@@ -113,6 +115,8 @@ Object.assign(Player.prototype, {
             }
         } else if (held >= 30 && held <= 60) {
             this.startThunderRecall(false);       // Giữ vừa (0.5s - 1s): Thu Thương
+        } else if ((this.thunderSlashCd || 0) > 0) {
+            addFloatingText(this.x + this.w / 2, this.y - 14, `LÔI TRẢM HỒI (${(this.thunderSlashCd / 60).toFixed(1)}s) ⏳`, "#aaa", 11);
         } else {
             this.startThunderSlashSequence();     // Giữ lâu (> 1s): Lôi Trảm
         }
@@ -167,6 +171,7 @@ Object.assign(Player.prototype, {
             return;
         }
         const n = mySpears.length;
+        this.thunderSlashCd = thunderSlashCdMax(this);
         this.thunderSlashQueue = mySpears.map(s => ({ x: s.x, y: s.y }));
         thunderPlantedSpears = thunderPlantedSpears.filter(s => s.owner !== this);
         this.thunderIsSlashing = true;
@@ -483,6 +488,7 @@ Object.assign(Player.prototype, {
             this.thunderDashState = 0;
             this.thunderDashT = 0;
             this.thunderDashCd = 0;
+            this.thunderSlashCd = 0;
             this.thunderSky = null;
             this.thunderPrevS = false;
             this.thunderStormTimer = 240;
@@ -518,6 +524,7 @@ Object.assign(Player.prototype, {
             // Hồi chiêu sau khi thu thương / dùng kỹ năng
             if ((this.thunderActionCooldown || 0) > 0) this.thunderActionCooldown--;
             if ((this.thunderBuffTimer || 0) > 0) this.thunderBuffTimer--;
+            if ((this.thunderSlashCd || 0) > 0 && !this.thunderIsSlashing) this.thunderSlashCd--;
             if ((this.thunderDashCd || 0) > 0 && !this.thunderDashState) this.thunderDashCd--;
             if (this.thunderAfterImage && --this.thunderAfterImage.t <= 0) this.thunderAfterImage = null;
             this.updateThunderRegen();

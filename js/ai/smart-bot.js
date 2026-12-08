@@ -398,7 +398,7 @@ class SmartBot {
     // Sấm Chớp: đáng dùng Lôi Trảm khi có thương cắm trong tầm chém của địch (>= 2 cây, hoặc đã hết thương trong tay)
     thunderWantsSlash(bot, enemy) {
         if (typeof thunderMyPlanted !== 'function' || bot.thunderLoiMinhTimer > 0 || bot.thunderSky || bot.thunderIsSlashing
-            || bot.thunderDashState || bot.thunderRaycastWarningTimer > 0 || bot.thunderIsRecallWarning || !(enemy.hp > 0)) return false;
+            || bot.thunderDashState || bot.thunderRaycastWarningTimer > 0 || bot.thunderIsRecallWarning || bot.thunderSlashCd > 0 || !(enemy.hp > 0)) return false;
         const planted = thunderMyPlanted(bot);
         if (!planted.length) return false;
         const R = (typeof THUNDER_SLASH_R === 'number' ? THUNDER_SLASH_R : 80) + enemy.w / 2 - 8;

@@ -145,7 +145,7 @@ const EVOLUTIONS = {
     ],
     thunder: [
         { id: 'evo_thun_1', name: 'Phá Sấm', desc: 'Nổ tường & Lôi Trảm gây Choáng 0.5s (1 lần mỗi chuỗi); càng gom nhiều thương, nhát Lôi Trảm chính càng to & mạnh (tối đa x1.3); nhát chém cuối Lôi Độn gây Choáng 0.33s. Full Evo: Thiên Lôi Giáng để lại Lôi Vực & sét trời ngẫu nhiên (báo trước 1.5s, vùng nhỏ) đánh nửa sân địch mỗi 5.5-8s.', cost: 185, type: 'evo' },
-        { id: 'evo_thun_2', name: 'Rẽ Mây', desc: 'Mỗi nhát Lôi Trảm, mọi cây thương còn lại trên sân chém phụ (cảnh báo 0.67s, 40% sát thương). Thiên Kiếp kéo dài 8s & 3 lần miễn nhiễm sát thương. Full Evo: chém phụ 70% sát thương nhát chính.', cost: 350, type: 'evo' }
+        { id: 'evo_thun_2', name: 'Rẽ Mây', desc: 'Lôi Trảm hồi 8s (thay vì 12s). Mỗi nhát Lôi Trảm, mọi cây thương còn lại trên sân chém phụ (cảnh báo 0.67s, 40% sát thương). Thiên Kiếp kéo dài 8s & 3 lần miễn nhiễm sát thương. Full Evo: chém phụ 70% sát thương nhát chính.', cost: 350, type: 'evo' }
     ],
     magnet: [
         { id: 'evo_mag_net_1', name: 'Từ Trường Tăng Cường', desc: 'Giật điện từ trường gây 0.5 dame (x2); Lướt Cực Tính: húc 1.5 dame, nổ cột 2 dame, va chạm giữa sân 2 dame.', cost: 160, type: 'evo' },

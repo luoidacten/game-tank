@@ -319,10 +319,10 @@ const BODY_GUIDES = {
         controls: [
             { input: 'TAP', name: 'Phóng Thương', what: 'Cắm tường nổ (3 cây)' },
             { input: 'HOLD 0.5s', name: 'Thu Thương', what: 'Giữ 0.5-1s: thu thương về' },
-            { input: 'HOLD 1s', name: 'Lôi Trảm', what: 'Chém tại mỗi cây thương' }
+            { input: 'HOLD 1s', name: 'Lôi Trảm', what: 'Chém tại mỗi cây thương (hồi 12s, Evo 2: 8s)' }
         ],
         passive: ['Lôi Minh 3/3 -> Thiên Kiếp: lao sét & giáng trời', 'Mất hết thương: hồi sau 5s'],
-        evo: { e3: "Lưới Dẫn Lôi: thương cắm nối dây sét, phá đạn địch, chạm dây 0.2 dame", e4: "Triệu Thương (CD 9s): thu thương tức thì + 1 Lôi Minh. Nộ từ Lôi Minh & thương trúng. LÔI ĐỘN VẠN DẶM: 3s bất tử nhảy sét 0.6 dame, kết thúc Thiên Lôi Giáng", e1: 'Nổ & Lôi Trảm gây choáng', e2: 'Thương còn lại chém phụ', full: 'Lôi Vực + sét trời ngẫu nhiên' },
+        evo: { e3: "Lưới Dẫn Lôi: thương cắm nối dây sét, phá đạn địch, chạm dây 0.2 dame", e4: "Triệu Thương (CD 9s): thu thương tức thì + 1 Lôi Minh. Nộ từ Lôi Minh & thương trúng. LÔI ĐỘN VẠN DẶM: 3s bất tử nhảy sét 0.6 dame, kết thúc Thiên Lôi Giáng", e1: 'Nổ & Lôi Trảm gây choáng', e2: 'Thương còn lại chém phụ, Lôi Trảm hồi 8s', full: 'Lôi Vực + sét trời ngẫu nhiên' },
         tips: ['Cắm nhiều thương rồi mới Lôi Trảm']
     },
     magnet: {
