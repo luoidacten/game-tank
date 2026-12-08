@@ -13,7 +13,7 @@
 // Cũng chứa: KhBlade (ảnh chém dùng chung cho ảnh gương Evo 4A, Tuyệt Kỹ), KhCore (Kính Tâm), vung kiếm khí KHAI.
 // ==========================================
 const KHC = { W1: 18, OUT: 12, HOLD: 6, BACK: 14, TWIN: 22, VAN: 8, W3: 28, BACK3: 18, BLOOM_A: 150, STEALTH: 180, BW: 30, BOUT: 10 };
-const KHC_DMG = [1.6, 0.85, 1.9], KHC_CLONE_DMG = 0.55, KHC_BIG_DMG = 4.0, KHC_BIG_HW = 70;
+const KHC_DMG = [1.3, 0.7, 1.5], KHC_CLONE_DMG = 0.45, KHC_BIG_DMG = 3.2, KHC_BIG_HW = 70;
 const KHC_NAMES = ['NGUYỆT LƯỚT TRẢM', 'SONG ẢNH TRẢM', 'HỒI ẢNH TRẢM'];
 
 function khHomeY(p) { return p.id === 1 ? canvas.height - p.h - 22 : 20; }
@@ -219,7 +219,7 @@ function khDashSlash(p, e, a) {
     if (a.circ) {
         if (khCircleHit(e, a.x, a.sy, a.r)) {
             const d = khStrikeDmg(p, e, a.dmg, a.ult);
-            if (d > 0) e.stunTimer = Math.max(e.stunTimer || 0, 40);
+            if (d > 0 && e.weapon !== 'juggernaut') e.freezeTimer = Math.max(e.freezeTimer || 0, 40); // choáng 0.67s
         }
         if (typeof hitWorldObjects === 'function') hitWorldObjects(p, a.x, a.sy, a.r, a.dmg * 0.8, 'blade');
         if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'khRound', 26, { x: a.x, y: a.sy, r: a.r });
@@ -266,7 +266,10 @@ function khComboTick(p) {
     if (a.k === 'back') {
         const V = KHC.VAN, W = KHC.W3;
         if (a.t <= V + W) p.khVanishT = Math.max(p.khVanishT || 0, 2);
-        if (a.t === V) { a.x = khClampX(khCx(e)); a.by = khBehindY(p, e); a.sy = e.y + e.h / 2; }
+        if (a.t === V) {
+            a.x = khClampX(khCx(e)); a.by = khBehindY(p, e); a.sy = e.y + e.h / 2;
+            if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'khBackMark', W + 1, { x: a.x, y: a.by + p.h / 2, sy: a.sy, hw: 24 + e.w / 2 });
+        }
         if (a.t === V + W) {
             p.x = a.x - p.w / 2; p.y = a.by; p.khVanishT = 0;
             khDashSlash(p, e, { x: a.x, sy: a.sy, dmg: a.dmg, hw: 24 });
@@ -335,7 +338,7 @@ function khKhaiSwing(p) {
         const tx = khClampX(khCx(e)), sy = e.y + e.h / 2;
         p.khAct = { k: 'dash', t: 0, x: tx, x0: khCx(p), y0: p.y, ty: khFrontY(p, e) - dir * 24, sy, dmg: D * 2.4, st: 0, ult: 1, circ: 1, r: 56, w1: 22, khai: 1 };
     }
-    khText(p, KH_KHAI_NAMES[st], st === 2 ? KH_PINK : KH_MOON, 10, 30);
+    if (st === 2) khText(p, KH_KHAI_NAMES[st], KH_PINK, 11, 30);
     khSfx('playShoot');
 }
 

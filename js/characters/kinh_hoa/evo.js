@@ -349,14 +349,21 @@ if (typeof FEATURE_EVO34 !== 'undefined' && FEATURE_EVO34) (function () {
                     ctx.save(); ctx.translate(cx + Math.cos(a) * 30, cy + Math.sin(a) * 18); ctx.rotate(a + Math.PI / 2); ctx.scale(0.6, 0.6);
                     khDrawMirrorSword(0, 0, 1, 0.85, false, kinds[i]); ctx.restore();
                 }
-            } else if (f.ws >= 0 && f.i < KH_KHAI_FIN.length) {
+            }
+            ctx.restore();
+        },
+        // Cảnh báo nhát chém liên tục (vẽ trên xe)
+        over(f) {
+            const p = f.side === 1 ? p1 : p2, age = f.maxLife - f.life;
+            if (p && f.ws >= 0 && f.i < KH_KHAI_FIN.length && age >= KH_KHAI_MAIN) {
                 const k = Math.min(1, (age - f.ws) / f.wd);
                 khWarnMark(f.wx, f.wy, 30, k, '#fb7185');
                 const up = p.id === 1 ? 1 : -1; // kiếm gương lao xuống từ phía sau địch
                 ctx.save(); ctx.translate(f.wx, f.wy - up * (120 * (1 - k) + 10) * -1); ctx.rotate(p.id === 1 ? Math.PI : 0);
                 khDrawMirrorSword(0, 0, 1, 0.4 + 0.6 * k, false, f.i % 2 ? 'nguyet' : 'xuyen'); ctx.restore();
+                ctx.font = 'bold 9px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1f2';
+                ctx.fillText(`${f.i + 1}/${KH_KHAI_FIN.length}`, f.wx, f.wy + 4);
             }
-            ctx.restore();
         },
     };
 

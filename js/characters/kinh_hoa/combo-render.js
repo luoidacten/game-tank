@@ -100,16 +100,6 @@ function khDrawAct(p) {
             ctx.strokeStyle = g; ctx.lineWidth = p.w * 0.5; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.moveTo(a.x0, a.y0 + p.h / 2); ctx.lineTo(khCx(p), p.y + p.h / 2); ctx.stroke(); ctx.restore();
         }
-    } else if (a.k === 'back') {
-        const V = KHC.VAN, W = KHC.W3;
-        if (a.t >= V && a.t <= V + W) {
-            const k = (a.t - V) / W, by = a.by + p.h / 2;
-            khWarnMark(a.x, by, 22, k, '#fb7185');
-            ctx.save(); ctx.globalAlpha *= 0.4 + 0.5 * k; ctx.translate(a.x, by); khGlowOn(KH_MOON, 14);
-            khMoonShape(14 + 4 * k, p.id === 1 ? Math.PI / 2 : -Math.PI / 2, KH_MOON); ctx.restore();
-            ctx.save(); ctx.font = 'bold 9px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fecdd3'; ctx.globalAlpha *= 0.5 + 0.5 * k;
-            ctx.fillText('SAU LƯNG!', a.x, p.id === 1 ? by + 34 : by - 26); ctx.restore();
-        }
     } else if (a.k === 'bloom') {
         const A = KHC.BLOOM_A, S = KHC.STEALTH, BW = KHC.BW;
         if (a.t >= A + S && a.t <= A + S + BW) {
@@ -166,6 +156,22 @@ window.addEventListener('load', () => {
                 for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i * Math.PI / 4 + k * 2); ctx.translate(0, -r * 0.8 * k); khPetal(8, 3, KH_PINK); ctx.restore(); }
             }
             ctx.restore();
+        },
+    };
+    // Cảnh báo SAU LƯNG địch (Hồi Ảnh Trảm) — vẽ trên xe để không bị che
+    EvoBodyKit.effects.khBackMark = {
+        draw() { },
+        over(f) {
+            const k = 1 - f.life / f.maxLife, p = f.side === 1 ? p1 : p2, up = f.side === 1 ? 1 : -1;
+            const y0 = Math.min(f.y, f.sy) - 20, y1 = Math.max(f.y, f.sy) + 30;
+            ctx.globalAlpha = 0.18 + 0.3 * k; ctx.fillStyle = '#fb7185'; ctx.fillRect(f.x - f.hw, y0, f.hw * 2, y1 - y0);
+            ctx.globalAlpha = 0.6 + 0.4 * k; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.strokeRect(f.x - f.hw, y0, f.hw * 2, y1 - y0);
+            khWarnMark(f.x, f.y, 20, k, '#fb7185');
+            ctx.save(); ctx.translate(f.x, f.y); khGlowOn(KH_MOON, 14); ctx.globalAlpha = 0.5 + 0.5 * k;
+            khMoonShape(12 + 5 * k, up > 0 ? Math.PI / 2 : -Math.PI / 2, KH_MOON); ctx.restore();
+            ctx.globalAlpha = 0.7 + 0.3 * k; ctx.font = 'bold 10px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1f2';
+            ctx.save(); ctx.translate(f.x, f.side === 1 ? y1 + 12 : y0 - 6); if (f.side === 1) ctx.rotate(Math.PI);
+            ctx.fillText('⚠ SAU LƯNG', 0, 0); ctx.restore();
         },
     };
     EvoBodyKit.effects.khRound = {
