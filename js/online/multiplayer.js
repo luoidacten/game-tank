@@ -130,6 +130,8 @@ class OnlineMultiplayerManager {
         if (this.role === 'host' && (data.type === 'CHAT' || data.type === 'EMOTE') && typeof NetSpec !== 'undefined' && NetSpec.n) NetSpec.fwd(data);
         // Chat / biểu cảm / cài đặt sảnh / tạm dừng online (js/online/social.js)
         if (typeof OnlineSocial !== 'undefined' && OnlineSocial.onMessage(data)) return;
+        // Chọn Tự Do / Rank: tin nhắn ngoài trận (cấm/chọn, chọn body set) — js/game/match-modes.js
+        if (typeof MatchModes !== 'undefined' && MatchModes.onNet(data)) return;
 
         if (this.role === 'host') this.handleHostReceivedData(from, data, transportId);
         else this.handleClientReceivedData(data);
@@ -723,6 +725,7 @@ class OnlineMultiplayerManager {
                 break;
 
             case 'START_MATCH':
+                if (typeof MatchModes !== 'undefined') MatchModes.onStartMatch(data.mm);
                 this.startMatchActual(data.winScore, data.gearTiers, data.arena);
                 break;
 
@@ -842,6 +845,7 @@ class OnlineMultiplayerManager {
         let targetWins = gameState.winScore || 3;
         if (gameState.p1Score >= targetWins || gameState.p2Score >= targetWins) {
             if (typeof TourneyNet !== 'undefined' && TourneyNet.onMatchEnd(gameState.p1Score, gameState.p2Score)) return;
+            if (typeof RankMode !== 'undefined' && RankMode.onMatchEnd(gameState.p1Score, gameState.p2Score)) return; // Rank: chờ máy chủ báo set kế
             const iWon = (gameState.p2Score >= targetWins);
             document.getElementById('finalWinner').innerText = (iWon ? "BẠN (PLAYER 2)" : "PLAYER 1") + " VÔ ĐỊCH!";
             setTimeout(() => { document.getElementById('endScreen').style.display = 'block'; }, 1200);
@@ -1116,6 +1120,9 @@ class OnlineMultiplayerManager {
             return;
         }
         if (this.elect && !this.elect.done) return; // đang bầu máy chủ
+        // Chọn Tự Do / Rank: Rank bắt đầu bằng màn Cấm/Chọn ('hold'), mỗi set gửi START_MATCH kèm mm
+        const mm = typeof MatchModes !== 'undefined' ? MatchModes.hostStart() : null;
+        if (mm === 'hold') return;
         // Host quyết định cấp G.E.A.R của trận -> gửi kèm để 2 máy nhận cùng cấp
         const gearTiers = typeof generateMatchGearTiers === 'function' ? generateMatchGearTiers() : null;
         // Sân vừa máy nhỏ hơn trong 2 máy (xem js/core/canvas.js)
@@ -1124,7 +1131,8 @@ class OnlineMultiplayerManager {
             type: 'START_MATCH',
             winScore: gameState.winScore || 3,
             gearTiers,
-            arena
+            arena,
+            mm
         });
         this.startMatchActual(gameState.winScore || 3, gearTiers, arena);
     }
@@ -1379,6 +1387,7 @@ class OnlineMultiplayerManager {
     onDisconnected() {
         if (typeof Rollback !== 'undefined') Rollback.stop('disconnect');
         if (typeof TourneyNet !== 'undefined' && TourneyNet.onRoomDrop()) return; // trận của giải online: giải tự xử lý
+        if (typeof MatchModes !== 'undefined' && this.isOnline && (this.matchActive || MatchModes.mode)) MatchModes.exit();
         // Chủ phòng đã nhường vai host cho máy kia, máy kia rời khi còn ở sảnh -> lấy lại vai host, chờ người mới
         if (this.isOnline && this.roomOwner && this.role === 'guest' && !this.matchActive) {
             this.reclaimHost();
