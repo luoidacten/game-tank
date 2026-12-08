@@ -104,7 +104,7 @@ const TourneyNet = {
     isBotIdx(i) { const st = this.st(); return !!(st && st.players[i] && st.players[i].bot); },
     // Máy chủ giải đang bận (đang đấu / mô phỏng / vừa gọi trận cần máy này)
     devBusy() {
-        return !!(this.cur || TourneyBot.simBusy || TOURNEY.active || Date.now() - (this._claimAt || 0) < 1500);
+        return !!(this.cur || TourneyBot.simBusy || TOURNEY.active || Sim.realNow() - (this._claimAt || 0) < 1500);
     },
     // Trận cần máy chủ giải: chủ giải đấu, hoặc có bot
     needsDev(x) {
@@ -254,7 +254,7 @@ const TourneyNet = {
             if (botA && botB) { this.sysChat(`⚡ Mô phỏng: ${A} vs ${B}`); TOURNEY.quickSim({ r, m }); return; }
             // Chủ giải vs bot: đấu ngay trên máy này (chủ giải ở dưới, bot ở trên)
             if ((botA || botB) && (A === this.me || B === this.me)) { this.sysChat(`📣 Gọi trận: ${A} vs ${B}`); TOURNEY.startMatch({ r, m }); return; }
-            this._claimAt = Date.now();
+            this._claimAt = Sim.realNow();
         }
         const code = 'T' + this.rnd(6), pw = this.rnd(6);
         st.live[key] = { st: 'live', gen, rep: {}, note: (botA || botB) ? '🤖 Bot đấu trên máy chủ giải' : '' };
@@ -399,7 +399,7 @@ const TourneyNet = {
         if (typeof NetSpec !== 'undefined' && NetSpec.watching) NetSpec.stop(true); // đang xem trận khác -> vào trận của mình
         if (this.cur && this.cur.phase === 'playing' && om.matchActive) return; // đang đấu trận khác
         if (this.cur) this.dropRoom();
-        this.cur = { key: m.key, gen: m.gen, code: m.code, pw: m.pw, create: !!m.create, opp: m.opp, winScore: m.winScore, classic: !!m.classic, title: m.title || '', phase: 'connecting', tries: 0, at: Date.now(), next: 0,
+        this.cur = { key: m.key, gen: m.gen, code: m.code, pw: m.pw, create: !!m.create, opp: m.opp, winScore: m.winScore, classic: !!m.classic, title: m.title || '', phase: 'connecting', tries: 0, at: Sim.realNow(), next: 0,
             bot: (this.role === 'host' && m.bot) ? m.bot : null }; // bot: máy chủ giải cho bot điều khiển xe của mình
         this.savedWin = this.savedWin || { winScore: gameState.winScore, classic: gameState.classicMode };
         const md = document.getElementById('onlineModal'); if (md) { md.style.display = 'none'; md.classList.remove('active'); }
@@ -414,7 +414,7 @@ const TourneyNet = {
         if (!c) return;
         c.tries++;
         if (c.create) om.createRoom({ code: c.code, pw: c.pw, name: '🏆 ' + (c.title || 'Giải đấu').slice(0, 20), winScore: c.winScore });
-        else { c.next = Date.now() + 22000; setTimeout(() => { if (this.cur === c && c.phase === 'connecting') om.joinRoom(c.code, c.pw); }, c.tries === 1 ? 1200 : 0); }
+        else { c.next = Sim.realNow() + 22000; setTimeout(() => { if (this.cur === c && c.phase === 'connecting') om.joinRoom(c.code, c.pw); }, c.tries === 1 ? 1200 : 0); }
     },
     tick() {
         const c = this.cur, om = typeof onlineManager !== 'undefined' ? onlineManager : null;
@@ -431,16 +431,16 @@ const TourneyNet = {
             if (ready) {
                 if (typeof OnlineSocial !== 'undefined') OnlineSocial.applySettings(OnlineSocial.settings.map, c.winScore, c.classic);
                 gameState.winScore = c.winScore; gameState.classicMode = c.classic;
-                if (om.role === 'host' && !c.startAt) c.startAt = Date.now() + 600; // chờ bầu máy chủ / cài đặt sảnh lắng xuống
-                if (om.role === 'host' && c.startAt && Date.now() >= c.startAt) {
+                if (om.role === 'host' && !c.startAt) c.startAt = Sim.realNow() + 600; // chờ bầu máy chủ / cài đặt sảnh lắng xuống
+                if (om.role === 'host' && c.startAt && Sim.realNow() >= c.startAt) {
                     c.startAt = 0;
                     if (c.bot && typeof TourneyBot !== 'undefined') TourneyBot.begin(c.bot, null, 1); // bot điều khiển xe máy chủ (p1)
                     om.hostStartMatch();
                 }
             } else c.startAt = 0;
             // Người vào phòng: chưa vào được (phòng chưa mở / lỗi) -> thử lại
-            if (!c.create && !om.isOnline && Date.now() > c.next && c.tries < 8) this.connectMatch();
-            if (c.create && !om.isOnline && c.tries < 4 && Date.now() - c.at > 3000 * c.tries) this.connectMatch();
+            if (!c.create && !om.isOnline && Sim.realNow() > c.next && c.tries < 8) this.connectMatch();
+            if (c.create && !om.isOnline && c.tries < 4 && Sim.realNow() - c.at > 3000 * c.tries) this.connectMatch();
         }
     },
     // Gọi từ round.js (máy chủ trận) / guestEndRound (máy khách trận) khi 1 bên đủ số hiệp thắng
@@ -476,7 +476,7 @@ const TourneyNet = {
         }
         // còn ở sảnh trận: dựng lại phòng / thử vào lại
         this.dropRoom();
-        c.at = Date.now(); c.tries = 0; c.next = Date.now() + 1500;
+        c.at = Sim.realNow(); c.tries = 0; c.next = Sim.realNow() + 1500;
         if (c.create) setTimeout(() => { if (this.cur === c) this.connectMatch(); }, 500);
         return true;
     },
@@ -731,7 +731,7 @@ const TourneyNet = {
     sendChatFromInput() {
         const inp = document.getElementById('tnChatIn');
         if (!inp || !inp.value.trim()) return;
-        const now = Date.now(); if (now - (this._chatAt || 0) < 800) return; this._chatAt = now;
+        const now = Sim.realNow(); if (now - (this._chatAt || 0) < 800) return; this._chatAt = now;
         const text = inp.value.trim().slice(0, 120); inp.value = '';
         if (this.role === 'host') this.addChat(this.me, text, true);
         else if (this.hostConn && this.hostConn.open) { try { this.hostConn.send({ t: 'TCHAT', text }); } catch (e) {} }

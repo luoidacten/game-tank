@@ -25,7 +25,14 @@ Chromium: `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`, Playwright: `req
 - Script thường (không module), thứ tự nạp trong `index.html`. Body: `js/characters/<id>/logic.js` + `render.js` (+ `summons.js`).
 - Hook: `CharHooks.register(id, {setup, update, shoot, draw, ...})`, `BulletHooks`.
 - Thực thể dùng chung: mảng `bodyEffects` (mỗi class mới phải thêm vào `NET_CLASSES` trong `js/online/netstate.js` để online đồng bộ).
-- Online: host quyết định, guest chỉ vẽ → state phải là dữ liệu thuần (không hàm/Map).
+- **Online mặc định = ROLLBACK NETCODE** (kiểu GGPO, `js/online/rollback.js`): trong lúc đánh cả 2 máy cùng mô phỏng xác định
+  (`js/core/sim.js`: RNG sfc32 seed chung, đồng hồ theo tick, setTimeout -> hẹn giờ theo tick; `js/core/snapshot.js`: lưu/khôi phục tại chỗ
+  + băm; `js/core/sim-hooks.js`: tách hiệu ứng khỏi RNG mô phỏng, không phát lại khi mô phỏng lại, đặt lại biến ẩn đầu phiên).
+  START_ROUND của host kèm `rb:{seed, base, gs}`; gói RBI = phím theo tick (hex, kèm tick chưa xác nhận), RBH = băm mỗi 60 tick,
+  RBW = ảnh chụp sửa lệch (captureWorld), RBX = về chế độ cũ. Trễ phím 1–2 tick, dự đoán tối đa 8 tick, máy chạy trước tự chậm lại.
+  Kết thúc hiệp chỉ chốt khi tick đó đã chắc chắn (host gọi endRound thật -> ROUND_END như cũ). Khán giả vẫn nhận SYNC từ host.
+  Cờ: `localStorage.cy_netcode = 'host'` để dùng chế độ cũ (host quyết định). HUD góc dưới trái: ping · tick lùi TB/max · trễ · chờ · lệch (nhấp để ẩn, `cy_rbhud`).
+- Chế độ cũ (dự phòng): host quyết định, guest chỉ vẽ → state phải là dữ liệu thuần (không hàm/Map).
   Gói SYNC 30/giây = keyframe (~5s/lần hoặc khi guest xin `SYNC_KEY`) + delta: chỉ gửi trường Player / mảng gốc / key gameState có chuỗi mã hoá đổi
   (`NetState.captureSync/applySync`); mốc Date.now() mã hoá theo mốc cố định của host nên không tự đổi mỗi gói. Guest nội suy x/y của xe đối thủ,
   đạn và thực thể có `_nid` theo thời gian host với độ trễ đệm (`NetSmooth`). Trường Player chỉ của máy cục bộ: `NET_LOCAL_PLAYER_KEYS` / `NET_SKIP_PLAYER_KEYS`.

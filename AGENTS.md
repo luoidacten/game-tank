@@ -21,12 +21,20 @@ Game: **Cyber Tank 1v1** — HTML5 canvas, JS thuần (không build), mở `inde
 - P1 ở dưới bắn lên, P2 ở trên bắn xuống — luôn kiểm tra cả 2 phía.
 - Laser có cảnh báo dùng `scheduleHitscan` / `HitscanWarning` (người bắn tự đứng yên khi cảnh báo).
 - Viết mô tả / chữ trong game bằng tiếng Việt.
+- **Online rollback = mô phỏng XÁC ĐỊNH** (`js/core/sim.js`, `snapshot.js`, `sim-hooks.js`, `js/online/rollback.js`):
+  - Trong tick dùng thoải mái `Math.random` / `Date.now` / `setTimeout` (Sim tự thay bằng RNG chung / đồng hồ tick / hẹn giờ theo tick).
+  - Hàm VẼ không được sửa state mô phỏng (thêm/xoá/đổi trường). Trường chỉ để vẽ đặt tên `_v...` (không băm).
+  - State mô phỏng phải nằm trong đồ thị gốc của Snapshot: không dùng `WeakMap`/`WeakSet`, thuộc tính `enumerable:false`,
+    biến cấp module giữ state -> thêm tên vào `SNAP_ROOT_NAMES` (`js/core/snapshot.js`) và đặt lại trong `Sim.resetHidden` (`sim-hooks.js`).
+  - Hàm hiệu ứng (chữ nổi, hạt, âm thanh) gọi từ logic được bọc ở `sim-hooks.js` (`VISUAL_FUNCS/VISUAL_OBJS`).
 
 ## Kiểm tra trước khi commit
 ```bash
 for f in js/*/*.js js/*/*/*.js; do node --check $f || echo BAD $f; done
 node tools/smoke.js        # chạy mọi body ngẫu nhiên, phải in "done N" không lỗi
 ```
+- Netcode rollback: `node tools/test-determinism.js` (mọi body: 2 trang cùng seed/phím + lưu/khôi phục, phải "93/93 đạt");
+  thử online thật có trễ giả lập: `tools/test-online-rollback.js` (cần `python3 -m http.server 8765`).
 - Mô phỏng cân bằng: `tools/sim.js` (bot vs bot, đồng hồ giả).
 - Playwright có sẵn: `require('playwright')`; dùng `INIT` trong `tools/sim.js` để chạy bằng đồng hồ giả.
 

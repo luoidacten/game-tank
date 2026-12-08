@@ -274,13 +274,13 @@ const OnlineSocial = {
         const m = this.om(); if (!m || !d) return false;
         switch (d.type) {
             case 'CHAT': {
-                const now = Date.now(); if (now - (this.lastRecv.chat || 0) < 1000) return true;
+                const now = Sim.realNow(); if (now - (this.lastRecv.chat || 0) < 1000) return true;
                 this.lastRecv.chat = now;
                 this.addChat(d.pid === 'p2' ? 'p2' : 'p1', String(d.nick || '').slice(0, 16), String(d.text || '').slice(0, 80), false);
                 return true;
             }
             case 'EMOTE': {
-                const now = Date.now(); if (now - (this.lastRecv.emote || 0) < 2000) return true;
+                const now = Sim.realNow(); if (now - (this.lastRecv.emote || 0) < 2000) return true;
                 if (!NS_EMOTE_MAP[d.id]) return true;
                 this.lastRecv.emote = now;
                 this.spawnEmote(d.pid === 'p2' ? 'p2' : 'p1', d.id);
@@ -313,7 +313,7 @@ const OnlineSocial = {
     sendChat(text) {
         text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 80);
         if (!text) return false;
-        const now = Date.now();
+        const now = Sim.realNow();
         if (now - this.lastChatAt < this.CHAT_GAP) { this.flashHint('⏳ Chậm lại chút (1.5s/tin)'); return false; }
         this.lastChatAt = now;
         const m = this.om(); const nick = (m && m.nick) || 'Bạn';
@@ -364,7 +364,7 @@ const OnlineSocial = {
     // ---------- BIỂU CẢM ----------
     sendEmote(id) {
         if (!NS_EMOTE_MAP[id] || !this.inMatch()) return false;
-        const now = Date.now(); if (now - this.lastEmoteAt < this.EMOTE_CD) return false;
+        const now = Sim.realNow(); if (now - this.lastEmoteAt < this.EMOTE_CD) return false;
         this.lastEmoteAt = now;
         this.send({ type: 'EMOTE', pid: this.myPid(), id });
         this.spawnEmote(this.myPid(), id);
@@ -423,7 +423,7 @@ const OnlineSocial = {
         setInterval(() => {
             const on = this.prepOn(); bar.classList.toggle('on', on);
             if (!on) { chat.classList.remove('open'); wheel.classList.remove('open'); }
-            const eb = document.getElementById('nsPrepBtnEmote'); if (eb) eb.classList.toggle('ns-cd', Date.now() - this.lastEmoteAt < this.EMOTE_CD);
+            const eb = document.getElementById('nsPrepBtnEmote'); if (eb) eb.classList.toggle('ns-cd', Sim.realNow() - this.lastEmoteAt < this.EMOTE_CD);
         }, 250);
     },
     prepEmote(pid, id) {
@@ -509,7 +509,7 @@ const OnlineSocial = {
         if (this.pause.active || this.pause.used[pid] >= this.PAUSE_MAX) return;
         if (gameState.phase !== 'playing' || (typeof fatalCinematic !== 'undefined' && fatalCinematic.active)) return;
         this.pause.used[pid]++;
-        this.pause.active = true; this.pause.by = pid; this.pause.endsAt = Date.now() + this.PAUSE_MS;
+        this.pause.active = true; this.pause.by = pid; this.pause.endsAt = Sim.realNow() + this.PAUSE_MS;
         this.broadcastPause();
         this.showPause();
     },
@@ -523,12 +523,12 @@ const OnlineSocial = {
     },
     broadcastPause(auto) {
         const p = this.pause;
-        this.send({ type: 'PAUSE_STATE', active: p.active, by: p.by, remain: Math.max(0, p.endsAt - Date.now()), used: p.used, auto: !!auto, rby: p.resumedBy || null });
+        this.send({ type: 'PAUSE_STATE', active: p.active, by: p.by, remain: Math.max(0, p.endsAt - Sim.realNow()), used: p.used, auto: !!auto, rby: p.resumedBy || null });
     },
     applyPauseState(d) {
         const was = this.pause.active;
         this.pause.active = !!d.active; this.pause.by = d.by;
-        this.pause.endsAt = Date.now() + (+d.remain || 0);
+        this.pause.endsAt = Sim.realNow() + (+d.remain || 0);
         if (d.used) this.pause.used = { p1: +d.used.p1 || 0, p2: +d.used.p2 || 0 };
         if (was && !d.active) {
             if (typeof NetSmooth !== 'undefined' && NetSmooth.reset) NetSmooth.reset();
@@ -539,10 +539,10 @@ const OnlineSocial = {
     pauseTick() {
         if (!this.pause.active) return;
         if (!this.inMatch()) { this.pause.active = false; this.showPause(); return; }
-        const left = this.pause.endsAt - Date.now();
+        const left = this.pause.endsAt - Sim.realNow();
         if (this.isHost()) {
             if (left <= 0) { this.hostResume(null, true); return; }
-            if (!this._lastPb || Date.now() - this._lastPb > 1000) { this._lastPb = Date.now(); this.broadcastPause(); }
+            if (!this._lastPb || Sim.realNow() - this._lastPb > 1000) { this._lastPb = Sim.realNow(); this.broadcastPause(); }
         } else if (left < -3000) { this.pause.active = false; this.showPause(); } // dự phòng mất gói
         const n = document.getElementById('nsPauseNum'); if (n) n.textContent = Math.max(0, Math.ceil(left / 1000));
     },
@@ -687,7 +687,7 @@ const OnlineSocial = {
         const el = document.getElementById(id); if (!el) return;
         const open = !el.classList.contains('open');
         this.closePops();
-        if (id === 'nsWheel' && Date.now() - this.lastEmoteAt < this.EMOTE_CD) return;
+        if (id === 'nsWheel' && Sim.realNow() - this.lastEmoteAt < this.EMOTE_CD) return;
         if (open) { el.classList.add('open'); this.animateIcons(); if (id === 'nsChatPop') this.renderChat(); }
     },
     closePops() { document.querySelectorAll('.ns-pop.open').forEach(e => e.classList.remove('open')); },
@@ -700,7 +700,7 @@ const OnlineSocial = {
         }
         const eb = document.getElementById('nsBtnEmote');
         if (eb) {
-            const cd = this.EMOTE_CD - (Date.now() - this.lastEmoteAt);
+            const cd = this.EMOTE_CD - (Sim.realNow() - this.lastEmoteAt);
             eb.classList.toggle('ns-cd', cd > 0);
             eb.querySelector('.hud-text').textContent = cd > 0 ? Math.ceil(cd / 1000) + 's' : 'EMOTE';
         }
@@ -712,7 +712,7 @@ const OnlineSocial = {
         if (on) {
             this.closePops();
             const by = document.getElementById('nsPauseBy'); if (by) by.textContent = 'Tạm dừng bởi: ' + this.who(this.pause.by);
-            const n = document.getElementById('nsPauseNum'); if (n) n.textContent = Math.max(0, Math.ceil((this.pause.endsAt - Date.now()) / 1000));
+            const n = document.getElementById('nsPauseNum'); if (n) n.textContent = Math.max(0, Math.ceil((this.pause.endsAt - Sim.realNow()) / 1000));
             const l = document.getElementById('nsPauseLeft');
             if (l) l.textContent = `Lượt dừng còn lại — P1: ${this.PAUSE_MAX - this.pause.used.p1} · P2: ${this.PAUSE_MAX - this.pause.used.p2}`;
         }
