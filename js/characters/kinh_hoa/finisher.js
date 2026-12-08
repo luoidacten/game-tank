@@ -133,7 +133,7 @@ function khfDraw(e) {
     if (typeof fcLetterbox === 'function' && typeof fcBarK === 'function') fcLetterbox(fcBarK(t, 10, e.dur - 20, e.dur), '#c4b5fd');
     if (typeof fcTitle === 'function') {
         const tk = Math.max(0, Math.min(1, (t - KHF_BREAK - 12) / 20)) * fin;
-        fcTitle('KÍNH VỠ · TRĂNG TAN', 'KÍNH HOA THỦY NGUYỆT · HOA TRONG GƯƠNG, TRĂNG DƯỚI NƯỚC', tk, { c: '#c4b5fd', c2: '#f9a8d4', size: 24, sw: Math.max(0, Math.min(1, (t - KHF_BREAK - 24) / 30)) });
+        fcTitle('KÍNH VỠ · TRĂNG TAN', 'HOA TRONG GƯƠNG · TRĂNG DƯỚI NƯỚC', tk, { c: '#c4b5fd', c2: '#f9a8d4', size: 24, sw: Math.max(0, Math.min(1, (t - KHF_BREAK - 24) / 30)) });
     }
 }
 

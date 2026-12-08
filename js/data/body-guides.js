@@ -903,6 +903,19 @@ const BODY_GUIDES = {
         passive: ['Đoạt Kiếm (1 lớp, hồi 5s): huỷ đòn địch, Câm Lặng 0.25s, đạn bạn ra ngay; trúng địch / nhận khiên -> hồi lớp', 'Đoạt Nhịp: đạn trúng trói địch 0.33s (hồi 1s); địch bị Câm Lặng nhận +20% dame', 'Lướt Ảnh: Né Sát +1 đạn; sau lướt bắn nhanh, đạn nhanh'],
         evo: { e1: 'Bộ Pháp Vô Ảnh: lướt xa hơn, hồi 1.8s, phát sau lướt +60%, đạn nhanh hơn', e2: 'Phong Ấn Kiếm: Câm Lặng 0.75s, +25% dame lên địch bị Câm, +2s hồi Skill địch', full: 'Kiếm Thánh: Đoạt Kiếm hồi 3s, Đoạt Kiếm làm mới Lướt Ảnh, +20% dame', e3: 'Đoạt Đạn: 2 lớp, cướp đạn địch để bắn trả', e4: 'Tĩnh Tâm: chém tan đòn 1s rồi Nhất Thiểm. THIÊN ẢNH TRẢM: 7 nhát chém ngôi sao, kết liễu ≤20%' },
         tips: ['Thấy địch vào vùng đỏ và sắp bắn -> bấm trước 1 nhịp', 'Đừng bắn bừa: bắn trượt mất nhịp Đoạt Kiếm', 'Lướt ngay khi thấy đạn sát mặt để được +1 đạn']
+    },
+    kinh_hoa: {
+        tag: 'Hoa trong gương đổi dạng từng phát — giữ để hoá bản sao kẻ địch', diff: 4,
+        controls: [
+            { input: 'TAP', name: 'Hoa Trong Kính', what: 'Mỗi phát bắn theo dạng hoa kế tiếp (5 chấm dưới xe): Mầm → Nụ → Nở → Tàn → Bóng Hoa → lặp lại' },
+            { input: 'GIỮ 1s', name: 'Trăng Trong Nước', what: 'Mặt gương vỡ — hoá BẢN SAO kẻ địch (body + Evo 1/2) với chỉ số của bạn, có Kính Máu chịu đòn. Nhả trước 1s = bắn thường; lúc kỹ năng đang hồi thì giữ Bắn = bắn liên tục. Khi là bản sao, nút Bắn điều khiển như body bị chép' },
+            { input: 'SKILL', name: 'Evo 4 (theo nhánh)', what: 'A: gọi 2 ảnh gương bắn theo · B: chuyển dạng tức thì Kính Hoa ⇄ bản sao' }
+        ],
+        passive: ['Mầm: đạn nhanh · Nụ: nổ lan khi chạm · Nở: giữa sân bung 5 cánh · Tàn: ẩn/hiện theo nhịp · Bóng Hoa: chém trăng khuyết x2 dame + 3 MẢNH GƯƠNG chặn đạn 4s',
+            'Kính Máu = 25% máu tối đa địch, chịu đòn trước; vỡ -> về dạng thường. Bản sao tối đa 20s, hồi 20s',
+            'Địch có Evo 3/4 (không chép được) -> BÙ GƯƠNG +10% kính máu & dame mỗi Evo; gặp Kính Hoa khác -> gương vỡ gây dame nhỏ'],
+        evo: { e1: 'Liên Hoa Kính Thủy Họa: Bóng Hoa gọi Liên Hoa (tối đa 3, lớn dần: bắn -> nở 8 hướng); khi là bản sao gọi 2 vật gương (Kính Pháo / Thuẫn / Liên) sống 10s', e2: 'Kính Nguyệt Song Chiếu: mảnh gương PHẢN đạn, giữ 0.6s, kính máu 35%, kính vỡ bắn 7 mảnh gương', full: 'Mãn Nguyệt: Liên Hoa tối đa 5, 3 vật gương; mỗi lần đổi dạng +1 Ánh Gương (+6% dame, tối đa 5)', e3: 'Chọn nhánh — A Sắc Hoa Nở Rộ: Nở 7 cánh, Nụ nổ to, Tàn vô hình +30%, hết vòng -> 3s Nở Rộ · B Trăng Mờ Ảo Ảnh: ảo ảnh tại chỗ cũ bắn lại mỗi phát (50%), kính 40%, kính vỡ -> tàng hình 1.5s + ảo ảnh nổ', e4: 'Chọn nhánh — A Kính Ảo Ảnh: 2 ảnh gương 5s, Tuyệt Kỹ VẠN HOA KÍNH · B Mặt Nước Phản Chiếu · Chuyển: bản sao vĩnh viễn, Skill chuyển dạng (CD 6s), Tuyệt Kỹ LÃNH ĐỊA · TRĂNG TRONG NƯỚC (+25% dame, −20% nhận, kiếm gương rơi)' },
+        tips: ['Đếm 5 chấm dưới xe: để dành Bóng Hoa (trăng) bắn lúc địch sắp xả đạn — mảnh gương sẽ đỡ hộ', 'Chép body mạnh khi địch còn nhiều máu: kính máu lớn theo máu địch', 'Khi là bản sao vẫn là chỉ số của bạn — chép body dựa vào cơ chế hơn là dame gốc']
     }
 };
 

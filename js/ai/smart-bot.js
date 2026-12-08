@@ -31,6 +31,7 @@ const BOT_FIRE_STYLE = {
 BOT_FIRE_STYLE.steel_hook = 'hold:30'; // Móc Thép: tụ 1 mốc rồi nhả; nhấp lại để kích hoạt giai đoạn 2
 BOT_FIRE_STYLE.phao_dien = 'stream'; // Pháo Điện: giữ cột điện khi thẳng hàng
 BOT_FIRE_STYLE.anh_kiem = 'tap'; // Ảnh Kiếm: nhấp (rút kiếm 0.25s)
+BOT_FIRE_STYLE.kinh_hoa = 'tap'; // Kính Hoa Thủy Nguyệt: nhấp (giữ 1s = Trăng Trong Nước, xử lý ở IIFE cuối file)
 BOT_FIRE_STYLE.lazer_beam = 'stream'; // Tia Lazer: giữ liên tục khi thẳng hàng
 BOT_FIRE_STYLE.tat_sat = 'hold:40'; // Tất Sát: tụ tới 1 trong 3 mốc (tatBotHoldN) rồi nhả
 
@@ -1213,6 +1214,34 @@ window.addEventListener('load', () => {
                 bot.mainBotDash = room > 60 ? away : -away;
                 break;
             }
+        }
+        return r;
+    };
+})();
+
+// Kính Hoa Thủy Nguyệt: giữ Bắn 1s hoá bản sao khi có lợi (hồi xong, địch còn máu, địch không phải Kính Hoa);
+// đang là bản sao: bot đánh theo body bị chép; nhánh B chuyển về dạng Kính Hoa khi kính máu sắp vỡ.
+(function () {
+    const f = SmartBot.prototype.fire;
+    SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
+        if (typeof khCopyReady !== 'function' || !bot || !enemy) return f.apply(this, arguments);
+        if (bot.weapon === 'kinh_hoa' && !bot.khSave) {
+            const need = khHoldNeed(bot);
+            if (this.khHoldBot > 0) {
+                this.khHoldBot++;
+                inp.s = this.khHoldBot <= need + 2;
+                if (!inp.s || bot.khHoldUsed) { this.khHoldBot = 0; inp.s = false; }
+                return;
+            }
+            const want = khCopyReady(bot) && enemy.hp > 0 && (this.t % 45 === 0) &&
+                (khCanCopyBody(enemy.weapon) ? (enemy.hp >= enemy.maxHp * 0.3 || bot.hp <= bot.maxHp * 0.5) : enemy.hp <= enemy.maxHp * 0.6);
+            if (want && !(bot.khHoldT > 0)) { this.khHoldBot = 1; inp.s = true; return; }
+        }
+        const r = f.apply(this, arguments);
+        if (bot.khSave && typeof EvoSystem !== 'undefined' && EvoSystem.config(bot)) {
+            const full = (bot.rage || 0) >= 100;
+            if (full) inp.k = this.t % 24 === 0 && EvoSystem.ready(bot);
+            else inp.k = khPermanent(bot) && !(bot.skillCd > 0) && bot.khGlassMax > 0 && bot.khGlass < bot.khGlassMax * 0.25 && this.t % 12 === 0;
         }
         return r;
     };

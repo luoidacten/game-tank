@@ -92,12 +92,12 @@ function khSpawn(p, o) {
 function khFireForm(p, form, mul = 1, x, img) {
     const D = p.damage * mul, dir = khDir(p), sp = C.bulletSpeed, cx = x === undefined ? khCx(p) : x;
     const a3 = khBr(p, 3) === 'a';
-    if (form === 0) return khSpawn(p, { cx, w: 7, h: 12, vy: dir * sp * 1.5, dmg: D, khF: 0, khImg: img ? 1 : 0 });
-    if (form === 1) return khSpawn(p, { cx, w: 11, h: 11, vy: dir * sp * 1.05, dmg: D * 0.9, khF: 1, khBoom: D * 0.5, khBoomR: a3 ? 54 : 34, khImg: img ? 1 : 0 });
-    if (form === 2) return khSpawn(p, { cx, w: 12, h: 12, vy: dir * sp * 1.1, dmg: D * 0.8, khF: 2, khPetals: a3 ? 7 : 5, khPetalDmg: D * 0.45, khImg: img ? 1 : 0 });
-    if (form === 3) return khSpawn(p, { cx, w: 9, h: 13, vy: dir * sp * 1.15, dmg: D * (a3 ? 1.5 : 1.15), khF: 3, khX0: cx, khHide: a3 ? 1 : 0, khImg: img ? 1 : 0 });
+    if (form === 0) return khSpawn(p, { cx, w: 7, h: 12, vy: dir * sp * 1.5, dmg: D * 1.25, khF: 0, khImg: img ? 1 : 0 });
+    if (form === 1) return khSpawn(p, { cx, w: 11, h: 11, vy: dir * sp * 1.05, dmg: D * 1.0, khF: 1, khBoom: D * 0.65, khBoomR: a3 ? 54 : 34, khImg: img ? 1 : 0 });
+    if (form === 2) return khSpawn(p, { cx, w: 12, h: 12, vy: dir * sp * 1.1, dmg: D * 0.9, khF: 2, khPetals: a3 ? 7 : 5, khPetalDmg: D * 0.55, khImg: img ? 1 : 0 });
+    if (form === 3) return khSpawn(p, { cx, w: 9, h: 13, vy: dir * sp * 1.15, dmg: D * (a3 ? 1.6 : 1.3), khF: 3, khX0: cx, khHide: a3 ? 1 : 0, khImg: img ? 1 : 0 });
     // Bóng Hoa: kiếm khí trăng khuyết
-    return khSpawn(p, { cx, w: 34, h: 12, vy: dir * sp * 1.3, dmg: D * 2, khF: 4, khDist: 0, khShards: 0, khImg: img ? 1 : 0, khLily: img ? 0 : 1 });
+    return khSpawn(p, { cx, w: 34, h: 12, vy: dir * sp * 1.3, dmg: D * 2.2, khF: 4, khDist: 0, khShards: 0, khImg: img ? 1 : 0, khLily: img ? 0 : 1 });
 }
 
 // Phát bắn Hoa Trong Kính (đã kiểm tra đạn)
@@ -640,6 +640,12 @@ CharHooks.register('kinh_hoa', {
             if (!this.khHoldUsed && this.khHoldT >= need && khCopyReady(this) && !(this.empT > 0)) {
                 this.khHoldUsed = 1;
                 khTryCopy(this);
+            } else if ((this.khHoldUsed || !khCopyReady(this)) && this.ammo >= 1 && !(this.khGap > 0)) {
+                // Trăng Trong Nước đang hồi (hoặc vừa dùng xong): giữ Bắn = bắn liên tục như thường
+                const form = this.khBloomT > 0 ? 2 : (this.khStage || 0);
+                khShoot(this, now);
+                khAfterFire(this, form);
+                this.khGap = 12; this.khHoldUsed = 1;
             }
         } else {
             if (this.khPrevS && !this.khHoldUsed && this.ammo >= 1 && !(this.khGap > 0)) {
