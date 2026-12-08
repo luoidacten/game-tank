@@ -893,3 +893,45 @@ addPilotEvos('tsukiyo',
     {"1+3": {"desc": "Sắc Bén: Tổng Hợp chỉ cần 2 phong cách là có cả lướt chém."}, "2+4": {"desc": "Nhẫn Đạo: kunai trúng địch hồi 20 Nội Năng."}, "1+2+3+4": {"desc": "Nguyệt Ảnh 7 lần lướt."}});
 // EVO34E tsukiyo END
 
+// ==========================================
+// EVO 3 / EVO 4 CÓ LỰA CHỌN NHÁNH (hệ thống chung — body nào khai báo EVO_BRANCHES[body][slot] sẽ dùng)
+// ------------------------------------------
+// Mua thẻ Evo 3 (hoặc Evo 4) -> mở HUB "CHỌN NHÁNH TIẾN HÓA" (js/game/evo-branch.js) chọn 1 trong 2 nhánh.
+// Lựa chọn lưu ở trường thuần p.evoBranch = { 3: 'a'|'b', 4: 'a'|'b' } (có trong NET_LOADOUT_KEYS).
+// Chưa chọn (bot, Phòng Tập, dữ liệu cũ) -> mặc định nhánh 'a'.
+// Mỗi nhánh: { id, name, icon, desc, skill? } — `skill` (chỉ Evo 4) thay cấu hình Skill/Nộ của thẻ khi chọn nhánh đó.
+// ==========================================
+const EVO_BRANCHES = {};
+function evoBranchList(body, slot) { return (EVO_BRANCHES[body] && EVO_BRANCHES[body][slot]) || null; }
+function evoBranch(p, slot, body = p && p.weapon) {
+    const list = evoBranchList(body, slot);
+    if (!list) return null;
+    const v = p && p.evoBranch && p.evoBranch[slot];
+    return list.some(b => b.id === v) ? v : list[0].id;
+}
+function evoBranchInfo(p, slot, body = p && p.weapon) {
+    const list = evoBranchList(body, slot), id = evoBranch(p, slot, body);
+    return list ? list.find(b => b.id === id) : null;
+}
+// Đã chọn nhánh thật sự chưa (dùng cho HUB / chặn Sẵn Sàng)
+function evoBranchChosen(p, slot) { return !!(p && p.evoBranch && p.evoBranch[slot]); }
+
+// EVO34 kinh_hoa BEGIN
+addPilotEvos('kinh_hoa',
+    { id: 'evo_kh_3', name: 'Kính Hoa · Chọn Nhánh', cost: 150, desc: 'Mua xong chọn 1 trong 2 nhánh: 🌸 SẮC HOA NỞ RỘ (nâng Hoa Trong Kính) hoặc 🌙 TRĂNG MỜ ẢO ẢNH (nâng Trăng Trong Nước).' },
+    { id: 'evo_kh_4', name: 'Kính Hoa · Skill & Nộ', cost: 170, desc: 'Mở nút Skill + Nộ. Mua xong chọn 1 trong 2 nhánh: 🪞 KÍNH ẢO ẢNH (Hoa Trong Kính) hoặc 🌊 MẶT NƯỚC PHẢN CHIẾU · CHUYỂN (Trăng Trong Nước).',
+      skill: { name: 'Kính Ảo Ảnh', cooldown: 14, ultimateName: 'VẠN HOA KÍNH', ultimateTicks: 300, rageTime: 0.8, rageDamage: 6 } },
+    { '1+2+3+4': { legacy: true, desc: 'MÃN NGUYỆT + mọi nhánh: Ánh Gương tối đa 7 tầng; Liên Hoa nở mỗi 3s.' } });
+if (typeof EVOLUTIONS !== 'undefined' && FEATURE_EVO34) EVO_BRANCHES.kinh_hoa = {
+    3: [
+        { id: 'a', icon: '🌸', name: 'Sắc Hoa Nở Rộ', desc: 'Nở bung 7 cánh (thay 5), Nụ nổ to hơn 60%, Tàn vô hình hẳn và +30% dame. Mỗi khi hết 1 vòng 5 dạng (bắn Bóng Hoa) -> 3s NỞ RỘ: mọi phát đều là dạng Nở (không đẩy vòng đời).' },
+        { id: 'b', icon: '🌙', name: 'Trăng Mờ Ảo Ảnh', desc: 'Khi hoá bản sao để lại 1 ẢO ẢNH tại chỗ cũ (có máu): mỗi phát bạn bắn khi là bản sao, ảo ảnh bắn lại 1 phát y hệt (50% dame). Kính máu 40%. Kính vỡ -> bạn tàng hình 1.5s và ảo ảnh nổ thành mảnh gương bay về phía địch.' },
+    ],
+    4: [
+        { id: 'a', icon: '🪞', name: 'Kính Ảo Ảnh', desc: 'Skill (CD 14s): gọi 2 ẢNH GƯƠNG của bạn hai bên trên làn, 5s — mỗi phát Hoa Trong Kính của bạn, ảnh gương bắn cùng dạng (40% dame). Nộ: +8 mỗi Bóng Hoa trúng, nhận/gây sát thương. Tuyệt Kỹ VẠN HOA KÍNH (5s): 4 ảnh gương dàn ngang làn lần lượt bắn đủ 5 dạng hoa (45% dame), kết thúc bằng một Bóng Hoa khổng lồ xuyên thấu (tổng ≤ 60% máu tối đa địch).',
+          skill: { name: 'Kính Ảo Ảnh', cooldown: 14, ultimateName: 'VẠN HOA KÍNH', ultimateTicks: 300, rageTime: 0.8, rageDamage: 6 } },
+        { id: 'b', icon: '🌊', name: 'Mặt Nước Phản Chiếu · Chuyển', desc: 'Bản sao VĨNH VIỄN (không giới hạn thời gian). Skill (CD 6s): CHUYỂN DẠNG tức thì giữa Kính Hoa và bản sao (chưa có bản sao thì chép ngay, không cần giữ). Kính máu giữ nguyên khi chuyển; kính vỡ -> về dạng thường và Skill khoá 20s. Tuyệt Kỹ LÃNH ĐỊA · TRĂNG TRONG NƯỚC (8s): mặt nước + trăng tròn phủ sân, bạn +25% dame, −20% sát thương nhận; KIẾM GƯƠNG rơi xuống làn địch (vòng cảnh báo 0.6s); một số kiếm cắm xuống làn bạn — chạm để nhặt: phát bắn kế tiếp được cường hoá ngẫu nhiên (Trăng Khuyết lớn / Đâm Xuyên / Song Ảnh).',
+          skill: { name: 'Chuyển Dạng', cooldown: 6, ultimateName: 'LÃNH ĐỊA · TRĂNG TRONG NƯỚC', ultimateTicks: 480, rageTime: 0.8, rageDamage: 6 } },
+    ],
+};
+// EVO34 kinh_hoa END

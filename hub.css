@@ -692,3 +692,37 @@ body.feel-reduce-motion .btn-shoot.if-hold .if-charge { animation: none; opacity
     text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 }
 body.feel-reduce-motion #settingsModal .set-card, body.feel-reduce-motion #settingsModal .set-gear { animation: none; }
+
+/* ===== HUB chọn nhánh Evo 3 / Evo 4 (js/game/evo-branch.js) — cùng kiểu bảng Cài Đặt ===== */
+#evoBranchModal.hub-settings { background: rgba(3, 6, 14, 0.86); backdrop-filter: blur(10px); padding: 16px; box-sizing: border-box; }
+#evoBranchModal .set-card {
+    position: relative; width: 100%; max-width: 420px; margin: auto 0;
+    background: linear-gradient(160deg, rgba(20, 16, 44, 0.97), rgba(8, 10, 24, 0.98));
+    border: 1px solid var(--hub-line);
+    clip-path: polygon(var(--hub-cut) 0, 100% 0, 100% calc(100% - var(--hub-cut)), calc(100% - var(--hub-cut)) 100%, 0 100%, 0 var(--hub-cut));
+    padding: 16px 14px 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); animation: setIn 0.22s ease-out;
+}
+#evoBranchModal .set-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, #f9a8d4, #c4b5fd 50%, #67e8f9); }
+#evoBranchModal .set-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+#evoBranchModal .set-title { font-family: 'Orbitron', Arial, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 2.5px; color: #f5f3ff; text-shadow: 0 0 12px rgba(196, 181, 253, 0.6); }
+#evoBranchModal .set-gear { color: #f9a8d4; display: inline-block; animation: setSpin 6s linear infinite; }
+#evoBranchModal .eb-sub { font-size: 11.5px; letter-spacing: 1.5px; color: #a5b4fc; margin: 0 2px 10px; }
+#evoBranchModal .eb-note { font-size: 10.5px; color: #8ea3bf; margin-top: 8px; text-align: center; }
+#evoBranchModal .set-row {
+    width: 100%; display: flex; align-items: flex-start; gap: 10px; text-align: left;
+    padding: 12px; margin-bottom: 8px; cursor: pointer; color: #dbeafe;
+    background: linear-gradient(120deg, rgba(30, 24, 62, 0.92), rgba(10, 14, 30, 0.92));
+    border: 1px solid rgba(196, 181, 253, 0.22); border-left: 3px solid #c4b5fd;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    transition: border-color 0.15s, background 0.15s, transform 0.08s; font-family: inherit; -webkit-tap-highlight-color: transparent;
+}
+#evoBranchModal .set-row[data-branch="b"] { border-left-color: #67e8f9; }
+#evoBranchModal .set-row:hover { border-color: rgba(249, 168, 212, 0.7); background: linear-gradient(120deg, rgba(52, 30, 80, 0.95), rgba(12, 18, 40, 0.95)); }
+#evoBranchModal .set-row:active { transform: scale(0.985); }
+#evoBranchModal .set-ico { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; font-size: 21px; background: rgba(196, 181, 253, 0.12); border-radius: 10px; box-shadow: 0 0 12px rgba(196, 181, 253, 0.25) inset; }
+#evoBranchModal .set-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#evoBranchModal .set-txt b { font-size: 13.5px; font-weight: 800; color: #fdf4ff; letter-spacing: 0.5px; }
+#evoBranchModal .set-txt small { font-size: 11.5px; color: #c7d2fe; line-height: 1.38; }
+#evoBranchModal .set-txt em { font-style: normal; font-size: 10.5px; color: #f9a8d4; }
+#evoBranchModal.eb-p2 .set-card { transform: rotate(180deg); }
+body.feel-reduce-motion #evoBranchModal .set-card, body.feel-reduce-motion #evoBranchModal .set-gear { animation: none; }
