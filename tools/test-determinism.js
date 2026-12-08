@@ -49,6 +49,7 @@ const SETUP = (cfg) => {
         const ev = id => (EVOLUTIONS[id] || []).map(e => e.id);
         p1.upgrades = [cfg.a, ...ev(cfg.a), 'armor', 'damage'];
         p2.upgrades = [cfg.b, ...ev(cfg.b), 'armor', 'damage'];
+        if (cfg.br) for (const p of [p1, p2]) p.evoBranch = { 3: cfg.br[0], 4: cfg.br[1] }; // BR=ab: ép nhánh Evo 3 = a, Evo 4 = b
         gameState.selectedMapMode = 'random';
         startRound();
     });
@@ -154,7 +155,7 @@ async function newPage(browser, reseed) {
 
 async function lockTest(pa, pb, a, b, seed) {
     const codes = genInputs(seed, MAX_TICKS);
-    const cfg = { a, b, seed, rageAt: RAGE_AT, killAt: KILL_AT };
+    const cfg = { a, b, seed, rageAt: RAGE_AT, killAt: KILL_AT, br: process.env.BR || '' };
     const [sa, sb] = await Promise.all([pa.evaluate(SETUP, cfg), pb.evaluate(SETUP, cfg)]);
     if (sa.h !== sb.h) {
         const [da, db] = await Promise.all([pa.evaluate(DUMP), pb.evaluate(DUMP)]);
@@ -184,7 +185,7 @@ async function lockTest(pa, pb, a, b, seed) {
 
 async function rollTest(pg, a, b, seed, stats) {
     const codes = genInputs(seed ^ 0x5bd1e995, MAX_TICKS);
-    const cfg = { a, b, seed, rageAt: RAGE_AT, killAt: KILL_AT, strict: !!process.env.STRICT };
+    const cfg = { a, b, seed, rageAt: RAGE_AT, killAt: KILL_AT, strict: !!process.env.STRICT, br: process.env.BR || '' };
     const s = await pg.evaluate(SETUP, cfg);
     for (let t = 0; t < MAX_TICKS; t += CHUNK) {
         const r = await pg.evaluate(RUNTICKS, { ...cfg, codes: codes.slice(t, t + CHUNK), mode: 'roll', trace: TRACE_ON });

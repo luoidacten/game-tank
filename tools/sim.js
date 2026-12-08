@@ -67,6 +67,7 @@ const RUN = (cfg) => {
     const extra = cfg.tier === 'evo' ? ['armor', 'damage'] : [];
     p1.upgrades = [cfg.a, ...ev1, ...extra];
     p2.upgrades = [cfg.b, ...ev2, ...extra];
+    if (cfg.br) for (const p of [p1, p2]) p.evoBranch = { 3: cfg.br[0], 4: cfg.br[1] }; // BR=ab: ép nhánh Evo 3/4
     gameState.selectedMapMode = 'classic';
     window.__winner = undefined;
     window.__clearTimers();
@@ -112,7 +113,7 @@ const RUN = (cfg) => {
     while (next < jobs.length) {
       const j = jobs[next++]; if (process.env.TRACE) console.log('START', next, j.a, j.b);
       let res;
-      try { res = await pg.evaluate(RUN, { ...j, tier: TIER, rounds: 2, maxTicks: 5400 }); }
+      try { res = await pg.evaluate(RUN, { ...j, tier: TIER, rounds: 2, maxTicks: 5400, br: process.env.BR || '' }); }
       catch (e) { console.error('ERR', j.a, j.b, e.message.slice(0, 200)); continue; }
       for (const r of res) {
         if (r === 1) { stats[j.a].w++; stats[j.b].l++; } else if (r === 2) { stats[j.b].w++; stats[j.a].l++; } else { stats[j.a].d++; stats[j.b].d++; }
