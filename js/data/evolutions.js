@@ -379,6 +379,10 @@ const EVOLUTIONS = {
         { id: 'evo_ak_1', name: 'Bộ Pháp Vô Ảnh', desc: 'Lướt Ảnh xa hơn (60px -> 90px), hồi 1.8s (thay vì 2.5s). Phát bắn đầu tiên sau khi lướt +60% sát thương. Đạn bay nhanh hơn 15%.', cost: 140, type: 'evo' },
         { id: 'evo_ak_2', name: 'Phong Ấn Kiếm', desc: 'Đoạt Kiếm Câm Lặng 0.75s (thay vì 0.25s). Địch đang Câm Lặng -> bạn +25% sát thương. Đoạt Kiếm cộng thêm 2s hồi Skill của địch. FULL EVO (Kiếm Thánh): Đoạt Kiếm hồi 3s, Đoạt Kiếm thành công làm mới Lướt Ảnh, +20% sát thương.', cost: 220, type: 'evo' },
     ],
+    kinh_hoa: [
+        { id: 'evo_kh_1', name: 'Liên Hoa Kính Thủy Họa', desc: 'Phần HOA TRONG KÍNH: mỗi nhát Bóng Hoa tạo 1 LIÊN HOA KÍNH bay quanh nửa sân của bạn (tối đa 3). Lớn dần theo tuổi: 0–4s chỉ bay; 5–9s bay nhanh hơn và bắn đạn; từ 10s cứ 4s NỞ bắn đạn ra 8 hướng. Liên Hoa có máu, bị phá thì nổ ra 6 viên đạn. Phần TRĂNG TRONG NƯỚC: trong lúc là bản sao, gọi 2 VẬT TRIỆU HỒI GƯƠNG ngẫu nhiên (Kính Pháo bắn đạn, Kính Thuẫn chặn đạn trước mũi xe, Kính Liên trôi sang làn địch rồi nổ); mỗi con sống 10s (có thể bị phá), con mới xuất hiện sau 5s.', cost: 160, type: 'evo' },
+        { id: 'evo_kh_2', name: 'Kính Nguyệt Song Chiếu', desc: 'Mảnh gương của Bóng Hoa PHẢN đạn địch trở lại (80% dame) thay vì chỉ chặn. Trăng Trong Nước chỉ cần giữ 0.6s, kính máu 35% máu tối đa địch. Kính vỡ -> mảnh gương bắn toả về phía địch (7 mảnh, mỗi mảnh 45% dame). FULL EVO (MÃN NGUYỆT): Liên Hoa tối đa 5, gọi 3 vật triệu hồi gương; mỗi lần đổi dạng hoa (hoặc đổi dạng bản sao) +1 tầng ÁNH GƯƠNG: +6% sát thương, tối đa 5 tầng (4s không đổi dạng thì mất hết).', cost: 260, type: 'evo' },
+    ],
 };
 
 // ==========================================
@@ -888,3 +892,4 @@ addPilotEvos('tsukiyo',
     {"id": "evo_tsu_4", "name": "Phi Lôi Thần", "cost": 180, "desc": "Skill (CD 10s): bấm lần 1 ném kunai đánh dấu (trúng địch -> dấu bám theo địch); bấm lần 2 trong 4s -> dịch chuyển tới cột của kunai và lướt chém Tất Sát miễn phí. Nộ: +8 mỗi phi tiêu trúng, +12 mỗi Hỏa Cầu trúng. Tuyệt Kỹ NGUYỆT ẢNH: trăng bạc mọc, thời gian chậm (địch chậm 60%), Tsukiyo dịch chuyển & lướt Tất Sát 5 lần liên tiếp không tốn Nội Năng, bất tử khi lướt (trần 60% Max HP địch). Lướt trúng địch ≤ 25% -> NGUYỆT TRẢM (kết liễu).", "skill": {"name": "Phi Lôi Thần", "cooldown": 10, "ultimateName": "NGUYỆT ẢNH", "ultimateTicks": 240, "rageTime": 0.5, "rageDamage": 6}},
     {"1+3": {"desc": "Sắc Bén: Tổng Hợp chỉ cần 2 phong cách là có cả lướt chém."}, "2+4": {"desc": "Nhẫn Đạo: kunai trúng địch hồi 20 Nội Năng."}, "1+2+3+4": {"desc": "Nguyệt Ảnh 7 lần lướt."}});
 // EVO34E tsukiyo END
+

@@ -347,6 +347,7 @@ function renderFrame() {
     if (typeof fcfFxOver === 'function') fcfFxOver();
     if (typeof pdfFxOver === 'function') pdfFxOver(); // Pháo Điện: LÔI KIẾP
     if (typeof akfFxOver === 'function') akfFxOver(); // Ảnh Kiếm: NHẤT THIỂM
+    if (typeof khfFxOver === 'function') khfFxOver(); // Kính Hoa Thủy Nguyệt: KÍNH VỠ · TRĂNG TAN
 
     // Particles & Floating Numbers
     updateAndDrawParticles();
@@ -375,7 +376,7 @@ function renderFrame() {
 const VICTORY_BANNER_SPAN = 87;
 const VICTORY_FX_DELAY = 0;        // kết liễu diễn xong là hiện màn thắng ngay
 const VICTORY_TOTAL_CAP = 600;     // tối đa 10s cho cả màn kết hiệp (không bao giờ treo)
-const FINISHER_FX_CLASSES = ['FsFinisher', 'TsFinisher', 'JkFinisher', 'JgFinisher', 'CgFinisher', 'ClFinisher', 'JpFinisher', 'WsFinisher', 'StFinisher', 'TatFinisher', 'OpFinisher', 'BmFinisher', 'ArFinisher', 'PsyFinisher', 'TlFinisher', 'JlFinisher', 'KgFinisher', 'BodyFinisher', 'TcFinisher', 'CocFinisher', 'PrFinisher', 'AdFinisher', 'TnFinisher', 'WdFinisher', 'DtpFinisher', 'RgFinisher', 'SwFinisher', 'IdolFinisher', 'ThFinisher', 'MainFinisher', 'DynFinisher', 'TgFinisher', 'MrFinisher', 'FcFinisher', 'BtFinisher', 'HlFinisher', 'ColFinisher', 'TadFinisher', 'PdFinisher', 'AkFinisher'];
+const FINISHER_FX_CLASSES = ['FsFinisher', 'TsFinisher', 'JkFinisher', 'JgFinisher', 'CgFinisher', 'ClFinisher', 'JpFinisher', 'WsFinisher', 'StFinisher', 'TatFinisher', 'OpFinisher', 'BmFinisher', 'ArFinisher', 'PsyFinisher', 'TlFinisher', 'JlFinisher', 'KgFinisher', 'BodyFinisher', 'TcFinisher', 'CocFinisher', 'PrFinisher', 'AdFinisher', 'TnFinisher', 'WdFinisher', 'DtpFinisher', 'RgFinisher', 'SwFinisher', 'IdolFinisher', 'ThFinisher', 'MainFinisher', 'DynFinisher', 'TgFinisher', 'MrFinisher', 'FcFinisher', 'BtFinisher', 'HlFinisher', 'ColFinisher', 'TadFinisher', 'PdFinisher', 'AkFinisher', 'KhFinisher'];
 function finisherFxActive() {
     if (typeof bodyEffects === 'undefined') return false;
     for (const e of bodyEffects) {
