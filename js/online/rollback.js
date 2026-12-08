@@ -71,7 +71,10 @@ const Rollback = {
         const rtt = om.pingMs || 80;
         this.s = {
             me: om.role === 'guest' ? 1 : 0,          // 0 = p1 (host), 1 = p2 (guest)
-            delay: rtt < 70 ? 1 : 2,                   // trễ phím (tick)
+            // Trễ phím & cửa sổ dự đoán theo ping: 1 chiều ow tick. Ping thấp: trễ 1-2, đoán 8.
+            // Ping cao (máy chủ chuyển tiếp ~500ms): trễ phím tới 6 tick (100ms) + đoán tới 14 tick, đỡ phải chờ.
+            delay: Math.max(rtt < 70 ? 1 : 2, Math.min(6, Math.ceil(rtt / 2 / Sim.TICK_MS) - this.MAX_PRED)),
+            pred: Math.max(this.MAX_PRED, Math.min(14, Math.ceil(rtt / 2 / Sim.TICK_MS) + 2 - Math.max(rtt < 70 ? 1 : 2, Math.min(6, Math.ceil(rtt / 2 / Sim.TICK_MS) - this.MAX_PRED)))),
             local: [], remote: [], used: [],
             remoteMax: -1,                             // tick cao nhất mà mọi phím đối thủ <= nó đã có
             floor: 0,                                  // không lùi về trước tick này (sau khi nhận ảnh chụp sửa lệch)
@@ -103,7 +106,11 @@ const Rollback = {
         const s = this.s;
         if (s) this.lastStat = Object.assign({ reason, delay: s.delay, desyncs: s.desyncs, resyncs: s.resyncs, ticks: Sim.st.tick }, s.stat);
         Sim.hostView = false;
+        const perfSim = performance.now();
         Sim.end();
+        // performance.now() trong phiên là đồng hồ mô phỏng (mốc kiểu Date.now) -> đổi các mốc đang chạy sang đồng hồ thật
+        const dPerf = performance.now() - perfSim;
+        if (dPerf && typeof RoundCountdown !== 'undefined' && RoundCountdown.on) RoundCountdown.t0 += dPerf;
         const om = typeof onlineManager !== 'undefined' ? onlineManager : null;
         if (reason === 'downgrade' && om) {
             // Về chế độ cũ giữa hiệp: host gửi keyframe, guest dự đoán xe mình như trước
@@ -180,7 +187,7 @@ const Rollback = {
                 let n = 0;
                 while (s.acc >= Sim.TICK_MS && n < 4) {
                     const t = Sim.st.tick;
-                    if (t - s.remoteMax > this.MAX_PRED) { s.stat.stalls++; s.acc = Math.min(s.acc, Sim.TICK_MS * 2); break; }
+                    if (t - s.remoteMax > s.pred) { s.stat.stalls++; s.acc = Math.min(s.acc, Sim.TICK_MS * 2); break; }
                     if (s.pendingResync && s.pendingResync.t <= t) { const d = s.pendingResync; s.pendingResync = null; d.t = t; this.onResync(d); }
                     s.local[t + s.delay] = this.code(this.live);
                     for (let i = t; i < t + s.delay; i++) if (s.local[i] === undefined) s.local[i] = s.local[i - 1] || 0;

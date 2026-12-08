@@ -22,6 +22,7 @@ const PEER_CONFIG = {
 
 class OnlineMultiplayerManager {
     constructor() {
+        this.loadoutSeq = 0; this.loadoutIn = {};
         this.isOnline = false;
         this.role = null; // 'host' (P1 Xanh) | 'guest' (P2 Đỏ)
         this.roomCode = null; // e.g. "CY-A1B2C"
@@ -650,7 +651,7 @@ class OnlineMultiplayerManager {
 
             case 'LOADOUT':
                 // Guest chỉ được sửa trang bị của chính mình (P2)
-                if (data.pid === 'p2' && p2) NetState.applyLoadout(p2, 'p2', data.loadout);
+                if (data.pid === 'p2') this.takeLoadout('p2', data);
                 break;
 
             case 'PAY_TO_WIN':
@@ -663,7 +664,7 @@ class OnlineMultiplayerManager {
                 break;
 
             case 'READY':
-                if (data.pid === 'p2') handlePlayerReady('p2', true);
+                if (data.pid === 'p2') { this.takeLoadout('p2', data); handlePlayerReady('p2', true); }
                 break;
 
             case 'LEAVE':
@@ -749,11 +750,11 @@ class OnlineMultiplayerManager {
                 break;
 
             case 'LOADOUT':
-                if (data.pid === 'p1' && p1) NetState.applyLoadout(p1, 'p1', data.loadout);
+                if (data.pid === 'p1') this.takeLoadout('p1', data);
                 break;
 
             case 'READY':
-                if (data.pid === 'p1') handlePlayerReady('p1', true);
+                if (data.pid === 'p1') { this.takeLoadout('p1', data); handlePlayerReady('p1', true); }
                 break;
 
             case 'LEAVE':
@@ -763,16 +764,33 @@ class OnlineMultiplayerManager {
     }
 
     // Gửi trang bị + ví của người chơi máy này sau mỗi lần mua / chọn
-    sendLoadout(pid) {
-        if (!this.isOnline) return;
+    // Trang bị đánh số lseq: gói đến muộn / sai thứ tự (máy chủ chuyển tiếp) không ghi đè bản mới hơn
+    myLoadout(pid) {
         const p = pid === 'p1' ? p1 : p2;
         const coins = pid === 'p1' ? gameState.p1Coins : gameState.p2Coins;
-        this.sendNetworkMessage({ type: 'LOADOUT', pid, loadout: NetState.captureLoadout(p, coins) });
+        return NetState.captureLoadout(p, coins);
+    }
+    sendLoadout(pid) {
+        if (!this.isOnline) return;
+        this.sendNetworkMessage({ type: 'LOADOUT', pid, lseq: ++this.loadoutSeq, loadout: this.myLoadout(pid) });
     }
 
+    // READY kèm trang bị cuối: chủ phòng luôn bắt đầu hiệp với đúng trang bị dù gói LOADOUT đến sau READY
     sendReady(pid) {
         if (!this.isOnline) return;
-        this.sendNetworkMessage({ type: 'READY', pid });
+        this.sendNetworkMessage({ type: 'READY', pid, lseq: ++this.loadoutSeq, loadout: this.myLoadout(pid) });
+    }
+    // Nhận trang bị của đối thủ: chỉ nhận bản mới hơn; trong trận (đang đánh) bỏ qua — trang bị chỉ đổi ở shop
+    takeLoadout(pid, data) {
+        const p = pid === 'p1' ? p1 : p2;
+        if (!p || !data || !data.loadout) return;
+        this.loadoutIn = this.loadoutIn || {};
+        if (typeof data.lseq === 'number') {
+            if (data.lseq <= (this.loadoutIn[pid] || 0)) return;
+            this.loadoutIn[pid] = data.lseq;
+        }
+        if (gameState.phase === 'playing' && typeof Rollback !== 'undefined' && Rollback.active) return;
+        NetState.applyLoadout(p, pid, data.loadout);
     }
 
     myPid() {
@@ -1122,6 +1140,7 @@ class OnlineMultiplayerManager {
 
     startMatchActual(winScore, gearTiers, arena) {
         if (typeof setOnlineArena === 'function') setOnlineArena(arena || { w: 420, h: 700 });
+        this.loadoutIn = {}; // trận mới: đối thủ có thể là phiên mới (đếm lseq lại từ đầu)
         document.body.classList.add('online-active');
         if (this.role === 'guest') {
             document.body.classList.add('role-guest');
