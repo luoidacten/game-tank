@@ -364,9 +364,9 @@ function khTickSummons(p) {
 
 // ==========================================
 // BẢN SAO HOA KÍNH (Evo 3 nhánh B "Trăng Mờ Ảo Ảnh"): khi bạn hoá bản sao, để lại 1 bản sao của CHÍNH BẠN dạng Kính Hoa
-//   tại chỗ cũ (có máu): tự lướt theo địch trên làn của bạn và bắn đủ vòng đời hoa 5 dạng (55% dame). Kính vỡ -> nổ mảnh gương.
+//   tại chỗ cũ (có máu): tự lướt theo địch trên làn của bạn và bắn đủ vòng đời hoa 5 dạng (45% dame). Kính vỡ -> nổ mảnh gương.
 // ==========================================
-const KH_PH_SHOT = 54, KH_PH_DMG = 0.55;
+const KH_PH_SHOT = 60, KH_PH_DMG = 0.45;
 class KhPhantom {
     constructor(owner) {
         this.team = owner.id; this.x = owner.x; this.y = owner.y; this.w = owner.w; this.h = owner.h; this.active = true;
@@ -402,7 +402,7 @@ class KhPhantom {
         const dx = tx - cx, sp = 1.5;
         this.x += Math.max(-sp, Math.min(sp, dx));
         this.x = Math.max(0, Math.min(canvas.width - this.w, this.x));
-        // Bắn vòng đời hoa (55% dame) khi thẳng hàng, hoặc mỗi 1.5s
+        // Bắn vòng đời hoa (45% dame) khi thẳng hàng, hoặc mỗi 1s
         if (--this.shotT <= 0 && o.hp > 0 && !(o.empT > 0) && (Math.abs(dx) < 26 || this.shotT < -36)) {
             const b = khFireForm(o, this.stage, KH_PH_DMG, this.x + this.w / 2, true);
             if (b) { b.y = (o.id === 1 ? this.y - 4 : this.y + this.h + 4) - b.h / 2; b.khs = 1; }
@@ -422,7 +422,7 @@ class KhPhantom {
 // Đạn mới bắn ra (mọi dạng): Ảo ảnh bắn lại, kiếm gương cường hoá
 function khTickNewBullets(p) {
     const list = p.bullets;
-    // Evo 4A: đang là bản sao -> 2 ảnh gương PHẢN CHIẾU mỗi phát của bản sao (35% dame)
+    // Evo 4A: đang là bản sao -> 2 ảnh gương PHẢN CHIẾU mỗi phát của bản sao (28% dame)
     const echo = p.khSave && p.khImgT > 0;
     const fresh = [];
     for (const b of list) { if (b && !b.khs) { b.khs = 1; fresh.push(b); } }
@@ -450,7 +450,7 @@ function khTickNewBullets(p) {
             [-1, 1].forEach(sd => {
                 const off = khImgX(p, sd) - khCx(p);
                 const c = Object.assign({}, b, { hitIds: [], khs: 1, khPhEcho: 1, trailHistory: undefined });
-                c.x = b.x + off; c.dmg = (b.dmg || 0) * 0.35;
+                c.x = b.x + off; c.dmg = (b.dmg || 0) * 0.28;
                 if (typeof c.startX === 'number') c.startX += off;
                 list.push(c);
             });
@@ -628,9 +628,9 @@ function khTick(p) {
     if (p.khBloomT > 0) p.khBloomT--;
     if (p.khImgT > 0) p.khImgT--;
     if (p.khStealthT > 0) p.khStealthT--;
-    if (p.khDomT > 0) { if (--p.khDomT <= 0) p.khDomAfter = 180; }
+    if (p.khDomT > 0) { if (--p.khDomT <= 0) p.khDomAfter = 120; }
     else if (p.khDomAfter > 0) p.khDomAfter--;
-    // Mộng Ảo Kính Hoa: Skill (Chuyển Dạng) hồi gấp đôi trong & 3s sau Lãnh Địa
+    // Mộng Ảo Kính Hoa: Skill (Chuyển Dạng) hồi gấp đôi trong & 2s sau Lãnh Địa
     if ((p.khDomT > 0 || p.khDomAfter > 0) && p.skillCd > 1) p.skillCd--;
     if (p.khVanishT > 0) p.khVanishT--;
     if (p.khKhaiT > 0) p.khKhaiT--;

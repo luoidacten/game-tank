@@ -13,7 +13,7 @@
 // Cũng chứa: KhBlade (ảnh chém dùng chung cho ảnh gương Evo 4A, Tuyệt Kỹ), KhCore (Kính Tâm), vung kiếm khí KHAI.
 // ==========================================
 const KHC = { W1: 18, OUT: 12, HOLD: 6, BACK: 14, TWIN: 22, VAN: 8, W3: 28, BACK3: 18, BLOOM_A: 150, STEALTH: 180, BW: 30, BOUT: 10 };
-const KHC_DMG = [1.3, 0.7, 1.5], KHC_CLONE_DMG = 0.45, KHC_BIG_DMG = 3.2, KHC_BIG_HW = 70;
+const KHC_DMG = [1.0, 0.55, 1.2], KHC_CLONE_DMG = 0.35, KHC_BIG_DMG = 2.6, KHC_BIG_HW = 70;
 const KHC_NAMES = ['NGUYỆT LƯỚT TRẢM', 'SONG ẢNH TRẢM', 'HỒI ẢNH TRẢM'];
 
 function khHomeY(p) { return p.id === 1 ? canvas.height - p.h - 22 : 20; }

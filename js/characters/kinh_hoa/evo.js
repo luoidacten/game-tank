@@ -4,7 +4,7 @@
 // Evo 3 A "SẮC HOA NỞ RỘ" (chém lướt, combo.js) / B "TRĂNG MỜ ẢO ẢNH" (bản sao Hoa Kính, logic.js).
 // Evo 4 A "KÍNH ẢO ẢNH": Skill gọi 2 ảnh gương 5s (p.khImgT):
 //   - Evo 3A: mỗi đòn chém lướt, 2 ảnh cùng lướt chém (KhBlade, 40% dame);
-//   - khác: Kính Hoa -> ảnh bắn cùng dạng hoa (40%); đang là bản sao -> ảnh PHẢN CHIẾU mỗi phát của bản sao (35%).
+//   - khác: Kính Hoa -> ảnh bắn cùng dạng hoa (40%); đang là bản sao -> ảnh PHẢN CHIẾU mỗi phát của bản sao (28%).
 //   Nộ theo Evo 3:
 //   - 3A / chưa có Evo 3: KÍNH VẠN HOA · NỞ RỘ — ném kiếm lên trời, biến mất (bất tử, tự chọn chỗ đáp); KÍNH TÂM (máu =
 //     1× máu tối đa của bạn, ×2 nếu có Evo 2) ở chỗ cũ; ảo ảnh chém + bắn hoa liên tục. Phá Kính Tâm -> đáp xuống chém
@@ -18,7 +18,7 @@
 //     2 bộ combo; kết: biến mất, CHÉM LIÊN TỤC vào địch (mỗi nhát có cảnh báo), nhịp càng lúc càng nhanh.
 //   - 3B / chưa có Evo 3: MỘNG ẢO KÍNH HOA (Lãnh Địa 8s): +25% dame, −20% nhận; 5 loại KIẾM GƯƠNG rơi (Trăng Khuyết,
 //     Thủy Kính, Song Ảnh, Hoa Kính, Mãn Nguyệt), mỗi loại một kiểu chém xuống làn địch / sức mạnh khi nhặt;
-//     Skill Chuyển Dạng hồi gấp đôi trong & 3s sau Lãnh Địa (logic.js).
+//     Skill Chuyển Dạng hồi gấp đôi trong & 2s sau Lãnh Địa (logic.js).
 // Hiệu ứng dùng EvoPilotFx (đã có trong NET_CLASSES), kind 'kh*'; dữ liệu thuần.
 // ==========================================
 const KH_DOM_T = 480, KH_SWORD_WARN = 36, KH_BLOOM_ULT = 380, KH_BLOOM_MAIN = 300, KH_KHAI_MAIN = 420;
@@ -424,9 +424,9 @@ if (typeof FEATURE_EVO34 !== 'undefined' && FEATURE_EVO34) (function () {
                 if (typeof hitWorldObjects === 'function') hitWorldObjects(p, x, f.ty, r, D * mul * 0.7, 'blade');
                 explosions.push(new Explosion(x, f.ty, r + 4, 'rgba(226,232,240,', 0, p));
             };
-            if (kind === 'xuyen') hitAt(f.tx, 10, 1.3);
-            else if (kind === 'song') { hitAt(f.tx - 28, 20, 0.7); hitAt(f.tx + 28, 20, 0.7); }
-            else if (kind === 'man') { hitAt(f.tx, 40, 1.6); triggerScreenShake(4, 8); }
+            if (kind === 'xuyen') hitAt(f.tx, 10, 1.15);
+            else if (kind === 'song') { hitAt(f.tx - 28, 20, 0.6); hitAt(f.tx + 28, 20, 0.6); }
+            else if (kind === 'man') { hitAt(f.tx, 40, 1.35); triggerScreenShake(4, 8); }
             else if (kind === 'hoa') {
                 hitAt(f.tx, 26, 0.8);
                 for (let k = 0; k < 5; k++) {
