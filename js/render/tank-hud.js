@@ -658,11 +658,14 @@ function hudFrameLand(p) {
     const half = p.w / 2;                              // nửa chiều cao xe trên màn hình (= trục x thế giới)
     const dir = p.x + p.w + 34 <= canvas.width ? 1 : -1; // còn chỗ phía dưới màn hình thì đặt dưới
     const edge = cy + dir * half;
+    // Xe sát mép trái/phải màn hình (cuối làn): dời HUD vào trong sân để số HP / chip không bị cắt
+    const SW = canvas.height, sx = SW - (p.y + p.h / 2), need = 54;
+    const shift = Math.max(0, need - sx) - Math.max(0, need - (SW - sx));
     return {
-        flip: false, dir, edge, cx, hx: 1, land: true,
-        X: lx => cx + lx,
+        flip: false, dir, edge, cx: cx + shift, hx: 1, land: true,
+        X: lx => cx + shift + lx,
         Y: d => edge + dir * d,
-        roomR: 240, roomL: 240,
+        roomR: SW - sx - shift, roomL: sx + shift,
     };
 }
 let hudLandDepth = 0;
