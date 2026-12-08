@@ -54,7 +54,7 @@ body.pc-land .pcl-hint-2 b { color: #ff6b93; }
 body.pc-land.pcl-hint-on .pcl-hint { opacity: 1; }
 
 /* Nút menu + bảng điểm: hàng ngang giữa mép trên (không che 2 làn xe ở 2 bên) */
-body.pc-land #hud-left-group { top: 8px; left: 50%; transform: translateX(calc(-100% - 100px)); flex-direction: row; }
+body.pc-land #hud-left-group { top: 8px; left: 50%; transform: translateX(calc(-100% - 160px)); flex-direction: row; }
 body.pc-land #score-board { top: 8px; left: 50%; right: auto; transform: translateX(-50%); flex-direction: row; padding: 5px 8px; }
 body.pc-land .score-dots-wrapper { flex-direction: row-reverse; gap: 8px; }
 body.pc-land .score-side { flex-direction: row-reverse; gap: 5px; }
@@ -88,3 +88,12 @@ body.pc-land #upgradeScreen .player-column {
     transform: none; flex-wrap: wrap; align-content: flex-start; justify-content: center;
     overflow-x: hidden; overflow-y: auto; height: 100%;
 }
+body.pc-land #upgradeScreen > .p1-wrap::after,
+body.pc-land #upgradeScreen > .p2-wrap::after {
+    position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; pointer-events: none;
+    font: 800 12px 'Be Vietnam Pro', Arial, sans-serif; letter-spacing: 1px; color: #94a3b8;
+}
+body.pc-land #upgradeScreen > .p1-wrap, body.pc-land #upgradeScreen > .p2-wrap { position: relative; }
+body.pc-land #upgradeScreen > .p1-wrap::after { content: 'Chọn bằng chuột · D / Space: SẴN SÀNG'; }
+body.pc-land #upgradeScreen > .p2-wrap::after { content: 'Chọn bằng chuột · ← / Enter: SẴN SÀNG'; }
+body.pc-land .btn .key-hint { display: none !important; }

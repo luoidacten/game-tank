@@ -1184,7 +1184,7 @@
         ctx.strokeStyle = '#1abc9c'; ctx.lineWidth = 1.5; TA.rr(x, y, w, h, 3); ctx.stroke();
         ctx.fillStyle = 'rgba(226,232,240,0.85)';
         ctx.font = "bold 7px 'Orbitron', Arial"; ctx.textAlign = 'center';
-        ctx.fillText('BASTION', x + w / 2, y + h - 6.5);
+        if (!(typeof PcLayout !== 'undefined' && PcLayout.on)) ctx.fillText('BASTION', x + w / 2, y + h - 6.5); // sân ngang: tường đứng, không đủ chỗ ghi chữ
         ctx.restore();
         hpBar(x, y - 7, w, ratio, '#2ecc71', 3.5);
     };
