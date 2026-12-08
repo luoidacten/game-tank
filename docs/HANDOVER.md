@@ -55,3 +55,4 @@ Xem `docs/EVO_FRAMEWORK.md` và comment mới nhất của issue. Body mẫu là
 ## Thí điểm Evo 3/4 (issue #2)
 
 Đã triển khai đúng 10 body trong comment cập nhật. Xem [báo cáo, số liệu và giới hạn kiểm chứng](EVO_PILOT_RESULTS.md). API body thí điểm: `js/game/evo-body-kit.js`; module riêng: `js/characters/<body>/evo.js`. Chơi thử thêm các matchup hồi máu/phản đòn và mạng WebRTC giữa hai máy.
+- **Sân ngang 2 người 1 máy (máy tính)**: `js/core/pc-layout.js` (PcLayout: xoay khung gốc canvas 90°, chữ tự xuôi, `PcLayout.screen()/sw()/sh()` cho lớp màn hình, `PcLayout.base()` cho khung thế giới) + `js/game/pc-layout-ui.js` (phím W/S·D/Space·Q – ↑/↓·←/Enter·/, bảng phím, Cài Đặt "Bố cục 2 người", `localStorage.cy_layout2p`) + `pc-land.css`. Mô phỏng không đổi. HUD xe vẽ trong khung xoay quanh tâm xe (`hudLandRun` trong `tank-hud.js`). Lớp phủ màn hình mới phải dùng `PcLayout.screen()` thay vì tự `setTransform` theo `canvas.width`.
