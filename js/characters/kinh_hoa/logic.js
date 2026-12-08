@@ -422,8 +422,8 @@ class KhPhantom {
 // Đạn mới bắn ra (mọi dạng): Ảo ảnh bắn lại, kiếm gương cường hoá
 function khTickNewBullets(p) {
     const list = p.bullets;
-    // Evo 4A (nhánh Evo 3 khác A): 2 ảnh gương PHẢN CHIẾU mỗi phát của bản sao (35% dame)
-    const echo = p.khSave && p.khImgT > 0 && khBr(p, 3) !== 'a';
+    // Evo 4A: đang là bản sao -> 2 ảnh gương PHẢN CHIẾU mỗi phát của bản sao (35% dame)
+    const echo = p.khSave && p.khImgT > 0;
     const fresh = [];
     for (const b of list) { if (b && !b.khs) { b.khs = 1; fresh.push(b); } }
     if (!fresh.length) return;
