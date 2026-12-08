@@ -33,6 +33,7 @@ function hudTeam(p) {
 
 // Xe này có cần lật chữ 180° không (để người điều khiển/đang xem đọc xuôi)
 function hudTextFlip(p) {
+    if (typeof PcLayout !== 'undefined' && PcLayout.on) return false; // sân ngang: 2 người ngồi cạnh nhau, chữ xuôi hết
     const online = typeof onlineManager !== 'undefined' && onlineManager && onlineManager.isOnline;
     if (online) return onlineManager.role === 'guest';
     const bot = typeof botAI !== 'undefined' && botAI.enabled;
@@ -41,6 +42,7 @@ function hudTextFlip(p) {
 
 // Khung toạ độ: lx = ngang (dương = bên phải người xem), d = khoảng cách ra xa xe
 function hudFrame(p, cxAt) {
+    if (typeof PcLayout !== 'undefined' && PcLayout.on) return hudFrameLand(p, cxAt);
     const flip = hudTextFlip(p);
     const dir = p.id === 1 ? 1 : -1;
     const edge = p.id === 1 ? p.y + p.h : p.y;
@@ -283,7 +285,7 @@ function hudFx(p, t) {
 function drawTankHUD(p) {
     const F = hudFrame(p);
     const T = hudTeam(p);
-    const nearBody = p.id === 2 && HUD_P2_NEAR_ROW[p.weapon];
+    const nearBody = p.id === 2 && HUD_P2_NEAR_ROW[p.weapon] && !(typeof PcLayout !== 'undefined' && PcLayout.on);
     const dHp = nearBody ? 11 : 2;     // hàng HP
     const hpH = 6;
     const BW = Math.max(40, Math.min(54, p.w + 14));
@@ -471,6 +473,7 @@ function hudReadyPing(p, F, t, fx) {
 // row 'hp' | 'ammo' | 'extra' -> y (mép gần xe) theo phía của người chơi
 function hudRowY(p, row) {
     const d = row === 'hp' ? 2 : (row === 'ammo' ? 9.5 : 12);
+    if (typeof PcLayout !== 'undefined' && PcLayout.on) { const F = hudFrameLand(p); return F.Y(d); }
     return p.id === 1 ? p.y + p.h + d : p.y - d;
 }
 
@@ -644,3 +647,52 @@ function drawShieldBubble(p) {
     }
     ctx.restore();
 }
+
+// ==========================================
+// SÂN NGANG (js/core/pc-layout.js): HUD xe vẽ trong khung xoay -90° quanh tâm xe -> trục khung = trục màn hình.
+// Toạ độ khung: x ngang màn hình, y dọc màn hình, số liệu trùng toạ độ thế giới tại tâm xe.
+// HUD nằm DƯỚI xe (sát mép dưới màn hình thì lên TRÊN), chữ xuôi, không lật cho P2.
+// ==========================================
+function hudFrameLand(p) {
+    const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    const half = p.w / 2;                              // nửa chiều cao xe trên màn hình (= trục x thế giới)
+    const dir = p.x + p.w + 34 <= canvas.width ? 1 : -1; // còn chỗ phía dưới màn hình thì đặt dưới
+    const edge = cy + dir * half;
+    return {
+        flip: false, dir, edge, cx, hx: 1, land: true,
+        X: lx => cx + lx,
+        Y: d => edge + dir * d,
+        roomR: 240, roomL: 240,
+    };
+}
+let hudLandDepth = 0;
+// Chạy fn trong khung HUD xoay quanh tâm xe p (chỉ khi sân ngang; lồng nhau thì không xoay lại)
+function hudLandRun(p, fn, self, args) {
+    if (typeof PcLayout === 'undefined' || !PcLayout.on || hudLandDepth > 0 || !p) return fn.apply(self, args);
+    const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(-Math.PI / 2); ctx.translate(-cx, -cy);
+    hudLandDepth++;
+    try { return fn.apply(self, args); } finally { hudLandDepth--; ctx.restore(); }
+}
+(function () {
+    const wrapP = name => {
+        const f = window[name];
+        if (typeof f !== 'function') return;
+        window[name] = function (p) { return hudLandRun(p, f, this, arguments); };
+    };
+    ['drawTankHUD', 'hudExtraBar', 'hudExtraChips', 'hudExtraPips'].forEach(wrapP);
+    // UI riêng của body (CharHooks 'drawUI') dùng bộ HUD chung -> cũng xoay theo để thẳng hàng với thanh máu.
+    // Chỉ các body vẽ thuần HUD quanh xe mình (dùng hudFrame/hudRowY...); body vẽ thứ khác giữ khung thế giới.
+    const HUD_UI_SKIP = { arachnid: 1, revolver: 1, raven_oca: 1, t_zero: 1, kiem_vu: 1, skinwalker: 1, tat_sat: 1 };
+    const isHudFn = f => /hud(Frame|RowY|ExtraBar|ExtraChips|ExtraPips|NearD|Fill|RRect|Text)\b/.test(String(f));
+    window.addEventListener('load', () => {
+        if (typeof CharHooks === 'undefined' || !CharHooks.registry) return;
+        for (const id in CharHooks.registry) {
+            const reg = CharHooks.registry[id];
+            if (!reg || typeof reg.drawUI !== 'function' || HUD_UI_SKIP[id] || !isHudFn(reg.drawUI)) continue;
+            const ui = reg.drawUI;
+            reg.drawUI = function () { return hudLandRun(this, ui, this, arguments); };
+        }
+    });
+})();

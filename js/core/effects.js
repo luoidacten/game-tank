@@ -210,7 +210,8 @@ function updateAndDrawFloatingTexts() {
     // - 2 người cùng máy: P2 ngồi đối diện -> chữ ở nửa sân P2 xoay 180° cho P2 đọc.
     const ftGuest = (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest');
     const ftLocal2P = !(typeof onlineManager !== 'undefined' && onlineManager.isOnline) &&
-        !(typeof botAI !== 'undefined' && botAI.enabled);
+        !(typeof botAI !== 'undefined' && botAI.enabled) &&
+        !(typeof PcLayout !== 'undefined' && PcLayout.on); // sân ngang: 2 người ngồi cạnh nhau, chữ xuôi
     const lowQ = typeof Quality !== 'undefined' && Quality.level === 'low';
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
         let ft = floatingTexts[i];

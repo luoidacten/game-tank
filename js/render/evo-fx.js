@@ -270,14 +270,20 @@ const EvoFx = {
         const gc = document.getElementById('gameContainer');
         if (gc) {
             const r = gc.getBoundingClientRect(), side = el.id.endsWith('2') ? 2 : 1;
-            el.style.left = r.left + 'px'; el.style.width = r.width + 'px';
-            el.style.top = (side === 1 ? r.bottom - 24 : r.top - 28) + 'px';
+            if (typeof PcLayout !== 'undefined' && PcLayout.on) {
+                // sân ngang: băng nằm ở nửa sân của người tung, sát mép dưới, chữ xuôi
+                el.style.left = (side === 1 ? r.left : r.left + r.width / 2) + 'px'; el.style.width = (r.width / 2) + 'px';
+                el.style.top = (r.bottom - 60) + 'px';
+            } else {
+                el.style.left = r.left + 'px'; el.style.width = r.width + 'px';
+                el.style.top = (side === 1 ? r.bottom - 24 : r.top - 28) + 'px';
+            }
         }
         // trượt vào 0.15s – giữ – mờ 0.25s
         const inK = this.ease(e / 9), outK = this.clamp01(ticks / 15);
         st.bar.style.transform = `translateX(${(1 - inK) * -110}%) skewX(-12deg)`;
         st.bar.style.opacity = String(Math.min(inK * 1.2, outK));
-        el.classList.toggle('evo-banner-flat', !!online); // online: băng đối thủ không xoay ngược
+        el.classList.toggle('evo-banner-flat', !!online || (typeof PcLayout !== 'undefined' && PcLayout.on)); // online / sân ngang: không xoay ngược
     },
 
     // ---------- Màn mở Tuyệt Kỹ (vẽ trong world-space) ----------

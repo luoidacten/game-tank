@@ -43,6 +43,7 @@ const FeelOpts = {
     motion() { return this.reduceMotion ? 0.35 : 1; },
     // 2 người cùng máy (P2 cầm máy ngược) -> chữ lớn vẽ 2 bản, bản của P2 xoay 180°
     dual() {
+        if (typeof PcLayout !== 'undefined' && PcLayout.on) return false; // sân ngang: 2 người cùng nhìn 1 phía
         if (this.online()) return false;
         if (typeof botAI !== 'undefined' && botAI.enabled) return false;
         if (typeof TrainMode !== 'undefined' && TrainMode.active && !TrainMode.coop) return false;
@@ -288,9 +289,9 @@ const RoundCountdown = {
     renderFrame = function () {
         const r = rf.apply(this, arguments);
         if (RoundCountdown.on && gameState.phase === 'playing') {
-            const W = canvas.width, H = canvas.height;
+            const W = PcLayout.sw(), H = PcLayout.sh();
             ctx.save();
-            ctx.setTransform(canvasEl.width / W, 0, 0, canvasEl.height / H, 0, 0);
+            PcLayout.screen();
             try { RoundCountdown.draw(performance.now(), W, H); } catch (e) { }
             ctx.restore();
         }

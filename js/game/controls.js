@@ -133,6 +133,7 @@ function setupControls() {
         { sel: '.fullscreen-toggle', ico: '⛶', name: 'Toàn màn hình', sub: 'Ẩn thanh trình duyệt', on: v => /THOÁT/.test(v) },
         { g: 'ĐIỀU KHIỂN' },
         { sel: '.ctrl-layout-toggle', ico: '🎮', name: 'Kiểu nút', sub: 'Bố cục nút cảm ứng' },
+        { sel: '.layout2p-toggle', ico: '🖥', name: 'Bố cục 2 người', sub: 'Máy tính: sân NGANG (P1 trái · P2 phải) · Dọc như điện thoại' },
         { sel: '.feel-vibrate-toggle', ico: '📳', name: 'Rung điện thoại', sub: 'Rung nhẹ khi bấm nút (Android)', on: v => /BẬT/.test(v) },
         { g: 'CẢM GIÁC CHƠI' },
         { sel: '.feel-countdown-toggle', ico: '⏱', name: 'Đếm ngược đầu hiệp', sub: '3 · 2 · 1 · CHIẾN! trước mỗi hiệp', on: v => /BẬT/.test(v) },
@@ -428,6 +429,11 @@ function setupControls() {
         const scaleY = canvas.height / rect.height;
         let clickX = (e.clientX - rect.left) * scaleX;
         let clickY = (e.clientY - rect.top) * scaleY;
+        // Sân ngang (2 người máy tính): màn hình xoay 90° so với thế giới
+        if (typeof PcLayout !== 'undefined' && PcLayout.on) {
+            const w = PcLayout.toWorld(e.clientX - rect.left, e.clientY - rect.top, rect);
+            clickX = w.x; clickY = w.y;
+        }
         // Guest online nhìn sân xoay 180 độ
         if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest') {
             clickX = canvas.width - clickX;
@@ -443,9 +449,13 @@ function setupControls() {
     });
 
     // Keyboard controls for PC
+    // Sân ngang 2 người (máy tính): phím riêng W/S · D/Space (P1), ↑/↓ · ←/Enter (P2) - js/game/pc-layout-ui.js
+    const landKeys = (e, down) => typeof PcLayoutUI !== 'undefined' && typeof PcLayout !== 'undefined' && PcLayout.on &&
+        !(typeof onlineManager !== 'undefined' && onlineManager.isOnline) && (PcLayoutUI.key(e, down), true);
     window.addEventListener('keydown', (e) => {
         if (e.repeat) return; // FIX DOUBLE INPUT TỪ OS KEYBOARD AUTO-REPEAT
-        if (gameState.phase === 'upgrade') {
+        const land = landKeys(e, true);
+        if (gameState.phase === 'upgrade' && !land) {
             if (e.key === 's' || e.key === 'S' || e.key === ' ') {
                 if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest') {
                     if (handlePlayerReady('p2')) {
@@ -479,9 +489,11 @@ function setupControls() {
         }
 
         // P1 Controls: A / D / S / W / Space
+        if (!land) {
         if (e.key === 'a' || e.key === 'A') inputs.p1.l = true;
         if (e.key === 'd' || e.key === 'D') inputs.p1.r = true;
         if (e.key === 's' || e.key === 'S' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputs.p1.s = true;
+        }
 
         // Online mode for Host: Send host inputs
         if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'host') {
@@ -492,7 +504,7 @@ function setupControls() {
         }
 
         // P2 Controls: Left / Right / Down / Up / Enter (Vô hiệu hóa khi bật Bot hoặc chơi Online)
-        if ((typeof botAI === 'undefined' || !botAI.enabled) && (typeof onlineManager === 'undefined' || !onlineManager.isOnline)) {
+        if (!land && (typeof botAI === 'undefined' || !botAI.enabled) && (typeof onlineManager === 'undefined' || !onlineManager.isOnline)) {
             if (e.key === 'ArrowLeft') inputs.p2.l = true;
             if (e.key === 'ArrowRight') inputs.p2.r = true;
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter') inputs.p2.s = true;
@@ -538,6 +550,7 @@ function setupControls() {
     });
 
     window.addEventListener('keyup', (e) => {
+        if (landKeys(e, false)) return;
         if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest') {
             let changed = false;
             if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') { inputs.p2.r = false; changed = true; }

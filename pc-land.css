@@ -1,0 +1,90 @@
+/* ============================================================================
+   SÂN NGANG 2 NGƯỜI 1 MÁY (máy tính) — body.pc-land (js/core/pc-layout.js + js/game/pc-layout-ui.js)
+   P1 cột trái (xanh) · sân giữa · P2 cột phải (đỏ). Không xoay 180° gì cả, ẩn nút cảm ứng di chuyển.
+   ============================================================================ */
+.pcl-keys, .pcl-hint { display: none; }
+body.pc-land { flex-direction: row; }
+body.pc-land #p1-controls { order: 1; }
+body.pc-land #gameContainer {
+    order: 2; border-top: 0; border-bottom: 0;
+    border-left: 2px solid rgba(0, 240, 255, 0.5); border-right: 2px solid rgba(255, 0, 85, 0.5);
+}
+body.pc-land #p2-controls { order: 3; }
+body.pc-land .controls-area,
+body.pc-land #p1-controls,
+body.pc-land #p2-controls {
+    display: flex !important;
+    width: 124px; flex: 0 0 124px; height: auto !important; transform: none !important;
+    padding: 14px 8px !important; justify-content: flex-start; gap: 14px;
+}
+body.pc-land #p1-controls { border-top: 0; border-right: 2px solid #00f0ff; box-shadow: 6px 0 20px rgba(0, 240, 255, 0.25); }
+body.pc-land #p2-controls { border-bottom: 0; border-left: 2px solid #ff0055; box-shadow: -6px 0 20px rgba(255, 0, 85, 0.25); }
+body.pc-land .control-label { display: flex !important; font-size: 10.5px; letter-spacing: 1px; text-align: center; justify-content: center; margin: 0; }
+body.pc-land .btn-group {
+    flex-direction: column; gap: 18px !important; padding: 0 !important; max-width: none; width: auto;
+    align-items: center; justify-content: flex-start;
+}
+body.pc-land .btn-group > .btn-move { display: none !important; }
+body.pc-land .btn-group > .btn-shoot { order: 1 !important; margin: 0 !important; width: 72px !important; height: 72px !important; pointer-events: none; }
+body.pc-land .btn-group > .evo-skill { order: 2 !important; margin: 0 !important; flex: 0 0 56px; }
+body.pc-land .pcl-keys { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+body.pc-land .pcl-row { display: flex; align-items: center; gap: 4px; font: 700 12.5px 'Be Vietnam Pro', Arial, sans-serif; color: #cbd5e1; }
+body.pc-land .pcl-row span { flex: 1; }
+kbd {
+    display: inline-block; min-width: 22px; padding: 2px 5px; text-align: center; border-radius: 5px;
+    font: 800 11px 'Orbitron', Arial, sans-serif; color: #fff; background: linear-gradient(180deg, #273349, #111827);
+    border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 2px 0 #000;
+}
+body.pc-land #p1-controls kbd { border-color: rgba(0, 240, 255, 0.6); }
+body.pc-land #p2-controls kbd { border-color: rgba(255, 0, 85, 0.6); }
+
+/* Thẻ phím lớn đầu hiệp: nửa trái (P1) / nửa phải (P2) */
+body.pc-land .pcl-hint {
+    display: flex; flex-direction: column; gap: 8px; position: absolute; top: 50%; z-index: 46; pointer-events: none;
+    padding: 12px 16px; border-radius: 12px; background: rgba(6, 10, 22, 0.88); backdrop-filter: blur(8px);
+    font: 700 14px 'Be Vietnam Pro', Arial, sans-serif; color: #e2e8f0; opacity: 0; transition: opacity .5s ease;
+    transform: translateY(-50%); white-space: nowrap;
+}
+body.pc-land .pcl-hint b { font: 900 15px 'Orbitron', Arial, sans-serif; letter-spacing: 1px; }
+body.pc-land .pcl-hint kbd { margin: 0 2px; font-size: 12px; }
+body.pc-land .pcl-hint-1 { left: 16%; border: 1px solid rgba(0, 240, 255, 0.6); box-shadow: 0 0 18px rgba(0, 240, 255, 0.25); }
+body.pc-land .pcl-hint-1 b { color: #67e8f9; }
+body.pc-land .pcl-hint-2 { right: 16%; border: 1px solid rgba(255, 0, 85, 0.6); box-shadow: 0 0 18px rgba(255, 0, 85, 0.25); }
+body.pc-land .pcl-hint-2 b { color: #ff6b93; }
+body.pc-land.pcl-hint-on .pcl-hint { opacity: 1; }
+
+/* Nút menu + bảng điểm: hàng ngang giữa mép trên (không che 2 làn xe ở 2 bên) */
+body.pc-land #hud-left-group { top: 8px; left: 50%; transform: translateX(calc(-100% - 100px)); flex-direction: row; }
+body.pc-land #score-board { top: 8px; left: 50%; right: auto; transform: translateX(-50%); flex-direction: row; padding: 5px 8px; }
+body.pc-land .score-dots-wrapper { flex-direction: row-reverse; gap: 8px; }
+body.pc-land .score-side { flex-direction: row-reverse; gap: 5px; }
+body.pc-land .score-row { flex-direction: row; }
+body.pc-land .score-vs { width: auto; border: 0; padding: 0 4px; font-size: 9px; }
+body.pc-land .round-intro-banner { top: 64px; transform: translate(-50%, -10px); }
+body.pc-land .round-intro-banner.show { transform: translate(-50%, 0); }
+
+/* Băng tên Tuyệt Kỹ / khẩu hiệu: không xoay ngược cho P2 */
+body.pc-land .evo-banner-2 { transform: none; }
+body.pc-land .evo-slogan-2 { transform: none; animation: evo-bb-in-1 .2s ease-out; bottom: 4px; top: auto; left: 52%; right: 4%; }
+body.pc-land .evo-slogan-1 { left: 4%; right: 52%; }
+body.pc-land .evo-banner-2.evo-bb { animation: evo-bb-in-1 .15s ease-out; }
+
+/* Cửa hàng: P1 cột TRÁI, P2 cột PHẢI, cả 2 xuôi */
+body.pc-land #upgradeScreen {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px 12px; padding: 12px 14px; align-items: stretch; justify-items: stretch;
+}
+body.pc-land #upgradeScreen[style*="flex"] { display: grid !important; }
+body.pc-land #upgradeScreen > .round-title { grid-column: 1 / 4; grid-row: 1; justify-self: center; }
+body.pc-land #upgradeScreen > .p1-wrap { grid-column: 1; grid-row: 2; }
+body.pc-land #upgradeScreen > .shop-center-bar { grid-column: 2; grid-row: 2; flex-direction: column; width: auto; padding: 0; gap: 10px; }
+body.pc-land #upgradeScreen > .shop-center-bar .shop-divider-line {
+    width: 2px; height: auto; flex: 1; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.25), transparent);
+}
+body.pc-land #upgradeScreen > .shop-center-bar .p1-badge { order: -1; }
+body.pc-land #upgradeScreen > .p2-wrap { grid-column: 3; grid-row: 2; }
+body.pc-land #upgradeScreen .upgrade-container { height: auto; min-height: 0; padding: 0; align-items: stretch; }
+body.pc-land #upgradeScreen .player-column {
+    transform: none; flex-wrap: wrap; align-content: flex-start; justify-content: center;
+    overflow-x: hidden; overflow-y: auto; height: 100%;
+}

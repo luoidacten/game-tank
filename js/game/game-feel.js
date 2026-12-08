@@ -198,7 +198,8 @@ const GameFeel = {
         if (typeof fatalCinematic !== 'undefined' && fatalCinematic.active) return;
         const W = canvas.width, H = canvas.height;
         ctx.save();
-        ctx.setTransform(canvasEl.width / W, 0, 0, canvasEl.height / H, 0, 0);
+        // khung thế giới gốc (sân ngang: mép dưới = trái màn hình -> viền đỏ đúng phía xe)
+        PcLayout.base();
         this.lowHpEdge(performance.now(), W, H);
         ctx.restore();
     },

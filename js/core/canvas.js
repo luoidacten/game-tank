@@ -27,7 +27,11 @@ const canvas = {
         if (!this._w || !this._h) return;
         // Kích thước hiển thị (CSS px): local = kích thước logic; online = co giãn vừa khung, giữ tỉ lệ 420x700
         let cssW = this._w, cssH = this._h;
-        if (document.body.classList.contains('online-active')) {
+        const land = typeof PcLayout !== 'undefined' && PcLayout.on;
+        if (land) {
+            // Sân ngang (2 người cùng máy trên máy tính): vùng hiển thị = H × W thế giới, phóng PcLayout.k
+            cssW = Math.round(this._h * PcLayout.k); cssH = Math.round(this._w * PcLayout.k);
+        } else if (document.body.classList.contains('online-active')) {
             const box = document.getElementById('gameContainer');
             const bw0 = box ? box.clientWidth : this._w, bh0 = box ? box.clientHeight : this._h;
             const k = Math.min(bw0 / this._w, bh0 / this._h) || 1;
@@ -39,7 +43,9 @@ const canvas = {
         if (canvasEl.height !== bh) canvasEl.height = bh;
         canvasEl.style.width = cssW + 'px';
         canvasEl.style.height = cssH + 'px';
-        ctx.setTransform(bw / this._w, 0, 0, bh / this._h, 0, 0);
+        // Sân ngang: thế giới (x, y) -> màn hình (H - y, x): P1 (dưới) sang TRÁI, P2 (trên) sang PHẢI
+        if (land) ctx.setTransform(0, bh / this._w, -bw / this._h, 0, bw, 0);
+        else ctx.setTransform(bw / this._w, 0, 0, bh / this._h, 0, 0);
     },
     getContext() { return ctx; },
     getBoundingClientRect() { return canvasEl.getBoundingClientRect(); },
@@ -85,8 +91,17 @@ function updateCanvasDimensions() {
     } else {
         // Khung đang ẩn / co về 0 (đổi hướng màn hình, mở bảng phủ...): giữ kích thước cũ, tránh canvas 0px làm lỗi drawImage
         if (!(container.clientWidth > 0 && container.clientHeight > 0)) return;
-        canvas.width = container.clientWidth;
-        canvas.height = container.clientHeight;
+        if (typeof PcLayout !== 'undefined' && PcLayout.on) {
+            // Sân ngang: làn (H thế giới) chạy theo bề ngang màn hình. Phóng to để sân ~820×500 px thế giới
+            // (xe / chữ to, dễ nhìn trên màn hình lớn; độ dài làn gần như điện thoại)
+            const cw = container.clientWidth, ch = container.clientHeight;
+            PcLayout.k = Math.max(1, Math.min(2.4, Math.min(cw / 820, ch / 500)));
+            canvas._w = Math.max(1, Math.floor(ch / PcLayout.k));
+            canvas.height = Math.max(1, Math.floor(cw / PcLayout.k));
+        } else {
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
     }
     if (typeof p1 !== 'undefined' && typeof p2 !== 'undefined' && p1 && p2 && typeof gameState !== 'undefined' && gameState.phase === 'playing') {
         let oldP1Y = p1.y, oldP2Y = p2.y;
