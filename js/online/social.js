@@ -250,7 +250,7 @@ const OnlineSocial = {
         const m = this.om(); if (!m) return;
         const self = this;
         const sm = m.startMatchActual.bind(m);
-        m.startMatchActual = function (w) { self.resetMatch(); const r = sm(w); self.refreshHud(); return r; };
+        m.startMatchActual = function (...a) { self.resetMatch(); const r = sm(...a); self.refreshHud(); return r; }; // giữ đủ tham số (cấp G.E.A.R, kích thước sân)
         const ul = m.updateLobbyDisplay.bind(m);
         m.updateLobbyDisplay = function (st) { const r = ul(st); self.renderSettings(); return r; };
         const cl = m.cleanup.bind(m);

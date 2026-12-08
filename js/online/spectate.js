@@ -65,6 +65,7 @@ const NetSpec = {
             type: 'SPEC_WELCOME', n1: info.n1, n2: info.n2, key: info.key,
             phase: gameState.phase === 'playing' || (typeof fatalCinematic !== 'undefined' && fatalCinematic.active) ? 'playing' : gameState.phase,
             winScore: gameState.winScore, classic: !!gameState.classicMode, round: gameState.round, map: gameState.currentMap,
+            arena: { w: ONLINE_ARENA_WIDTH, h: ONLINE_ARENA_HEIGHT },
             s1: gameState.p1Score, s2: gameState.p2Score, gearTiers: gameState.matchGearTiers,
             p1Loadout: ld(typeof p1 !== 'undefined' ? p1 : null, gameState.p1Coins), p2Loadout: ld(typeof p2 !== 'undefined' ? p2 : null, gameState.p2Coins),
         };
@@ -132,6 +133,7 @@ const NetSpec = {
         const tov = document.getElementById('tourneyOverlay'); if (tov) tov.style.display = 'none';
         if (typeof TOURNEY !== 'undefined') { TOURNEY.stopFx(); TOURNEY.applyNames({ name: d.n1 || w.n1 }, { name: d.n2 || w.n2 }); }
         w.n1 = d.n1 || w.n1; w.n2 = d.n2 || w.n2;
+        if (typeof setOnlineArena === 'function') setOnlineArena(d.arena || { w: 420, h: 700 });
         updateCanvasDimensions();
         NetState.installHooks();
         gameState.winScore = d.winScore || 3; gameState.classicMode = !!d.classic;

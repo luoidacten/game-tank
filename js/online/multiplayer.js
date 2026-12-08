@@ -566,6 +566,10 @@ class OnlineMultiplayerManager {
         if (typeof EvoSystem !== 'undefined' && EvoSystem.receive(this, data)) return;
 
         switch(data.type) {
+            case 'ARENA_FIT':
+                this.remoteFit = data.fit;
+                break;
+
             case 'JOIN_LOBBY':
             case 'HANDSHAKE_REQUEST': {
                 const known = this.playersLobbyData.some(p => p.id === peerId);
@@ -678,6 +682,7 @@ class OnlineMultiplayerManager {
                     this.initClientLobby();
                 }
                 if (data.players) this.playersLobbyData = data.players;
+                this.sendArenaFit();
                 if (data.winScore) gameState.winScore = data.winScore;
                 if (data.roomName) this.roomName = data.roomName;
                 if (data.roomVis) this.roomVis = data.roomVis;
@@ -712,7 +717,11 @@ class OnlineMultiplayerManager {
                 break;
 
             case 'START_MATCH':
-                this.startMatchActual(data.winScore, data.gearTiers);
+                this.startMatchActual(data.winScore, data.gearTiers, data.arena);
+                break;
+
+            case 'ARENA_FIT':
+                this.remoteFit = data.fit;
                 break;
 
             case 'START_ROUND':
@@ -818,6 +827,7 @@ class OnlineMultiplayerManager {
     broadcastLobbyState() {
         this.updateLobbyDisplay('connected');
         this.sendNetworkMessage({ type: 'LOBBY_STATE', players: this.playersLobbyData });
+        this.sendArenaFit(true); // máy chủ cũng báo vùng hiển thị (sau bầu chủ phòng có thể đổi vai)
     }
 
     startQuickMatch() {
@@ -1081,15 +1091,28 @@ class OnlineMultiplayerManager {
         if (this.elect && !this.elect.done) return; // đang bầu máy chủ
         // Host quyết định cấp G.E.A.R của trận -> gửi kèm để 2 máy nhận cùng cấp
         const gearTiers = typeof generateMatchGearTiers === 'function' ? generateMatchGearTiers() : null;
+        // Sân vừa máy nhỏ hơn trong 2 máy (xem js/core/canvas.js)
+        const arena = typeof pickOnlineArena === 'function' ? pickOnlineArena(onlineArenaFit(), this.remoteFit) : null;
         this.sendNetworkMessage({
             type: 'START_MATCH',
             winScore: gameState.winScore || 3,
-            gearTiers
+            gearTiers,
+            arena
         });
-        this.startMatchActual(gameState.winScore || 3, gearTiers);
+        this.startMatchActual(gameState.winScore || 3, gearTiers, arena);
     }
 
-    startMatchActual(winScore, gearTiers) {
+    // Báo vùng hiển thị của máy này cho máy kia (lobby + đổi kích thước màn hình), tối đa 1 lần / 1.5s
+    sendArenaFit(force) {
+        if (typeof onlineArenaFit !== 'function' || this.spectator) return;
+        const now = Date.now();
+        if (!force && now - (this._fitSentAt || 0) < 1500) return;
+        this._fitSentAt = now;
+        try { this.sendNetworkMessage({ type: 'ARENA_FIT', fit: onlineArenaFit() }); } catch (e) { }
+    }
+
+    startMatchActual(winScore, gearTiers, arena) {
+        if (typeof setOnlineArena === 'function') setOnlineArena(arena || { w: 420, h: 700 });
         document.body.classList.add('online-active');
         if (this.role === 'guest') {
             document.body.classList.add('role-guest');

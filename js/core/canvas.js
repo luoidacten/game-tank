@@ -47,8 +47,34 @@ const canvas = {
 };
 
 // --- CẤU HÌNH SÀN ĐẤU CHUẨN ONLINE MOBILE ---
-const ONLINE_ARENA_WIDTH = 420;
-const ONLINE_ARENA_HEIGHT = 700;
+// Kích thước sân online KHÔNG cố định nữa: đầu trận 2 máy báo vùng hiển thị (ARENA_FIT), chủ phòng chọn sân vừa
+// máy NHỎ hơn (gửi kèm START_MATCH) -> máy nhỏ hiện sân đúng 1:1, không còn thu nhỏ cả sân / xe / chữ / nút vẽ trên sân.
+// Mặc định 420x700 (trận cũ / khán giả chưa nhận kích thước).
+let ONLINE_ARENA_WIDTH = 420;
+let ONLINE_ARENA_HEIGHT = 700;
+const ONLINE_ARENA_LIMIT = { minW: 330, maxW: 440, minH: 520, maxH: 780 };
+// Vùng sân máy này sẽ có khi vào online (ước lượng từ màn hình: trừ thanh nút điều khiển + viền)
+function onlineArenaFit() {
+    const vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth || 420;
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
+    const c = document.getElementById('p1-controls');
+    const ch = (c && c.offsetHeight) || (vh < 700 ? 76 : vh < 760 ? 88 : 108);
+    return { w: Math.round(Math.min(vw, ONLINE_ARENA_LIMIT.maxW) - 4), h: Math.round(vh - ch - 4) };
+}
+// Chủ phòng: chọn sân vừa cả 2 máy (lấy cạnh nhỏ hơn, kẹp trong giới hạn)
+function pickOnlineArena(a, b) {
+    const L = ONLINE_ARENA_LIMIT, ok = f => f && f.w > 0 && f.h > 0;
+    const fs = [a, b].filter(ok);
+    if (!fs.length) return { w: 420, h: 700 };
+    const w = Math.min(...fs.map(f => f.w)), h = Math.min(...fs.map(f => f.h));
+    return { w: Math.max(L.minW, Math.min(L.maxW, w)), h: Math.max(L.minH, Math.min(L.maxH, h)) };
+}
+function setOnlineArena(s) {
+    if (!s || !(s.w > 0) || !(s.h > 0)) return;
+    const L = ONLINE_ARENA_LIMIT;
+    ONLINE_ARENA_WIDTH = Math.round(Math.max(L.minW, Math.min(L.maxW, s.w)));
+    ONLINE_ARENA_HEIGHT = Math.round(Math.max(L.minH, Math.min(L.maxH, s.h)));
+}
 
 function updateCanvasDimensions() {
     const container = document.getElementById('gameContainer');
