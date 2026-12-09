@@ -679,16 +679,25 @@ const RankMode = {
         this.renderTimer();
     },
     timeLeft() { return this.s ? Math.max(0, Math.ceil((this.s.until - this.now()) / 1000)) : 0; },
+    // Tổng thời gian của lượt/giai đoạn hiện tại (để vẽ vòng đếm ngược)
+    phaseTotal() {
+        const s = this.s; if (!s) return 1;
+        if (s.phase === 'draft') { const st = this.curStep(); return st && st.act === 'ban' ? this.T.ban : this.T.pick; }
+        if (s.phase === 'setpick') return this.T.set;
+        return this.T.reveal;
+    },
     renderTimer() {
         const t = this.el('rkTimer');
         if (!t || !this.s) return;
-        const left = this.timeLeft();
-        t.textContent = '⏱ ' + left;
+        const ms = Math.max(0, this.s.until - this.now()), left = Math.ceil(ms / 1000);
+        const b = t.querySelector('b'), fg = t.querySelector('.tf');
+        if (b) b.textContent = left; else t.textContent = '⏱ ' + left;
+        if (fg) fg.style.strokeDashoffset = (106.8 * (1 - Math.max(0, Math.min(1, ms / this.phaseTotal())))).toFixed(1);
         t.classList.toggle('low', left <= 5);
     },
     topHtml(title) {
         return `<div class="mm-head"><div class="mm-title">${title}<small>${this.esc(this.pname('p1'))} <i class="c1">${this.s.wins.p1}</i> – <i class="c2">${this.s.wins.p2}</i> ${this.esc(this.pname('p2'))}</small></div>
-            <div class="rk-timer" id="rkTimer">⏱</div><button type="button" class="mm-x rk-leave" title="Rời Rank">✕</button></div>`;
+            <div class="rk-timer" id="rkTimer"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" class="tb"/><circle cx="20" cy="20" r="17" class="tf"/></svg><b></b></div><button type="button" class="mm-x rk-leave" title="Rời Rank">✕</button></div>`;
     },
     bindLeave(ov) {
         const x = ov.querySelector('.rk-leave');
@@ -705,18 +714,25 @@ const RankMode = {
         if (typeof animationId !== 'undefined') cancelAnimationFrame(animationId);
     },
 
+    // --- Hiệu ứng giao diện (chỉ DOM/CSS, không đụng state) ---
+    calm() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } },
+    isCollab(id) { return typeof collabBonusOf === 'function' && !!collabBonusOf(id); },
+    retrig(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); },
+
     // --- Màn CẤM / CHỌN ---
     renderDraft() {
         const s = this.s, st = this.curStep();
         const ov = this.ensureOverlay('draft');
         if (!this.ui.picker) {
-            ov.innerHTML = `<div class="mm-box rk-box">
+            ov.innerHTML = `<div class="mm-box rk-box rk-draft">
                 ${this.topHtml('🏅 RANK · CẤM / CHỌN')}
                 <div class="rk-turn" id="rkTurn"></div>
                 <div class="rk-steps" id="rkSteps"></div>
                 <div class="rk-teams" id="rkTeams"></div>
                 <div class="bp-host"></div>
                 <div class="bp-foot"><div class="bp-info" id="rkInfo"></div><div class="bp-actions"><button type="button" class="mm-btn go" id="rkGo" disabled>…</button></div></div>
+                <div class="rk-sweep" id="rkSweep"></div>
+                <div class="rk-fxl" id="rkFx"></div>
               </div>`;
             const picker = BodyPicker.create({
                 team: 1,
@@ -731,31 +747,101 @@ const RankMode = {
         }
         const flip = this.flipFor(st.pid);
         ov.classList.toggle('flip', flip);
+        ov.classList.toggle('t-p1', st.pid === 'p1');
+        ov.classList.toggle('t-p2', st.pid === 'p2');
+        ov.classList.toggle('act-ban', st.act === 'ban');
         const mine = this.isMine(st.pid);
-        const actTxt = st.act === 'ban' ? '🚫 CẤM' : '✔ CHỌN';
         const who = `${this.pcol(st.pid)} ${this.esc(this.pname(st.pid))}`;
+        const cnt = st.n > 1 ? ` <em>${s.done + 1}/${st.n}</em>` : '';
         const turn = this.el('rkTurn');
-        turn.className = 'rk-turn ' + st.pid + ' ' + st.act + (mine ? ' mine' : '');
-        turn.innerHTML = mine
-            ? `${who} · <b>${actTxt} ${st.n > 1 ? st.n + ' BODY' : '1 BODY'}</b>${st.n > 1 ? ` <em>(${s.done + 1}/${st.n})</em>` : ''}`
-            : `${who} <b>${this.opp === 'bot' ? 'ĐANG SUY NGHĨ' : 'ĐANG ' + (st.act === 'ban' ? 'CẤM' : 'CHỌN')}...</b>${st.n > 1 ? ` <em>(${s.done + 1}/${st.n})</em>` : ''}`;
-        // Dải thứ tự lượt
+        turn.className = 'rk-turn ' + st.pid + ' ' + st.act + (mine ? ' mine' : ' wait');
+        turn.innerHTML = `<div class="rk-who"><small>LƯỢT ${s.step + 1}/${s.steps.length} · LƯỢT CỦA</small><b>${who}</b></div>
+            <div class="rk-actp ${st.act}">${mine
+                ? (st.act === 'ban' ? `🚫 CẤM ${st.n} BODY` : '✔ CHỌN 1 BODY') + cnt
+                : `${this.opp === 'bot' ? 'ĐANG SUY NGHĨ' : 'ĐANG ' + (st.act === 'ban' ? 'CẤM' : 'CHỌN')}<i class="rk-dots"><i></i><i></i><i></i></i>${cnt}`}</div>`;
+        // Dải thứ tự 12 lượt
         this.el('rkSteps').innerHTML = s.steps.map((x, i) => {
             const cls = i < s.step ? 'past' : (i === s.step ? 'cur' : '');
-            return `<span class="rk-step ${x.pid} ${x.act} ${cls}" title="${x.pid.toUpperCase()} ${x.act === 'ban' ? 'cấm' : 'chọn'} ${x.n}">${x.pid === 'p1' ? 'P1' : 'P2'}${x.act === 'ban' ? '🚫' + x.n : '✔'}</span>`;
+            return `<span class="rk-step ${x.pid} ${x.act} ${cls}" title="${x.pid.toUpperCase()} ${x.act === 'ban' ? 'cấm' : 'chọn'} ${x.n}">${x.act === 'ban' ? '🚫' + x.n : '✔'}</span>`;
         }).join('');
-        this.el('rkTeams').innerHTML = ['p1', 'p2'].map(pid => {
-            const bans = s.bans[pid], picks = s.picks[pid];
-            const slot = (id, cls) => id ? `<span class="rk-slot ${cls}" title="${this.esc(BodyPicker.name(id))}">${BodyPicker.artHtml(id, 1, 44)}<em>${this.esc(BodyPicker.name(id))}</em></span>` : `<span class="rk-slot ${cls} empty"></span>`;
-            return `<div class="rk-team ${pid}${st.pid === pid ? ' act' : ''}"><div class="rk-tname">${this.pcol(pid)} ${this.esc(this.pname(pid))}${s.first === pid ? ' <small>đi trước</small>' : ''}</div>
-                <div class="rk-row"><label>CHỌN</label>${[0, 1, 2].map(i => slot(picks[i], 'pk')).join('')}</div>
-                <div class="rk-row bans"><label>CẤM</label>${[0, 1, 2, 3, 4, 5].map(i => slot(bans[i], 'bn')).join('')}</div></div>`;
-        }).join('');
+        // 2 đội đối xứng: P1 trái (xanh), P2 phải (đỏ)
+        const team = pid => {
+            const bans = s.bans[pid], picks = s.picks[pid], tm = pid === 'p2' ? 2 : 1;
+            const nPk = st.pid === pid && st.act === 'pick' ? picks.length : -1;
+            const nBn = st.pid === pid && st.act === 'ban' ? bans.length : -1;
+            const slot = (id, cls, i, nx) => {
+                if (!id) return `<span class="rk-slot ${cls} empty${i === nx ? ' next' : ''}" data-i="${i}"><i>${cls === 'pk' ? i + 1 : ''}</i></span>`;
+                const c = this.isCollab(id), pd = this.ui.pend;
+                const pend = pd && pd.pid === pid && pd.id === id ? ' pend' : ''; // đang bay vào ô: ẩn tới khi đáp
+                return `<span class="rk-slot ${cls}${c ? ' collab' : ''}${pend}" data-i="${i}" title="${this.esc(BodyPicker.name(id))}">${BodyPicker.artHtml(id, cls === 'pk' ? tm : 1, cls === 'pk' ? 88 : 44)}${cls === 'pk' ? `<em>${this.esc(BodyPicker.name(id))}</em>` : ''}${c ? '<u>★</u>' : ''}</span>`;
+            };
+            return `<div class="rk-team ${pid}${st.pid === pid ? ' act' : ''}"><div class="rk-tname">${this.pcol(pid)} ${this.esc(this.pname(pid))}${s.first === pid ? ' <small>ĐI TRƯỚC</small>' : ''}</div>
+                <div class="rk-row picks">${[0, 1, 2].map(i => slot(picks[i], 'pk', i, nPk)).join('')}</div>
+                <div class="rk-row bans">${[0, 1, 2, 3, 4, 5].map(i => slot(bans[i], 'bn', i, nBn)).join('')}</div></div>`;
+        };
+        this.el('rkTeams').innerHTML = team('p1') + `<div class="rk-vsmid"><i></i><b>VS</b><small>${s.picks.p1.length + s.picks.p2.length}/6</small><i></i></div>` + team('p2');
         BodyPicker.paintAll(this.el('rkTeams'), 1);
         if (this.sel && this.taken(this.sel)) this.sel = null;
         this.ui.picker.selected = this.sel;
         this.ui.picker.render();
         this.renderDraftFoot();
+        this.draftFx(ov);
+    },
+    // Hiệu ứng khi có lượt cấm/chọn mới (so độ dài nhật ký) + quét sáng khi chuyển lượt
+    draftFx(ov) {
+        const s = this.s, u = this.ui, L = s.log.length;
+        if (u.logN == null) { u.logN = L; u.stepN = s.step; return; }
+        if (u.stepN !== s.step) { u.stepN = s.step; this.retrig(this.el('rkSweep'), 'go'); }
+        if (L <= u.logN) { u.logN = L; return; }
+        for (let i = u.logN; i < L - 1; i++) this.slotLand(ov, s.log[i]);
+        u.logN = L;
+        this.splash(ov, s.log[L - 1]);
+    },
+    slotOf(ov, e) {
+        const arr = (e.kind === 'ban' ? this.s.bans : this.s.picks)[e.pid], i = arr.indexOf(e.id);
+        return ov.querySelector(`#rkTeams .rk-team.${e.pid} .rk-slot.${e.kind === 'ban' ? 'bn' : 'pk'}[data-i="${i}"]`);
+    },
+    slotLand(ov, e) {
+        const pd = this.ui && this.ui.pend;
+        if (pd && pd.id === e.id) this.ui.pend = null;
+        const sl = this.slotOf(ov, e);
+        if (sl) sl.classList.remove('pend');
+        this.retrig(sl, 'land');
+    },
+    splash(ov, e) {
+        const layer = this.el('rkFx'), box = ov.querySelector('.rk-box');
+        if (!layer || !e) return;
+        clearTimeout(this.ui.fxT); clearTimeout(this.ui.fxT2);
+        layer.innerHTML = '';
+        if (this.ui.pend) { const pe = this.ui.pend; this.ui.pend = null; const ps = this.slotOf(ov, pe); if (ps) ps.classList.remove('pend'); }
+        if (this.calm()) { this.slotLand(ov, e); return; }
+        this.ui.pend = e;
+        const s0 = this.slotOf(ov, e); if (s0) s0.classList.add('pend');
+        const ban = e.kind === 'ban', tm = e.pid === 'p2' ? 2 : 1, nm = this.esc(BodyPicker.name(e.id));
+        const art = BodyPicker.artHtml(e.id, ban ? 1 : tm, 132);
+        layer.innerHTML = `<div class="rk-sp-band ${ban ? 'ban' : e.pid}"></div>
+            <div class="rk-splash ${ban ? 'ban' : 'pick'} ${e.pid}${this.isCollab(e.id) ? ' collab' : ''}">
+              <div class="rk-sp-art">${ban ? `<span class="h1">${art}</span><span class="h2">${art}</span><b class="rk-stamp">CẤM</b>` : `<i class="rk-flash"></i><i class="rk-ring"></i>${art}`}</div>
+              <div class="rk-sp-name">${nm}</div>
+              <div class="rk-sp-by">${this.pcol(e.pid)} ${this.esc(this.pname(e.pid))} ${ban ? 'ĐÃ CẤM' : 'ĐÃ CHỌN'}</div>
+            </div>`;
+        BodyPicker.paintAll(layer, tm);
+        if (ban) this.retrig(box, 'shake');
+        const sp = layer.querySelector('.rk-splash');
+        this.ui.fxT = setTimeout(() => {
+            if (!sp.isConnected) return;
+            sp.classList.add('fly');
+            const a = sp.querySelector('.rk-sp-art'), slot = this.slotOf(ov, e);
+            if (a && slot && a.animate) {
+                const ra = a.getBoundingClientRect(), rs = slot.getBoundingClientRect();
+                const k = ov.classList.contains('flip') ? -1 : 1; // màn lật 180°: đổi chiều toạ độ
+                const dx = k * ((rs.left + rs.width / 2) - (ra.left + ra.width / 2)), dy = k * ((rs.top + rs.height / 2) - (ra.top + ra.height / 2));
+                const sc = Math.max(0.12, rs.width / Math.max(1, ra.width));
+                a.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 0.85 }],
+                    { duration: 360, easing: 'cubic-bezier(.55,0,.75,.35)', fill: 'forwards' });
+            }
+            this.ui.fxT2 = setTimeout(() => { if (sp.isConnected) layer.innerHTML = ''; this.slotLand(ov, e); }, 350);
+        }, ban ? 820 : 640);
     },
     cardStatus(id) {
         const s = this.s;
@@ -771,7 +857,7 @@ const RankMode = {
         info.innerHTML = BodyPicker.infoHtml(this.sel, 1);
         BodyPicker.paintAll(info, 1);
         const mine = this.isMine(st.pid);
-        go.className = 'mm-btn ' + (st.act === 'ban' ? 'ban' : 'go');
+        go.className = 'mm-btn ' + (st.act === 'ban' ? 'ban' : 'go') + (mine && this.sel ? ' ready' : '');
         if (!mine) { go.disabled = true; go.textContent = '⏳ CHỜ ĐỐI THỦ'; return; }
         go.disabled = !this.sel;
         go.textContent = this.sel ? (st.act === 'ban' ? '🚫 CẤM ' : '✔ CHỌN ') + BodyPicker.name(this.sel) : (st.act === 'ban' ? '🚫 CHẠM 1 BODY ĐỂ CẤM' : '✔ CHẠM 1 BODY ĐỂ CHỌN');
@@ -791,45 +877,54 @@ const RankMode = {
         return `<div class="rk-sets">${this.BO.map((bo, i) => {
             const st = s.sets[i];
             const cls = i === s.set ? 'cur' : (st && st.w ? st.w : '');
-            const res = st && st.w ? `${st.s1}–${st.s2}` : (i === s.set ? 'ĐANG CHỌN' : '');
-            return `<span class="rk-set ${cls}"><b>SET ${i + 1}</b><i>BO${bo}</i><em>${res}</em></span>`;
+            const res = st && st.w ? `${st.s1}–${st.s2}` : (i === s.set ? 'ĐANG CHỌN' : '·');
+            return `<span class="rk-set ${cls}"><b>SET ${i + 1}</b><i>BO${bo}</i><em>${st && st.w ? (st.w === 'p1' ? '🔵 ' : '🔴 ') : ''}${res}</em></span>`;
         }).join('')}</div>`;
     },
     renderSetPick() {
         const s = this.s;
         const ov = this.ensureOverlay('setpick');
         const land = this.land() && this.opp === 'local';
-        ov.classList.remove('flip');
+        ov.classList.remove('flip', 't-p1', 't-p2', 'act-ban');
         ov.classList.toggle('land', land);
         const half = pid => {
             const mine = this.isMine(pid);
             const chose = !!s.ch[pid];
             const flip = this.opp === 'local' && pid === 'p2' && !land;
+            const av = this.avail(pid), tm = pid === 'p2' && flip ? 2 : 1;
+            const cc = id => this.isCollab(id) ? ' collab' : '';
+            const chip = id => this.isCollab(id) ? '<u class="rk-cchip">★ COLLAB</u>' : '';
             let body;
-            if (!mine) {
-                body = `<div class="rk-wait">${chose ? '✔ ĐÃ CHỌN — đang chờ bạn' : (this.opp === 'bot' ? '🤖 BOT ĐANG CHỌN...' : '⏳ ĐỐI THỦ ĐANG CHỌN...')}</div>
+            if (!mine) { // đối thủ: đội hình công khai, lựa chọn bí mật
+                body = `<div class="rk-pick3 opp">${s.picks[pid].map(id => `<div class="rk-sc mini${cc(id)}${av.includes(id) ? '' : ' used'}">${BodyPicker.artHtml(id, pid === 'p2' ? 2 : 1, 88)}${chip(id)}<b>${this.esc(BodyPicker.name(id))}</b><small${av.includes(id) ? '' : ' class="u"'}>${av.includes(id) ? (chose ? '?' : 'CÓ THỂ CHỌN') : 'ĐÃ DÙNG'}</small></div>`).join('')}</div>
+                    <div class="rk-wait${chose ? ' ok' : ''}">${chose ? '✔ ĐÃ CHỌN — đang chờ bạn' : (this.opp === 'bot' ? '🤖 BOT ĐANG CHỌN' : '⏳ ĐỐI THỦ ĐANG CHỌN')}${chose ? '' : '<i class="rk-dots"><i></i><i></i><i></i></i>'}</div>
                     <div class="rk-hint">Lựa chọn của đối thủ được giữ bí mật tới khi cả 2 cùng chọn</div>`;
             } else if (chose) {
-                body = `<div class="rk-locked">🔒 ĐÃ KHOÁ LỰA CHỌN<small>${this.opp === 'local' ? 'Bí mật — chờ người kia' : 'Bạn chọn: ' + this.esc(BodyPicker.name(typeof s.ch[pid] === 'string' ? s.ch[pid] : this.myChoice))}</small></div>`;
+                const my = typeof s.ch[pid] === 'string' ? s.ch[pid] : this.myChoice, secret = this.opp === 'local';
+                body = `<div class="rk-pick3">${s.picks[pid].map(id => secret
+                    ? `<div class="rk-sc hid"><span class="rk-q">?</span><b>BÍ MẬT</b><small>&nbsp;</small></div>`
+                    : `<div class="rk-sc${cc(id)} ${id === my ? 'lock' : 'dim'}">${BodyPicker.artHtml(id, tm, 88)}${chip(id)}<b>${this.esc(BodyPicker.name(id))}</b><small>${id === my ? '🔒 ĐÃ KHOÁ' : '&nbsp;'}</small></div>`).join('')}</div>
+                    <div class="rk-locked">🔒 ĐÃ KHOÁ LỰA CHỌN<small>${secret ? 'Bí mật — chờ người kia' : 'Bạn chọn: ' + this.esc(BodyPicker.name(my))}</small></div>`;
             } else {
-                const av = this.avail(pid);
-                body = `<div class="rk-pick3">${s.picks[pid].map(id => {
+                body = `<div class="rk-pick3">${s.picks[pid].map((id, i) => {
                     const ok = av.includes(id);
-                    return `<button type="button" class="rk-sc${ok ? '' : ' used'}" data-pid="${pid}" data-id="${this.esc(id)}" ${ok ? '' : 'disabled'}>${BodyPicker.artHtml(id, pid === 'p2' && flip ? 2 : 1, 88)}<b>${this.esc(BodyPicker.name(id))}</b>${ok ? '<small>CHẠM ĐỂ CHỌN</small>' : '<small class="u">ĐÃ DÙNG</small>'}</button>`;
+                    return `<button type="button" class="rk-sc${cc(id)}${ok ? '' : ' used'}" style="--i:${i}" data-pid="${pid}" data-id="${this.esc(id)}" ${ok ? '' : 'disabled'}>${BodyPicker.artHtml(id, tm, 88)}${chip(id)}<b>${this.esc(BodyPicker.name(id))}</b>${ok ? '<small>CHẠM ĐỂ CHỌN</small>' : '<small class="u">ĐÃ DÙNG</small>'}</button>`;
                 }).join('')}</div><div class="rk-hint">Chọn bí mật · body đã dùng mở lại khi dùng đủ cả 3</div>`;
             }
-            return `<div class="rk-half ${pid}${flip ? ' flip' : ''}${mine ? ' mine' : ''}"><div class="rk-hhead">${this.pcol(pid)} ${this.esc(this.pname(pid))} <small>${chose ? '✔ đã chọn' : 'đang chọn'}</small></div>${body}</div>`;
+            return `<div class="rk-half ${pid}${flip ? ' flip' : ''}${mine ? ' mine' : ' other'}"><div class="rk-hhead">${this.pcol(pid)} ${this.esc(this.pname(pid))} <small class="${chose ? 'ok' : ''}">${chose ? '✔ đã chọn' : 'đang chọn...'}</small></div>${body}</div>`;
         };
         const bo = this.boOf(s.set);
+        const top = this.opp === 'local' ? 'p2' : (this.opp === 'online' ? this.other(this.me) : 'p2');
+        const bot = this.opp === 'local' ? 'p1' : (this.opp === 'online' ? this.me : 'p1');
         ov.innerHTML = `<div class="mm-box rk-box rk-setbox">
             ${this.topHtml('🏅 SET ' + (s.set + 1) + ' · BO' + bo + ' · chạm ' + this.winsOf(s.set) + ' hiệp')}
-            ${this.opp === 'local' ? half('p2') : ''}
-            <div class="rk-mid">${this.setStrip()}<div class="rk-score">TỈ SỐ SET <b class="c1">${s.wins.p1}</b> – <b class="c2">${s.wins.p2}</b> · ai thắng ${this.WIN_SETS} set trước vô địch</div></div>
-            ${this.opp === 'local' ? half('p1') : half(this.opp === 'online' ? this.me : 'p1')}
-            ${this.opp !== 'local' ? `<div class="rk-opp">${half(this.opp === 'online' ? this.other(this.me) : 'p2')}</div>` : ''}
+            ${half(top)}
+            <div class="rk-mid"><div class="rk-score"><span class="c1">🔵 ${this.esc(this.pname('p1'))}</span><b class="c1">${s.wins.p1}</b><i>SET</i><b class="c2">${s.wins.p2}</b><span class="c2">${this.esc(this.pname('p2'))} 🔴</span></div>
+              ${this.setStrip()}<div class="rk-score-sub">Ai thắng ${this.WIN_SETS} set trước sẽ vô địch</div></div>
+            ${half(bot)}
           </div>`;
         BodyPicker.paintAll(ov, 1);
-        ov.querySelectorAll('.rk-sc').forEach(b => b.onclick = () => {
+        ov.querySelectorAll('button.rk-sc').forEach(b => b.onclick = () => {
             if (b.disabled) return;
             this.snd('playPowerup');
             this.act(b.dataset.pid, 'set', b.dataset.id);
@@ -843,37 +938,47 @@ const RankMode = {
         const ov = this.ensureOverlay('reveal');
         if (ov.dataset.set === String(s.set)) return;
         ov.dataset.set = String(s.set);
-        ov.classList.remove('flip', 'land');
+        ov.classList.remove('flip', 'land', 't-p1', 't-p2', 'act-ban');
+        const side = (pid, id) => `<div class="rk-vs-side ${pid}${this.isCollab(id) ? ' collab' : ''}">
+                <div class="rk-vs-card"><i class="rk-vs-glow"></i>${BodyPicker.artHtml(id, pid === 'p2' ? 2 : 1, 176)}</div>
+                <b>${this.esc(BodyPicker.name(id))}</b>${this.isCollab(id) ? '<u class="rk-cchip">★ COLLAB</u>' : ''}<small>${this.pcol(pid)} ${this.esc(this.pname(pid))}</small></div>`;
+        const streaks = Array.from({ length: 7 }, (_, i) => `<i class="st" style="top:${8 + i * 13}%;--d:${(i * 0.17) % 0.9}s;--w:${30 + (i * 37) % 50}%"></i>`).join('');
         ov.innerHTML = `<div class="rk-vs">
-            <div class="rk-vs-top">🏅 SET ${s.set + 1} · BO${st.bo} · chạm ${this.winsOf(s.set)} hiệp · Tỉ số set ${s.wins.p1}–${s.wins.p2}</div>
-            <div class="rk-vs-row">
-              <div class="rk-vs-side p1">${BodyPicker.artHtml(st.b1, 1, 132)}<b>${this.esc(BodyPicker.name(st.b1))}</b><small>🔵 ${this.esc(this.pname('p1'))}</small></div>
-              <div class="rk-vs-x">VS</div>
-              <div class="rk-vs-side p2">${BodyPicker.artHtml(st.b2, 2, 132)}<b>${this.esc(BodyPicker.name(st.b2))}</b><small>🔴 ${this.esc(this.pname('p2'))}</small></div>
-            </div>
-            <div class="rk-vs-go">VÀO TRẬN...</div></div>`;
+            <div class="rk-vs-bg"><i class="l"></i><i class="r"></i>${streaks}</div>
+            <div class="rk-vs-band">SET ${s.set + 1} · BO${st.bo}</div>
+            <div class="rk-vs-sub">chạm ${this.winsOf(s.set)} hiệp · Tỉ số set <b class="c1">${s.wins.p1}</b>–<b class="c2">${s.wins.p2}</b></div>
+            <div class="rk-vs-row">${side('p1', st.b1)}<div class="rk-vs-x"><span>VS</span></div>${side('p2', st.b2)}</div>
+            <div class="rk-vs-go">VÀO TRẬN<i class="rk-dots"><i></i><i></i><i></i></i></div></div>`;
         BodyPicker.paintAll(ov, 1);
         this.snd('playPowerup');
+        if (!this.calm()) setTimeout(() => { if (ov.isConnected) this.snd('playExplosion'); }, 480);
     },
     renderDone() {
         const s = this.s;
         const ov = this.ensureOverlay('done');
-        ov.classList.remove('flip', 'land');
+        ov.classList.remove('flip', 'land', 't-p1', 't-p2', 'act-ban');
         const w = s.wins.p1 > s.wins.p2 ? 'p1' : 'p2';
         const meWon = this.opp === 'online' ? w === this.me : (this.opp === 'bot' ? w === 'p1' : null);
         const head = meWon === null ? `${this.pcol(w)} ${this.esc(this.pname(w))} VÔ ĐỊCH!` : (meWon ? '🏆 BẠN VÔ ĐỊCH RANK!' : '💀 THUA CHUNG CUỘC');
-        const rows = s.sets.map((st, i) => st && st.w ? `<div class="rk-res ${st.w}"><span class="n">SET ${i + 1}<i>BO${st.bo}</i></span>
+        const rows = s.sets.map((st, i) => st && st.w ? `<div class="rk-res ${st.w}" style="--i:${i}"><span class="n">SET ${i + 1}<i>BO${st.bo}</i></span>
             <span class="b">${BodyPicker.artHtml(st.b1, 1, 44)}<em>${this.esc(BodyPicker.name(st.b1))}</em></span>
             <span class="sc"><b class="${st.w === 'p1' ? 'win' : ''}">${st.s1}</b>–<b class="${st.w === 'p2' ? 'win' : ''}">${st.s2}</b></span>
-            <span class="b r"><em>${this.esc(BodyPicker.name(st.b2))}</em>${BodyPicker.artHtml(st.b2, 1, 44)}</span></div>` : '').join('');
+            <span class="b r"><em>${this.esc(BodyPicker.name(st.b2))}</em>${BodyPicker.artHtml(st.b2, 2, 44)}</span></div>` : '').join('');
         const canAgain = this.opp !== 'online' || onlineManager.role === 'host';
-        ov.innerHTML = `<div class="mm-box rk-box rk-done">
-            <div class="rk-trophy">${meWon === false ? "🥈" : "🏆"}</div>
+        // pháo hoa nhẹ (CSS) khi có người thắng vui
+        const party = meWon !== false && !this.calm();
+        const cols = ['#fbbf24', '#38bdf8', '#fb7185', '#a78bfa', '#34d399', '#fde68a'];
+        const fw = party ? [[18, 9, 0], [82, 13, 0.7], [50, 4, 1.35], [30, 20, 2.0], [70, 22, 2.6]].map(([x, y, d], k) =>
+            `<span class="rk-fw" style="left:${x}%;top:${y}%;--d:${d}s">${Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 360 / 14}deg;--c:${cols[(i + k) % cols.length]}"></i>`).join('')}</span>`).join('') : '';
+        const conf = party ? Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--d:${((i * 0.29) % 3).toFixed(2)}s;--t:${(2.6 + (i % 5) * 0.35).toFixed(2)}s;--c:${cols[i % cols.length]};--r:${(i * 47) % 360}deg"></i>`).join('') : '';
+        ov.innerHTML = `<div class="mm-box rk-box rk-done ${meWon === false ? 'lose' : 'win'}">
+            ${party ? `<div class="rk-conf">${conf}</div>${fw}` : ''}
+            <div class="rk-trophy-wrap"><div class="rk-trophy">${meWon === false ? '🥈' : '🏆'}</div></div>
             <div class="rk-champ ${w}">${head}</div>
             <div class="rk-final">TỈ SỐ CHUNG CUỘC <b class="c1">${s.wins.p1}</b> – <b class="c2">${s.wins.p2}</b></div>
             <div class="rk-names"><span>🔵 ${this.esc(this.pname('p1'))}</span><span>🔴 ${this.esc(this.pname('p2'))}</span></div>
             <div class="rk-table">${rows}</div>
-            <div class="rk-draft-sum">${['p1', 'p2'].map(p => `<div><b>${this.pcol(p)} Chọn:</b> ${s.picks[p].map(id => this.esc(BodyPicker.name(id))).join(', ')}<br><b>🚫 Cấm:</b> ${s.bans[p].map(id => this.esc(BodyPicker.name(id))).join(', ')}</div>`).join('')}</div>
+            <div class="rk-draft-sum">${['p1', 'p2'].map(p => `<div class="${p}"><b>${this.pcol(p)} Chọn:</b> ${s.picks[p].map(id => this.esc(BodyPicker.name(id))).join(', ')}<br><b>🚫 Cấm:</b> ${s.bans[p].map(id => this.esc(BodyPicker.name(id))).join(', ')}</div>`).join('')}</div>
             <div class="rk-btns">${canAgain ? '<button type="button" class="mm-btn go" id="rkAgain">🔁 RANK MỚI</button>' : '<div class="rk-hint">Chờ chủ phòng mở Rank mới...</div>'}<button type="button" class="mm-btn ghost" id="rkMenu">🏠 VỀ MENU</button></div>
           </div>`;
         BodyPicker.paintAll(ov, 1);

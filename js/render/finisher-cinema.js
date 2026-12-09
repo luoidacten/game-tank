@@ -75,7 +75,7 @@ function fcBadge(k, name, col, barH) {
     const e = fcOut(k), x = 10 - (1 - e) * 140, y = 3;
     ctx.globalAlpha = Math.min(1, k * 1.5);
     ctx.font = "900 9px 'Orbitron', Arial"; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    const bw = 58, bh = 16;
+    const bw = Math.max(58, Math.ceil(ctx.measureText('✦ COLLAB').width) + 16), bh = 16; // vừa chữ (font Orbitron rộng)
     const g = ctx.createLinearGradient(x, y, x, y + bh);
     g.addColorStop(0, '#fef9c3'); g.addColorStop(0.45, '#facc15'); g.addColorStop(1, '#b45309');
     ctx.shadowBlur = 10; ctx.shadowColor = '#facc15'; ctx.fillStyle = g;

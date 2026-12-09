@@ -98,7 +98,7 @@ const BodyPicker = {
                         <small>${main ? self.roleIcon(main) + ' ' + self.esc(main) : '&nbsp;'}</small>
                         ${self.stars(m.id)}
                         ${s.tag ? `<span class="bp-tag">${s.tag}</span>` : ''}
-                        ${collab ? '<span class="bp-collab">★</span>' : ''}
+                        ${collab ? '<span class="bp-collab">★ COLLAB</span>' : ''}
                       </button>`;
                 }).join('') : '<div class="bp-empty">Không tìm thấy body nào</div>';
                 self.paintAll(grid, opts.team);
