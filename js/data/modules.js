@@ -578,6 +578,14 @@ const MODULES = {
             size: { w: 28, h: 28 },
             stats: { hp: 5, dmg: 0.5, ammo: 5, speedMult: 1.0286 }
         },
+        {
+            id: 'ho_ly',
+            name: 'Hồ Ly',
+            desc: '"Lửa cáo dẫn lối — hồn đã thuộc về ta." HP:4 | Dame:0.9 | Đạn:3 | Tốc: Nhanh (4.0). NHẤP: bắn HỒ HỎA CHÂU (cầu lửa cáo bay nhanh, nạp đạn nhanh hơn 30%), trúng +18% Mê Hồn. LỬA HỒ LY: lửa lam-tím CỘNG DỒN bay quanh xe thành nhiều vòng (tối đa 9 ngọn; Evo 1: 12), mỗi ngọn +6% tốc chạy (tối đa +18%). Tự xuất hiện thêm 3 ngọn mỗi 10s; đầu hiệp có sẵn 3 ngọn. Cứ 3s một ĐỢT: tối đa 3 ngọn cũ nhất DỪNG 0.25s (tia ngắm mảnh cảnh báo) rồi lao vào kẻ thù (bám nhẹ 0.5s đầu) — mỗi ngọn 0.45 dame + 25% Mê Hồn + ĐỐT Hồ Hỏa (cộng dồn tối đa 3 tầng, 0.1 dame/tầng/s, không tự hạ gục). PHI HỒ: GIỮ Bắn 0.25s rồi nhả (trong 0.25–1s) — lướt nhẹ ~90px theo hướng đang chạy (đứng yên thì về phía địch), bất tử 0.3s, gọi THÊM 3 ngọn lửa (cộng vào lửa đang có). Hồi 6s, mỗi ngọn lửa trúng địch hồi nhanh 1s; Phi Hồ chưa hồi thì nhả nút vẫn bắn cầu lửa. Nội tại MÊ HOẶC: trúng đòn tích thanh MÊ HỒN trên đầu địch; 3s không bị đánh thì giảm 5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s: địch bị mê hoặc (tự đi về phía Hồ Ly, không bắn được), sau đó miễn Mê Hồn 3s.',
+            type: 'body', role: ['Cơ Động', 'Kiểm Soát'],
+            size: { w: 26, h: 26 },
+            stats: { hp: 4, dmg: 0.9, ammo: 3, speedMult: 1.1429 }
+        },
     ],
     FEET: [
         { id: 'speed', name: 'Động Cơ', desc: 'Tăng tốc độ di chuyển. Tối đa 3 lần.', type: 'feet', cost: 35 },

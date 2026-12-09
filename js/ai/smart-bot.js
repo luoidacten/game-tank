@@ -34,6 +34,7 @@ BOT_FIRE_STYLE.anh_kiem = 'tap'; // Ảnh Kiếm: nhấp (rút kiếm 0.25s)
 BOT_FIRE_STYLE.kinh_hoa = 'tap'; // Kính Hoa Thủy Nguyệt: nhấp (giữ 1s = Trăng Trong Nước, xử lý ở IIFE cuối file)
 BOT_FIRE_STYLE.lazer_beam = 'stream'; // Tia Lazer: giữ liên tục khi thẳng hàng
 BOT_FIRE_STYLE.tat_sat = 'hold:40'; // Tất Sát: tụ tới 1 trong 3 mốc (tatBotHoldN) rồi nhả
+BOT_FIRE_STYLE.ho_ly = 'tap'; // Hồ Ly: nhấp (nhả trước 0.25s); Phi Hồ / Hồ Biến xử lý ở IIFE cuối file
 
 const BOT_CRATE_VALUE = { coin: 0.7, hp: 0.6, ammo: 0.45, shield: 0.85, dmg: 0.75, gear: 0.5, boom: -2, bullets: -0.4 };
 
@@ -1273,6 +1274,51 @@ window.addEventListener('load', () => {
                 inp.s = !!(stealth && a.t >= KHC.BLOOM_A + 40 && Math.abs(dx) < 10 && this.khTapBot);
             } else inp.s = false;
             return;
+        }
+        return f.apply(this, arguments);
+    };
+})();
+
+// Hồ Ly: Phi Hồ né đạn sắp trúng / gọi lửa khi hết lửa; Hồ Biến (Evo 3) sang Cáo khi gần thẳng hàng, về Người khi xa;
+// dạng Cáo nhấp quất đuôi khi địch trong vòng; Thiên Hồ nhấp liên tục khi địch gần. Skill / Nộ: EvoBodyKit (botSkill).
+(function () {
+    const f = SmartBot.prototype.fire;
+    SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
+        if (!bot || !enemy || bot.weapon !== 'ho_ly' || typeof hlyCx !== 'function') return f.apply(this, arguments);
+        if (this.hlyHold > 0) {
+            this.hlyHold++;
+            inp.s = this.hlyHold <= this.hlyHoldN;
+            if (!inp.s) { this.hlyHold = 0; this.tapCool = 4; if (this.hlyDir) { inp.l = this.hlyDir < 0; inp.r = this.hlyDir > 0; } }
+            return;
+        }
+        const dx = hlyCx(enemy) - hlyCx(bot), adx = Math.abs(dx);
+        if (bot.hlyUltFox > 0) { inp.s = !bot.hlyAct && adx < 55 && this.t % 6 < 2; return; }
+        if (bot.hlyAct || bot.silenceTimer > 0) { inp.s = false; return; }
+        // Phi Hồ
+        if (!(bot.hlyCd > 0) && this.t % 3 === 0) {
+            const cx = hlyCx(bot), cy = hlyCy(bot);
+            const threat = (enemy.bullets || []).find(b => {
+                const towards = bot.id === 1 ? (b.vy || 0) > 0 : (b.vy || 0) < 0;
+                return towards && Math.abs(b.x + (b.w || 0) / 2 - cx) < bot.w * 0.7 + (b.w || 0) / 2 && Math.abs(b.y + (b.h || 0) / 2 - cy) < 170;
+            });
+            // lửa cộng dồn: ít lửa (chưa tới giới hạn) thì Phi Hồ gọi thêm khi an toàn
+            const few = hlyOrbitCount(bot) < Math.min(3, hlyFireCap(bot));
+            if ((threat && Math.random() < 0.35 + 0.5 * (this.L ? this.L.dodge || 0.5 : 0.5)) || (few && this.t % 30 === 0 && adx < 160)) {
+                this.hlyHold = 1; this.hlyHoldN = 17;
+                this.hlyDir = threat ? (threat.x + (threat.w || 0) / 2 < cx ? 1 : -1) : 0;
+                if (this.hlyDir && ((this.hlyDir > 0 && cx > canvas.width - 70) || (this.hlyDir < 0 && cx < 70))) this.hlyDir = -this.hlyDir;
+                inp.s = true; return;
+            }
+        }
+        // Hồ Biến
+        if (typeof hlyHas === 'function' && hlyHas(bot, 3) && this.t % 20 === 0 && bot.ammo >= 1) {
+            const fox = !!bot.hlyFox;
+            if ((!fox && adx < 45) || (fox && adx > 150)) { this.hlyHold = 1; this.hlyHoldN = 64; this.hlyDir = 0; inp.s = true; return; }
+        }
+        if (bot.hlyFox) {
+            if (this.tapCool > 0) { this.tapCool--; inp.s = this.tapCool > 6; return; }
+            if (adx < 28 && bot.ammo >= 1) { this.tapCool = 9; inp.s = true; return; }
+            inp.s = false; return;
         }
         return f.apply(this, arguments);
     };
