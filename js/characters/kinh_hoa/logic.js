@@ -49,7 +49,8 @@ const KH_ENTITY_ARRAYS = ['turrets', 'creatorTurrets', 'creatorDrones', 'creator
     'shadowTraps', 'thunderPlantedSpears', 'magnetNodes', 'floatingSwords', 'arrowRains', 'arrowDrops', 'mortars', 'sniperWalls',
     'bastions', 'talismans', 'spellZones', 'windWalls', 'voidZones', 'fireZones', 'iceZones', 'radiationZones', 'shortgunFireZones',
     'artilleryHazards', 'beams', 'bodyEffects'];
-const KH_OWN_CLASSES = ['KhShard', 'KhLily', 'KhSummon', 'KhPhantom', 'KhFinisher'];
+const KH_OWN_CLASSES = ['KhShard', 'KhLily', 'KhSummon', 'KhPhantom', 'KhFinisher', 'KhBlade', 'KhCore'];
+let KH_RAW_CALL = null; // hàm (không phải state)
 
 function khEnemy(p) { return p.id === 1 ? p2 : p1; }
 function khDir(p) { return p.id === 1 ? -1 : 1; }
@@ -362,13 +363,15 @@ function khTickSummons(p) {
 }
 
 // ==========================================
-// ẢO ẢNH (Evo 3 nhánh B "Trăng Mờ Ảo Ảnh"): đứng tại chỗ cũ, bắn lại mỗi phát của bản sao (50% dame)
+// BẢN SAO HOA KÍNH (Evo 3 nhánh B "Trăng Mờ Ảo Ảnh"): khi bạn hoá bản sao, để lại 1 bản sao của CHÍNH BẠN dạng Kính Hoa
+//   tại chỗ cũ (có máu): tự lướt theo địch trên làn của bạn và bắn đủ vòng đời hoa 5 dạng (45% dame). Kính vỡ -> nổ mảnh gương.
 // ==========================================
+const KH_PH_SHOT = 60, KH_PH_DMG = 0.45;
 class KhPhantom {
     constructor(owner) {
         this.team = owner.id; this.x = owner.x; this.y = owner.y; this.w = owner.w; this.h = owner.h; this.active = true;
-        this.hp = 1.5; this.maxHp = 1.5; this.t = 0; this.weapon = '';
-        this.hitFx = 0;
+        this.hp = 1.5; this.maxHp = 1.5; this.t = 0; this.weapon = 'kinh_hoa';
+        this.hitFx = 0; this.stage = 0; this.shotT = 20; this.muzzle = 0;
     }
     owner() { return this.team === 1 ? p1 : p2; }
     takeDamage(d) { if (!this.active || !(d > 0)) return; this.hp -= d; this.hitFx = 8; if (this.hp <= 0) this.explode(false); }
@@ -382,7 +385,7 @@ class KhPhantom {
         if (big) {
             for (let k = 0; k < 5; k++) {
                 const a = -0.5 + k * 0.25, sp = C.bulletSpeed * 1.2;
-                spawnBullet(o, { x: cx - 5, y: cy - 5, w: 10, h: 10, vx: Math.sin(a) * sp, vy: khDir(o) * Math.cos(a) * sp, dmg: o.damage * 0.5, hook: 'kinh_hoa', khF: 6, khAge: 0, khRot: k });
+                spawnBullet(o, { x: cx - 5, y: cy - 5, w: 10, h: 10, vx: Math.sin(a) * sp, vy: khDir(o) * Math.cos(a) * sp, dmg: o.damage * 0.5, hook: 'kinh_hoa', khF: 6, khAge: 0, khRot: k, khs: 1 });
             }
         }
     }
@@ -391,7 +394,20 @@ class KhPhantom {
         const o = this.owner(), e = o && khEnemy(o);
         if (!o || !e || gameState.phase !== 'playing') return;
         if (!o.khSave) { this.explode(false); return; }
-        this.t++; this.weapon = o.weapon; if (this.hitFx > 0) this.hitFx--;
+        this.t++; if (this.hitFx > 0) this.hitFx--; if (this.muzzle > 0) this.muzzle--;
+        // AI: lướt theo địch (đón đầu nhẹ), giữ khoảng cách với xe thật để không chồng hình
+        const ecx = khCx(e) + (e._vx || 0) * 14, cx = this.x + this.w / 2;
+        let tx = ecx;
+        if (Math.abs(tx - khCx(o)) < 40) tx += (tx < canvas.width / 2 ? 46 : -46);
+        const dx = tx - cx, sp = 1.5;
+        this.x += Math.max(-sp, Math.min(sp, dx));
+        this.x = Math.max(0, Math.min(canvas.width - this.w, this.x));
+        // Bắn vòng đời hoa (45% dame) khi thẳng hàng, hoặc mỗi 1s
+        if (--this.shotT <= 0 && o.hp > 0 && !(o.empT > 0) && (Math.abs(dx) < 26 || this.shotT < -36)) {
+            const b = khFireForm(o, this.stage, KH_PH_DMG, this.x + this.w / 2, true);
+            if (b) { b.y = (o.id === 1 ? this.y - 4 : this.y + this.h + 4) - b.h / 2; b.khs = 1; }
+            this.stage = (this.stage + 1) % 5; this.shotT = KH_PH_SHOT; this.muzzle = 10;
+        }
         for (let i = e.bullets.length - 1; i >= 0; i--) {
             const b = e.bullets[i];
             if (!b || !rectIntersect(this.x, this.y, this.w, this.h, b.x, b.y, b.w || 6, b.h || 6)) continue;
@@ -406,8 +422,8 @@ class KhPhantom {
 // Đạn mới bắn ra (mọi dạng): Ảo ảnh bắn lại, kiếm gương cường hoá
 function khTickNewBullets(p) {
     const list = p.bullets;
-    let ph = null;
-    if (p.khSave && khBr(p, 3) === 'b') ph = bodyEffects.find(f => f instanceof KhPhantom && f.active && f.team === p.id) || null;
+    // Evo 4A: đang là bản sao -> 2 ảnh gương PHẢN CHIẾU mỗi phát của bản sao (28% dame)
+    const echo = p.khSave && p.khImgT > 0;
     const fresh = [];
     for (const b of list) { if (b && !b.khs) { b.khs = 1; fresh.push(b); } }
     if (!fresh.length) return;
@@ -428,14 +444,16 @@ function khTickNewBullets(p) {
         }
         khText(p, kind === 'moon' ? '🌙 TRĂNG KHUYẾT' : (kind === 'pierce' ? '🗡 ĐÂM XUYÊN' : '🪞 SONG ẢNH'), KH_MOON, 12, 24);
     }
-    // Ảo ảnh bắn lại y hệt (50% dame)
-    if (ph) {
+    if (echo) {
         fresh.forEach(b => {
-            if (b.khPhEcho || b.hook === 'kinh_hoa') return;
-            const c = Object.assign({}, b, { hitIds: [], khs: 1, khPhEcho: 1, trailHistory: undefined });
-            c.x = b.x + (ph.x - p.x); c.y = b.y + (ph.y - p.y); c.dmg = (b.dmg || 0) * 0.5;
-            if (typeof c.startX === 'number') c.startX += ph.x - p.x;
-            list.push(c);
+            if (b.khPhEcho || b.hook === 'kinh_hoa' || b.isLaser || b.isBeam) return;
+            [-1, 1].forEach(sd => {
+                const off = khImgX(p, sd) - khCx(p);
+                const c = Object.assign({}, b, { hitIds: [], khs: 1, khPhEcho: 1, trailHistory: undefined });
+                c.x = b.x + off; c.dmg = (b.dmg || 0) * 0.28;
+                if (typeof c.startX === 'number') c.startX += off;
+                list.push(c);
+            });
         });
     }
 }
@@ -443,7 +461,7 @@ function khTickNewBullets(p) {
 // ==========================================
 // TRĂNG TRONG NƯỚC — vào / ra bản sao
 // ==========================================
-function khCopyReady(p) { return !(p.khCd > 0) && !(p.khLock > 0) && !p.khSave && p.hp > 0; }
+function khCopyReady(p) { return !(p.khCd > 0) && !(p.khLock > 0) && !p.khSave && p.hp > 0 && !p.khAct && !(p.khVanishT > 0) && !(p.khKhaiT > 0); }
 function khTryCopy(p, viaSkill) {
     const e = khEnemy(p);
     if (!e || e.hp <= 0) return false;
@@ -477,11 +495,11 @@ function khPureSetup(p) {
     });
     CharHooks.call(p, 'setup');
 }
-function khEnterCopy(p, e, glassKeep) {
+function khEnterCopy(p, e, glassKeep, withEvo34) {
     const before = {};
     for (const k of Object.keys(p)) before[k] = p[k];
     const bonus = 0.1 * khBonusCount(e);
-    const evoIds = typeof ownedEvos === 'function' ? ownedEvos(e).filter(x => x.evoSlot <= 2).map(x => x.id) : [];
+    const evoIds = typeof ownedEvos === 'function' ? ownedEvos(e).filter(x => x.evoSlot <= (withEvo34 ? 4 : 2)).map(x => x.id) : [];
     const bodyIds = MODULES.BODY.map(m => m.id);
     const realUp = p.upgrades;
     KH_SHOP_KEYS.forEach(k => { if (e[k] !== undefined) p[k] = khClone(e[k]); });
@@ -518,7 +536,7 @@ function khEnterCopy(p, e, glassKeep) {
     triggerScreenShake(3, 6);
     khSfx('playPowerup');
     if (typeof EvoSystem !== 'undefined') EvoSystem.gain(p, 'custom', 10);
-    // Evo 3 nhánh B: ảo ảnh tại chỗ cũ
+    // Evo 3 nhánh B: bản sao Hoa Kính tại chỗ cũ
     if (khBr(p, 3) === 'b') {
         bodyEffects.forEach(f => { if (f instanceof KhPhantom && f.team === p.id) f.active = false; });
         bodyEffects.push(new KhPhantom(p));
@@ -556,6 +574,7 @@ function khExitCopy(p, why) {
     delete p.khCopyIds;
     p.weapon = 'kinh_hoa';
     p.khSave = null;
+    p.khUltCopy = null;
     p.hp = Math.min(p.hp, p.maxHp);
     p.ammo = Math.min(p.maxAmmo, p.ammo);
     p.khHoldT = 0; p.khHoldUsed = 1; p.khPrevS = true; // nút Bắn đang giữ không bắn nhầm ngay
@@ -583,6 +602,9 @@ function khExitCopy(p, why) {
             const ph = bodyEffects.find(f => f instanceof KhPhantom && f.active && f.team === p.id);
             if (ph) ph.explode(true);
         }
+    } else if (why === 'ult') {
+        khText(p, '🪞 GƯƠNG KHÉP LẠI', KH_MOON, 12, 20);
+        spawnSparkParticles(khCx(p), p.y + p.h / 2, KH_MOON, 14);
     } else if (why === 'time') {
         p.khCd = KH_CD;
         khText(p, '🌙 TRĂNG LẶN', KH_MOON, 12, 20);
@@ -606,17 +628,30 @@ function khTick(p) {
     if (p.khBloomT > 0) p.khBloomT--;
     if (p.khImgT > 0) p.khImgT--;
     if (p.khStealthT > 0) p.khStealthT--;
-    if (p.khDomT > 0) p.khDomT--;
+    if (p.khDomT > 0) { if (--p.khDomT <= 0) p.khDomAfter = 120; }
+    else if (p.khDomAfter > 0) p.khDomAfter--;
+    // Mộng Ảo Kính Hoa: Skill (Chuyển Dạng) hồi gấp đôi trong & 2s sau Lãnh Địa
+    if ((p.khDomT > 0 || p.khDomAfter > 0) && p.skillCd > 1) p.skillCd--;
+    if (p.khVanishT > 0) p.khVanishT--;
+    if (p.khKhaiT > 0) p.khKhaiT--;
     if (p.khGlassHitT > 0) p.khGlassHitT--;
     if (p.khShineT > 0 && --p.khShineT <= 0) p.khShine = 0;
     khTickBullets(p);
     khTickNewBullets(p);
+    if (typeof khComboTick === 'function') khComboTick(p);
     if (p.khSave) {
         p.khCopyT++;
         if (p.khBreak || p.khGlass <= 0) { khExitCopy(p, 'break'); return; }
         if (!khPermanent(p) && p.khCopyT >= KH_COPY_MAX) { khExitCopy(p, 'time'); return; }
         if (!(p.empT > 0)) khTickSummons(p);
     }
+}
+// 1 lần "bắn": Evo 3A = đòn chém lướt kế tiếp (combo.js); còn lại = 1 phát hoa
+function khTap(p, now) {
+    if (khBr(p, 3) === 'a' && typeof khComboPress === 'function') { khComboPress(p, now); return; }
+    const form = p.khBloomT > 0 ? 2 : (p.khStage || 0);
+    khShoot(p, now);
+    khAfterFire(p, form);
 }
 // Đường Bóng Hoa vừa bắn -> Evo 1 tạo Liên Hoa (khi viên Bóng Hoa ra khỏi nòng)
 function khAfterFire(p, form) {
@@ -630,11 +665,16 @@ CharHooks.register('kinh_hoa', {
         this.khCopyT = 0; this.khBreak = 0; this.khFx = 0; this.khFxKind = ''; this.khMuzzle = 0; this.khLastForm = -1;
         this.khBloomT = 0; this.khImgT = 0; this.khStealthT = 0; this.khDomT = 0; this.khShine = 0; this.khShineT = 0;
         this.khEmp = ''; this.khSumCd = {}; this.khTick = 0; this.khSeed = 17 + this.id * 31;
+        // Evo 3A chém lướt / Nộ (combo.js, evo.js)
+        this.khAct = null; this.khCbStep = 0; this.khCbN = 0; this.khCbGap = 0; this.khVanishT = 0; this.khKhaiT = 0;
+        this.khKhaiStep = 0; this.khKhaiGap = 0; this.khDomAfter = 0; this.khUltCopy = null; this.khEmpN = 0;
     },
     // GIỮ Bắn 1s (Evo 2: 0.6s) = Trăng Trong Nước; nhả sớm = bắn thường (dạng hoa hiện tại)
     shoot(inp, now) {
         const s = !!inp.s, need = khHoldNeed(this);
         if (this.khGap > 0) this.khGap--;
+        // Đang ra đòn chém lướt / tàng hình / Tuyệt Kỹ: nút Bắn do combo.js xử lý
+        if (typeof khBusyShoot === 'function' && khBusyShoot(this, s, now)) { this.khPrevS = s; this.khHoldT = 0; this.khHoldUsed = s ? 1 : 0; return true; }
         if (s) {
             this.khHoldT = (this.khHoldT || 0) + 1;
             if (!this.khHoldUsed && this.khHoldT >= need && khCopyReady(this) && !(this.empT > 0)) {
@@ -642,16 +682,12 @@ CharHooks.register('kinh_hoa', {
                 khTryCopy(this);
             } else if ((this.khHoldUsed || !khCopyReady(this)) && this.ammo >= 1 && !(this.khGap > 0)) {
                 // Trăng Trong Nước đang hồi (hoặc vừa dùng xong): giữ Bắn = bắn liên tục như thường
-                const form = this.khBloomT > 0 ? 2 : (this.khStage || 0);
-                khShoot(this, now);
-                khAfterFire(this, form);
+                khTap(this, now);
                 this.khGap = 12; this.khHoldUsed = 1;
             }
         } else {
             if (this.khPrevS && !this.khHoldUsed && this.ammo >= 1 && !(this.khGap > 0)) {
-                const form = this.khBloomT > 0 ? 2 : (this.khStage || 0);
-                khShoot(this, now);
-                khAfterFire(this, form);
+                khTap(this, now);
                 this.khGap = 6;
             }
             this.khHoldT = 0; this.khHoldUsed = 0;
@@ -704,6 +740,7 @@ CharHooks.register('kinh_hoa', {
     // Định tuyến hook Skill / Nộ về Kính Hoa khi đang là bản sao; hết hiệp: về dạng thường TRƯỚC roundEnd
     const SELF = { skill: 1, ultimate: 1, ultimateReady: 1, rageGain: 1 };
     const call = CharHooks.call, has = CharHooks.has;
+    KH_RAW_CALL = (p, name, ...args) => call.call(CharHooks, p, name, ...args); // gọi hook của body đang chép (Kính Phản Chiếu)
     CharHooks.call = function (p, name, ...args) {
         if (p && p.khSave) {
             if (name === 'roundEnd') khExitCopy(p, 'round');
@@ -729,4 +766,4 @@ CharHooks.register('kinh_hoa', {
 })();
 
 // Vật có máu của Kính Hoa nhận sát thương vùng / tia (js/game/world-hit.js)
-if (typeof WH_BFX_CLASSES !== 'undefined') WH_BFX_CLASSES.push('KhLily', 'KhSummon', 'KhPhantom');
+if (typeof WH_BFX_CLASSES !== 'undefined') WH_BFX_CLASSES.push('KhLily', 'KhSummon', 'KhPhantom', 'KhCore');

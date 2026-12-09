@@ -264,12 +264,12 @@ function khDrawCopyOverlay(p) {
 
 // ---------- Ảnh gương (Evo 4A) ----------
 function khDrawImages(p) {
-    if (!(p.khImgT > 0) || p.khSave) return;
+    if (!(p.khImgT > 0)) return;
     const k = Math.min(1, p.khImgT / 20);
     [-1, 1].forEach(sd => {
         const x = khImgX(p, sd) - p.w / 2;
-        const fake = { x, y: p.y, w: p.w, h: p.h, id: p.id, weapon: 'kinh_hoa', hp: 1, upgrades: [], hasUpgrade: () => false, khMuzzle: p.khMuzzle };
-        ctx.save(); ctx.globalAlpha *= 0.45 * k; drawTankArt(fake, null); ctx.restore();
+        const fake = { x, y: p.y, w: p.w, h: p.h, id: p.id, weapon: p.khSave ? p.weapon : 'kinh_hoa', hp: 1, upgrades: [], hasUpgrade: () => false, khMuzzle: p.khMuzzle };
+        ctx.save(); ctx.globalAlpha *= 0.45 * k; try { if (TANK_ART[fake.weapon]) drawTankArt(fake, null); } catch (e) { } ctx.restore();
         ctx.save(); ctx.globalAlpha *= 0.6 * k; ctx.strokeStyle = KH_SILVER; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); khGlowOn(KH_SILVER, 6);
         TA.rr(x - 3, p.y - 3, p.w + 6, p.h + 6, 5); ctx.stroke(); ctx.restore();
     });
@@ -280,9 +280,12 @@ Object.assign(CharHooks.registry.kinh_hoa, {
     draw() {
         const p = this, cx = khCx(p), dir = khDir(p);
         const y = p.id === 1 ? p.y + p.h + 7 : p.y - 7, next = p.khBloomT > 0 ? 2 : (p.khStage || 0);
+        if (p.khVanishT > 0) return;
+        const combo = khBr(p, 3) === 'a' && typeof khDrawComboHud === 'function';
+        if (combo) khDrawComboHud(p);
         ctx.save();
         const cols = ['#86efac', '#f472b6', KH_PINK, KH_MOON, '#ffffff'];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < (combo ? 0 : 5); i++) {
             const x = cx + (i - 2) * 7, on = i === next;
             ctx.fillStyle = on ? cols[i] : 'rgba(148,163,184,0.35)';
             if (on) khGlowOn(cols[i], 8);
@@ -321,7 +324,10 @@ Object.assign(CharHooks.registry.kinh_hoa, {
         const me = khIsMe(this);
         if (!me || this.hp <= 0) return draw.apply(this, arguments);
         const st = this.khStealthT > 0;
-        if (me && !this.khSave) khDrawImages(this);
+        khDrawImages(this);
+        if (typeof khDrawAct === 'function') khDrawAct(this);
+        // Biến mất / tàng hình (đòn chém lướt, Tuyệt Kỹ): chỉ còn gợn nước
+        if (this.khVanishT > 0) { if (typeof khDrawVanish === 'function') khDrawVanish(this); return; }
         if (st) { ctx.save(); ctx.globalAlpha = 0.2; }
         try { draw.apply(this, arguments); } finally { if (st) ctx.restore(); }
         if (this.khSave) khDrawCopyOverlay(this);
@@ -333,6 +339,12 @@ Object.assign(CharHooks.registry.kinh_hoa, {
 function khEmpowerState(p) {
     const next = p.khBloomT > 0 ? 2 : (p.khStage || 0), need = khHoldNeed(p), h = p.khHoldUsed ? 0 : (p.khHoldT || 0);
     if (h > 6 && khCopyReady(p)) return { pct: Math.min(1, h / need), ready: h >= need, label: 'TRĂNG TRONG NƯỚC', color: KH_WATER, idle: true, btnIcon: '🌙' };
+    if (p.khKhaiT > 0) return { pct: 1, ready: true, label: KH_KHAI_NAMES[p.khKhaiStep || 0], color: KH_MOON, idle: true, btnIcon: '⚔' };
+    if (khBr(p, 3) === 'a' && !p.khSave) {
+        const n = p.khCbN || 0, st = p.khCbStep || 0;
+        if (n >= 3) return { pct: 1, ready: true, label: 'VẠN HOA NỞ', color: KH_PINK, idle: true, btnIcon: '🌸' };
+        return { pct: (st + 1) / 3, ready: st === 2, label: KHC_NAMES[st], color: st === 2 ? KH_MOON : KH_SILVER, idle: true, btnIcon: ['🗡', '🪞', '🌙'][st], segments: 3, lit: st + 1 };
+    }
     return { pct: (next + 1) / 5, ready: next === 4, label: KH_FORMS[next], color: next === 4 ? KH_MOON : KH_PINK, idle: true, btnIcon: KH_FORM_ICON[next], segments: 5, lit: next + 1 };
 }
 window.addEventListener('load', () => { if (typeof registerEmpowerHUD === 'function') registerEmpowerHUD('kinh_hoa', khEmpowerState); });

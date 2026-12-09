@@ -1246,3 +1246,34 @@ window.addEventListener('load', () => {
         return r;
     };
 })();
+
+// Kính Hoa (Evo 3/4 theo nhánh): combo chém lướt (nhấp khi thẳng hàng), tàng hình Vạn Hoa Nở / Nở Rộ -> chạy tới
+// điểm đón đầu địch rồi nhấp ra đòn; KHAI -> giữ Bắn vung kiếm khí liên tục. Đối thủ của Kính Hoa: bắn phá KÍNH TÂM.
+(function () {
+    const f = SmartBot.prototype.fire;
+    SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
+        if (typeof khBusyShoot !== 'function' || !bot || !enemy) return f.apply(this, arguments);
+        // Địch đang Nở Rộ: vừa né vừa phá Kính Tâm
+        const core = bodyEffects.find(o => o instanceof KhCore && o.active && o.team === enemy.id);
+        if (core && !(bot.weapon === 'kinh_hoa' && bot.khVanishT > 0)) {
+            const dx = core.x + core.w / 2 - (bot.x + bot.w / 2);
+            if (this.dangerT > 24) { inp.l = dx < -3; inp.r = dx > 3; }
+            return f.call(this, bot, enemy, Math.abs(dx) < 12, inp);
+        }
+        if (bot.weapon !== 'kinh_hoa' || bot.khSave) return f.apply(this, arguments);
+        const a = bot.khAct;
+        if (bot.khKhaiT > 0) { const r = f.apply(this, arguments); inp.s = !a; return r; }
+        if (bot.khVanishT > 0 || a) {
+            const stealth = a && a.k === 'bloom' && a.t >= KHC.BLOOM_A && a.t < KHC.BLOOM_A + KHC.STEALTH;
+            const roam = stealth || (!a && bot.khVanishT > 0);
+            if (roam) {
+                const tx = enemy.x + enemy.w / 2 + (enemy._vx || 0) * 24, dx = tx - (bot.x + bot.w / 2);
+                inp.l = dx < -4; inp.r = dx > 4;
+                this.khTapBot = !this.khTapBot;
+                inp.s = !!(stealth && a.t >= KHC.BLOOM_A + 40 && Math.abs(dx) < 10 && this.khTapBot);
+            } else inp.s = false;
+            return;
+        }
+        return f.apply(this, arguments);
+    };
+})();
