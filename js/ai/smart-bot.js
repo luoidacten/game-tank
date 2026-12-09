@@ -1301,8 +1301,9 @@ window.addEventListener('load', () => {
                 const towards = bot.id === 1 ? (b.vy || 0) > 0 : (b.vy || 0) < 0;
                 return towards && Math.abs(b.x + (b.w || 0) / 2 - cx) < bot.w * 0.7 + (b.w || 0) / 2 && Math.abs(b.y + (b.h || 0) / 2 - cy) < 170;
             });
-            const empty = !(bot.hlyFires || []).length;
-            if ((threat && Math.random() < 0.35 + 0.5 * (this.L ? this.L.dodge || 0.5 : 0.5)) || (empty && this.t % 30 === 0 && adx < 160)) {
+            // lửa cộng dồn: ít lửa (chưa tới giới hạn) thì Phi Hồ gọi thêm khi an toàn
+            const few = hlyOrbitCount(bot) < Math.min(3, hlyFireCap(bot));
+            if ((threat && Math.random() < 0.35 + 0.5 * (this.L ? this.L.dodge || 0.5 : 0.5)) || (few && this.t % 30 === 0 && adx < 160)) {
                 this.hlyHold = 1; this.hlyHoldN = 17;
                 this.hlyDir = threat ? (threat.x + (threat.w || 0) / 2 < cx ? 1 : -1) : 0;
                 if (this.hlyDir && ((this.hlyDir > 0 && cx > canvas.width - 70) || (this.hlyDir < 0 && cx < 70))) this.hlyDir = -this.hlyDir;

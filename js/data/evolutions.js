@@ -384,8 +384,8 @@ const EVOLUTIONS = {
         { id: 'evo_kh_2', name: 'Kính Nguyệt Song Chiếu', desc: 'Mảnh gương của Bóng Hoa PHẢN đạn địch trở lại (80% dame) thay vì chỉ chặn. Trăng Trong Nước chỉ cần giữ 0.6s, kính máu 35% máu tối đa địch. Kính vỡ -> mảnh gương bắn toả về phía địch (7 mảnh, mỗi mảnh 45% dame). FULL EVO (MÃN NGUYỆT): Liên Hoa tối đa 5, gọi 3 vật triệu hồi gương; mỗi lần đổi dạng hoa (hoặc đổi dạng bản sao) +1 tầng ÁNH GƯƠNG: +6% sát thương, tối đa 5 tầng (4s không đổi dạng thì mất hết).', cost: 260, type: 'evo' },
     ],
     ho_ly: [
-        { id: 'evo_hl_1', name: 'Cửu Vĩ Sơ Khai', desc: 'Lửa Hồ Ly: 4 ngọn (thay vì 3). Mỗi ngọn lửa trúng +25% Mê Hồn (thay vì 20%). Xe mọc thêm 2 đuôi cáo.', cost: 150, type: 'evo' },
-        { id: 'evo_hl_2', name: 'Hồ Hỏa Lưu Tinh', desc: 'Phi Hồ hồi 5s (thay vì 6s). Lướt để lại VỆT LỬA CÁO 1.5s trên làn: đốt tối đa 4 viên đạn thường của địch bay qua, mỗi viên đốt phụt lại 1 đốm lửa nhỏ (0.25 dame + 5% Mê Hồn); địch chạm vệt lửa bị bỏng nhẹ. Địch đang MÊ HỒN DẪN nhận +25% sát thương từ bạn. FULL EVO (Hồ Hỏa Cửu U): 5 ngọn lửa, Mê Hồn Dẫn kéo dài 2s, mỗi lần Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.', cost: 230, type: 'evo' },
+        { id: 'evo_hl_1', name: 'Cửu Vĩ Sơ Khai', desc: 'Lửa Hồ Ly: mỗi đợt gọi / phóng 4 ngọn (thay vì 3), giữ tối đa 12 ngọn (thay vì 9). Lửa +20% sát thương, mỗi ngọn trúng +30% Mê Hồn (thay vì 25%). Xe mọc thêm 2 đuôi cáo.', cost: 150, type: 'evo' },
+        { id: 'evo_hl_2', name: 'Hồ Hỏa Lưu Tinh', desc: 'Phi Hồ hồi 5s (thay vì 6s). Lửa Hồ Ly tự xuất hiện mỗi 6s (thay vì 10s). Lướt để lại VỆT LỬA CÁO 1.5s trên làn: đốt tối đa 4 viên đạn thường của địch bay qua, mỗi viên đốt phụt lại 1 đốm lửa nhỏ (0.25 dame + 5% Mê Hồn); địch chạm vệt lửa bị bỏng nhẹ. Địch đang MÊ HỒN DẪN nhận +25% sát thương từ bạn. FULL EVO (Hồ Hỏa Cửu U): mỗi đợt 5 ngọn lửa, Mê Hồn Dẫn kéo dài 2s, mỗi lần Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.', cost: 230, type: 'evo' },
     ],
 };
 

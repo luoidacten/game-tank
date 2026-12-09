@@ -166,7 +166,7 @@ function hlyDrawShade(f) {
             // 9 đuôi khổng lồ
             const cx = hlyCx(p), cy = hlyCy(p), dir = hlyDir(p), grow = Math.min(1, age / 30);
             for (let i = 0; i < 9; i++) {
-                const sp = (i / 8 - 0.5) * 2.6 + Math.sin(t * 2 + i) * 0.06, base = dir < 0 ? Math.PI / 2 : -Math.PI / 2;
+                const sp = (i / 8 - 0.5) * 4.2 + Math.sin(t * 2 + i) * 0.06, base = dir < 0 ? Math.PI / 2 : -Math.PI / 2;
                 const ang = base + sp, L = (70 + 18 * Math.sin(i * 1.7)) * grow;
                 const tx = cx + Math.cos(ang) * L, ty = cy + Math.sin(ang) * L;
                 const mx = cx + Math.cos(ang - 0.35) * L * 0.55, my = cy + Math.sin(ang - 0.35) * L * 0.55;

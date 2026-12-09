@@ -1,15 +1,16 @@
 // ==========================================
 // HỒ LY (ho_ly) — Cơ Động / Kiểm Soát
 // ------------------------------------------
-// NHẤP: bắn HỒ HỎA CHÂU (cầu lửa cáo nhỏ), trúng +12% Mê Hồn.
-// LỬA HỒ LY: 3 ngọn lửa bay quanh xe (mỗi ngọn +6% tốc). 3s sau khi được gọi ra: dừng 0.25s (tia ngắm mảnh cảnh báo)
-//   rồi tự lao thẳng vào kẻ thù — 0.35 dame + 20% Mê Hồn mỗi ngọn. Bắn xong là hết; đầu hiệp có sẵn lửa.
+// NHẤP: bắn HỒ HỎA CHÂU (cầu lửa cáo bay nhanh, nạp đạn nhanh hơn 30%), trúng +18% Mê Hồn.
+// LỬA HỒ LY: lửa CỘNG DỒN quanh xe (tối đa 9; Evo 1 / Full: 12), xếp nhiều vòng; mỗi ngọn +6% tốc (tối đa +18%).
+//   Tự sinh thêm 1 đợt (3 ngọn) mỗi 10s (Evo 2: 6s); đầu hiệp có sẵn 3 ngọn. Cứ 3s một ĐỢT: tối đa 3 ngọn cũ nhất
+//   dừng 0.25s (tia ngắm) rồi lao vào địch (bám nhẹ 0.5s) — 0.45 dame + 25% Mê Hồn + ĐỐT Hồ Hỏa (burnStacks chung, ≤3 tầng).
 // PHI HỒ: giữ Bắn ≥ 0.25s rồi nhả (trước 1s): lướt ~90px theo hướng đang chạy (đứng yên -> về phía địch),
-//   bất tử 0.3s, gọi 3 ngọn lửa mới (thay lửa cũ). Hồi 6s, mỗi ngọn lửa trúng −1s.
+//   bất tử 0.3s, gọi THÊM 3 ngọn lửa (cộng dồn). Hồi 6s, mỗi ngọn lửa trúng −1s. Chưa hồi -> nhả nút bắn cầu lửa.
 // MÊ HOẶC (nội tại): trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s
 //   (như Mê Hoặc của Idol: đi về phía Hồ Ly, không bắn được), sau đó miễn Mê Hồn 3s. Juggernaut kháng.
-// Evo 1 CỬU VĨ SƠ KHAI: 4 ngọn lửa, lửa +25% Mê Hồn.
-// Evo 2 HỒ HỎA LƯU TINH: Phi Hồ hồi 5s, lướt để lại VỆT LỬA CÁO 1.5s (đốt đạn thường của địch bay qua, mỗi viên
+// Evo 1 CỬU VĨ SƠ KHAI: đợt 4 ngọn, tối đa 12, lửa +20% dame, +30% Mê Hồn.
+// Evo 2 HỒ HỎA LƯU TINH: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, lướt để lại VỆT LỬA CÁO 1.5s (đốt đạn thường của địch bay qua, mỗi viên
 //   đốt phụt lại 1 đốm lửa nhỏ); địch đang Mê Hồn Dẫn nhận +25% sát thương từ Hồ Ly.
 // FULL EVO (Hồ Hỏa Cửu U): 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.
 // Evo 3 HỒ BIẾN (logic ở file này, mô tả ở js/data/evolutions.js): GIỮ Bắn 1s đổi dạng NGƯỜI ⇄ CÁO.
@@ -20,14 +21,14 @@
 // Mọi trạng thái là số / chuỗi / mảng thuần trên player hoặc thực thể dữ liệu thuần trong bodyEffects.
 // ==========================================
 const HL = {
-    CH_BALL: 12, CH_FIRE: 20, CH_FIRE_E1: 25, CH_POW: 40, CH_WHIP: 12, CH_EMBER: 5,
+    CH_BALL: 18, CH_FIRE: 25, CH_FIRE_E1: 30, CH_POW: 40, CH_WHIP: 12, CH_EMBER: 5,
     IDLE: 180, DECAY: 5, LEAD: 90, LEAD_FULL: 120, IMM: 180,
-    LIFE: 180, AIM: 15, FSPD: 7.2, FDMG: 0.35 / 0.9,
+    LIFE: 180, AIM: 15, FSPD: 9, FDMG: 0.45 / 0.9,
     TAP: 15, HOLD_MAX: 60, FORM: 60,
     DASH_T: 9, DASH_V: 10, INV: 18, CD: 360, CD_E2: 300, CD_HIT: 60,
-    GAP: 14, BALL_SPD: 1.25,
+    GAP: 10, BALL_SPD: 1.7,
     W_WARN: 18, W_OUT: 9, W_HOLD: 8, W_BACK: 12, W_R: 40, W_R_POW: 62, W_DMG: 1.1, FOX_AUTO: 120,
-    TRAIL: 90,
+    TRAIL: 90, AUTO: 600, AUTO_E2: 360, BURN_T: 120, BURN_MAX: 3,
 };
 const HL_C = { core: '#eef2ff', blue: '#7dd3fc', indigo: '#818cf8', violet: '#a78bfa', deep: '#6d28d9', rose: '#f472b6', petal: '#f9a8d4', ink: '#0b0a1f' };
 
@@ -82,52 +83,94 @@ function hlyLead(p, e, T, force) {
 }
 
 // ---------- LỬA HỒ LY ----------
+// Lửa CỘNG DỒN quanh xe (tối đa 9, Evo 1 / Full: 12), xếp nhiều vòng quay ngược chiều nhau.
+// Cứ 3s một ĐỢT: tối đa 3 ngọn cũ nhất (Evo 1: 4, Full: 5) dừng 0.25s ngắm rồi lao vào địch.
+// Tự sinh thêm 1 đợt lửa mỗi 10s (Evo 2: 6s); Phi Hồ gọi thêm 1 đợt (cộng vào số đang có).
+function hlyFireCap(p) { return (hlyE1(p) || hlyFull(p)) ? 12 : 9; }
 function hlySummon(p, n, keep) {
-    if (!keep) p.hlyFires = [];
-    const base = p.hlyFires.length;
-    for (let i = 0; i < n; i++) p.hlyFires.push({ a: +(((base + i) * Math.PI * 2) / Math.max(1, n)).toFixed(3), t: 0, st: 0, x: 0, y: 0, k: 0 });
+    if (!p.hlyFires) p.hlyFires = [];
+    if (!keep) p.hlyFires = p.hlyFires.filter(f => f.st !== 0 || f.k);
+    let room = hlyFireCap(p) - hlyOrbitCount(p);
+    for (let i = 0; i < n && room > 0; i++, room--) p.hlyFires.push({ a: +(((p.hlyTick || 0) * 0.37 + i * 2.1) % 6.283).toFixed(3), rg: 0, rr: 0, t: 0, st: 0, x: 0, y: 0, k: 0, nx: 0 });
+    hlyLayout(p, true);
+}
+// Sắp vòng: ngọn i thuộc vòng floor(i/4); góc đích chia đều trong vòng, trượt dần tới đích
+function hlyLayout(p, snapNew) {
+    const orb = (p.hlyFires || []).filter(f => f.st === 0);
+    const n = orb.length, TAU = Math.PI * 2;
+    orb.forEach((f, i) => {
+        const ring = Math.floor(i / 4), inRing = Math.min(4, n - ring * 4), j = i - ring * 4;
+        const ta = (j / inRing) * TAU + ring * 0.5;
+        f.rg = ring;
+        let d = ((ta - f.a) % TAU + TAU * 1.5) % TAU - Math.PI;
+        f.a = +(f.a + d * (snapNew && f.t === 0 ? 1 : 0.12)).toFixed(4);
+        const r0 = f.rr || 0;
+        f.rr = +(r0 + (ring - r0) * (snapNew && f.t === 0 ? 1 : 0.15)).toFixed(4);
+    });
 }
 // Vị trí ngọn lửa đang bay quanh xe
 function hlyFirePos(p, f) {
-    const ang = f.a + (p.hlyTick || 0) * 0.07, r = p.w * 0.5 + 13;
+    const rr = f.rr || 0, sp = (f.rg || 0) % 2 ? -0.055 : 0.07;
+    const ang = f.a + (p.hlyTick || 0) * sp, r = p.w * 0.5 + 13 + rr * 10;
     return [hlyCx(p) + Math.cos(ang) * r, hlyCy(p) + Math.sin(ang) * r * 0.78];
 }
-function hlyFireDmg(p, ult) { return p.damage * HL.FDMG * (ult ? 1.5 : 1); }
+function hlyFireDmg(p, ult) { return p.damage * HL.FDMG * (ult ? 1.5 : 1) * (hlyE1(p) ? 1.2 : 1); }
 function hlyLaunch(p, f) {
     const e = hlyEnemy(p);
     if (!e) return;
     const dx = hlyCx(e) - f.x, dy = hlyCy(e) - f.y, L = Math.hypot(dx, dy) || 1;
     spawnBullet(p, {
-        x: f.x - 5, y: f.y - 5, w: 10, h: 10, vx: dx / L * HL.FSPD, vy: dy / L * HL.FSPD,
-        dmg: hlyFireDmg(p, f.k === 2), hook: 'ho_ly', hlyK: 'fire', hlyUlt: f.k === 2 ? 1 : 0,
+        x: f.x - 6, y: f.y - 6, w: 12, h: 12, vx: dx / L * HL.FSPD, vy: dy / L * HL.FSPD,
+        dmg: hlyFireDmg(p, f.k === 2), hook: 'ho_ly', hlyK: 'fire', hlyHome: 30, hlyUlt: f.k === 2 ? 1 : 0,
     });
     hlySfx('playShoot');
 }
+function hlyStartAim(p, f) {
+    const [x, y] = hlyFirePos(p, f);
+    f.st = 1; f.t = 0; f.x = Math.round(x * 10) / 10; f.y = Math.round(y * 10) / 10;
+}
 function hlyFiresTick(p) {
     const fs = p.hlyFires || [];
+    // tự sinh lửa
+    if (++p.hlyAutoT >= (hlyE2(p) ? HL.AUTO_E2 : HL.AUTO)) { p.hlyAutoT = 0; hlySummon(p, hlyFireMax(p), true); hlyText(p, '🔥 HỒ HỎA', HL_C.violet, 9); }
+    // đợt phóng 3s
+    const vol = hlyFireMax(p);
+    let orbit0 = 0;
+    for (const f of fs) if (f.st === 0 && !f.k) orbit0++;
+    if (orbit0 > 0) p.hlyVolT++; else p.hlyVolT = 0;
+    let c = 0;
+    for (const f of fs) { if (f.st === 0 && !f.k) f.nx = c++ < vol && p.hlyVolT > HL.LIFE - 30 ? 1 : 0; }
+    if (p.hlyVolT >= HL.LIFE) {
+        p.hlyVolT = 0; c = 0;
+        for (const f of fs) if (f.st === 0 && !f.k && c < vol) { hlyStartAim(p, f); c++; }
+    }
     for (const f of fs) {
         f.t++;
-        if (f.st === 0 && f.t >= HL.LIFE) {
-            const [x, y] = hlyFirePos(p, f);
-            f.st = 1; f.t = 0; f.x = Math.round(x * 10) / 10; f.y = Math.round(y * 10) / 10;
-        } else if (f.st === 1 && f.t >= HL.AIM) {
-            hlyLaunch(p, f); f.st = 2;
-        }
+        if (f.st === 0 && f.k && f.t >= HL.LIFE) hlyStartAim(p, f); // lửa của Skill / Nộ: hẹn giờ riêng
+        else if (f.st === 1 && f.t >= HL.AIM) { hlyLaunch(p, f); f.st = 2; }
     }
     if (fs.some(f => f.st === 2)) p.hlyFires = fs.filter(f => f.st !== 2);
+    hlyLayout(p, false);
 }
 function hlyOrbitCount(p) { let n = 0; for (const f of p.hlyFires || []) if (f.st === 0) n++; return n; }
 
+// ĐỐT HỒ HỎA: dùng hệ thống Đốt chung (burnStacks / burnTimer, 0.1 dame/stack/s, không tự hạ gục), tối đa 3 tầng
+function hlyBurn(v) {
+    if (!v || !(v.hp > 0)) return;
+    v.burnStacks = Math.max(v.burnStacks || 0, Math.min(HL.BURN_MAX, (v.burnStacks || 0) + 1));
+    v.burnTimer = Math.max(v.burnTimer || 0, HL.BURN_T);
+    v.hlyBurnT = HL.BURN_T + 60 * Math.max(0, v.burnStacks - 1);
+}
 // ---------- PHI HỒ ----------
 function hlyPhiHo(p, inp) {
-    if (p.hlyCd > 0) { hlyText(p, `PHI HỒ ${(p.hlyCd / 60).toFixed(1)}s`, '#94a3b8', 10); return; }
-    if ((typeof groundedBlock === 'function' && groundedBlock(p)) || p.rootTimer > 0) return;
+    // Phi Hồ chưa hồi / bị khoá di chuyển: thả nút vẫn bắn đòn thường
+    if (p.hlyCd > 0 || (typeof groundedBlock === 'function' && groundedBlock(p)) || p.rootTimer > 0) { hlyAttack(p, Date.now()); return; }
     const e = hlyEnemy(p);
     let dir = inp.l && !inp.r ? -1 : (inp.r && !inp.l ? 1 : 0);
     if (!dir) dir = e && hlyCx(e) < hlyCx(p) ? -1 : 1;
     p.hlyDashT = HL.DASH_T; p.hlyDashDir = dir; p.hlyInvT = HL.INV; p.hlyCd = hlyCdMax(p);
     p.hlyTrail = [];
-    hlySummon(p, hlyFireMax(p));
+    hlySummon(p, hlyFireMax(p), true); // cộng dồn vào lửa đang có
     if (hlyE2(p)) {
         const x0 = hlyCx(p), x1 = hlyClampX(x0 + dir * HL.DASH_T * HL.DASH_V);
         bodyEffects.push(new HoLyTrail(p, Math.min(x0, x1), Math.max(x0, x1)));
@@ -177,7 +220,7 @@ function hlyAttack(p, now) {
         hlyText(p, '🏹 HỒ MỊ TIỄN', HL_C.rose, 12);
         triggerScreenShake(2, 4);
     } else {
-        spawnBullet(p, { x: hlyCx(p) - 4, y: dir < 0 ? p.y - 10 : p.y + p.h + 2, w: 8, h: 8, vx: 0, vy: dir * C.bulletSpeed * HL.BALL_SPD, dmg: p.damage, hook: 'ho_ly', hlyK: 'ball' });
+        spawnBullet(p, { x: hlyCx(p) - 6, y: dir < 0 ? p.y - 12 : p.y + p.h + 2, w: 12, h: 12, vx: 0, vy: dir * C.bulletSpeed * HL.BALL_SPD, dmg: p.damage, hook: 'ho_ly', hlyK: 'ball' });
     }
     p.hlyMuzzle = 8; p.hlyGap = HL.GAP;
     hlySfx('playShoot');
@@ -313,13 +356,14 @@ class HoLyShade {
 
 CharHooks.register('ho_ly', {
     setup() {
-        this.hlyTick = 0; this.hlyFires = []; this.hlyPrevS = false; this.hlyHoldT = 0; this.hlyHoldUsed = 0;
+        this.reloadTime *= 0.7; // Hồ Hỏa Châu nạp nhanh hơn 30%
+        this.hlyTick = 0; this.hlyFires = []; this.hlyAutoT = 0; this.hlyVolT = 0; this.hlyPrevS = false; this.hlyHoldT = 0; this.hlyHoldUsed = 0;
         this.hlyCd = 0; this.hlyDashT = 0; this.hlyDashDir = 1; this.hlyInvT = 0; this.hlyTrail = [];
         this.hlyFox = 0; this.hlyFormFx = 0; this.hlyFoxAutoT = 0; this.hlyHits = 0; this.hlyAct = null;
         this.hlyMuzzle = 0; this.hlyGap = 0; this.hlyUltFox = 0; this.hlyUltGap = 0; this.hlyBlossom = 0;
         hlySummon(this, hlyFireMax(this));
         // Mê Hồn trên người địch (cả mình — trường hợp gương Hồ Ly vs Hồ Ly)
-        [this, hlyEnemy(this)].forEach(v => { if (v) { v.hlyCharm = 0; v.hlyCharmIdle = 0; v.hlyImm = 0; v.hlyLeadT = 0; v.hlyCharmFx = 0; v.hlyLand = 0; } });
+        [this, hlyEnemy(this)].forEach(v => { if (v) { v.hlyCharm = 0; v.hlyCharmIdle = 0; v.hlyImm = 0; v.hlyLeadT = 0; v.hlyCharmFx = 0; v.hlyLand = 0; v.hlyBurnT = 0; } });
     },
     update(inp) {
         const p = this, t = ++p.hlyTick;
@@ -336,6 +380,17 @@ CharHooks.register('ho_ly', {
             if (p.hlyTrail.length > 6) p.hlyTrail.shift();
         } else if (p.hlyTrail.length && t % 3 === 0) p.hlyTrail.shift();
         hlyFiresTick(p);
+        // Lửa Hồ Ly đã phóng: bám nhẹ theo địch trong 0.5s đầu (rẽ tối đa ~2.6°/tick)
+        const e0 = hlyEnemy(p);
+        if (e0 && p.bullets) for (const b of p.bullets) {
+            if (b.hlyK !== 'fire' || !(b.hlyHome > 0)) continue;
+            b.hlyHome--;
+            const sp = Math.hypot(b.vx, b.vy) || 1, cur = Math.atan2(b.vy, b.vx);
+            const want = Math.atan2(hlyCy(e0) - (b.y + b.h / 2), hlyCx(e0) - (b.x + b.w / 2));
+            let d = want - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+            const na = cur + Math.max(-0.045, Math.min(0.045, d));
+            b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
+        }
         hlyActTick(p);
         // Dạng Cáo: cứ 2s một ngọn lửa tự bay ra (1+3: 1.5s)
         if (hlyIsFox(p) && !p.hlyAct) {
@@ -350,7 +405,7 @@ CharHooks.register('ho_ly', {
     },
     speed(v) {
         if (this.hlyDashT > 0 || this.hlyAct) return 0;
-        let m = 1 + 0.06 * hlyOrbitCount(this);
+        let m = 1 + 0.06 * Math.min(3, hlyOrbitCount(this)); // tối đa +18%
         if (hlyIsFox(this)) m *= 1.3;
         return v * m;
     },
@@ -374,8 +429,8 @@ CharHooks.register('ho_ly', {
             const h = p.hlyHoldT, used = p.hlyHoldUsed;
             p.hlyHoldT = 0; p.hlyHoldUsed = 0;
             if (used) return true;
-            if (h < HL.TAP) hlyAttack(p, now);
-            else if (h <= HL.HOLD_MAX && !p.hlyAct) hlyPhiHo(p, inp);
+            if (h >= HL.TAP && h <= HL.HOLD_MAX && !p.hlyAct) hlyPhiHo(p, inp);
+            else hlyAttack(p, now); // nhấp, hoặc giữ quá 1s (chưa có Hồ Biến) -> bắn thường
         }
         return true;
     },
@@ -396,6 +451,7 @@ BulletHooks.register('ho_ly', {
         if (k === 'fire') {
             hlyAddCharm(attacker, victim, hlyE1(attacker) ? HL.CH_FIRE_E1 : HL.CH_FIRE);
             attacker.hlyCd = Math.max(0, (attacker.hlyCd || 0) - HL.CD_HIT);
+            hlyBurn(victim);
             if (!b.hlyUlt) hlyRage(attacker, 2);
         } else if (k === 'arrow') {
             hlyAddCharm(attacker, victim, hlyPowCharm(attacker));
@@ -417,8 +473,9 @@ BulletHooks.register('ho_ly', {
 (function () {
     const orig = Player.prototype.update;
     Player.prototype.update = function () {
-        if (gameState.phase === 'playing' && (this.hlyCharm > 0 || this.hlyImm > 0 || this.hlyLeadT > 0 || this.hlyCharmFx > 0)) {
-            if (this.hlyLeadT > 0) this.hlyLeadT--;
+        if (gameState.phase === 'playing' && (this.hlyCharm > 0 || this.hlyImm > 0 || this.hlyLeadT > 0 || this.hlyCharmFx > 0 || this.hlyBurnT > 0)) {
+            if (this.hlyBurnT > 0) { this.hlyBurnT--; if (!(this.burnTimer > 0)) this.hlyBurnT = 0; }
+            if (this.hlyLeadT > 0) { if (!(this.idolCharmT > 0)) this.hlyLeadT = 0; else this.hlyLeadT--; }
             if (this.hlyImm > 0) this.hlyImm--;
             if (this.hlyCharmFx > 0) this.hlyCharmFx--;
             if (this.hlyCharm > 0 && ++this.hlyCharmIdle >= HL.IDLE) this.hlyCharm = Math.max(0, this.hlyCharm - HL.DECAY / 60);

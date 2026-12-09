@@ -236,12 +236,22 @@ Object.assign(CharHooks.registry.ho_ly, {
         }
         // bất tử Phi Hồ: vòng mờ
         if (p.hlyInvT > 0) hlyRing(cx, cy, p.w * 0.75, `rgba(196,181,253,${0.4 + 0.4 * p.hlyInvT / HL.INV})`, 2);
+        // Đốt Hồ Hỏa trên xe địch: lửa lam-tím liếm quanh thân
+        if (e && e.hlyBurnT > 0 && e.hp > 0) {
+            const n = 2 + Math.min(3, e.burnStacks || 1) * 2, ex = hlyCx(e), ey = hlyCy(e);
+            const fade = Math.min(1, e.hlyBurnT / 30);
+            for (let i = 0; i < n; i++) {
+                const ph = i / n * Math.PI * 2 + t * 0.9, rx = e.w * 0.42, ry = e.h * 0.32;
+                const fl = (t * 60 * 0.9 + i * 23) % 40 / 40; // ngọn lửa bốc lên rồi tắt
+                hlyFlame(ex + Math.cos(ph) * rx, ey + Math.sin(ph) * ry - fl * 8, (2.4 + (i % 2)) * (1 - fl * 0.5), t, i, -Math.PI / 2, fade * (1 - fl * 0.6));
+            }
+        }
         // 2) Lửa Hồ Ly
         for (const f of p.hlyFires || []) {
             if (f.st === 0) {
                 const [x, y] = hlyFirePos(p, f);
-                const late = f.t > HL.LIFE - 30 ? 0.5 + 0.5 * Math.sin(f.t * 0.8) : 1;
-                hlyFlame(x, y, 3.8, t, f.a, -Math.PI / 2, late);
+                const late = (f.nx || (f.k && f.t > HL.LIFE - 30)) ? 0.5 + 0.5 * Math.sin((p.hlyTick || 0) * 0.8) : 1;
+                hlyFlame(x, y, 3.8 - (f.rr || 0) * 0.4, t, f.a, -Math.PI / 2, late);
             } else if (f.st === 1 && e) {
                 const k = f.t / HL.AIM, ex = hlyCx(e), ey = hlyCy(e);
                 // tia ngắm mảnh cảnh báo
@@ -372,7 +382,7 @@ function hlyRing(x, y, r, col, lw) {
 
 // HUD nút Bắn: Evo 3 -> bộ đếm 3 đòn (đòn thứ 4 cường hoá); thường -> hồi Phi Hồ + số lửa
 function hlyEmpowerState(p) {
-    const fires = hlyOrbitCount(p), mx = hlyFireMax(p);
+    const fires = hlyOrbitCount(p), mx = hlyFireCap(p);
     if (hlyHas(p, 3)) {
         const n = Math.min(3, p.hlyHits || 0), fox = hlyIsFox(p);
         return { pct: n / 3, ready: n >= 3, label: n >= 3 ? (fox ? 'CỬU VĨ TOÀN' : 'HỒ MỊ TIỄN') : `ĐÒN ${n}/3`, color: n >= 3 ? HL_C.rose : HL_C.violet,

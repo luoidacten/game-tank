@@ -921,17 +921,17 @@ const BODY_GUIDES = {
     ho_ly: {
         tag: 'Lửa cáo tự lao, tích Mê Hồn để dẫn dắt địch', diff: 3,
         controls: [
-            { input: 'TAP', name: 'Hồ Hỏa Châu', what: 'Cầu lửa cáo nhỏ, trúng +12% Mê Hồn (nhả trước 0.25s)' },
-            { input: 'GIỮ 0.25s → NHẢ', name: 'Phi Hồ', what: 'Lướt ~90px theo hướng đang chạy (đứng yên -> về phía địch), bất tử 0.3s, gọi 3 lửa mới. Hồi 6s, mỗi lửa trúng −1s' },
+            { input: 'TAP', name: 'Hồ Hỏa Châu', what: 'Cầu lửa cáo bay nhanh, trúng +18% Mê Hồn (nhả trước 0.25s)' },
+            { input: 'GIỮ 0.25s → NHẢ', name: 'Phi Hồ', what: 'Lướt ~90px theo hướng đang chạy (đứng yên -> về phía địch), bất tử 0.3s, gọi THÊM 3 lửa (cộng dồn). Hồi 6s, mỗi lửa trúng −1s; chưa hồi thì nhả = bắn cầu lửa' },
             { input: 'GIỮ 1s (Evo 3)', name: 'Hồ Biến', what: 'Đổi dạng Người ⇄ Cáo. Dạng Cáo nhấp = lướt lên quất đuôi vòng tròn (có cảnh báo) rồi lùi về' },
             { input: 'SKILL (Evo 4)', name: 'Liên Hoa / Tam Bộ', what: 'Người: 6 lửa lần lượt lao vào địch · Cáo: 3 bóng cáo lao chéo quất đuôi' }
         ],
-        passive: ['Lửa Hồ Ly: 3 ngọn bay quanh xe (+6% tốc mỗi ngọn); 3s sau khi gọi -> dừng 0.25s (tia ngắm) rồi tự lao vào địch: 0.35 dame + 20% Mê Hồn mỗi ngọn',
+        passive: ['Lửa Hồ Ly cộng dồn quanh xe (tối đa 9, nhiều vòng; +6% tốc mỗi ngọn, tối đa +18%), tự sinh thêm 3 ngọn mỗi 10s. Cứ 3s tối đa 3 ngọn dừng 0.25s (tia ngắm) rồi lao vào địch: 0.45 dame + 25% Mê Hồn + Đốt Hồ Hỏa (cộng dồn 3 tầng)',
             'Mê Hoặc: trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s (địch tự đi về phía bạn, không bắn được), rồi miễn 3s. Juggernaut kháng'],
-        evo: { e1: 'Cửu Vĩ Sơ Khai: 4 ngọn lửa, lửa +25% Mê Hồn', e2: 'Hồ Hỏa Lưu Tinh: Phi Hồ hồi 5s, vệt lửa cáo 1.5s đốt đạn địch & phụt đốm lửa; địch Mê Hồn Dẫn nhận +25% dame', full: 'Hồ Hỏa Cửu U: 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn làm mới Phi Hồ',
+        evo: { e1: 'Cửu Vĩ Sơ Khai: đợt 4 ngọn, tối đa 12 ngọn, lửa +20% dame & +30% Mê Hồn', e2: 'Hồ Hỏa Lưu Tinh: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, vệt lửa cáo 1.5s đốt đạn địch & phụt đốm lửa; địch Mê Hồn Dẫn nhận +25% dame', full: 'Hồ Hỏa Cửu U: đợt 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn làm mới Phi Hồ',
             e3: 'Hồ Biến: giữ 1s đổi Người ⇄ Cáo. Cáo: quất đuôi vòng tròn, tốc +30%, lửa tự bay mỗi 2s. 3 đòn thường trúng -> đòn 4 cường hoá (Hồ Mị Tiễn / Cửu Vĩ Toàn)',
             e4: 'Skill Hồ Hỏa Liên Hoa / Hồ Ảnh Tam Bộ. Nộ: CỬU VĨ MÊ HỒN TRẬN (Người: Mê Hồn Dẫn 2s + 9 lửa) / CỬU VĨ THIÊN HỒ (Cáo khổng lồ 6s + cú vồ 3 dame)' },
-        tips: ['Giữ lửa trên người để chạy nhanh, rồi Phi Hồ né đòn lớn — vừa bất tử vừa gọi lửa mới', 'Lửa lao theo vị trí địch lúc bắn: dồn địch vào góc trước khi lửa bay', 'Địch gần đầy Mê Hồn: bắn thêm 1 phát để kéo nó vào vùng đạn của bạn', 'Evo 3: đứng thẳng hàng thì hoá Cáo quất đuôi, lệch xa thì về Người bắn cầu lửa']
+        tips: ['Phi Hồ né đòn lớn — vừa bất tử vừa gọi thêm lửa; lửa càng dồn nhiều, đợt phóng càng dày và địch cháy càng lâu', 'Lửa lao theo vị trí địch lúc bắn: dồn địch vào góc trước khi lửa bay', 'Địch gần đầy Mê Hồn: bắn thêm 1 phát để kéo nó vào vùng đạn của bạn', 'Evo 3: đứng thẳng hàng thì hoá Cáo quất đuôi, lệch xa thì về Người bắn cầu lửa']
     }
 };
 
