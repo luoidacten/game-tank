@@ -6,13 +6,21 @@
 // Phím khi sân ngang (P1 bên trái bắn sang phải, P2 bên phải bắn sang trái).
 // "Lên" màn hình = thế giới -x = inputs.l ; "Xuống" = inputs.r
 const PC_LAND_KEYS = {
-    p1: { up: ['w'], down: ['s'], shoot: ['d', ' ', 'f'], skill: 'Q' },
-    p2: { up: ['ArrowUp'], down: ['ArrowDown'], shoot: ['ArrowLeft', 'Enter'], skill: '/' },
+    p1: { up: ['a'], down: ['d'], shoot: ['s', ' '], skill: 'w' },
+    p2: { up: ['ArrowLeft'], down: ['ArrowRight'], shoot: ['ArrowDown', 'Enter'], skill: 'ArrowUp' },
 };
 
 const PcLayoutUI = {
     hintT: 0,
-    keyOf(e) { return e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key; },
+    // Theo VỊ TRÍ phím (e.code) để bộ gõ tiếng Việt / bố cục bàn phím khác không làm lệch phím
+    keyOf(e) {
+        const c = e.code || '';
+        if (/^Key[A-Z]$/.test(c)) return c[3].toLowerCase();
+        if (c === 'Space') return ' ';
+        if (c === 'NumpadEnter') return 'Enter';
+        if (c.startsWith('Arrow') || c === 'Enter') return c;
+        return e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    },
     // Xử lý phím khi sân ngang. Trả true nếu đã dùng phím (controls.js bỏ qua ánh xạ cũ)
     key(e, down) {
         if (!PcLayout.on) return false;
@@ -22,6 +30,7 @@ const PcLayoutUI = {
             const K = PC_LAND_KEYS[pid], inp = inputs[pid];
             if (K.up.includes(k)) { inp.l = down; used = true; }
             if (K.down.includes(k)) { inp.r = down; used = true; }
+            if (k === K.skill) { used = true; } // skill do evo-system.js xử lý (W / ↑)
             if (K.shoot.includes(k)) {
                 if (down && !e.repeat && gameState.phase === 'upgrade') handlePlayerReady(pid);
                 inp.s = down; used = true;
@@ -35,13 +44,12 @@ const PcLayoutUI = {
         const mk = (pid, side) => {
             const area = document.getElementById(pid + '-controls');
             if (!area || area.querySelector('.pcl-keys')) return;
-            const K = PC_LAND_KEYS[pid], nm = { ' ': 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', Enter: 'Enter' };
+            const K = PC_LAND_KEYS[pid], nm = { ' ': 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter' };
             const key = s => `<kbd>${nm[s] || s.toUpperCase()}</kbd>`;
             const box = document.createElement('div');
             box.className = 'pcl-keys';
             box.innerHTML =
-                `<div class="pcl-row"><span>Lên</span>${key(K.up[0])}</div>` +
-                `<div class="pcl-row"><span>Xuống</span>${key(K.down[0])}</div>` +
+                `<div class="pcl-row"><span>Di chuyển</span>${key(K.up[0])}${key(K.down[0])}</div>` +
                 `<div class="pcl-row"><span>Bắn</span>${key(K.shoot[0])}${key(K.shoot[1])}</div>` +
                 `<div class="pcl-row"><span>Skill</span>${key(K.skill)}</div>`;
             area.insertBefore(box, area.querySelector('.btn-group'));

@@ -1,7 +1,7 @@
 // Evo 3/4: trạng thái mô phỏng chỉ chứa dữ liệu thuần; mọi timer tính bằng tick 60 Hz.
 // Hook: skill(p), ultimate(p), ultimateReady(p), rageGain(p, kind, amount).
 // Trả false từ skill/ultimate để từ chối mà không tiêu CD/Nộ.
-const EVO_SKILL_KEYS = { p1: 'q', p2: '/' };
+const EVO_SKILL_KEYS = { p1: ['KeyW', 'KeyQ'], p2: ['ArrowUp', 'Slash'] }; // theo vị trí phím (e.code)
 const EvoSystem = {
     authoritative() { return !onlineManager.isOnline || onlineManager.role !== 'guest'; },
     config(p) { return FEATURE_EVO34 && p && (p.weapon !== 'basic' || evoIsMainBasic(p)) ? (ownedEvos(p).find(e => e.evoSlot === 4) || {}).skill : null; },
@@ -259,7 +259,10 @@ const EvoSystem = {
         function key(event, down) {
             if (event.repeat || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || gameState.phase !== 'playing') return;
             const local = onlineManager.isOnline ? onlineManager.myPid() : 'p1';
-            const pid = event.key.toLowerCase() === EVO_SKILL_KEYS.p1 ? local : (!onlineManager.isOnline && event.key === EVO_SKILL_KEYS.p2 ? 'p2' : null);
+            const c = event.code;
+            // Online: W/Q/↑ đều là skill của máy mình; offline: W/Q -> P1, ↑ hoặc / -> P2
+            const pid = EVO_SKILL_KEYS.p1.includes(c) ? local
+                : (EVO_SKILL_KEYS.p2.includes(c) ? (onlineManager.isOnline ? (c === 'ArrowUp' ? local : null) : ((typeof botAI !== 'undefined' && botAI.enabled) ? null : 'p2')) : null);
             const p = pid === 'p1' ? p1 : p2;
             if (pid && EvoSystem.config(p)) { inputs[pid].k = down; event.preventDefault(); }
         }

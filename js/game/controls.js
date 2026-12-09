@@ -449,7 +449,7 @@ function setupControls() {
     });
 
     // Keyboard controls for PC
-    // Sân ngang 2 người (máy tính): phím riêng W/S · D/Space (P1), ↑/↓ · ←/Enter (P2) - js/game/pc-layout-ui.js
+    // Sân ngang 2 người (máy tính): A/D di chuyển · S/Space bắn · W skill (P1), ←/→ · ↓/Enter · ↑ (P2) - js/game/pc-layout-ui.js
     const landKeys = (e, down) => typeof PcLayoutUI !== 'undefined' && typeof PcLayout !== 'undefined' && PcLayout.on &&
         !(typeof onlineManager !== 'undefined' && onlineManager.isOnline) && (PcLayoutUI.key(e, down), true);
     window.addEventListener('keydown', (e) => {
@@ -479,7 +479,7 @@ function setupControls() {
             let changed = false;
             if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') { inputs.p2.r = true; changed = true; }
             if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') { inputs.p2.l = true; changed = true; }
-            if (e.key === 's' || e.key === 'S' || e.key === 'w' || e.key === 'W' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter') {
+            if (e.key === 's' || e.key === 'S' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') {
                 inputs.p2.s = true; changed = true;
             }
             if (changed && onlineManager.conn && onlineManager.conn.open) {
@@ -488,11 +488,11 @@ function setupControls() {
             return;
         }
 
-        // P1 Controls: A / D / S / W / Space
+        // P1 Controls: A / D di chuyển, S / Space bắn (W = skill, xử lý ở evo-system.js)
         if (!land) {
         if (e.key === 'a' || e.key === 'A') inputs.p1.l = true;
         if (e.key === 'd' || e.key === 'D') inputs.p1.r = true;
-        if (e.key === 's' || e.key === 'S' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputs.p1.s = true;
+        if (e.key === 's' || e.key === 'S' || e.key === ' ') inputs.p1.s = true;
         }
 
         // Online mode for Host: Send host inputs
@@ -503,11 +503,11 @@ function setupControls() {
             return;
         }
 
-        // P2 Controls: Left / Right / Down / Up / Enter (Vô hiệu hóa khi bật Bot hoặc chơi Online)
+        // P2 Controls: ← / → di chuyển, ↓ / Enter bắn (↑ = skill) (Vô hiệu hóa khi bật Bot hoặc chơi Online)
         if (!land && (typeof botAI === 'undefined' || !botAI.enabled) && (typeof onlineManager === 'undefined' || !onlineManager.isOnline)) {
             if (e.key === 'ArrowLeft') inputs.p2.l = true;
             if (e.key === 'ArrowRight') inputs.p2.r = true;
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter') inputs.p2.s = true;
+            if (e.key === 'ArrowDown' || e.key === 'Enter') inputs.p2.s = true;
         }
 
         // Mecha Mode Switching for Genius (Keys 1-5, Q, E)
@@ -555,7 +555,7 @@ function setupControls() {
             let changed = false;
             if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') { inputs.p2.r = false; changed = true; }
             if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') { inputs.p2.l = false; changed = true; }
-            if (e.key === 's' || e.key === 'S' || e.key === 'w' || e.key === 'W' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter') {
+            if (e.key === 's' || e.key === 'S' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') {
                 inputs.p2.s = false; changed = true;
             }
             if (changed && onlineManager.conn && onlineManager.conn.open) {
@@ -566,7 +566,7 @@ function setupControls() {
 
         if (e.key === 'a' || e.key === 'A') inputs.p1.l = false;
         if (e.key === 'd' || e.key === 'D') inputs.p1.r = false;
-        if (e.key === 's' || e.key === 'S' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputs.p1.s = false;
+        if (e.key === 's' || e.key === 'S' || e.key === ' ') inputs.p1.s = false;
 
         if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'host') {
             if (onlineManager.conn && onlineManager.conn.open) {
@@ -578,7 +578,7 @@ function setupControls() {
         if ((typeof botAI === 'undefined' || !botAI.enabled) && (typeof onlineManager === 'undefined' || !onlineManager.isOnline)) {
             if (e.key === 'ArrowLeft') inputs.p2.l = false;
             if (e.key === 'ArrowRight') inputs.p2.r = false;
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter') inputs.p2.s = false;
+            if (e.key === 'ArrowDown' || e.key === 'Enter') inputs.p2.s = false;
         }
     });
 }
