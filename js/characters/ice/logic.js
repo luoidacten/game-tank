@@ -33,16 +33,16 @@ Object.assign(Player.prototype, {
 // NỘI TẠI HÀN BĂNG (Pháo Băng) — tầng băng trên xe địch
 // ------------------------------------------
 // +1 tầng: mỗi viên đạn băng trúng (b.isIce của xe 'ice'); ĐỨNG trong vùng băng của Pháo Băng mỗi 1s.
-// Mỗi tầng: −5% tốc chạy & −5% tốc bắn của địch (tốc bắn: lùi lastShot / lastReload mỗi tick = giãn hồi bắn & nạp đạn chung).
+// Mỗi tầng: −6% tốc chạy & −6% tốc bắn của địch (tốc bắn: lùi lastShot / lastReload mỗi tick = giãn hồi bắn & nạp đạn chung).
 // Tối đa 5 tầng (Evo 1 Bão Tuyết: 10). Không được cộng thêm 4s (Evo 1: 6s) -> mất 1 tầng mỗi 0.5s.
-// Tầng ≥ 5: đạn băng trúng -> CHOÁNG 0.4s (miễn choáng Hàn Băng 2s tính từ lúc choáng).
+// Tầng ≥ 5: đạn băng trúng -> CHOÁNG 0.5s (miễn choáng Hàn Băng 1.5s tính từ lúc choáng).
 // Tầng ≥ 5 và đứng trong vùng băng liên tục 1.5s -> ĐÓNG BĂNG 1s (miễn đóng băng Hàn Băng 4s tính từ lúc đóng).
 // Juggernaut: vẫn bị tầng làm chậm nhưng kháng choáng / đóng băng.
 // State: số thuần trên xe địch (hbSt, hbIdle, hbZoneT, hbFrzAcc, hbStunImm, hbFrzImm, hbStunV, hbFrzV, hbMax, hbFx).
 // Vẽ: js/characters/ice/render.js
 // ==========================================
-const HB = { SLOW: 0.05, MAX: 5, MAX_E1: 10, IDLE: 240, IDLE_E1: 360, DECAY: 30, ZONE: 60, CC_AT: 5,
-    STUN: 24, STUN_IMM: 120, FRZ_STAND: 90, FRZ: 60, FRZ_IMM: 240 };
+const HB = { SLOW: 0.06, MAX: 5, MAX_E1: 10, IDLE: 240, IDLE_E1: 360, DECAY: 30, ZONE: 60, CC_AT: 5,
+    STUN: 30, STUN_IMM: 90, FRZ_STAND: 90, FRZ: 60, FRZ_IMM: 240 };
 function hbIceOwner(v) { const o = v === p1 ? p2 : (v === p2 ? p1 : null); return o && o.weapon === 'ice' && o.hp > 0 && !(o.empT > 0) ? o : null; }
 function hbMaxOf(o) { return o.hasUpgrade('evo_ice_1') ? HB.MAX_E1 : HB.MAX; }
 function hbTxt(v, s, c, sz) { addFloatingText(v.x + v.w / 2, v.y + (v.id === 1 ? -26 : v.h + 30), s, c, sz || 12); }

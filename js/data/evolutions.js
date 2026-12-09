@@ -18,7 +18,7 @@ const EVOLUTIONS = {
         { id: 'evo_tank_2', name: 'Tàn Phá!!!', desc: 'Húc nổ 0.5×dame + băng khi còn khiên. Hồi khiên 6s -> 5s, tối đa 1 khiên nội tại. Full Evo 1+2: hồi khiên 4s, +6 HP trước hệ số cân bằng. Cặp 1+2 hồi húc 5s.', cost: 280, type: 'evo' }
     ],
     ice: [
-        { id: 'evo_ice_1', name: 'Bão Tuyết', desc: 'Mỗi 3 lần kích hoạt -> Tạo vùng Băng Cực Đại. Hàn Băng: tối đa 10 tầng (−50% tốc chạy & tốc bắn), giữ 6s mới tan (thay vì 4s).', cost: 230, type: 'evo' },
+        { id: 'evo_ice_1', name: 'Bão Tuyết', desc: 'Mỗi 3 lần kích hoạt -> Tạo vùng Băng Cực Đại. Hàn Băng: tối đa 10 tầng (−60% tốc chạy & tốc bắn), giữ 6s mới tan (thay vì 4s).', cost: 230, type: 'evo' },
         { id: 'evo_ice_2', name: 'Hàn Băng', desc: 'x1.5 Dame lên kẻ bị chậm, Vùng băng gây dame', cost: 130, type: 'evo' }
     ],
     big_bullet: [

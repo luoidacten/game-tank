@@ -31,7 +31,7 @@ const BODY_GUIDES = {
     ice: {
         tag: 'Đạn băng làm chậm địch', diff: 1,
         controls: [{ input: 'TAP', name: 'Đạn Băng', what: 'Trúng địch là làm chậm' }],
-        passive: ['Địch bị chậm dễ trúng đạn hơn', 'Hàn Băng: đạn trúng / đứng trong vùng băng mỗi 1s +1 tầng (−5% tốc chạy & tốc bắn mỗi tầng, tối đa 5, 4s không cộng thì tan)', '≥5 tầng: đạn trúng CHOÁNG 0.4s (miễn 2s); đứng vùng băng liên tục 1.5s -> ĐÓNG BĂNG 1s (miễn 4s)', 'Vùng băng tồn tại 4s'],
+        passive: ['Địch bị chậm dễ trúng đạn hơn', 'Hàn Băng: đạn trúng / đứng trong vùng băng mỗi 1s +1 tầng (−6% tốc chạy & tốc bắn mỗi tầng, tối đa 5, 4s không cộng thì tan)', '≥5 tầng: đạn trúng CHOÁNG 0.5s (miễn 1.5s); đứng vùng băng liên tục 1.5s -> ĐÓNG BĂNG 1s (miễn 4s)', 'Vùng băng tồn tại 4s'],
         evo: { e3: "Hơi Thở Băng Giá: Giữ 1s, nhả bắn mũi băng xuyên và tạo làn băng trượt 4s.", e4: "Đông Cứng Tức Thì: Đóng băng địch đang chậm 0.8s (CD 12s). Nộ: +10/lần chậm mới, +20/Bão Tuyết. Tuyệt Kỹ ĐỘ KHÔNG TUYỆT ĐỐI: băng 2s rồi vỡ (tối đa 3 dame); kết liễu địch đóng băng ≤20%.", e1: 'Mỗi 3 lần trúng: vùng Băng Cực Đại; Hàn Băng tối đa 10 tầng, giữ 6s', e2: 'x1.5 dame lên địch bị chậm', full: 'Vùng băng gây sát thương' },
         tips: ['Bắn liên tục để địch luôn bị chậm', 'Dồn đủ 5 tầng Hàn Băng rồi ép địch đứng trong vùng băng để đóng băng']
     },
