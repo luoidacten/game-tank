@@ -130,7 +130,11 @@ function khfDraw(e) {
         ctx.fillStyle = `rgba(240,249,255,${0.55 * (1 - (t - KHF_BREAK) / 12)})`; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
     if (typeof fcVignette === 'function') fcVignette(0.55 * dark, '#06041a');
-    if (typeof fcLetterbox === 'function' && typeof fcBarK === 'function') fcLetterbox(fcBarK(t, 10, e.dur - 20, e.dur), '#c4b5fd');
+    // khung điện ảnh + huy hiệu COLLAB + tiêu đề (giống các tướng Collab khác)
+    if (typeof fcLetterbox === 'function' && typeof fcBarK === 'function') {
+        const bh = fcLetterbox(fcBarK(t, 10, e.dur - 20, e.dur), '#c4b5fd');
+        if (typeof fcBadge === 'function') fcBadge(Math.max(0, Math.min(1, (t - 6) / 14)) * (1 - Math.max(0, Math.min(1, (t - (e.dur - 22)) / 14))), 'KÍNH HOA THỦY NGUYỆT', '#c4b5fd', bh);
+    }
     if (typeof fcTitle === 'function') {
         const tk = Math.max(0, Math.min(1, (t - KHF_BREAK - 12) / 20)) * fin;
         fcTitle('KÍNH VỠ · TRĂNG TAN', 'HOA TRONG GƯƠNG · TRĂNG DƯỚI NƯỚC', tk, { c: '#c4b5fd', c2: '#f9a8d4', size: 24, sw: Math.max(0, Math.min(1, (t - KHF_BREAK - 24) / 30)) });
