@@ -868,7 +868,7 @@ const RankMode = {
             <span class="b r"><em>${this.esc(BodyPicker.name(st.b2))}</em>${BodyPicker.artHtml(st.b2, 1, 44)}</span></div>` : '').join('');
         const canAgain = this.opp !== 'online' || onlineManager.role === 'host';
         ov.innerHTML = `<div class="mm-box rk-box rk-done">
-            <div class="rk-trophy">🏆</div>
+            <div class="rk-trophy">${meWon === false ? "🥈" : "🏆"}</div>
             <div class="rk-champ ${w}">${head}</div>
             <div class="rk-final">TỈ SỐ CHUNG CUỘC <b class="c1">${s.wins.p1}</b> – <b class="c2">${s.wins.p2}</b></div>
             <div class="rk-names"><span>🔵 ${this.esc(this.pname('p1'))}</span><span>🔴 ${this.esc(this.pname('p2'))}</span></div>
