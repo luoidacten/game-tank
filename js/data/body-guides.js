@@ -917,6 +917,21 @@ const BODY_GUIDES = {
             'Địch có Evo 3/4 (không chép được) -> BÙ GƯƠNG +10% kính máu & dame mỗi Evo; gặp Kính Hoa khác -> gương vỡ gây dame nhỏ'],
         evo: { e1: 'Liên Hoa Kính Thủy Họa: Bóng Hoa (3A: mỗi combo) gọi Liên Hoa (tối đa 3, lớn dần: bắn -> nở 8 hướng); khi là bản sao gọi 2 vật gương (Kính Pháo / Thuẫn / Liên) sống 10s', e2: 'Kính Nguyệt Song Chiếu: mảnh gương PHẢN đạn, giữ 0.6s, kính máu 35%, kính vỡ bắn 7 mảnh gương', full: 'Mãn Nguyệt: Liên Hoa tối đa 5, 3 vật gương; mỗi lần đổi dạng / mỗi đòn chém +1 Ánh Gương (+6% dame, tối đa 5)', e3: 'Chọn nhánh — A Sắc Hoa Nở Rộ: thay đạn hoa bằng combo CHÉM LƯỚT 3 đòn + Vạn Hoa Nở (phân thân, tàng hình, Mãn Khai Nhất Trảm) · B Trăng Mờ Ảo Ảnh: sao chép để lại bản sao Hoa Kính tự bắn 5 dạng (45%), kính 40%, kính vỡ -> tàng hình 1.5s', e4: 'Chọn nhánh (Nộ đổi theo Evo 3) — A Kính Ảo Ảnh: 2 ảnh gương 5s; Nộ KÍNH VẠN HOA · NỞ RỘ (Kính Tâm: phá được thì yếu, không phá -> chém toàn map) / · KÍNH PHẢN CHIẾU (3B: sao chép Nộ địch) · B Chuyển: bản sao vĩnh viễn, Skill chuyển dạng; Nộ MỘNG ẢO KÍNH HOA · KHAI (3A: kiếm khí 3 nhịp, chém liên tục nhanh dần) / MỘNG ẢO KÍNH HOA (5 loại kiếm gương, Skill hồi nhanh)' },
         tips: ['Đếm 5 chấm dưới xe: để dành Bóng Hoa (trăng) bắn lúc địch sắp xả đạn — mảnh gương sẽ đỡ hộ', 'Evo 3A: đòn 3 bất tử lúc biến mất — dùng để né đòn lớn; lúc tàng hình Vạn Hoa Nở hãy đứng đón đầu hướng né của địch', 'Nở Rộ: địch không phá được Kính Tâm sẽ ăn chém toàn map — trốn xa Kính Tâm để địch phải vừa né vừa bắn', 'Chép body mạnh khi địch còn nhiều máu: kính máu lớn theo máu địch', 'Khi là bản sao vẫn là chỉ số của bạn — chép body dựa vào cơ chế hơn là dame gốc']
+    },
+    ho_ly: {
+        tag: 'Lửa cáo tự lao, tích Mê Hồn để dẫn dắt địch', diff: 3,
+        controls: [
+            { input: 'TAP', name: 'Hồ Hỏa Châu', what: 'Cầu lửa cáo nhỏ, trúng +12% Mê Hồn (nhả trước 0.25s)' },
+            { input: 'GIỮ 0.25s → NHẢ', name: 'Phi Hồ', what: 'Lướt ~90px theo hướng đang chạy (đứng yên -> về phía địch), bất tử 0.3s, gọi 3 lửa mới. Hồi 6s, mỗi lửa trúng −1s' },
+            { input: 'GIỮ 1s (Evo 3)', name: 'Hồ Biến', what: 'Đổi dạng Người ⇄ Cáo. Dạng Cáo nhấp = lướt lên quất đuôi vòng tròn (có cảnh báo) rồi lùi về' },
+            { input: 'SKILL (Evo 4)', name: 'Liên Hoa / Tam Bộ', what: 'Người: 6 lửa lần lượt lao vào địch · Cáo: 3 bóng cáo lao chéo quất đuôi' }
+        ],
+        passive: ['Lửa Hồ Ly: 3 ngọn bay quanh xe (+6% tốc mỗi ngọn); 3s sau khi gọi -> dừng 0.25s (tia ngắm) rồi tự lao vào địch: 0.35 dame + 20% Mê Hồn mỗi ngọn',
+            'Mê Hoặc: trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s (địch tự đi về phía bạn, không bắn được), rồi miễn 3s. Juggernaut kháng'],
+        evo: { e1: 'Cửu Vĩ Sơ Khai: 4 ngọn lửa, lửa +25% Mê Hồn', e2: 'Hồ Hỏa Lưu Tinh: Phi Hồ hồi 5s, vệt lửa cáo 1.5s đốt đạn địch & phụt đốm lửa; địch Mê Hồn Dẫn nhận +25% dame', full: 'Hồ Hỏa Cửu U: 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn làm mới Phi Hồ',
+            e3: 'Hồ Biến: giữ 1s đổi Người ⇄ Cáo. Cáo: quất đuôi vòng tròn, tốc +30%, lửa tự bay mỗi 2s. 3 đòn thường trúng -> đòn 4 cường hoá (Hồ Mị Tiễn / Cửu Vĩ Toàn)',
+            e4: 'Skill Hồ Hỏa Liên Hoa / Hồ Ảnh Tam Bộ. Nộ: CỬU VĨ MÊ HỒN TRẬN (Người: Mê Hồn Dẫn 2s + 9 lửa) / CỬU VĨ THIÊN HỒ (Cáo khổng lồ 6s + cú vồ 3 dame)' },
+        tips: ['Giữ lửa trên người để chạy nhanh, rồi Phi Hồ né đòn lớn — vừa bất tử vừa gọi lửa mới', 'Lửa lao theo vị trí địch lúc bắn: dồn địch vào góc trước khi lửa bay', 'Địch gần đầy Mê Hồn: bắn thêm 1 phát để kéo nó vào vùng đạn của bạn', 'Evo 3: đứng thẳng hàng thì hoá Cáo quất đuôi, lệch xa thì về Người bắn cầu lửa']
     }
 };
 
