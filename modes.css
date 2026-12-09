@@ -41,6 +41,15 @@
 .mm-free-card .mm-free-ic { font-size: 42px; line-height: 1.1; }
 .mm-free-card p { font-size: 11px; color: #a7f3d0; margin: 2px 0 0; }
 @keyframes mmPulse { 50% { box-shadow: 0 0 18px rgba(52, 211, 153, .7); } }
+#rkHudChip {
+    position: fixed; z-index: 60; left: 50%; top: calc(env(safe-area-inset-top) + 2px); transform: translateX(-50%); pointer-events: none;
+    display: flex; gap: 6px; align-items: center; padding: 2px 9px; border-radius: 999px; font: 800 11px 'Rajdhani', sans-serif; color: #fff; white-space: nowrap;
+    background: linear-gradient(90deg, rgba(190, 24, 93, .78), rgba(14, 116, 144, .78)); border: 1px solid rgba(255, 255, 255, .25); opacity: .92;
+}
+#rkHudChip i { font-style: normal; color: #fde68a; }
+#rkHudChip span { padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .3); }
+#rkHudChip b { font-family: 'Orbitron', monospace; }
+body.pc-land #rkHudChip { top: 4px; }
 .round-pill.mm-rank-pill { background: linear-gradient(90deg, rgba(190, 24, 93, .85), rgba(14, 116, 144, .85)) !important; color: #fff !important; }
 
 /* ---------- Khung chung ---------- */

@@ -183,6 +183,7 @@ const MatchModes = {
         if (t2) t2.innerHTML = '🔴 PLAYER 2 (RED)';
         const p2c = this.el('p2-controls'); if (p2c && !this.isOnline()) p2c.style.display = 'flex';
         this.updateLobbyBanner();
+        this.patchBadge();
         this.showScreen('home');
     },
 
@@ -322,6 +323,21 @@ const MatchModes = {
         }
     },
     patchBadge() {
+        // Chip tỉ số set trong trận (Rank)
+        let chip = this.el('rkHudChip');
+        const rankOn = this.mode === 'rank' && RankMode.active && RankMode.s && RankMode.s.sets[RankMode.s.set];
+        if (rankOn && !chip) {
+            chip = document.createElement('div');
+            chip.id = 'rkHudChip';
+            (this.el('gameContainer') || document.body).appendChild(chip);
+        }
+        if (chip) {
+            chip.style.display = rankOn ? '' : 'none';
+            if (rankOn) {
+                const s = RankMode.s;
+                chip.innerHTML = `🏅 SET ${s.set + 1}<i>BO${RankMode.boOf(s.set)}</i><span>SET <b class="c1">${s.wins.p1}</b>–<b class="c2">${s.wins.p2}</b></span><span>HIỆP <b class="c1">${gameState.p1Score}</b>–<b class="c2">${gameState.p2Score}</b></span>`;
+            }
+        }
         const b = this.el('hudRoundBadge');
         if (!b) return;
         if (this.mode === 'rank' && RankMode.active && RankMode.s) {
@@ -570,6 +586,7 @@ const RankMode = {
         s.phase = 'after';
         setTimeout(() => {
             if (!this.active || this.s !== s) return;
+            const chip = document.getElementById('rkHudChip'); if (chip) chip.style.display = 'none';
             if (typeof TourneyBot !== 'undefined' && MatchModes.botBody) { TourneyBot.end(); MatchModes.botBody = null; }
             if (s.wins.p1 >= this.WIN_SETS || s.wins.p2 >= this.WIN_SETS || s.set >= this.BO.length - 1) {
                 s.phase = 'done';
