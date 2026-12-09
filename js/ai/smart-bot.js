@@ -1323,3 +1323,20 @@ window.addEventListener('load', () => {
         return f.apply(this, arguments);
     };
 })();
+
+// PHÁ MÊ (js/game/charm-break.js): địch đang Mê Hoặc do chính bot gây ra -> đòn đầu tiên trúng ×hệ số sát thương chuẩn,
+// nên tung đòn mạnh nhất: Skill / Nộ (Evo 4) nếu sẵn và thẳng hàng. (Idol: IIFE "combo Mê Hoặc" ở trên đã đổi sang Lazer Tâm Điểm.)
+// Đăng ký lúc 'load' sau EvoBodyKit để không bị ghi đè inp.k.
+window.addEventListener('load', () => {
+    const f = SmartBot.prototype.fire;
+    SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
+        const r = f.apply(this, arguments);
+        if (!this.wise || !bot || !enemy || !(enemy.idolCharmT > 0) || enemy.charmBy !== bot.id || enemy.charmG > 0) return r;
+        const dx = Math.abs(enemy.x + enemy.w / 2 - (bot.x + bot.w / 2));
+        if (typeof EvoSystem !== 'undefined' && EvoSystem.config(bot) && dx < enemy.w) {
+            const ult = (bot.rage || 0) >= 100;
+            if ((ult ? EvoSystem.ready(bot) : !(bot.skillCd > 0)) && this.t % 4 === 0) inp.k = true;
+        }
+        return r;
+    };
+});

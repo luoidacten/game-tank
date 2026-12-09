@@ -18,7 +18,7 @@ const EVOLUTIONS = {
         { id: 'evo_tank_2', name: 'Tàn Phá!!!', desc: 'Húc nổ 0.5×dame + băng khi còn khiên. Hồi khiên 6s -> 5s, tối đa 1 khiên nội tại. Full Evo 1+2: hồi khiên 4s, +6 HP trước hệ số cân bằng. Cặp 1+2 hồi húc 5s.', cost: 280, type: 'evo' }
     ],
     ice: [
-        { id: 'evo_ice_1', name: 'Bão Tuyết', desc: 'Mỗi 3 lần kích hoạt -> Tạo vùng Băng Cực Đại', cost: 230, type: 'evo' },
+        { id: 'evo_ice_1', name: 'Bão Tuyết', desc: 'Mỗi 3 lần kích hoạt -> Tạo vùng Băng Cực Đại. Hàn Băng: tối đa 10 tầng (−50% tốc chạy & tốc bắn), giữ 6s mới tan (thay vì 4s).', cost: 230, type: 'evo' },
         { id: 'evo_ice_2', name: 'Hàn Băng', desc: 'x1.5 Dame lên kẻ bị chậm, Vùng băng gây dame', cost: 130, type: 'evo' }
     ],
     big_bullet: [
@@ -341,7 +341,7 @@ const EVOLUTIONS = {
     ],
     idol: [
         { id: 'evo_idol_1', name: 'Chuyến Lưu Diễn Toàn Cầu', desc: 'CẦN ≥ 6 FAN (tụt dưới 6 -> tạm khóa). CD Buổi Trình Diễn 30s -> 22s; giữ mở Sân Khấu 1.0s -> 0.6s. Giữ đổi Phong Cách 0.5s -> 0.25s, mỗi lần đổi giảm 1.0s CD của Phong Cách vừa chuyển tới. Thời gian trước khi mất Fan 6s -> 10s.', cost: 140, type: 'evo' },
-        { id: 'evo_idol_2', name: 'Hiện Tượng Mạng', desc: 'CẦN ≥ 12 FAN (tụt dưới 12 -> tạm khóa). Cứ mỗi 2 Fan +2% Sát thương & +1.5% tốc chạy ngang (tối đa ở 20 Fan: +20% / +15%). Ba Phong Cách tách thành 3 CD riêng (combo Tim -> Lazer -> Vũ Đạo). FULL EVO (Huyền Thoại Sân Khấu, duy trì ≥ 18 Fan): Buổi Trình Diễn = 100% Sân Khấu đã chọn + 50% của 2 Sân Khấu còn lại; mỗi 5s khi Sân Khấu mở ném về làn Idol 1 Hộp Quà Fan (+0.4 HP & +20 Náo Nhiệt) và 1 Lightstick Phát Nổ xuống vị trí địch (cảnh báo 0.8s, 1.0 st + chậm 30%).', cost: 260, type: 'evo' },
+        { id: 'evo_idol_2', name: 'Hiện Tượng Mạng', desc: 'CẦN ≥ 12 FAN (tụt dưới 12 -> tạm khóa). Cứ mỗi 2 Fan +2% Sát thương & +1.5% tốc chạy ngang (tối đa ở 20 Fan: +20% / +15%). Ba Phong Cách tách thành 3 CD riêng (combo Tim -> Lazer -> Vũ Đạo). PHÁ MÊ mạnh hơn: đòn phá Mê Hoặc ×2 (thay vì ×1.5/×1.75) sát thương chuẩn. FULL EVO (Huyền Thoại Sân Khấu, duy trì ≥ 18 Fan): Buổi Trình Diễn = 100% Sân Khấu đã chọn + 50% của 2 Sân Khấu còn lại; mỗi 5s khi Sân Khấu mở ném về làn Idol 1 Hộp Quà Fan (+0.4 HP & +20 Náo Nhiệt) và 1 Lightstick Phát Nổ xuống vị trí địch (cảnh báo 0.8s, 1.0 st + chậm 30%).', cost: 260, type: 'evo' },
     ],
     dynamite: [
         { id: 'evo_dyn_1', name: 'Kho Thuốc Nổ Mở Rộng', desc: '+1 bó (2 đạn). Ném Cao bay nhanh hơn 30%. Bó tồn tại 6s -> 9s, tối đa 2 -> 3 bó. Tầm Nổ Lan +40% (196px).', cost: 150, type: 'evo' },
@@ -384,8 +384,8 @@ const EVOLUTIONS = {
         { id: 'evo_kh_2', name: 'Kính Nguyệt Song Chiếu', desc: 'Mảnh gương của Bóng Hoa PHẢN đạn địch trở lại (80% dame) thay vì chỉ chặn. Trăng Trong Nước chỉ cần giữ 0.6s, kính máu 35% máu tối đa địch. Kính vỡ -> mảnh gương bắn toả về phía địch (7 mảnh, mỗi mảnh 45% dame). FULL EVO (MÃN NGUYỆT): Liên Hoa tối đa 5, gọi 3 vật triệu hồi gương; mỗi lần đổi dạng hoa (hoặc đổi dạng bản sao) +1 tầng ÁNH GƯƠNG: +6% sát thương, tối đa 5 tầng (4s không đổi dạng thì mất hết).', cost: 260, type: 'evo' },
     ],
     ho_ly: [
-        { id: 'evo_hl_1', name: 'Cửu Vĩ Sơ Khai', desc: 'Lửa Hồ Ly: mỗi đợt gọi / phóng 4 ngọn (thay vì 3), giữ tối đa 12 ngọn (thay vì 9). Lửa +20% sát thương, mỗi ngọn trúng +30% Mê Hồn (thay vì 25%). Xe mọc thêm 2 đuôi cáo.', cost: 150, type: 'evo' },
-        { id: 'evo_hl_2', name: 'Hồ Hỏa Lưu Tinh', desc: 'Phi Hồ hồi 5s (thay vì 6s). Lửa Hồ Ly tự xuất hiện mỗi 6s (thay vì 10s). Lướt để lại VỆT LỬA CÁO 1.5s trên làn: đốt tối đa 4 viên đạn thường của địch bay qua, mỗi viên đốt phụt lại 1 đốm lửa nhỏ (0.25 dame + 5% Mê Hồn); địch chạm vệt lửa bị bỏng nhẹ. Địch đang MÊ HỒN DẪN nhận +25% sát thương từ bạn. FULL EVO (Hồ Hỏa Cửu U): mỗi đợt 5 ngọn lửa, Mê Hồn Dẫn kéo dài 2s, mỗi lần Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.', cost: 230, type: 'evo' },
+        { id: 'evo_hl_1', name: 'Cửu Vĩ Sơ Khai', desc: 'Lửa Hồ Ly: mỗi đợt gọi / phóng 4 ngọn (thay vì 3), giữ tối đa 12 ngọn (thay vì 9). Lửa +20% sát thương, mỗi ngọn trúng +30% Mê Hồn (thay vì 25%). Phá Mê ×1.6 (thay vì ×1.4). Xe mọc thêm 2 đuôi cáo.', cost: 150, type: 'evo' },
+        { id: 'evo_hl_2', name: 'Hồ Hỏa Lưu Tinh', desc: 'Phi Hồ hồi 5s (thay vì 6s). Lửa Hồ Ly tự xuất hiện mỗi 6s (thay vì 10s). Lướt để lại VỆT LỬA CÁO 1.5s trên làn: đốt tối đa 4 viên đạn thường của địch bay qua, mỗi viên đốt phụt lại 1 đốm lửa nhỏ (0.25 dame + 5% Mê Hồn); địch chạm vệt lửa bị bỏng nhẹ. Phá Mê ×1.6 (thay vì ×1.4). FULL EVO (Hồ Hỏa Cửu U): mỗi đợt 5 ngọn lửa, Mê Hồn Dẫn kéo dài 2s, Phá Mê ×1.8, mỗi lần Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.', cost: 230, type: 'evo' },
     ],
 };
 
@@ -942,7 +942,7 @@ if (typeof EVOLUTIONS !== 'undefined' && FEATURE_EVO34) EVO_BRANCHES.kinh_hoa = 
 // EVO34 ho_ly BEGIN
 addPilotEvos('ho_ly',
     { id: 'evo_hl_3', name: 'Hồ Biến', cost: 150, desc: 'GIỮ Bắn 1s -> biến hình qua lại dạng NGƯỜI ⇄ CÁO (nhả trong 0.25–1s vẫn là Phi Hồ). Dạng CÁO: không bắn đạn; NHẤP = hiện vòng cảnh báo trước mặt rồi cáo lướt lên phía địch QUẤT ĐUÔI thành vòng tròn (1.1 dame, +12% Mê Hồn, tốn 1 đạn) rồi lùi về làn; tốc +30%; cứ 2s một ngọn lửa cáo tự bay ra lao vào địch. CẢ 2 DẠNG: cứ 3 đòn thường trúng -> đòn thứ 4 CƯỜNG HOÁ — Người: HỒ MỊ TIỄN (mũi tên lửa xuyên, 2× dame, +40% Mê Hồn, nổ hoa lửa) · Cáo: CỬU VĨ TOÀN (vòng đuôi lớn hơn, 2× dame, kéo địch vào tâm, +40% Mê Hồn).' },
-    { id: 'evo_hl_4', name: 'Cửu Vĩ Hồ Thuật', cost: 180, desc: 'Mở nút Skill (CD 12s) — theo dạng đang dùng: Người = HỒ HỎA LIÊN HOA (gọi 6 ngọn lửa, cứ 0.25s một ngọn tự lao vào địch) · Cáo = HỒ ẢNH TAM BỘ (3 bóng cáo lao chéo vào địch, mỗi bóng có vòng cảnh báo rồi quất đuôi tròn 0.7 dame). Nộ: +10 mỗi lần Mê Hồn Dẫn, +3 mỗi đòn thường / Phi Hồ, +2 mỗi lửa trúng. Tuyệt Kỹ — Người: CỬU VĨ MÊ HỒN TRẬN (9 đuôi xoè, mưa cánh hoa lửa toàn sân, địch MÊ HỒN DẪN ngay 2s, 9 ngọn lửa lần lượt đâm vào) · Cáo: CỬU VĨ THIÊN HỒ (hoá cáo 9 đuôi khổng lồ 6s: mỗi nhấp quất vòng đuôi lớn không tốn đạn; kết thúc bằng CÚ VỒ có vòng cảnh báo 0.6s, 3 dame). Tổng sát thương Tuyệt Kỹ ≤ 60% máu tối đa địch.',
+    { id: 'evo_hl_4', name: 'Cửu Vĩ Hồ Thuật', cost: 180, desc: 'Mở nút Skill (CD 12s) — theo dạng đang dùng: Người = HỒ HỎA LIÊN HOA (gọi 6 ngọn lửa, cứ 0.25s một ngọn tự lao vào địch) · Cáo = HỒ ẢNH TAM BỘ (3 bóng cáo lao chéo vào địch, mỗi bóng có vòng cảnh báo rồi quất đuôi tròn 0.7 dame). Nộ: +10 mỗi lần Mê Hồn Dẫn, +3 mỗi đòn thường / Phi Hồ, +2 mỗi lửa trúng. Tuyệt Kỹ — Người: CỬU VĨ MÊ HỒN TRẬN (9 đuôi xoè, mưa cánh hoa lửa toàn sân, địch MÊ HỒN DẪN ngay 2s — PHÁ MÊ ×2 sát thương chuẩn, 9 ngọn lửa lần lượt đâm vào) · Cáo: CỬU VĨ THIÊN HỒ (hoá cáo 9 đuôi khổng lồ 6s: mỗi nhấp quất vòng đuôi lớn không tốn đạn; kết thúc bằng CÚ VỒ có vòng cảnh báo 0.6s, 3 dame). Tổng sát thương Tuyệt Kỹ ≤ 60% máu tối đa địch.',
       skill: { name: 'Liên Hoa / Tam Bộ', cooldown: 12, ultimateName: 'CỬU VĨ MÊ HỒN TRẬN', ultimateTicks: 240, rageTime: 0.8, rageDamage: 6 } },
     { '1+3': { desc: 'Dạng Cáo: lửa tự bay ra mỗi 1.5s.' }, '2+3': { desc: 'Vệt lửa Phi Hồ và đòn cường hoá cùng mạnh: đòn cường hoá +15% Mê Hồn.' },
       '1+4': { desc: 'Hồ Hỏa Liên Hoa gọi 8 ngọn lửa.' }, '2+4': { desc: 'Mỗi lần Mê Hồn Dẫn: Skill hồi nhanh 3s.' },

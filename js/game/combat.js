@@ -99,7 +99,7 @@ function checkHits(attacker, victim) {
             if (b.createAcidZone) iceZones.push(new AcidZone(x, y, attacker));
             if (b.createIceZone) {
                 let radius = (attacker.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 140 : 100;
-                let duration = (attacker.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 240 : 120;
+                let duration = 240; // vùng băng 4s (vùng thường gấp đôi, vùng lớn Evo 1 vốn 4s)
                 iceZones.push(new IceZone(x, y, radius, duration, attacker));
             }
             if (b.isRocket) {
@@ -693,19 +693,9 @@ function checkHits(attacker, victim) {
             if (b.isIce) {
                 victim.slowTimer = 180;
                 if (attacker.hasUpgrade('evo_ice_2')) finalDmg *= 1.5;
-                if (attacker.hasUpgrade('evo_ice_1')) {
-                    victim.coldStack += 25;
-                    let isFullEvo = hasLegacyFullEvo(attacker, 'ice');
-                    if (isFullEvo && victim.speed > 1.75) {
-                        victim.speed = Math.max(1.75, victim.speed - 0.05);
-                    }
-                    if (victim.coldStack >= 100) {
-                        victim.freezeTimer = isFullEvo ? 120 : 30;
-                        victim.coldStack = 0;
-                        explosions.push(new Explosion(victim.x + victim.w / 2, victim.y + victim.h / 2, 50, '#00ffff', 0, attacker));
-                        if (isFullEvo) addFloatingText(victim.x + victim.w / 2, victim.y - 15, "DEEP FREEZE!", "#00ffff", 14);
-                    }
-                }
+                // Nội tại HÀN BĂNG (thay Tích Lạnh cũ của Evo 1): +1 tầng, tầng ≥5 -> choáng (js/characters/ice/logic.js)
+                if (attacker.weapon === 'ice' && typeof iceHanBangHit === 'function') iceHanBangHit(attacker, victim);
+                if (hasLegacyFullEvo(attacker, 'ice') && victim.speed > 1.75) victim.speed = Math.max(1.75, victim.speed - 0.05);
             }
 
             // Unified damage application via takeDamage
@@ -807,7 +797,7 @@ function checkHits(attacker, victim) {
                 if (b.isExplosive) explosions.push(new Explosion(b.x, b.y, 55, 'rgba(255, 0, 255,', 2, attacker));
                 if (b.createIceZone) {
                     let radius = (attacker.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 140 : 100;
-                    let duration = (attacker.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 240 : 120;
+                    let duration = 240; // vùng băng 4s (vùng thường gấp đôi, vùng lớn Evo 1 vốn 4s)
                     iceZones.push(new IceZone(b.x, b.y, radius, duration, attacker));
                 }
                 if (b.createFireZone) {

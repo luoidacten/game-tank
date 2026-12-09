@@ -57,7 +57,7 @@ const NET_CLASSES = {
     DtpOrb, DtpGrowTornado, DtpBigTornado, DtpStorm, DtpSkyZone, DtpFinisher,
     RgBeam, RgFinisher, GjPurpleBlast,
     SwFinisher,
-    IdolBeam, IdolTrail, IdolRing, IdolGift, IdolStick, IdolFinisher,
+    IdolBeam, IdolTrail, IdolRing, IdolGift, IdolStick, IdolFinisher, CharmShatter,
     ThFinisher, MainFinisher,
     TgFinisher,
     MrShell, MrCrater, MrFinisher,

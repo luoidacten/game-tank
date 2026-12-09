@@ -195,7 +195,7 @@ const HUD_STATUS = [
     p => {
         if (!(p.freezeTimer > 0)) return null;
         const en = p === p1 ? p2 : p1;
-        const ice = (en && en.weapon === 'ice') || p.freezeTimer > 100;
+        const ice = ((en && en.weapon === 'ice') || p.freezeTimer > 100) && !(p.hbStunV > 0); // Hàn Băng choáng -> CHOÁNG
         return { g: ice ? 'freeze' : 'stun', c: ice ? '#7dd3fc' : '#fde047', l: ice ? 'BĂNG' : 'CHOÁNG', t: sec(p.freezeTimer) };
     },
     p => p.silenceTimer > 0 ? { g: 'silence', c: '#c084fc', l: 'CÂM', t: sec(p.silenceTimer) } : null,

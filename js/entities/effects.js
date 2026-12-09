@@ -287,13 +287,7 @@ class IceZone {
                     }
                 }
 
-                if (this.owner.hasUpgrade('evo_ice_1')) {
-                    p.coldStack++;
-                    if (p.coldStack >= 100) {
-                        p.freezeTimer = 30;
-                        p.coldStack = 0;
-                    }
-                }
+                // (Evo 1 Pháo Băng: Tích Lạnh cũ đã thay bằng nội tại HÀN BĂNG — js/characters/ice/logic.js)
             }
         });
     }

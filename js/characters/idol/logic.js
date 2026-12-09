@@ -401,6 +401,69 @@ function idolTick(p, now) {
 function idolTickVictim(v) {
     if (v.idolSlowT > 0) { v.idolSlowT--; addStatusSlow(v, v.idolSlowM || 0.65); }
 }
+// ---------- MÊ HOẶC dùng chung (Idol, Hồ Ly) — Phá Mê: js/game/charm-break.js ----------
+const CHARM_BREAK_MIN = 0.2;
+const CHARM_GRACE = 6;
+
+// Gán Mê Hoặc + nguồn/hệ số (mọi nơi gây Mê Hoặc nên đi qua đây)
+function charmApply(victim, src, ticks, mult) {
+    if (!victim) return;
+    const was = victim.idolCharmT > 0;
+    victim.idolCharmT = Math.max(victim.idolCharmT || 0, ticks | 0);
+    victim.charmBy = src ? src.id : 0;
+    victim.charmMult = was ? Math.max(victim.charmMult || 0, mult || 1.5) : (mult || 1.5);   // đang mê sẵn -> giữ hệ số cao hơn
+    victim.charmG = CHARM_GRACE;
+}
+function charmFmt(m) { return '×' + (Math.round((m || 1.5) * 100) / 100); }
+
+// Hiệu ứng vỡ tim khi Phá Mê (dữ liệu thuần, NET_CLASSES)
+class CharmShatter {
+    constructor(x, y, mult, seed) { this.x = x; this.y = y; this.mult = mult || 1.5; this.seed = seed || 1; this.t = 0; this.dur = 40; this.active = true; }
+    update() { if (++this.t >= this.dur) this.active = false; }
+    draw() {
+        const k = this.t / this.dur, x = this.x, y = this.y;
+        ctx.save();
+        // vòng sóng hồng
+        ctx.globalAlpha = Math.max(0, 1 - k);
+        ctx.strokeStyle = '#ff4f9a'; ctx.lineWidth = 3 * (1 - k) + 0.5; ctx.shadowBlur = 14; ctx.shadowColor = '#ff2d7a';
+        ctx.beginPath(); ctx.arc(x, y, 10 + 46 * k, 0, Math.PI * 2); ctx.stroke();
+        // 2 nửa trái tim tách ra theo đường nứt zíc-zắc
+        const s = 13 * (1 + 0.25 * Math.min(1, k * 4)), off = 4 + 26 * k, rot = 0.6 * k;
+        for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(x + side * off, y + 10 * k * k);
+            ctx.rotate(side * rot);
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.35);
+            if (side < 0) {
+                ctx.bezierCurveTo(-s * 0.2, -s * 0.95, -s * 1.15, -s * 0.7, -s * 1.0, -s * 0.05);
+                ctx.bezierCurveTo(-s * 0.85, s * 0.45, -s * 0.3, s * 0.75, 0, s);
+            } else {
+                ctx.bezierCurveTo(s * 0.2, -s * 0.95, s * 1.15, -s * 0.7, s * 1.0, -s * 0.05);
+                ctx.bezierCurveTo(s * 0.85, s * 0.45, s * 0.3, s * 0.75, 0, s);
+            }
+            ctx.lineTo(side * -0.18 * s, s * 0.55); ctx.lineTo(side * 0.16 * s, s * 0.2); ctx.lineTo(side * -0.14 * s, -s * 0.08); ctx.closePath();
+            const g = ctx.createLinearGradient(0, -s, 0, s);
+            g.addColorStop(0, '#ffd1ec'); g.addColorStop(0.5, '#ff4f9a'); g.addColorStop(1, '#b0105a');
+            ctx.fillStyle = g; ctx.fill();
+            ctx.strokeStyle = '#fff0f8'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.restore();
+        }
+        // mảnh vỡ
+        ctx.fillStyle = '#ffb3d9';
+        for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2 + this.seed * 0.7, r = 8 + 52 * k * (0.6 + ((i * 37 + this.seed) % 7) / 10);
+            const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r + 14 * k * k, sz = 3.2 * (1 - k) + 0.6;
+            ctx.save(); ctx.translate(px, py); ctx.rotate(a + k * 6);
+            ctx.beginPath(); ctx.moveTo(0, -sz); ctx.lineTo(sz * 0.8, sz * 0.7); ctx.lineTo(-sz * 0.8, sz * 0.5); ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+}
+
+// Hệ số Phá Mê: ×1.5 · Trái Tim sân khấu Rock ×1.75 · Evo 2 / Full ×2
+function idolCharmMult(p, b) { return (idolE2(p) || idolFull(p)) ? 2 : (b && b.idolRock ? 1.75 : 1.5); }
 function idolCharmInput(v, raw) {
     const o = idolEnemy(v);
     const dx = o ? (o.x + o.w / 2) - (v.x + v.w / 2) : 0, sp = Math.max(1.5, v.speed || 3);
@@ -418,8 +481,8 @@ BulletHooks.register('idol_heart', {
         idolFan(attacker, b.idolPop ? 3 : 1, true);
         if (!idolCC(victim)) { if (victim && victim.weapon === 'juggernaut') idolTxt(victim, 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11); return; }
         b.idolBoomed = 1;
-        victim.idolCharmT = Math.round((b.idolBal ? 432 : 315) * idolCCM(attacker)); // x3 (5.25s / 7.2s Ballad)
-        if (b.idolRock) victim.idolMark = 1;
+        // 5.25s / 7.2s Ballad; Mê Hoặc vỡ khi nhận đòn -> đòn đó ×idolCharmMult thành st CHUẨN (js/game/charm-break.js)
+        charmApply(victim, attacker, Math.round((b.idolBal ? 432 : 315) * idolCCM(attacker)), idolCharmMult(attacker, b));
         idolTxt(victim, '💘 MÊ HOẶC!', '#ff7ad9', 13);
         spawnSparkParticles(victim.x + victim.w / 2, victim.y + victim.h / 2, '#ff7ad9', 14);
     },
@@ -531,6 +594,7 @@ CharHooks.register('idol', {
         try {
             if (idolIs(this)) idolTick(this, Date.now());
             if (this.idolSlowT > 0) idolTickVictim(this);
+            if (this.charmG > 0) this.charmG--;
             if (this.idolCharmT > 0) {
                 if (gameState.phase !== 'playing' || this.weapon === 'juggernaut' || !(this.hp > 0)) this.idolCharmT = 0;
                 else {
@@ -545,7 +609,7 @@ CharHooks.register('idol', {
     };
 })();
 
-// ---------- Bọc takeDamage: Ballad giảm st, Rock (+30% đòn kế khi Mê Hoặc, -20% hiệu quả Khiên), Hype khi trúng, kết liễu ----------
+// ---------- Bọc takeDamage: Ballad giảm st, Rock (20% xuyên Khiên), Hype khi trúng, kết liễu ----------
 (function () {
     const origTD = Player.prototype.takeDamage;
     Player.prototype.takeDamage = function (amount, attacker, options) {
@@ -554,7 +618,6 @@ CharHooks.register('idol', {
         if (typeof amount === 'number' && amount > 0 && enemyHit) {
             if (idolIs(this)) amount *= 1 - 0.2 * idolSK(this, 2);
             if (idolIs(attacker)) {
-                if (this.idolMark) { this.idolMark = 0; amount *= 1.3; }
                 const rk = idolSK(attacker, 0);
                 if (rk > 0 && this.shield > 0 && Math.random() < 0.2 * rk) opt = Object.assign({}, options || {}, { bypassShield: true });
             }

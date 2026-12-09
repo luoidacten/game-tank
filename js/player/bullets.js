@@ -461,7 +461,7 @@ Object.assign(Player.prototype, {
                 if (b.createIceZone) {
                     // Chỉ to nếu là BigIceZone (lần 3)
                     let radius = (this.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 125 : 75;
-                    let duration = (this.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 600 : 120;
+                    let duration = (this.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 600 : 240; // vùng thường 4s (gấp đôi)
                     iceZones.push(new IceZone(b.x, b.y, radius, duration, this));
                 }
                 // --- LOGIC ACID MỚI: Chạm tường -> Tạo Vùng ---
@@ -635,7 +635,7 @@ Object.assign(Player.prototype, {
                         // ICE ZONE TRÊN CRATE
                         if (b.createIceZone) {
                             let radius = (this.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 300 : 150;
-                            let duration = (this.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 600 : 120;
+                            let duration = (this.hasUpgrade('evo_ice_1') && b.isBigIceZone) ? 600 : 240; // vùng thường 4s (gấp đôi)
                             iceZones.push(new IceZone(b.x, b.y, radius, duration, this));
                         }
                         this.bullets.splice(i, 1); hitCrate = true; break;

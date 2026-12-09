@@ -31,9 +31,9 @@ const BODY_GUIDES = {
     ice: {
         tag: 'Đạn băng làm chậm địch', diff: 1,
         controls: [{ input: 'TAP', name: 'Đạn Băng', what: 'Trúng địch là làm chậm' }],
-        passive: ['Địch bị chậm dễ trúng đạn hơn'],
-        evo: { e3: "Hơi Thở Băng Giá: Giữ 1s, nhả bắn mũi băng xuyên và tạo làn băng trượt 4s.", e4: "Đông Cứng Tức Thì: Đóng băng địch đang chậm 0.8s (CD 12s). Nộ: +10/lần chậm mới, +20/Bão Tuyết. Tuyệt Kỹ ĐỘ KHÔNG TUYỆT ĐỐI: băng 2s rồi vỡ (tối đa 3 dame); kết liễu địch đóng băng ≤20%.", e1: 'Mỗi 3 lần trúng: vùng Băng Cực Đại', e2: 'x1.5 dame lên địch bị chậm', full: 'Vùng băng gây sát thương' },
-        tips: ['Bắn liên tục để địch luôn bị chậm']
+        passive: ['Địch bị chậm dễ trúng đạn hơn', 'Hàn Băng: đạn trúng / đứng trong vùng băng mỗi 1s +1 tầng (−5% tốc chạy & tốc bắn mỗi tầng, tối đa 5, 4s không cộng thì tan)', '≥5 tầng: đạn trúng CHOÁNG 0.4s (miễn 2s); đứng vùng băng liên tục 1.5s -> ĐÓNG BĂNG 1s (miễn 4s)', 'Vùng băng tồn tại 4s'],
+        evo: { e3: "Hơi Thở Băng Giá: Giữ 1s, nhả bắn mũi băng xuyên và tạo làn băng trượt 4s.", e4: "Đông Cứng Tức Thì: Đóng băng địch đang chậm 0.8s (CD 12s). Nộ: +10/lần chậm mới, +20/Bão Tuyết. Tuyệt Kỹ ĐỘ KHÔNG TUYỆT ĐỐI: băng 2s rồi vỡ (tối đa 3 dame); kết liễu địch đóng băng ≤20%.", e1: 'Mỗi 3 lần trúng: vùng Băng Cực Đại; Hàn Băng tối đa 10 tầng, giữ 6s', e2: 'x1.5 dame lên địch bị chậm', full: 'Vùng băng gây sát thương' },
+        tips: ['Bắn liên tục để địch luôn bị chậm', 'Dồn đủ 5 tầng Hàn Băng rồi ép địch đứng trong vùng băng để đóng băng']
     },
     big_bullet: {
         tag: 'Quả cầu đạn khổng lồ', diff: 1,
@@ -801,9 +801,9 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Đổi Phong Cách', what: 'Giữ rồi nhả: đổi kiểu' },
             { input: 'HOLD 1s', name: 'Sân Khấu', what: 'Chọn Rock/Pop/Ballad, nhấp mở 15s' }
         ],
-        passive: ['Trúng chiêu & thắng hiệp: +Fan', 'Evo cần đủ mốc Fan (6/12/18)'],
+        passive: ['Trúng chiêu & thắng hiệp: +Fan', 'Evo cần đủ mốc Fan (6/12/18)', 'Mê Hoặc dễ vỡ: đòn đầu tiên trúng địch đang Mê Hoặc phá mê, ×1.5 (Rock ×1.75, Evo 2/Full ×2) sát thương CHUẨN xuyên giáp/khiên'],
         evo: { e1: 'Cần 6 Fan: Show hồi nhanh', e2: 'Cần 12 Fan: +dame theo Fan', full: 'Cần 18 Fan: Show trọn cả 3' },
-        tips: ['Quyến Rũ (tim) khóa bắn địch 5.25s; trượt thì Tim nổ khi bay ngang hàng địch -> choáng']
+        tips: ['Quyến Rũ (tim) khóa bắn địch 5.25s; trượt thì Tim nổ khi bay ngang hàng địch -> choáng', 'Địch Mê Hoặc: đòn đầu tiên trúng sẽ PHÁ MÊ ×1.5 (Rock ×1.75, Evo 2 ×2) sát thương chuẩn — để dành Lazer Tâm Điểm']
     },
     dynamite: {
         tag: 'Gài bẫy thuốc nổ, nổ dây chuyền', diff: 2,
@@ -927,10 +927,10 @@ const BODY_GUIDES = {
             { input: 'SKILL (Evo 4)', name: 'Liên Hoa / Tam Bộ', what: 'Người: 6 lửa lần lượt lao vào địch · Cáo: 3 bóng cáo lao chéo quất đuôi' }
         ],
         passive: ['Lửa Hồ Ly cộng dồn quanh xe (tối đa 9, nhiều vòng; +6% tốc mỗi ngọn, tối đa +18%), tự sinh thêm 3 ngọn mỗi 10s. Cứ 3s tối đa 3 ngọn dừng 0.25s (tia ngắm) rồi lao vào địch: 0.45 dame + 25% Mê Hồn + Đốt Hồ Hỏa (cộng dồn 3 tầng)',
-            'Mê Hoặc: trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s (địch tự đi về phía bạn, không bắn được), rồi miễn 3s. Juggernaut kháng'],
-        evo: { e1: 'Cửu Vĩ Sơ Khai: đợt 4 ngọn, tối đa 12 ngọn, lửa +20% dame & +30% Mê Hồn', e2: 'Hồ Hỏa Lưu Tinh: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, vệt lửa cáo 1.5s đốt đạn địch & phụt đốm lửa; địch Mê Hồn Dẫn nhận +25% dame', full: 'Hồ Hỏa Cửu U: đợt 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn làm mới Phi Hồ',
+            'Mê Hoặc: trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s (địch tự đi về phía bạn, không bắn được), rồi miễn 3s. Juggernaut kháng', 'Phá Mê: đòn đầu tiên trúng địch đang Mê Hồn Dẫn làm nó tỉnh, đòn đó ×1.4 (Evo 1/2 ×1.6, Full ×1.8, Nộ Mê Hồn Trận ×2) sát thương CHUẨN xuyên giáp/khiên; đốt không phá mê'],
+        evo: { e1: 'Cửu Vĩ Sơ Khai: đợt 4 ngọn, tối đa 12 ngọn, lửa +20% dame & +30% Mê Hồn', e2: 'Hồ Hỏa Lưu Tinh: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, vệt lửa cáo 1.5s đốt đạn địch & phụt đốm lửa; Phá Mê ×1.6', full: 'Hồ Hỏa Cửu U: đợt 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn làm mới Phi Hồ, Phá Mê ×1.8',
             e3: 'Hồ Biến: giữ 1s đổi Người ⇄ Cáo. Cáo: quất đuôi vòng tròn, tốc +30%, lửa tự bay mỗi 2s. 3 đòn thường trúng -> đòn 4 cường hoá (Hồ Mị Tiễn / Cửu Vĩ Toàn)',
-            e4: 'Skill Hồ Hỏa Liên Hoa / Hồ Ảnh Tam Bộ. Nộ: CỬU VĨ MÊ HỒN TRẬN (Người: Mê Hồn Dẫn 2s + 9 lửa) / CỬU VĨ THIÊN HỒ (Cáo khổng lồ 6s + cú vồ 3 dame)' },
+            e4: 'Skill Hồ Hỏa Liên Hoa / Hồ Ảnh Tam Bộ. Nộ: CỬU VĨ MÊ HỒN TRẬN (Người: Mê Hồn Dẫn 2s + 9 lửa, Phá Mê ×2) / CỬU VĨ THIÊN HỒ (Cáo khổng lồ 6s + cú vồ 3 dame)' },
         tips: ['Phi Hồ né đòn lớn — vừa bất tử vừa gọi thêm lửa; lửa càng dồn nhiều, đợt phóng càng dày và địch cháy càng lâu', 'Lửa lao theo vị trí địch lúc bắn: dồn địch vào góc trước khi lửa bay', 'Địch gần đầy Mê Hồn: bắn thêm 1 phát để kéo nó vào vùng đạn của bạn', 'Evo 3: đứng thẳng hàng thì hoá Cáo quất đuôi, lệch xa thì về Người bắn cầu lửa']
     }
 };

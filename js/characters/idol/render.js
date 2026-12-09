@@ -225,7 +225,6 @@ CharHooks.register('idol', Object.assign(CharHooks.registry.idol || {}, {
             ctx.save();
             ctx.fillStyle = '#ff7ad9'; ctx.shadowBlur = 10; ctx.shadowColor = '#ff4f9a';
             for (let i = 0; i < 4; i++) { const a = t * 3 + i * Math.PI / 2; idolHeartPath(ex + Math.cos(a) * e.w * 0.85, ey + Math.sin(a) * e.h * 0.6, 4); ctx.fill(); }
-            if (e.idolMark) { ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ex, ey, e.w * 0.95, 0, Math.PI * 2); ctx.stroke(); }
             ctx.restore();
         }
         // Thanh Náo Nhiệt (vạch 80 = mốc tích Fan)
@@ -261,9 +260,10 @@ CharHooks.register('idol', Object.assign(CharHooks.registry.idol || {}, {
     },
 }));
 
-if (typeof HUD_STATUS !== 'undefined') {
-    HUD_STATUS.push(p => p.idolCharmT > 0 ? { g: 'heart', c: '#ff7ad9', l: 'MÊ HOẶC', t: (p.idolCharmT / 60).toFixed(1) } : null);
-}
+// HUD_STATUS khai báo ở js/render/tank-hud.js (nạp sau) -> đăng ký lúc 'load'
+window.addEventListener('load', () => {
+    if (typeof HUD_STATUS !== 'undefined') HUD_STATUS.push(p => p.idolCharmT > 0 ? { g: 'heart', c: '#ff7ad9', l: 'MÊ HOẶC ' + charmFmt(p.charmMult), t: (p.idolCharmT / 60).toFixed(1) } : null);
+});
 
 // ---------- Kết liễu GRAND FINALE ----------
 function idolDrawFinisherOver(o) {

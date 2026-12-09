@@ -9,9 +9,10 @@
 //   bất tử 0.3s, gọi THÊM 3 ngọn lửa (cộng dồn). Hồi 6s, mỗi ngọn lửa trúng −1s. Chưa hồi -> nhả nút bắn cầu lửa.
 // MÊ HOẶC (nội tại): trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s
 //   (như Mê Hoặc của Idol: đi về phía Hồ Ly, không bắn được), sau đó miễn Mê Hồn 3s. Juggernaut kháng.
+//   PHÁ MÊ: đòn đầu tiên trúng nạn nhân phá Mê Hồn Dẫn, ×1.4 (Evo 1/2 ×1.6, Full ×1.8, Nộ Mê Hồn Trận ×2) st CHUẨN.
 // Evo 1 CỬU VĨ SƠ KHAI: đợt 4 ngọn, tối đa 12, lửa +20% dame, +30% Mê Hồn.
 // Evo 2 HỒ HỎA LƯU TINH: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, lướt để lại VỆT LỬA CÁO 1.5s (đốt đạn thường của địch bay qua, mỗi viên
-//   đốt phụt lại 1 đốm lửa nhỏ); địch đang Mê Hồn Dẫn nhận +25% sát thương từ Hồ Ly.
+//   đốt phụt lại 1 đốm lửa nhỏ).
 // FULL EVO (Hồ Hỏa Cửu U): 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.
 // Evo 3 HỒ BIẾN (logic ở file này, mô tả ở js/data/evolutions.js): GIỮ Bắn 1s đổi dạng NGƯỜI ⇄ CÁO.
 //   Dạng Cáo: không bắn đạn; nhấp = cảnh báo vòng tròn -> lướt lên quất đuôi (AoE) -> lùi về; tốc +30%;
@@ -63,6 +64,8 @@ function hlyAddCharm(p, e, amt) {
     if (e.hlyCharm >= 100) hlyLead(p, e, hlyLeadT(p));
 }
 // MÊ HỒN DẪN: dùng chung cơ chế Mê Hoặc của Idol (idolCharmT: đi về phía đối thủ, không bắn)
+// Hệ số Phá Mê: ×1.4 · Evo 1/2 ×1.6 · Full ×1.8 · Nộ Cửu Vĩ Mê Hồn Trận ×2
+function hlyCharmMult(p, ult) { return ult ? 2 : (hlyFull(p) ? 1.8 : ((hlyE1(p) || hlyE2(p)) ? 1.6 : 1.4)); }
 function hlyLead(p, e, T, force) {
     e.hlyCharm = 0;
     if (e.weapon === 'juggernaut') {
@@ -70,7 +73,8 @@ function hlyLead(p, e, T, force) {
         addFloatingText(hlyCx(e), e.y + (e.id === 1 ? -16 : e.h + 20), 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11);
         return;
     }
-    e.idolCharmT = Math.max(e.idolCharmT || 0, T);
+    // Mê Hoặc dễ vỡ: đòn kế tiếp lên nạn nhân ×hệ số thành st CHUẨN rồi thoát (js/game/charm-break.js)
+    charmApply(e, p, T, hlyCharmMult(p, force));
     e.hlyLeadT = Math.max(e.hlyLeadT || 0, T);
     e.hlyImm = Math.max(e.hlyImm || 0, T + HL.IMM);
     addFloatingText(hlyCx(e), e.y + (e.id === 1 ? -18 : e.h + 24), '💘 MÊ HỒN DẪN!', HL_C.rose, 14);
@@ -482,12 +486,11 @@ BulletHooks.register('ho_ly', {
         }
         return orig.apply(this, arguments);
     };
-    // Hồ Ly đánh: Evo 2 +25% lên địch đang Mê Hồn Dẫn; ghi nhận "trúng" (máu / khiên giảm) cho hook đạn
+    // Hồ Ly đánh: ghi nhận "trúng" (máu / khiên giảm) cho hook đạn
     const origTD = Player.prototype.takeDamage;
     Player.prototype.takeDamage = function (amount, attacker, options) {
         const src = attacker && (attacker instanceof Player ? attacker : (attacker.owner instanceof Player ? attacker.owner : null));
         const mine = src && src !== this && src.weapon === 'ho_ly';
-        if (mine && typeof amount === 'number' && amount > 0 && this.hlyLeadT > 0 && hlyE2(src) && !(src.empT > 0)) amount *= 1.25;
         const hp0 = this.hp, sh0 = this.shield || 0;
         const r = origTD.call(this, amount, attacker, options);
         if (mine) this.hlyLand = (this.hp < hp0 || (this.shield || 0) < sh0) ? 1 : 0;

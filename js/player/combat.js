@@ -87,6 +87,7 @@ Object.assign(Player.prototype, {
 
         // 1. Invincibility
         // options.unavoidable: đòn không thể né (bỏ qua bất tử / né / lướt), nhưng các loại khiên vẫn chặn
+        // options.trueDmg: SÁT THƯƠNG CHUẨN XUYÊN GIÁP (dùng kèm isPiercing + bypassShield): bỏ qua khiên các loại & mọi giảm sát thương
         const canDodge = !options.unavoidable;
         if (this.invincibleTimer > 0 && !options.ignoreInvincible && canDodge) {
             addFloatingText(this.x + this.w / 2, this.y - 10, "IMMUNE", "#3498db", 13);
@@ -104,7 +105,7 @@ Object.assign(Player.prototype, {
         if (canDodge && this.weapon === 'thunder' && this.thunderIsSlashing) {
             return 0; // i-frame during Trảm Lôi Liên Hoàn
         }
-        if (this.weapon === 'thunder' && (this.thunderShieldHits || 0) > 0) {
+        if (this.weapon === 'thunder' && (this.thunderShieldHits || 0) > 0 && !options.trueDmg) {
             this.thunderShieldHits--;
             addFloatingText(this.x + this.w / 2, this.y - 10, `LÔI THẦN KHIÊN (${this.thunderShieldHits})! ⚡`, "#ffff00", 14);
             spawnSparkParticles(this.x + this.w / 2, this.y + this.h / 2, "#ffff00", 12);
@@ -129,7 +130,7 @@ Object.assign(Player.prototype, {
         }
 
         // Khiên Chú Lực (Gojo / Sukuna đang niệm): đỡ sát thương trước; vỡ thì mất khiên nhưng vẫn niệm tiếp
-        if ((this.jjkShield || 0) > 0 && amount > 0 && this.jjkCharging()) {
+        if ((this.jjkShield || 0) > 0 && amount > 0 && this.jjkCharging() && !options.trueDmg) {
             const ab = Math.min(amount, this.jjkShield);
             this.jjkShield -= ab; amount -= ab;
             const col = this.weapon === 'sukuna' ? '#ef4444' : '#38bdf8';
@@ -167,7 +168,7 @@ Object.assign(Player.prototype, {
         // 5. Gojo Cursed Energy Absorption (Infinity Barrier - Blocks ALL damage while Chu Luc > 0)
         if (this.weapon === 'the_strongest') {
             this.chuLucRegenCooldown = 150; // Khóa hồi phục Chú Lực 2.5s khi nhận hit
-            if (this.chuLuc > 0) {
+            if (this.chuLuc > 0 && !options.trueDmg) {
                 let chuLucCost = amount * 25; // 25 Chu Luc per 1 damage
                 this.chuLuc = Math.max(0, this.chuLuc - chuLucCost);
                 addFloatingText(this.x + this.w / 2, this.y - 10, "INFINITY", "#00f0ff", 14);
@@ -185,7 +186,7 @@ Object.assign(Player.prototype, {
         }
 
         // Shadow Hunter: Giảm 50% sát thương nhận vào ở Local play khi đang tàng hình
-        if (this.weapon === 'shadow_hunter' && this.stealthActive && !options.isEnvironmental) {
+        if (this.weapon === 'shadow_hunter' && this.stealthActive && !options.isEnvironmental && !options.trueDmg) {
             const isOnline = (typeof onlineManager !== 'undefined' && onlineManager && onlineManager.isOnline);
             if (!isOnline) {
                 amount *= 0.5;
@@ -193,7 +194,7 @@ Object.assign(Player.prototype, {
         }
 
         // Xe TANK: đang lao húc -> giảm sát thương nhận (35%, Evo 1: 60%)
-        if (this.weapon === 'tank' && this.dashState > 0) {
+        if (this.weapon === 'tank' && this.dashState > 0 && !options.trueDmg) {
             amount *= this.hasUpgrade('evo_tank_1') ? 0.4 : 0.65;
         }
 
@@ -202,7 +203,7 @@ Object.assign(Player.prototype, {
         }
         if (this.statusVuln) amount *= (1 + this.statusVuln); // Suy Yếu từ vùng / lớp phủ axit
 
-        { // FEET: Giảm Sát Thương (-10%/lần) và Giáp Gia Cố (-0.08/đòn)
+        if (!options.trueDmg) { // FEET: Giảm Sát Thương (-10%/lần) và Giáp Gia Cố (-0.08/đòn); sát thương CHUẨN (trueDmg) bỏ qua
             const ups = this.upgrades || [];
             const nCut = ups.filter(u => u === 'dmgcut').length, nPlate = ups.filter(u => u === 'plate').length;
             if (nCut) amount *= Math.pow(0.9, nCut);
