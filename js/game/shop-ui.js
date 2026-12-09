@@ -69,6 +69,8 @@ function triggerGearVipShop(player, playerId, item) {
 const ROLE_ICON = { 'Đối Đầu': '⚔️', 'Kiểm Soát': '🕸️', 'Cơ Động': '⚡', 'Sinh Tồn': '🛡️' };
 // Tướng Collab (rất mạnh): huy hiệu riêng ở phần chọn tướng; chọn tướng Collab -> đối thủ được bù tiền đầu game
 const COLLAB_BONUS = { kazuki: 180, joker: 180, raven_oca: 150, chrononeo: 180, tsukiyo: 180, diep_thanh_phong: 180, kinh_hoa: 180 };
+// 2 người 1 máy (không online, không bot): nhãn sẵn sàng ghi P1/P2 thay vì "BẠN"
+function shopLocal2P() { return !(typeof onlineManager !== 'undefined' && onlineManager.isOnline) && !(typeof botAI !== 'undefined' && botAI.enabled); }
 function collabBonusOf(id) { return COLLAB_BONUS[id] || 0; }
 function collabBadge(mod) {
     const b = mod && collabBonusOf(mod.id);
@@ -106,12 +108,12 @@ function showUpgradeScreen() {
     if (p1Status) {
         p1Status.classList.remove('is-ready');
         p1Status.innerHTML = (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest') 
-            ? '🔵 ĐỐI THỦ: ĐANG CHỌN...' : '🔵 BẠN: CHƯA SẴN SÀNG';
+            ? '🔵 ĐỐI THỦ: ĐANG CHỌN...' : (shopLocal2P() ? '🔵 P1: CHƯA SẴN SÀNG' : '🔵 BẠN: CHƯA SẴN SÀNG');
     }
     if (p2Status) {
         p2Status.classList.remove('is-ready');
         p2Status.innerHTML = (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'host') 
-            ? '🔴 ĐỐI THỦ: ĐANG CHỌN...' : '🔴 BẠN: CHƯA SẴN SÀNG';
+            ? '🔴 ĐỐI THỦ: ĐANG CHỌN...' : (shopLocal2P() ? '🔴 P2: CHƯA SẴN SÀNG' : '🔴 BẠN: CHƯA SẴN SÀNG');
     }
 
     // Reset ưu đãi G.E.A.R đầu mỗi hiệp cửa hàng (#103 Reroll miễn phí, #3 Module Chân 0$)
