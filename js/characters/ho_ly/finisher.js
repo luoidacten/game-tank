@@ -7,7 +7,7 @@
 //   125     nổ hoa lửa, cánh hoa bay toả; 140-195 tiêu đề
 // Thực thể chỉ chứa dữ liệu thuần (có trong NET_CLASSES).
 // ============================================================
-const HLF_DUR = 195, HLF_WRAP = 30, HLF_IGNITE = 72, HLF_BURST = 125;
+const HLYF_DUR = 195, HLYF_WRAP = 30, HLYF_IGNITE = 72, HLYF_BURST = 125;
 
 class HoLyFinisher {
     constructor(owner, victim) {
@@ -15,18 +15,18 @@ class HoLyFinisher {
         this.x = victim.x + victim.w / 2; this.y = victim.y + victim.h / 2;
         this.w = victim.w; this.h = victim.h;
         this.ox = owner.x + owner.w / 2; this.oy = owner.y + owner.h / 2;
-        this.t = 0; this.dur = HLF_DUR; this.active = true;
+        this.t = 0; this.dur = HLYF_DUR; this.active = true;
     }
     update() {
         this.t++;
         const t = this.t, snd = typeof soundSystem !== 'undefined' && soundSystem && !soundSystem.muted;
-        if (t === HLF_WRAP && snd && soundSystem.playDash) soundSystem.playDash();
-        if (t === HLF_IGNITE) {
+        if (t === HLYF_WRAP && snd && soundSystem.playDash) soundSystem.playDash();
+        if (t === HLYF_IGNITE) {
             if (typeof triggerScreenShake === 'function') triggerScreenShake(8, 14);
             if (typeof spawnSparkParticles === 'function') spawnSparkParticles(this.x, this.y, '#a78bfa', 20);
             if (snd && soundSystem.playPowerup) soundSystem.playPowerup();
         }
-        if (t === HLF_BURST) {
+        if (t === HLYF_BURST) {
             if (typeof explosions !== 'undefined' && typeof Explosion !== 'undefined') explosions.push(new Explosion(this.x, this.y, 80, 'rgba(167,139,250,', 0, null));
             if (typeof spawnSparkParticles === 'function') { spawnSparkParticles(this.x, this.y, '#f472b6', 26); spawnSparkParticles(this.x, this.y, '#e0e7ff', 12); }
             if (typeof triggerScreenShake === 'function') triggerScreenShake(14, 22);
@@ -38,19 +38,19 @@ class HoLyFinisher {
     camPath() {
         if (typeof fcamKeys !== 'function') return null;
         const W = canvas.width, H = canvas.height, mx = (this.x + this.ox) / 2, my = (this.y + this.oy) / 2;
-        return fcamKeys(this.t, [[0, W / 2, H / 2, 1], [22, mx, my, 1.05], [HLF_WRAP + 10, this.x, this.y, 1.45], [HLF_IGNITE, this.x, this.y, 1.6], [HLF_BURST, this.x, this.y, 1.5], [170, W / 2, H / 2, 1]]);
+        return fcamKeys(this.t, [[0, W / 2, H / 2, 1], [22, mx, my, 1.05], [HLYF_WRAP + 10, this.x, this.y, 1.45], [HLYF_IGNITE, this.x, this.y, 1.6], [HLYF_BURST, this.x, this.y, 1.5], [170, W / 2, H / 2, 1]]);
     }
     draw() { }
-    drawOver() { hlfDraw(this); }
+    drawOver() { hlyfDraw(this); }
 }
 
 function hlyFxOver() {
     if (typeof bodyEffects === 'undefined') return;
     for (const e of bodyEffects) if (e instanceof HoLyFinisher && e.active) e.drawOver();
 }
-function hlfR(i) { const x = Math.sin(i * 12.9898 + 5.3) * 43758.5453; return x - Math.floor(x); }
+function hlyfR(i) { const x = Math.sin(i * 12.9898 + 5.3) * 43758.5453; return x - Math.floor(x); }
 
-function hlfDraw(e) {
+function hlyfDraw(e) {
     const t = e.t, W = canvas.width, H = canvas.height, ts = t / 60;
     const fin = Math.min(1, (e.dur - t) / 25), dark = Math.min(1, t / 16) * fin;
     ctx.save();
@@ -64,13 +64,13 @@ function hlfDraw(e) {
     ctx.globalAlpha = fin;
     // 2) Cánh hoa rơi khắp màn
     for (let i = 0; i < 34; i++) {
-        const sp = 0.8 + hlfR(i + 40) * 1.4, y = ((hlfR(i + 80) * H + t * sp * 1.6) % (H + 20)) - 10;
-        const x = hlfR(i) * W + Math.sin(t * 0.03 + i) * 16 + (t > HLF_BURST ? (hlfR(i) - 0.5) * (t - HLF_BURST) * 2 : 0);
-        hlPetal(x, y, 3.2, t * 0.05 + i, 0.7 * dark, i % 2 ? '#f472b6' : '#f9a8d4');
+        const sp = 0.8 + hlyfR(i + 40) * 1.4, y = ((hlyfR(i + 80) * H + t * sp * 1.6) % (H + 20)) - 10;
+        const x = hlyfR(i) * W + Math.sin(t * 0.03 + i) * 16 + (t > HLYF_BURST ? (hlyfR(i) - 0.5) * (t - HLYF_BURST) * 2 : 0);
+        hlyPetal(x, y, 3.2, t * 0.05 + i, 0.7 * dark, i % 2 ? '#f472b6' : '#f9a8d4');
     }
     // 3) Xe địch (cháy dần)
-    const burn = Math.max(0, Math.min(1, (t - HLF_IGNITE) / (HLF_BURST - HLF_IGNITE)));
-    if (t < HLF_BURST) {
+    const burn = Math.max(0, Math.min(1, (t - HLYF_IGNITE) / (HLYF_BURST - HLYF_IGNITE)));
+    if (t < HLYF_BURST) {
         const vw = e.w * 1.05, vh = e.h * 1.05;
         ctx.save(); ctx.translate(e.x, e.y);
         ctx.fillStyle = `rgb(${Math.round(31 - 20 * burn)},${Math.round(41 - 30 * burn)},${Math.round(55 - 35 * burn)})`;
@@ -80,14 +80,14 @@ function hlfDraw(e) {
         if (burn > 0) {
             ctx.strokeStyle = `rgba(196,181,253,${burn})`; ctx.lineWidth = 1.2;
             ctx.beginPath();
-            for (let i = 0; i < 5; i++) { const a = hlfR(i + 3) * Math.PI * 2; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * vw * 0.5 * burn, Math.sin(a) * vh * 0.5 * burn); }
+            for (let i = 0; i < 5; i++) { const a = hlyfR(i + 3) * Math.PI * 2; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * vw * 0.5 * burn, Math.sin(a) * vh * 0.5 * burn); }
             ctx.stroke();
         }
         ctx.restore();
     }
     // 4) 9 đuôi cáo: vươn tới (0-30) -> quấn xoắn ốc siết dần (30-125) -> tan
-    const reach = Math.min(1, t / HLF_WRAP), wrap = Math.max(0, Math.min(1, (t - HLF_WRAP) / (HLF_IGNITE - HLF_WRAP)));
-    const tailA = t < HLF_BURST ? 1 : Math.max(0, 1 - (t - HLF_BURST) / 20);
+    const reach = Math.min(1, t / HLYF_WRAP), wrap = Math.max(0, Math.min(1, (t - HLYF_WRAP) / (HLYF_IGNITE - HLYF_WRAP)));
+    const tailA = t < HLYF_BURST ? 1 : Math.max(0, 1 - (t - HLYF_BURST) / 20);
     if (tailA > 0) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -107,40 +107,40 @@ function hlfDraw(e) {
                 ctx.strokeStyle = `rgba(196,181,253,${0.7 * tailA})`; ctx.lineWidth = 4;
                 ctx.beginPath(); ctx.ellipse(e.x, e.y, R, R * 0.8, 0, a0 + wrap * 2.4 - 1.2 * wrap, a0 + wrap * 2.4); ctx.stroke();
             }
-            hlFlame(tx, ty, 4.5, ts, i, Math.atan2(ty - sy, tx - sx), tailA);
+            hlyFlame(tx, ty, 4.5, ts, i, Math.atan2(ty - sy, tx - sx), tailA);
         }
         ctx.restore();
     }
     // 5) Lửa cáo thiêu rụi
-    if (t >= HLF_IGNITE && t < HLF_BURST + 30) {
-        const k = t < HLF_BURST ? burn : Math.max(0, 1 - (t - HLF_BURST) / 30);
+    if (t >= HLYF_IGNITE && t < HLYF_BURST + 30) {
+        const k = t < HLYF_BURST ? burn : Math.max(0, 1 - (t - HLYF_BURST) / 30);
         const n = 14;
         for (let i = 0; i < n; i++) {
-            const a = hlfR(i + 11) * Math.PI * 2, r = e.w * (0.2 + hlfR(i + 21) * 0.6);
-            const rise = ((t * 1.2 + hlfR(i) * 30) % 30);
-            hlFlame(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * 0.6 - rise * 0.6, 4 + 6 * k * hlfR(i + 31), ts, i, -Math.PI / 2, Math.min(1, k * 1.4));
+            const a = hlyfR(i + 11) * Math.PI * 2, r = e.w * (0.2 + hlyfR(i + 21) * 0.6);
+            const rise = ((t * 1.2 + hlyfR(i) * 30) % 30);
+            hlyFlame(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * 0.6 - rise * 0.6, 4 + 6 * k * hlyfR(i + 31), ts, i, -Math.PI / 2, Math.min(1, k * 1.4));
         }
         // tro bay
         ctx.fillStyle = `rgba(30,27,75,${0.7 * k})`;
         for (let i = 0; i < 16; i++) {
-            const q = ((t - HLF_IGNITE) * 0.9 + hlfR(i + 60) * 40) % 60;
-            ctx.fillRect(e.x + (hlfR(i + 61) - 0.5) * e.w * 1.4 + Math.sin(q * 0.2 + i) * 4, e.y - q * 1.2, 2, 2);
+            const q = ((t - HLYF_IGNITE) * 0.9 + hlyfR(i + 60) * 40) % 60;
+            ctx.fillRect(e.x + (hlyfR(i + 61) - 0.5) * e.w * 1.4 + Math.sin(q * 0.2 + i) * 4, e.y - q * 1.2, 2, 2);
         }
     }
     // 6) Nổ hoa lửa
-    if (t >= HLF_BURST && t < HLF_BURST + 40) {
-        const k = (t - HLF_BURST) / 40;
+    if (t >= HLYF_BURST && t < HLYF_BURST + 40) {
+        const k = (t - HLYF_BURST) / 40;
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        hlRing(e.x, e.y, 10 + 90 * k, `rgba(244,114,182,${1 - k})`, 5 * (1 - k) + 0.5);
+        hlyRing(e.x, e.y, 10 + 90 * k, `rgba(244,114,182,${1 - k})`, 5 * (1 - k) + 0.5);
         for (let i = 0; i < 12; i++) {
             const a = i * Math.PI / 6, r = 10 + 80 * Math.sqrt(k);
-            hlPetal(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, 6 * (1 - k * 0.5), a + Math.PI / 2 + k * 3, 1 - k, i % 2 ? '#f472b6' : '#c4b5fd');
+            hlyPetal(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, 6 * (1 - k * 0.5), a + Math.PI / 2 + k * 3, 1 - k, i % 2 ? '#f472b6' : '#c4b5fd');
         }
         ctx.restore();
     }
     ctx.restore();
     // 7) Chớp sáng khi bùng lửa & khi nổ
-    [[HLF_IGNITE, 10, 0.4], [HLF_BURST, 14, 0.5]].forEach(([t0, d, a]) => {
+    [[HLYF_IGNITE, 10, 0.4], [HLYF_BURST, 14, 0.5]].forEach(([t0, d, a]) => {
         if (t >= t0 && t < t0 + d) {
             ctx.save(); if (typeof fcScreen === 'function') fcScreen();
             ctx.fillStyle = `rgba(237,233,254,${a * (1 - (t - t0) / d)})`; ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -150,8 +150,8 @@ function hlfDraw(e) {
     if (typeof fcVignette === 'function') fcVignette(0.6 * dark, '#0a0620');
     if (typeof fcLetterbox === 'function' && typeof fcBarK === 'function') fcLetterbox(fcBarK(t, 12, e.dur - 20, e.dur), '#a78bfa');
     if (typeof fcTitle === 'function') {
-        const tk = Math.max(0, Math.min(1, (t - HLF_BURST - 12) / 20)) * fin;
-        fcTitle('CỬU VĨ · HỒ HỎA TÁNG HOA', 'HỒ LY · MÊ HỒN ĐOẠT PHÁCH', tk, { c: '#a78bfa', c2: '#f9a8d4', size: 23, sw: Math.max(0, Math.min(1, (t - HLF_BURST - 24) / 30)) });
+        const tk = Math.max(0, Math.min(1, (t - HLYF_BURST - 12) / 20)) * fin;
+        fcTitle('CỬU VĨ · HỒ HỎA TÁNG HOA', 'HỒ LY · MÊ HỒN ĐOẠT PHÁCH', tk, { c: '#a78bfa', c2: '#f9a8d4', size: 23, sw: Math.max(0, Math.min(1, (t - HLYF_BURST - 24) / 30)) });
     }
 }
 

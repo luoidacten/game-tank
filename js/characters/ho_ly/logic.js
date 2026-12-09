@@ -31,193 +31,193 @@ const HL = {
 };
 const HL_C = { core: '#eef2ff', blue: '#7dd3fc', indigo: '#818cf8', violet: '#a78bfa', deep: '#6d28d9', rose: '#f472b6', petal: '#f9a8d4', ink: '#0b0a1f' };
 
-function hlEnemy(p) { return p.id === 1 ? p2 : p1; }
-function hlDir(p) { return p.id === 1 ? -1 : 1; }
-function hlCx(p) { return p.x + p.w / 2; }
-function hlCy(p) { return p.y + p.h / 2; }
-function hlE1(p) { return p.hasUpgrade('evo_hl_1'); }
-function hlE2(p) { return p.hasUpgrade('evo_hl_2'); }
-function hlFull(p) { return typeof hasLegacyFullEvo === 'function' && hasLegacyFullEvo(p, 'ho_ly'); }
-function hlHas(p, slot) { return typeof FEATURE_EVO34 !== 'undefined' && FEATURE_EVO34 && typeof ownedEvos === 'function' && ownedEvos(p).some(e => e.evoSlot === slot); }
-function hlCombo(p, key) { return typeof EvoBodyKit !== 'undefined' && EvoBodyKit.combo(p, key); }
-function hlSfx(n) { if (typeof soundSystem !== 'undefined' && soundSystem && !soundSystem.muted && typeof soundSystem[n] === 'function') soundSystem[n](); }
-function hlText(p, s, c, sz, dy) { addFloatingText(hlCx(p), p.y + (p.id === 1 ? -14 - (dy || 0) : p.h + 18 + (dy || 0)), s, c, sz || 12); }
-function hlFireMax(p) { return hlFull(p) ? 5 : (hlE1(p) ? 4 : 3); }
-function hlCdMax(p) { return hlE2(p) ? HL.CD_E2 : HL.CD; }
-function hlIsFox(p) { return !!(p.hlFox || p.hlUltFox > 0); }
-function hlClampX(x) { return Math.max(14, Math.min(canvas.width - 14, x)); }
-function hlRage(p, n) { if (typeof EvoSystem !== 'undefined') EvoSystem.gain(p, 'custom', n); }
+function hlyEnemy(p) { return p.id === 1 ? p2 : p1; }
+function hlyDir(p) { return p.id === 1 ? -1 : 1; }
+function hlyCx(p) { return p.x + p.w / 2; }
+function hlyCy(p) { return p.y + p.h / 2; }
+function hlyE1(p) { return p.hasUpgrade('evo_hl_1'); }
+function hlyE2(p) { return p.hasUpgrade('evo_hl_2'); }
+function hlyFull(p) { return typeof hasLegacyFullEvo === 'function' && hasLegacyFullEvo(p, 'ho_ly'); }
+function hlyHas(p, slot) { return typeof FEATURE_EVO34 !== 'undefined' && FEATURE_EVO34 && typeof ownedEvos === 'function' && ownedEvos(p).some(e => e.evoSlot === slot); }
+function hlyCombo(p, key) { return typeof EvoBodyKit !== 'undefined' && EvoBodyKit.combo(p, key); }
+function hlySfx(n) { if (typeof soundSystem !== 'undefined' && soundSystem && !soundSystem.muted && typeof soundSystem[n] === 'function') soundSystem[n](); }
+function hlyText(p, s, c, sz, dy) { addFloatingText(hlyCx(p), p.y + (p.id === 1 ? -14 - (dy || 0) : p.h + 18 + (dy || 0)), s, c, sz || 12); }
+function hlyFireMax(p) { return hlyFull(p) ? 5 : (hlyE1(p) ? 4 : 3); }
+function hlyCdMax(p) { return hlyE2(p) ? HL.CD_E2 : HL.CD; }
+function hlyIsFox(p) { return !!(p.hlyFox || p.hlyUltFox > 0); }
+function hlyClampX(x) { return Math.max(14, Math.min(canvas.width - 14, x)); }
+function hlyRage(p, n) { if (typeof EvoSystem !== 'undefined') EvoSystem.gain(p, 'custom', n); }
 // Toạ độ y (góc trên) khi cáo lướt tới trước mặt địch
-function hlFrontY(p, e) { return p.id === 1 ? e.y + e.h + 2 : e.y - p.h - 2; }
-function hlCircleHit(e, x, y, r) { return !!e && e.hp > 0 && Math.hypot(hlCx(e) - x, hlCy(e) - y) <= r + e.w * 0.35; }
+function hlyFrontY(p, e) { return p.id === 1 ? e.y + e.h + 2 : e.y - p.h - 2; }
+function hlyCircleHit(e, x, y, r) { return !!e && e.hp > 0 && Math.hypot(hlyCx(e) - x, hlyCy(e) - y) <= r + e.w * 0.35; }
 
 // ---------- MÊ HỒN ----------
-function hlLeadT(p) { return hlFull(p) ? HL.LEAD_FULL : HL.LEAD; }
-function hlAddCharm(p, e, amt) {
+function hlyLeadT(p) { return hlyFull(p) ? HL.LEAD_FULL : HL.LEAD; }
+function hlyAddCharm(p, e, amt) {
     if (!e || !(e.hp > 0) || !(amt > 0) || p.empT > 0) return;
-    e.hlCharmIdle = 0;
-    if (e.hlImm > 0 || e.hlLeadT > 0) return;
-    e.hlCharm = Math.min(100, (e.hlCharm || 0) + amt);
-    e.hlCharmFx = 12;
-    if (e.hlCharm >= 100) hlLead(p, e, hlLeadT(p));
+    e.hlyCharmIdle = 0;
+    if (e.hlyImm > 0 || e.hlyLeadT > 0) return;
+    e.hlyCharm = Math.min(100, (e.hlyCharm || 0) + amt);
+    e.hlyCharmFx = 12;
+    if (e.hlyCharm >= 100) hlyLead(p, e, hlyLeadT(p));
 }
 // MÊ HỒN DẪN: dùng chung cơ chế Mê Hoặc của Idol (idolCharmT: đi về phía đối thủ, không bắn)
-function hlLead(p, e, T, force) {
-    e.hlCharm = 0;
+function hlyLead(p, e, T, force) {
+    e.hlyCharm = 0;
     if (e.weapon === 'juggernaut') {
-        e.hlImm = HL.IMM;
-        addFloatingText(hlCx(e), e.y + (e.id === 1 ? -16 : e.h + 20), 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11);
+        e.hlyImm = HL.IMM;
+        addFloatingText(hlyCx(e), e.y + (e.id === 1 ? -16 : e.h + 20), 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11);
         return;
     }
     e.idolCharmT = Math.max(e.idolCharmT || 0, T);
-    e.hlLeadT = Math.max(e.hlLeadT || 0, T);
-    e.hlImm = Math.max(e.hlImm || 0, T + HL.IMM);
-    addFloatingText(hlCx(e), e.y + (e.id === 1 ? -18 : e.h + 24), '💘 MÊ HỒN DẪN!', HL_C.rose, 14);
-    spawnSparkParticles(hlCx(e), hlCy(e), HL_C.petal, 16);
-    spawnSparkParticles(hlCx(e), hlCy(e), HL_C.violet, 10);
-    if (hlFull(p)) p.hlCd = 0;
-    if (hlCombo(p, '2+4') && p.skillCd > 0) p.skillCd = Math.max(0, p.skillCd - 180);
-    if (!force) hlRage(p, 10);
-    hlSfx('playPowerup');
+    e.hlyLeadT = Math.max(e.hlyLeadT || 0, T);
+    e.hlyImm = Math.max(e.hlyImm || 0, T + HL.IMM);
+    addFloatingText(hlyCx(e), e.y + (e.id === 1 ? -18 : e.h + 24), '💘 MÊ HỒN DẪN!', HL_C.rose, 14);
+    spawnSparkParticles(hlyCx(e), hlyCy(e), HL_C.petal, 16);
+    spawnSparkParticles(hlyCx(e), hlyCy(e), HL_C.violet, 10);
+    if (hlyFull(p)) p.hlyCd = 0;
+    if (hlyCombo(p, '2+4') && p.skillCd > 0) p.skillCd = Math.max(0, p.skillCd - 180);
+    if (!force) hlyRage(p, 10);
+    hlySfx('playPowerup');
 }
 
 // ---------- LỬA HỒ LY ----------
-function hlSummon(p, n, keep) {
-    if (!keep) p.hlFires = [];
-    const base = p.hlFires.length;
-    for (let i = 0; i < n; i++) p.hlFires.push({ a: +(((base + i) * Math.PI * 2) / Math.max(1, n)).toFixed(3), t: 0, st: 0, x: 0, y: 0, k: 0 });
+function hlySummon(p, n, keep) {
+    if (!keep) p.hlyFires = [];
+    const base = p.hlyFires.length;
+    for (let i = 0; i < n; i++) p.hlyFires.push({ a: +(((base + i) * Math.PI * 2) / Math.max(1, n)).toFixed(3), t: 0, st: 0, x: 0, y: 0, k: 0 });
 }
 // Vị trí ngọn lửa đang bay quanh xe
-function hlFirePos(p, f) {
-    const ang = f.a + (p.hlTick || 0) * 0.07, r = p.w * 0.5 + 13;
-    return [hlCx(p) + Math.cos(ang) * r, hlCy(p) + Math.sin(ang) * r * 0.78];
+function hlyFirePos(p, f) {
+    const ang = f.a + (p.hlyTick || 0) * 0.07, r = p.w * 0.5 + 13;
+    return [hlyCx(p) + Math.cos(ang) * r, hlyCy(p) + Math.sin(ang) * r * 0.78];
 }
-function hlFireDmg(p, ult) { return p.damage * HL.FDMG * (ult ? 1.5 : 1); }
-function hlLaunch(p, f) {
-    const e = hlEnemy(p);
+function hlyFireDmg(p, ult) { return p.damage * HL.FDMG * (ult ? 1.5 : 1); }
+function hlyLaunch(p, f) {
+    const e = hlyEnemy(p);
     if (!e) return;
-    const dx = hlCx(e) - f.x, dy = hlCy(e) - f.y, L = Math.hypot(dx, dy) || 1;
+    const dx = hlyCx(e) - f.x, dy = hlyCy(e) - f.y, L = Math.hypot(dx, dy) || 1;
     spawnBullet(p, {
         x: f.x - 5, y: f.y - 5, w: 10, h: 10, vx: dx / L * HL.FSPD, vy: dy / L * HL.FSPD,
-        dmg: hlFireDmg(p, f.k === 2), hook: 'ho_ly', hlK: 'fire', hlUlt: f.k === 2 ? 1 : 0,
+        dmg: hlyFireDmg(p, f.k === 2), hook: 'ho_ly', hlyK: 'fire', hlyUlt: f.k === 2 ? 1 : 0,
     });
-    hlSfx('playShoot');
+    hlySfx('playShoot');
 }
-function hlFiresTick(p) {
-    const fs = p.hlFires || [];
+function hlyFiresTick(p) {
+    const fs = p.hlyFires || [];
     for (const f of fs) {
         f.t++;
         if (f.st === 0 && f.t >= HL.LIFE) {
-            const [x, y] = hlFirePos(p, f);
+            const [x, y] = hlyFirePos(p, f);
             f.st = 1; f.t = 0; f.x = Math.round(x * 10) / 10; f.y = Math.round(y * 10) / 10;
         } else if (f.st === 1 && f.t >= HL.AIM) {
-            hlLaunch(p, f); f.st = 2;
+            hlyLaunch(p, f); f.st = 2;
         }
     }
-    if (fs.some(f => f.st === 2)) p.hlFires = fs.filter(f => f.st !== 2);
+    if (fs.some(f => f.st === 2)) p.hlyFires = fs.filter(f => f.st !== 2);
 }
-function hlOrbitCount(p) { let n = 0; for (const f of p.hlFires || []) if (f.st === 0) n++; return n; }
+function hlyOrbitCount(p) { let n = 0; for (const f of p.hlyFires || []) if (f.st === 0) n++; return n; }
 
 // ---------- PHI HỒ ----------
-function hlPhiHo(p, inp) {
-    if (p.hlCd > 0) { hlText(p, `PHI HỒ ${(p.hlCd / 60).toFixed(1)}s`, '#94a3b8', 10); return; }
+function hlyPhiHo(p, inp) {
+    if (p.hlyCd > 0) { hlyText(p, `PHI HỒ ${(p.hlyCd / 60).toFixed(1)}s`, '#94a3b8', 10); return; }
     if ((typeof groundedBlock === 'function' && groundedBlock(p)) || p.rootTimer > 0) return;
-    const e = hlEnemy(p);
+    const e = hlyEnemy(p);
     let dir = inp.l && !inp.r ? -1 : (inp.r && !inp.l ? 1 : 0);
-    if (!dir) dir = e && hlCx(e) < hlCx(p) ? -1 : 1;
-    p.hlDashT = HL.DASH_T; p.hlDashDir = dir; p.hlInvT = HL.INV; p.hlCd = hlCdMax(p);
-    p.hlTrail = [];
-    hlSummon(p, hlFireMax(p));
-    if (hlE2(p)) {
-        const x0 = hlCx(p), x1 = hlClampX(x0 + dir * HL.DASH_T * HL.DASH_V);
+    if (!dir) dir = e && hlyCx(e) < hlyCx(p) ? -1 : 1;
+    p.hlyDashT = HL.DASH_T; p.hlyDashDir = dir; p.hlyInvT = HL.INV; p.hlyCd = hlyCdMax(p);
+    p.hlyTrail = [];
+    hlySummon(p, hlyFireMax(p));
+    if (hlyE2(p)) {
+        const x0 = hlyCx(p), x1 = hlyClampX(x0 + dir * HL.DASH_T * HL.DASH_V);
         bodyEffects.push(new HoLyTrail(p, Math.min(x0, x1), Math.max(x0, x1)));
     }
-    hlText(p, '💨 PHI HỒ', HL_C.violet, 12);
-    spawnSparkParticles(hlCx(p), hlCy(p), HL_C.indigo, 10);
-    hlRage(p, 3);
-    hlSfx('playDash');
+    hlyText(p, '💨 PHI HỒ', HL_C.violet, 12);
+    spawnSparkParticles(hlyCx(p), hlyCy(p), HL_C.indigo, 10);
+    hlyRage(p, 3);
+    hlySfx('playDash');
 }
 
 // ---------- Evo 3: HỒ BIẾN ----------
-function hlToggleForm(p) {
-    p.hlFox = p.hlFox ? 0 : 1;
-    p.hlFormFx = 34; p.hlFoxAutoT = 0;
-    hlText(p, p.hlFox ? '🦊 HỒ BIẾN · CÁO' : '✿ HỒ BIẾN · NGƯỜI', p.hlFox ? HL_C.violet : HL_C.petal, 13);
-    spawnSparkParticles(hlCx(p), hlCy(p), HL_C.violet, 18);
-    spawnSparkParticles(hlCx(p), hlCy(p), HL_C.petal, 10);
-    if (hlCombo(p, '3+4')) hlRage(p, 8);
-    hlSfx('playPowerup');
+function hlyToggleForm(p) {
+    p.hlyFox = p.hlyFox ? 0 : 1;
+    p.hlyFormFx = 34; p.hlyFoxAutoT = 0;
+    hlyText(p, p.hlyFox ? '🦊 HỒ BIẾN · CÁO' : '✿ HỒ BIẾN · NGƯỜI', p.hlyFox ? HL_C.violet : HL_C.petal, 13);
+    spawnSparkParticles(hlyCx(p), hlyCy(p), HL_C.violet, 18);
+    spawnSparkParticles(hlyCx(p), hlyCy(p), HL_C.petal, 10);
+    if (hlyCombo(p, '3+4')) hlyRage(p, 8);
+    hlySfx('playPowerup');
 }
 // Đòn cường hoá đã sẵn sàng (3 đòn thường trúng)
-function hlPowReady(p) { return hlHas(p, 3) && (p.hlHits || 0) >= 3; }
-function hlPowCharm(p) { return HL.CH_POW + (hlCombo(p, '2+3') ? 15 : 0); }
+function hlyPowReady(p) { return hlyHas(p, 3) && (p.hlyHits || 0) >= 3; }
+function hlyPowCharm(p) { return HL.CH_POW + (hlyCombo(p, '2+3') ? 15 : 0); }
 // Đếm đòn thường trúng (Evo 3)
-function hlCountHit(p) { if (hlHas(p, 3) && !(p.hlHits >= 3)) { p.hlHits = (p.hlHits || 0) + 1; if (p.hlHits >= 3) hlText(p, p.hlFox || p.hlUltFox > 0 ? '🌀 CỬU VĨ TOÀN SẴN SÀNG' : '🏹 HỒ MỊ TIỄN SẴN SÀNG', HL_C.rose, 11, 12); } }
+function hlyCountHit(p) { if (hlyHas(p, 3) && !(p.hlyHits >= 3)) { p.hlyHits = (p.hlyHits || 0) + 1; if (p.hlyHits >= 3) hlyText(p, p.hlyFox || p.hlyUltFox > 0 ? '🌀 CỬU VĨ TOÀN SẴN SÀNG' : '🏹 HỒ MỊ TIỄN SẴN SÀNG', HL_C.rose, 11, 12); } }
 
 // Bắn (Người) hoặc quất đuôi (Cáo)
-function hlAttack(p, now) {
-    if (p.hlAct || p.hlGap > 0 || p.hp <= 0) return;
-    const ult = p.hlUltFox > 0;
+function hlyAttack(p, now) {
+    if (p.hlyAct || p.hlyGap > 0 || p.hp <= 0) return;
+    const ult = p.hlyUltFox > 0;
     if (!ult && p.ammo < 1) return;
-    const e = hlEnemy(p);
+    const e = hlyEnemy(p);
     if (!e) return;
-    const pow = hlPowReady(p);
+    const pow = hlyPowReady(p);
     if (!ult) { p.ammo--; p.lastShot = now; }
-    if (hlIsFox(p)) {
+    if (hlyIsFox(p)) {
         const r = ult ? 70 : (pow ? HL.W_R_POW : HL.W_R);
-        p.hlAct = { k: 'whip', t: 0, x: Math.round(hlClampX(hlCx(p))), x0: Math.round(hlCx(p)), y0: p.y, ty: hlFrontY(p, e), sy: Math.round(hlCy(e)), r, pow: pow ? 1 : 0, ult: ult ? 1 : 0, warn: ult ? 14 : HL.W_WARN };
-        if (pow) p.hlHits = 0;
-        p.hlGap = ult ? 6 : HL.GAP;
+        p.hlyAct = { k: 'whip', t: 0, x: Math.round(hlyClampX(hlyCx(p))), x0: Math.round(hlyCx(p)), y0: p.y, ty: hlyFrontY(p, e), sy: Math.round(hlyCy(e)), r, pow: pow ? 1 : 0, ult: ult ? 1 : 0, warn: ult ? 14 : HL.W_WARN };
+        if (pow) p.hlyHits = 0;
+        p.hlyGap = ult ? 6 : HL.GAP;
         return;
     }
-    const dir = hlDir(p);
+    const dir = hlyDir(p);
     if (pow) {
-        p.hlHits = 0;
-        spawnBullet(p, { x: hlCx(p) - 4, y: dir < 0 ? p.y - 24 : p.y + p.h, w: 8, h: 24, vx: 0, vy: dir * C.bulletSpeed * 1.6, dmg: p.damage * 2, hook: 'ho_ly', hlK: 'arrow', isPiercing: true });
-        hlText(p, '🏹 HỒ MỊ TIỄN', HL_C.rose, 12);
+        p.hlyHits = 0;
+        spawnBullet(p, { x: hlyCx(p) - 4, y: dir < 0 ? p.y - 24 : p.y + p.h, w: 8, h: 24, vx: 0, vy: dir * C.bulletSpeed * 1.6, dmg: p.damage * 2, hook: 'ho_ly', hlyK: 'arrow', isPiercing: true });
+        hlyText(p, '🏹 HỒ MỊ TIỄN', HL_C.rose, 12);
         triggerScreenShake(2, 4);
     } else {
-        spawnBullet(p, { x: hlCx(p) - 4, y: dir < 0 ? p.y - 10 : p.y + p.h + 2, w: 8, h: 8, vx: 0, vy: dir * C.bulletSpeed * HL.BALL_SPD, dmg: p.damage, hook: 'ho_ly', hlK: 'ball' });
+        spawnBullet(p, { x: hlyCx(p) - 4, y: dir < 0 ? p.y - 10 : p.y + p.h + 2, w: 8, h: 8, vx: 0, vy: dir * C.bulletSpeed * HL.BALL_SPD, dmg: p.damage, hook: 'ho_ly', hlyK: 'ball' });
     }
-    p.hlMuzzle = 8; p.hlGap = HL.GAP;
-    hlSfx('playShoot');
+    p.hlyMuzzle = 8; p.hlyGap = HL.GAP;
+    hlySfx('playShoot');
 }
 
 // Cáo quất đuôi (cả Tuyệt Kỹ Thiên Hồ): cảnh báo -> lướt lên -> quất vòng -> lùi về
-function hlWhipStrike(p, e, a) {
+function hlyWhipStrike(p, e, a) {
     const D = p.damage * (a.pow ? 2 : HL.W_DMG);
-    if (hlCircleHit(e, a.x, a.sy, a.r)) {
-        hlDeal(p, e, D, a.pow ? hlPowCharm(p) : HL.CH_WHIP, { isPiercing: true }, a.ult ? 'ult' : (a.pow ? 'pow' : 'hit'));
-        if (a.pow && e.hp > 0) e.kbX = Math.max(-5, Math.min(5, (a.x - hlCx(e)) * 0.18)); // kéo nhẹ vào tâm vòng
+    if (hlyCircleHit(e, a.x, a.sy, a.r)) {
+        hlyDeal(p, e, D, a.pow ? hlyPowCharm(p) : HL.CH_WHIP, { isPiercing: true }, a.ult ? 'ult' : (a.pow ? 'pow' : 'hit'));
+        if (a.pow && e.hp > 0) e.kbX = Math.max(-5, Math.min(5, (a.x - hlyCx(e)) * 0.18)); // kéo nhẹ vào tâm vòng
     }
     if (typeof hitWorldObjects === 'function') hitWorldObjects(p, a.x, a.sy, a.r, D * 0.8, 'blade');
-    if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'hlWhip', a.pow || a.ult ? 28 : 20, { x: a.x, y: a.sy, r: a.r, pow: a.pow, ult: a.ult, dir: hlDir(p) });
+    if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'hlyWhip', a.pow || a.ult ? 28 : 20, { x: a.x, y: a.sy, r: a.r, pow: a.pow, ult: a.ult, dir: hlyDir(p) });
     spawnSparkParticles(a.x, a.sy, HL_C.violet, a.pow ? 18 : 10);
     triggerScreenShake(a.pow || a.ult ? 6 : 3, 8);
-    hlSfx(a.pow || a.ult ? 'playExplosion' : 'playShoot');
+    hlySfx(a.pow || a.ult ? 'playExplosion' : 'playShoot');
 }
 // Gây sát thương trực tiếp + Mê Hồn + đếm đòn. kind: 'hit' (đòn thường) | 'pow' | 'ult' | 'fx'
-function hlDeal(p, e, dmg, charm, opts, kind) {
+function hlyDeal(p, e, dmg, charm, opts, kind) {
     if (!e || e.hp <= 0) return false;
     const hp0 = e.hp, sh0 = e.shield || 0;
     if (kind === 'ult' && typeof EvoA !== 'undefined' && p.evoPilot) {
-        const d = p.evoPilot, reserve = p.hlUltFox > 0 ? (d.hlReserve || 0) : 0;
+        const d = p.evoPilot, reserve = p.hlyUltFox > 0 ? (d.hlyReserve || 0) : 0;
         if (d.budget !== undefined) dmg = Math.min(dmg, Math.max(0, d.budget - reserve));
         if (dmg > 0.001) EvoA.hit(p, e, dmg, 0, opts || {});
     } else e.takeDamage(dmg, p, opts || {});
     const land = e.hp < hp0 || (e.shield || 0) < sh0;
     if (land) {
-        hlAddCharm(p, e, charm);
-        if (kind === 'hit') hlCountHit(p);
-        if (kind !== 'ult') hlRage(p, 3);
+        hlyAddCharm(p, e, charm);
+        if (kind === 'hit') hlyCountHit(p);
+        if (kind !== 'ult') hlyRage(p, 3);
     }
     return land;
 }
-function hlActTick(p) {
-    const a = p.hlAct;
+function hlyActTick(p) {
+    const a = p.hlyAct;
     if (!a) return;
-    const e = hlEnemy(p);
-    if (!e || p.hp <= 0 || gameState.phase !== 'playing') { p.y = a.y0; p.hlAct = null; return; }
+    const e = hlyEnemy(p);
+    if (!e || p.hp <= 0 || gameState.phase !== 'playing') { p.y = a.y0; p.hlyAct = null; return; }
     a.t++;
     if (a.k === 'whip') {
         const W = a.warn, O = HL.W_OUT, H = HL.W_HOLD, B = HL.W_BACK;
@@ -226,16 +226,16 @@ function hlActTick(p) {
             const k = 1 - Math.pow(1 - (a.t - W) / O, 3);
             p.y = a.y0 + (a.ty - a.y0) * k;
             p.x = a.x0 + (a.x - a.x0) * k - p.w / 2;
-            if (a.t === W + O) hlWhipStrike(p, e, a);
+            if (a.t === W + O) hlyWhipStrike(p, e, a);
             return;
         }
         if (a.t <= W + O + H) return;
         const k = Math.min(1, (a.t - W - O - H) / B);
         p.y = a.ty + (a.y0 - a.ty) * k;
-        if (k >= 1) { p.y = a.y0; p.hlAct = null; }
+        if (k >= 1) { p.y = a.y0; p.hlyAct = null; }
         return;
     }
-    if (a.k === 'pounce' && typeof hlPounceTick === 'function') hlPounceTick(p, e, a);
+    if (a.k === 'pounce' && typeof hlyPounceTick === 'function') hlyPounceTick(p, e, a);
 }
 
 // ---------- Vệt lửa cáo (Evo 2) ----------
@@ -246,7 +246,7 @@ class HoLyTrail {
     }
     update() {
         if (!this.active) return;
-        const o = this.team === 1 ? p1 : p2, e = o && hlEnemy(o);
+        const o = this.team === 1 ? p1 : p2, e = o && hlyEnemy(o);
         if (--this.life <= 0 || !o || gameState.phase !== 'playing') { this.active = false; return; }
         if (this.hitT > 0) this.hitT--;
         if (!e) return;
@@ -259,16 +259,16 @@ class HoLyTrail {
             e.bullets.splice(i, 1);
             this.n++;
             spawnSparkParticles(bx, by, HL_C.violet, 8);
-            spawnBullet(o, { x: bx - 3, y: by - 3, w: 6, h: 6, vx: 0, vy: hlDir(o) * C.bulletSpeed * 1.4, dmg: o.damage * 0.25, hook: 'ho_ly', hlK: 'ember' });
+            spawnBullet(o, { x: bx - 3, y: by - 3, w: 6, h: 6, vx: 0, vy: hlyDir(o) * C.bulletSpeed * 1.4, dmg: o.damage * 0.25, hook: 'ho_ly', hlyK: 'ember' });
             if (this.n >= 4) break;
         }
         // Địch chạm vệt lửa (lướt sang làn) -> bỏng nhẹ
-        if (!(this.hitT > 0) && e.hp > 0 && hlCx(e) > this.x0 - e.w / 2 && hlCx(e) < this.x1 + e.w / 2 && Math.abs(hlCy(e) - this.y) < 24) {
+        if (!(this.hitT > 0) && e.hp > 0 && hlyCx(e) > this.x0 - e.w / 2 && hlyCx(e) < this.x1 + e.w / 2 && Math.abs(hlyCy(e) - this.y) < 24) {
             this.hitT = 20;
-            hlDeal(o, e, o.damage * 0.2, HL.CH_EMBER, { isDot: true }, 'fx');
+            hlyDeal(o, e, o.damage * 0.2, HL.CH_EMBER, { isDot: true }, 'fx');
         }
     }
-    draw() { if (typeof hlDrawTrail === 'function') hlDrawTrail(this); }
+    draw() { if (typeof hlyDrawTrail === 'function') hlyDrawTrail(this); }
 }
 
 // ---------- Bóng cáo (Skill dạng Cáo "Hồ Ảnh Tam Bộ"): lao chéo vào địch, quất đuôi tròn ----------
@@ -276,18 +276,18 @@ class HoLyShade {
     constructor(owner, i, n) {
         this.team = owner.id; this.i = i; this.active = true; this.ph = 'wait'; this.t = 0;
         this.delay = i * 14; this.side = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
-        this.x = Math.round(hlCx(owner)); this.y = Math.round(hlCy(owner));
+        this.x = Math.round(hlyCx(owner)); this.y = Math.round(hlyCy(owner));
         this.sx = this.x; this.sy = this.y; this.tx = this.x; this.ty = this.y; this.r = 38; this.dmg = owner.damage * 0.7;
     }
     update() {
         if (!this.active) return;
-        const o = this.team === 1 ? p1 : p2, e = o && hlEnemy(o);
+        const o = this.team === 1 ? p1 : p2, e = o && hlyEnemy(o);
         if (!o || !e || gameState.phase !== 'playing') { this.active = false; return; }
         this.t++;
         if (this.ph === 'wait') {
             if (this.t < this.delay) return;
-            this.sx = Math.round(hlClampX(hlCx(o) + this.side * 70)); this.sy = Math.round(hlCy(o));
-            this.tx = Math.round(hlClampX(hlCx(e) + this.side * 30)); this.ty = Math.round(hlCy(e));
+            this.sx = Math.round(hlyClampX(hlyCx(o) + this.side * 70)); this.sy = Math.round(hlyCy(o));
+            this.tx = Math.round(hlyClampX(hlyCx(e) + this.side * 30)); this.ty = Math.round(hlyCy(e));
             this.x = this.sx; this.y = this.sy; this.ph = 'warn'; this.t = 0;
             return;
         }
@@ -297,93 +297,93 @@ class HoLyShade {
             this.x = Math.round(this.sx + (this.tx - this.sx) * q); this.y = Math.round(this.sy + (this.ty - this.sy) * q);
             if (k >= 1) {
                 this.ph = 'hit'; this.t = 0;
-                if (hlCircleHit(e, this.tx, this.ty, this.r)) hlDeal(o, e, this.dmg, 10, { isPiercing: true }, 'fx');
+                if (hlyCircleHit(e, this.tx, this.ty, this.r)) hlyDeal(o, e, this.dmg, 10, { isPiercing: true }, 'fx');
                 if (typeof hitWorldObjects === 'function') hitWorldObjects(o, this.tx, this.ty, this.r, this.dmg * 0.8, 'blade');
-                if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(o, 'hlWhip', 20, { x: this.tx, y: this.ty, r: this.r, pow: 0, ult: 0, dir: hlDir(o) });
+                if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(o, 'hlyWhip', 20, { x: this.tx, y: this.ty, r: this.r, pow: 0, ult: 0, dir: hlyDir(o) });
                 triggerScreenShake(3, 6);
-                hlSfx('playShoot');
+                hlySfx('playShoot');
             }
             return;
         }
         if (this.ph === 'hit') { if (this.t >= 8) { this.ph = 'fade'; this.t = 0; } return; }
         if (this.t >= 14) this.active = false;
     }
-    draw() { if (typeof hlDrawShade === 'function') hlDrawShade(this); }
+    draw() { if (typeof hlyDrawShade === 'function') hlyDrawShade(this); }
 }
 
 CharHooks.register('ho_ly', {
     setup() {
-        this.hlTick = 0; this.hlFires = []; this.hlPrevS = false; this.hlHoldT = 0; this.hlHoldUsed = 0;
-        this.hlCd = 0; this.hlDashT = 0; this.hlDashDir = 1; this.hlInvT = 0; this.hlTrail = [];
-        this.hlFox = 0; this.hlFormFx = 0; this.hlFoxAutoT = 0; this.hlHits = 0; this.hlAct = null;
-        this.hlMuzzle = 0; this.hlGap = 0; this.hlUltFox = 0; this.hlUltGap = 0; this.hlBlossom = 0;
-        hlSummon(this, hlFireMax(this));
+        this.hlyTick = 0; this.hlyFires = []; this.hlyPrevS = false; this.hlyHoldT = 0; this.hlyHoldUsed = 0;
+        this.hlyCd = 0; this.hlyDashT = 0; this.hlyDashDir = 1; this.hlyInvT = 0; this.hlyTrail = [];
+        this.hlyFox = 0; this.hlyFormFx = 0; this.hlyFoxAutoT = 0; this.hlyHits = 0; this.hlyAct = null;
+        this.hlyMuzzle = 0; this.hlyGap = 0; this.hlyUltFox = 0; this.hlyUltGap = 0; this.hlyBlossom = 0;
+        hlySummon(this, hlyFireMax(this));
         // Mê Hồn trên người địch (cả mình — trường hợp gương Hồ Ly vs Hồ Ly)
-        [this, hlEnemy(this)].forEach(v => { if (v) { v.hlCharm = 0; v.hlCharmIdle = 0; v.hlImm = 0; v.hlLeadT = 0; v.hlCharmFx = 0; v.hlLand = 0; } });
+        [this, hlyEnemy(this)].forEach(v => { if (v) { v.hlyCharm = 0; v.hlyCharmIdle = 0; v.hlyImm = 0; v.hlyLeadT = 0; v.hlyCharmFx = 0; v.hlyLand = 0; } });
     },
     update(inp) {
-        const p = this, t = ++p.hlTick;
-        if (p.hlMuzzle > 0) p.hlMuzzle--;
-        if (p.hlGap > 0) p.hlGap--;
-        if (p.hlFormFx > 0) p.hlFormFx--;
-        if (p.hlInvT > 0) p.hlInvT--;
-        if (p.hlCd > 0) p.hlCd--;
+        const p = this, t = ++p.hlyTick;
+        if (p.hlyMuzzle > 0) p.hlyMuzzle--;
+        if (p.hlyGap > 0) p.hlyGap--;
+        if (p.hlyFormFx > 0) p.hlyFormFx--;
+        if (p.hlyInvT > 0) p.hlyInvT--;
+        if (p.hlyCd > 0) p.hlyCd--;
         // Phi Hồ: lướt ngang
-        if (p.hlDashT > 0) {
-            p.hlDashT--;
-            p.x = Math.max(0, Math.min(canvas.width - p.w, p.x + p.hlDashDir * HL.DASH_V));
-            p.hlTrail.push(Math.round(p.x));
-            if (p.hlTrail.length > 6) p.hlTrail.shift();
-        } else if (p.hlTrail.length && t % 3 === 0) p.hlTrail.shift();
-        hlFiresTick(p);
-        hlActTick(p);
+        if (p.hlyDashT > 0) {
+            p.hlyDashT--;
+            p.x = Math.max(0, Math.min(canvas.width - p.w, p.x + p.hlyDashDir * HL.DASH_V));
+            p.hlyTrail.push(Math.round(p.x));
+            if (p.hlyTrail.length > 6) p.hlyTrail.shift();
+        } else if (p.hlyTrail.length && t % 3 === 0) p.hlyTrail.shift();
+        hlyFiresTick(p);
+        hlyActTick(p);
         // Dạng Cáo: cứ 2s một ngọn lửa tự bay ra (1+3: 1.5s)
-        if (hlIsFox(p) && !p.hlAct) {
-            const every = hlCombo(p, '1+3') ? 90 : HL.FOX_AUTO;
-            if (++p.hlFoxAutoT >= every) {
-                p.hlFoxAutoT = 0;
-                const [x, y] = hlFirePos(p, { a: (t % 63) / 10 });
-                p.hlFires.push({ a: 0, t: 0, st: 1, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, k: 1 });
+        if (hlyIsFox(p) && !p.hlyAct) {
+            const every = hlyCombo(p, '1+3') ? 90 : HL.FOX_AUTO;
+            if (++p.hlyFoxAutoT >= every) {
+                p.hlyFoxAutoT = 0;
+                const [x, y] = hlyFirePos(p, { a: (t % 63) / 10 });
+                p.hlyFires.push({ a: 0, t: 0, st: 1, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, k: 1 });
             }
         }
-        if (p.hlUltFox > 0 && typeof hlUltFoxTick === 'function') hlUltFoxTick(p);
+        if (p.hlyUltFox > 0 && typeof hlyUltFoxTick === 'function') hlyUltFoxTick(p);
     },
     speed(v) {
-        if (this.hlDashT > 0 || this.hlAct) return 0;
-        let m = 1 + 0.06 * hlOrbitCount(this);
-        if (hlIsFox(this)) m *= 1.3;
+        if (this.hlyDashT > 0 || this.hlyAct) return 0;
+        let m = 1 + 0.06 * hlyOrbitCount(this);
+        if (hlyIsFox(this)) m *= 1.3;
         return v * m;
     },
     shoot(inp, now) {
         const p = this;
         // Câm lặng / Mê Hoặc / đang lướt: huỷ thao tác giữ
-        if (p.silenceTimer > 0 || p.idolCharmT > 0) { p.hlPrevS = false; p.hlHoldT = 0; p.hlHoldUsed = 0; return true; }
-        const s = !!inp.s, rel = !s && p.hlPrevS;
-        p.hlPrevS = s;
-        if (p.hlUltFox > 0) { // Thiên Hồ: mỗi nhấp quất vòng đuôi lớn
-            if (s && !p.hlAct && !(p.hlGap > 0) && !(p.hlPounce)) hlAttack(p, now);
-            p.hlHoldT = 0;
+        if (p.silenceTimer > 0 || p.idolCharmT > 0) { p.hlyPrevS = false; p.hlyHoldT = 0; p.hlyHoldUsed = 0; return true; }
+        const s = !!inp.s, rel = !s && p.hlyPrevS;
+        p.hlyPrevS = s;
+        if (p.hlyUltFox > 0) { // Thiên Hồ: mỗi nhấp quất vòng đuôi lớn
+            if (s && !p.hlyAct && !(p.hlyGap > 0) && !(p.hlyPounce)) hlyAttack(p, now);
+            p.hlyHoldT = 0;
             return true;
         }
         if (s) {
-            p.hlHoldT++;
-            if (hlHas(p, 3) && p.hlHoldT === HL.FORM && !p.hlHoldUsed && !p.hlAct) { hlToggleForm(p); p.hlHoldUsed = 1; }
+            p.hlyHoldT++;
+            if (hlyHas(p, 3) && p.hlyHoldT === HL.FORM && !p.hlyHoldUsed && !p.hlyAct) { hlyToggleForm(p); p.hlyHoldUsed = 1; }
             return true;
         }
         if (rel) {
-            const h = p.hlHoldT, used = p.hlHoldUsed;
-            p.hlHoldT = 0; p.hlHoldUsed = 0;
+            const h = p.hlyHoldT, used = p.hlyHoldUsed;
+            p.hlyHoldT = 0; p.hlyHoldUsed = 0;
             if (used) return true;
-            if (h < HL.TAP) hlAttack(p, now);
-            else if (h <= HL.HOLD_MAX && !p.hlAct) hlPhiHo(p, inp);
+            if (h < HL.TAP) hlyAttack(p, now);
+            else if (h <= HL.HOLD_MAX && !p.hlyAct) hlyPhiHo(p, inp);
         }
         return true;
     },
     beforeDamage(amount, attacker, options) {
         const o = options || {};
         if (o.isEnvironmental) return false;
-        if (this.hlInvT > 0 || this.hlDashT > 0) return true;
-        if (this.hlAct && this.hlAct.k === 'pounce' && this.hlAct.air) return true;
+        if (this.hlyInvT > 0 || this.hlyDashT > 0) return true;
+        if (this.hlyAct && this.hlyAct.k === 'pounce' && this.hlyAct.air) return true;
         return false;
     },
 });
@@ -391,37 +391,37 @@ CharHooks.register('ho_ly', {
 // Đạn Hồ Ly trúng: Mê Hồn, đếm đòn, hồi Phi Hồ
 BulletHooks.register('ho_ly', {
     hit(b, attacker, victim) {
-        if (!attacker || !victim || !(victim instanceof Player) || !victim.hlLand) return;
-        const k = b.hlK;
+        if (!attacker || !victim || !(victim instanceof Player) || !victim.hlyLand) return;
+        const k = b.hlyK;
         if (k === 'fire') {
-            hlAddCharm(attacker, victim, hlE1(attacker) ? HL.CH_FIRE_E1 : HL.CH_FIRE);
-            attacker.hlCd = Math.max(0, (attacker.hlCd || 0) - HL.CD_HIT);
-            if (!b.hlUlt) hlRage(attacker, 2);
+            hlyAddCharm(attacker, victim, hlyE1(attacker) ? HL.CH_FIRE_E1 : HL.CH_FIRE);
+            attacker.hlyCd = Math.max(0, (attacker.hlyCd || 0) - HL.CD_HIT);
+            if (!b.hlyUlt) hlyRage(attacker, 2);
         } else if (k === 'arrow') {
-            hlAddCharm(attacker, victim, hlPowCharm(attacker));
-            if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(attacker, 'hlBloom', 26, { x: Math.round(hlCx(victim)), y: Math.round(hlCy(victim)) });
-            if (typeof hitWorldObjects === 'function') hitWorldObjects(attacker, hlCx(victim), hlCy(victim), 34, attacker.damage * 0.5, 'explosion');
-            hlRage(attacker, 4);
+            hlyAddCharm(attacker, victim, hlyPowCharm(attacker));
+            if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(attacker, 'hlyBloom', 26, { x: Math.round(hlyCx(victim)), y: Math.round(hlyCy(victim)) });
+            if (typeof hitWorldObjects === 'function') hitWorldObjects(attacker, hlyCx(victim), hlyCy(victim), 34, attacker.damage * 0.5, 'explosion');
+            hlyRage(attacker, 4);
         } else if (k === 'ember') {
-            hlAddCharm(attacker, victim, HL.CH_EMBER);
+            hlyAddCharm(attacker, victim, HL.CH_EMBER);
         } else {
-            hlAddCharm(attacker, victim, HL.CH_BALL);
-            hlCountHit(attacker);
-            hlRage(attacker, 3);
+            hlyAddCharm(attacker, victim, HL.CH_BALL);
+            hlyCountHit(attacker);
+            hlyRage(attacker, 3);
         }
     },
-    draw(b) { if (typeof hlDrawBullet === 'function') hlDrawBullet(b); },
+    draw(b) { if (typeof hlyDrawBullet === 'function') hlyDrawBullet(b); },
 });
 
 // Nạn nhân: tick Mê Hồn (phân rã khi không bị đánh 3s, miễn sau Mê Hồn Dẫn)
 (function () {
     const orig = Player.prototype.update;
     Player.prototype.update = function () {
-        if (gameState.phase === 'playing' && (this.hlCharm > 0 || this.hlImm > 0 || this.hlLeadT > 0 || this.hlCharmFx > 0)) {
-            if (this.hlLeadT > 0) this.hlLeadT--;
-            if (this.hlImm > 0) this.hlImm--;
-            if (this.hlCharmFx > 0) this.hlCharmFx--;
-            if (this.hlCharm > 0 && ++this.hlCharmIdle >= HL.IDLE) this.hlCharm = Math.max(0, this.hlCharm - HL.DECAY / 60);
+        if (gameState.phase === 'playing' && (this.hlyCharm > 0 || this.hlyImm > 0 || this.hlyLeadT > 0 || this.hlyCharmFx > 0)) {
+            if (this.hlyLeadT > 0) this.hlyLeadT--;
+            if (this.hlyImm > 0) this.hlyImm--;
+            if (this.hlyCharmFx > 0) this.hlyCharmFx--;
+            if (this.hlyCharm > 0 && ++this.hlyCharmIdle >= HL.IDLE) this.hlyCharm = Math.max(0, this.hlyCharm - HL.DECAY / 60);
         }
         return orig.apply(this, arguments);
     };
@@ -430,10 +430,10 @@ BulletHooks.register('ho_ly', {
     Player.prototype.takeDamage = function (amount, attacker, options) {
         const src = attacker && (attacker instanceof Player ? attacker : (attacker.owner instanceof Player ? attacker.owner : null));
         const mine = src && src !== this && src.weapon === 'ho_ly';
-        if (mine && typeof amount === 'number' && amount > 0 && this.hlLeadT > 0 && hlE2(src) && !(src.empT > 0)) amount *= 1.25;
+        if (mine && typeof amount === 'number' && amount > 0 && this.hlyLeadT > 0 && hlyE2(src) && !(src.empT > 0)) amount *= 1.25;
         const hp0 = this.hp, sh0 = this.shield || 0;
         const r = origTD.call(this, amount, attacker, options);
-        if (mine) this.hlLand = (this.hp < hp0 || (this.shield || 0) < sh0) ? 1 : 0;
+        if (mine) this.hlyLand = (this.hp < hp0 || (this.shield || 0) < sh0) ? 1 : 0;
         return r;
     };
 })();

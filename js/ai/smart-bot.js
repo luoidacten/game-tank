@@ -1284,37 +1284,37 @@ window.addEventListener('load', () => {
 (function () {
     const f = SmartBot.prototype.fire;
     SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
-        if (!bot || !enemy || bot.weapon !== 'ho_ly' || typeof hlCx !== 'function') return f.apply(this, arguments);
-        if (this.hlHold > 0) {
-            this.hlHold++;
-            inp.s = this.hlHold <= this.hlHoldN;
-            if (!inp.s) { this.hlHold = 0; this.tapCool = 4; if (this.hlDir) { inp.l = this.hlDir < 0; inp.r = this.hlDir > 0; } }
+        if (!bot || !enemy || bot.weapon !== 'ho_ly' || typeof hlyCx !== 'function') return f.apply(this, arguments);
+        if (this.hlyHold > 0) {
+            this.hlyHold++;
+            inp.s = this.hlyHold <= this.hlyHoldN;
+            if (!inp.s) { this.hlyHold = 0; this.tapCool = 4; if (this.hlyDir) { inp.l = this.hlyDir < 0; inp.r = this.hlyDir > 0; } }
             return;
         }
-        const dx = hlCx(enemy) - hlCx(bot), adx = Math.abs(dx);
-        if (bot.hlUltFox > 0) { inp.s = !bot.hlAct && adx < 55 && this.t % 6 < 2; return; }
-        if (bot.hlAct || bot.silenceTimer > 0) { inp.s = false; return; }
+        const dx = hlyCx(enemy) - hlyCx(bot), adx = Math.abs(dx);
+        if (bot.hlyUltFox > 0) { inp.s = !bot.hlyAct && adx < 55 && this.t % 6 < 2; return; }
+        if (bot.hlyAct || bot.silenceTimer > 0) { inp.s = false; return; }
         // Phi Hồ
-        if (!(bot.hlCd > 0) && this.t % 3 === 0) {
-            const cx = hlCx(bot), cy = hlCy(bot);
+        if (!(bot.hlyCd > 0) && this.t % 3 === 0) {
+            const cx = hlyCx(bot), cy = hlyCy(bot);
             const threat = (enemy.bullets || []).find(b => {
                 const towards = bot.id === 1 ? (b.vy || 0) > 0 : (b.vy || 0) < 0;
                 return towards && Math.abs(b.x + (b.w || 0) / 2 - cx) < bot.w * 0.7 + (b.w || 0) / 2 && Math.abs(b.y + (b.h || 0) / 2 - cy) < 170;
             });
-            const empty = !(bot.hlFires || []).length;
+            const empty = !(bot.hlyFires || []).length;
             if ((threat && Math.random() < 0.35 + 0.5 * (this.L ? this.L.dodge || 0.5 : 0.5)) || (empty && this.t % 30 === 0 && adx < 160)) {
-                this.hlHold = 1; this.hlHoldN = 17;
-                this.hlDir = threat ? (threat.x + (threat.w || 0) / 2 < cx ? 1 : -1) : 0;
-                if (this.hlDir && ((this.hlDir > 0 && cx > canvas.width - 70) || (this.hlDir < 0 && cx < 70))) this.hlDir = -this.hlDir;
+                this.hlyHold = 1; this.hlyHoldN = 17;
+                this.hlyDir = threat ? (threat.x + (threat.w || 0) / 2 < cx ? 1 : -1) : 0;
+                if (this.hlyDir && ((this.hlyDir > 0 && cx > canvas.width - 70) || (this.hlyDir < 0 && cx < 70))) this.hlyDir = -this.hlyDir;
                 inp.s = true; return;
             }
         }
         // Hồ Biến
-        if (typeof hlHas === 'function' && hlHas(bot, 3) && this.t % 20 === 0 && bot.ammo >= 1) {
-            const fox = !!bot.hlFox;
-            if ((!fox && adx < 45) || (fox && adx > 150)) { this.hlHold = 1; this.hlHoldN = 64; this.hlDir = 0; inp.s = true; return; }
+        if (typeof hlyHas === 'function' && hlyHas(bot, 3) && this.t % 20 === 0 && bot.ammo >= 1) {
+            const fox = !!bot.hlyFox;
+            if ((!fox && adx < 45) || (fox && adx > 150)) { this.hlyHold = 1; this.hlyHoldN = 64; this.hlyDir = 0; inp.s = true; return; }
         }
-        if (bot.hlFox) {
+        if (bot.hlyFox) {
             if (this.tapCool > 0) { this.tapCool--; inp.s = this.tapCool > 6; return; }
             if (adx < 28 && bot.ammo >= 1) { this.tapCool = 9; inp.s = true; return; }
             inp.s = false; return;
