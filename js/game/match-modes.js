@@ -69,7 +69,7 @@ const MatchModes = {
                     ${[1, 2, 3, 4, 5].map(l => `<button type="button" class="mm-opt" data-k="lv" data-v="${l}">${this.lvName(l)}</button>`).join('')}</div></div>
                 <div class="menu-actions">
                     <button type="button" class="glow-btn mode-card" data-opp="bot"><span class="mode-card-icon">🤖</span><span class="mode-card-text"><b>ĐẤU VỚI BOT</b><small>Bot chọn body / cấm chọn tự động</small></span></button>
-                    <button type="button" class="glow-btn mode-card" data-opp="local"><span class="mode-card-icon">👥</span><span class="mode-card-text"><b>2 NGƯỜI 1 MÁY</b><small>Điện thoại dọc hoặc sân ngang máy tính</small></span></button>
+                    <button type="button" class="glow-btn mode-card" data-opp="local"><span class="mode-card-icon">👥</span><span class="mode-card-text"><b>2 NGƯỜI 1 MÁY</b><small>Điện thoại (P2 lật 180°) hoặc máy tính (P1 trái · P2 phải)</small></span></button>
                     <button type="button" class="glow-btn mode-card mode-card-net" data-opp="online"><span class="mode-card-icon">🌐</span><span class="mode-card-text"><b>ONLINE</b><small>Tạo / vào phòng — chủ phòng quyết định chế độ</small></span></button>
                     <button type="button" class="glow-btn btn-dark menu-back" data-mmback="1">&#8592; QUAY LẠI</button>
                 </div>`;
@@ -650,7 +650,8 @@ const RankMode = {
         if (this.opp === 'bot') return pid === 'p1';
         return true;
     },
-    // 2 người 1 máy, điện thoại dọc: lượt của P2 thì lật màn 180° cho người ngồi phía trên
+    // 2 người 1 máy, điện thoại dọc: lượt của P2 thì lật màn 180° cho người ngồi phía trên.
+    // land(): bố cục PC 2 người (js/core/pc-layout.js) – 2 người ngồi cạnh nhau, không lật, chia trái/phải
     land() { return typeof PcLayout !== 'undefined' && (PcLayout.on || (this.opp === 'local' && PcLayout.screenOk() && PcLayout.want())); },
     flipFor(pid) { return this.opp === 'local' && pid === 'p2' && !this.land(); },
     pname(pid) { const n = this.s && this.s.names; return (n && n[pid]) || pid.toUpperCase(); },
