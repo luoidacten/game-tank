@@ -212,10 +212,38 @@ function showUpgradeScreen() {
     }
 }
 
+// Chốt chọn Body ở Hiệp 1 (dùng chung cho thẻ ngẫu nhiên & Chọn Tự Do / Rank — js/game/match-modes.js)
+function commitBodyPick(playerId, mod, div) {
+    const container = document.getElementById(`${playerId}-upgrades`);
+    const player = (playerId === 'p1') ? p1 : p2;
+    if (!container || !player || !mod) return;
+    player._bodySelectionState = null;
+    player.addUpgrade(mod.id); soundSystem.playPowerup();
+    const rb = div.querySelector('.gear-card-reroll-btn');
+    if (rb) rb.remove();
+    const finish = () => {
+        container.innerHTML = '';
+        div.style.background = '#27ae60';
+        div.style.cursor = 'default'; div.onclick = null;
+        container.appendChild(div);
+        if (typeof renderEquippedGearStrip === 'function') renderEquippedGearStrip(playerId, container);
+        handlePlayerReady(playerId);
+        if (typeof onlineManager !== 'undefined' && onlineManager.isOnline) {
+            onlineManager.sendLoadout(playerId);
+            onlineManager.sendReady(playerId);
+        }
+    };
+    // Chuyển sang bước chọn G.E.A.R Mốc 1 ngay sau khi chọn Body ở Hiệp 1
+    if (typeof showGearSelectionIfNeeded === 'function') showGearSelectionIfNeeded(playerId, finish);
+    else finish();
+}
+
 function renderStandardCards(playerId, list) {
     const container = document.getElementById(`${playerId}-upgrades`);
     if (!container) return;
     const player = (playerId === 'p1') ? p1 : p2;
+    // Chọn Tự Do / Rank: thay 3 thẻ ngẫu nhiên bằng lưới chọn mọi body / body đã chốt của set
+    if (typeof MatchModes !== 'undefined' && MatchModes.renderPick(playerId, container)) return;
 
     if (!player._bodySelectionState || player._bodySelectionState.round !== gameState.round) {
         const initial = [...list].sort(() => 0.5 - Math.random()).slice(0, 3);
@@ -281,37 +309,7 @@ function renderStandardCards(playerId, list) {
             };
         }
 
-        div.onclick = () => {
-            player._bodySelectionState = null;
-            player.addUpgrade(mod.id); soundSystem.playPowerup();
-            const rb = div.querySelector('.gear-card-reroll-btn');
-            if (rb) rb.remove();
-            // Chuyển sang bước chọn G.E.A.R Mốc 1 ngay sau khi chọn Body ở Hiệp 1
-            if (typeof showGearSelectionIfNeeded === 'function') {
-                showGearSelectionIfNeeded(playerId, () => {
-                    container.innerHTML = '';
-                    div.style.background = '#27ae60';
-                    div.style.cursor = 'default'; div.onclick = null;
-                    container.appendChild(div);
-                    if (typeof renderEquippedGearStrip === 'function') renderEquippedGearStrip(playerId, container);
-                    handlePlayerReady(playerId);
-                    if (typeof onlineManager !== 'undefined' && onlineManager.isOnline) {
-                        onlineManager.sendLoadout(playerId);
-                        onlineManager.sendReady(playerId);
-                    }
-                });
-                return;
-            }
-            container.innerHTML = '';
-            div.style.background = '#27ae60';
-            div.style.cursor = 'default'; div.onclick = null;
-            container.appendChild(div);
-            handlePlayerReady(playerId);
-            if (typeof onlineManager !== 'undefined' && onlineManager.isOnline) {
-                onlineManager.sendLoadout(playerId);
-                onlineManager.sendReady(playerId);
-            }
-        };
+        div.onclick = () => commitBodyPick(playerId, mod, div);
         container.appendChild(div);
     });
     state.justRerolledSlot = -1;
