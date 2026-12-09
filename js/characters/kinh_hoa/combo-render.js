@@ -170,7 +170,7 @@ window.addEventListener('load', () => {
             ctx.save(); ctx.translate(f.x, f.y); khGlowOn(KH_MOON, 14); ctx.globalAlpha = 0.5 + 0.5 * k;
             khMoonShape(12 + 5 * k, up > 0 ? Math.PI / 2 : -Math.PI / 2, KH_MOON); ctx.restore();
             ctx.globalAlpha = 0.7 + 0.3 * k; ctx.font = 'bold 10px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1f2';
-            ctx.save(); ctx.translate(f.x, f.side === 1 ? y1 + 12 : y0 - 6); if (f.side === 1) ctx.rotate(Math.PI);
+            ctx.save(); ctx.translate(f.x, f.side === 1 ? y1 + 12 : y0 - 6); if (f.side === 1 && !(typeof PcLayout !== 'undefined' && PcLayout.on)) ctx.rotate(Math.PI); // PC 2 người: chữ xuôi
             ctx.fillText('⚠ SAU LƯNG', 0, 0); ctx.restore();
         },
     };
