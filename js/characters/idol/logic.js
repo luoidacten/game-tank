@@ -19,7 +19,7 @@ const IDOL_STAGES = [
 const IDOL_STYLES = [
     { name: 'VŨ ĐẠO', cost: 20, cd: 300, c: '#ff6ad5' },
     { name: 'TÂM ĐIỂM', cost: 30, cd: 300, c: '#ffe066' },
-    { name: 'QUYẾN RŨ', cost: 35, cd: 480, c: '#ff4f9a' },
+    { name: 'QUYẾN RŨ', cost: 30, cd: 420, c: '#ff4f9a' },
 ];
 const IDOL_EVO_FANS = { evo_idol_1: 6, evo_idol_2: 12, full: 18 };
 const IDOL_SEL_CYCLE = 20;          // 0.33s / màu
@@ -319,7 +319,7 @@ function idolLaserFire(p, x, dmg, rock, pop, bal) {
 // 3. Trái Tim Mê Hoặc
 function idolCastHeart(p) {
     const pop = idolPrimary(p, 1), dir = idolDir(p), cx = p.x + p.w / 2, s = pop ? 17 : 13;
-    spawnBullet(p, { x: cx - s / 2, y: dir < 0 ? p.y - s - 2 : p.y + p.h + 2, w: s, h: s, vx: 0, vy: dir * C.bulletSpeed * (pop ? 1.4 : 1.0) * idolBS(p), dmg: 0.8 * idolDS(p), hook: 'idol_heart', idolPop: pop ? 1 : 0, idolRock: idolPrimary(p, 0) ? 1 : 0, idolBal: idolPrimary(p, 2) ? 1 : 0 });
+    spawnBullet(p, { x: cx - s / 2, y: dir < 0 ? p.y - s - 2 : p.y + p.h + 2, w: s, h: s, vx: 0, vy: dir * C.bulletSpeed * (pop ? 1.4 : 1.0) * idolBS(p), dmg: 1.0 * idolDS(p), hook: 'idol_heart', idolPop: pop ? 1 : 0, idolRock: idolPrimary(p, 0) ? 1 : 0, idolBal: idolPrimary(p, 2) ? 1 : 0 });
     idolSfx('playPowerup');
 }
 function idolCastStyle(p) {
@@ -360,6 +360,7 @@ function idolTick(p, now) {
     if (!p.idolCd) p.idolCd = [0, 0, 0];
     if (!p.idolInit) { p.idolInit = true; p.ammo = 50; }   // setupForNewRound đổ đầy đạn sau hook -> khởi đầu 50 Náo Nhiệt
     for (let i = 0; i < 3; i++) if (p.idolCd[i] > 0) p.idolCd[i]--;
+    idolHeartScan(p);
     if (p.idolStageCd > 0) p.idolStageCd--;
     if (p.idolWaveCd > 0) p.idolWaveCd--;
     ['idolSwapFx', 'idolStageFx', 'idolCastFx', 'idolRecoil'].forEach(k => { if (p[k] > 0) p[k]--; });
@@ -416,13 +417,45 @@ BulletHooks.register('idol_heart', {
         if (!idolAlive(victim) && !(victim && victim.hp <= 0)) return;
         idolFan(attacker, b.idolPop ? 3 : 1, true);
         if (!idolCC(victim)) { if (victim && victim.weapon === 'juggernaut') idolTxt(victim, 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11); return; }
-        victim.idolCharmT = Math.round((b.idolBal ? 144 : 105) * idolCCM(attacker));
+        b.idolBoomed = 1;
+        victim.idolCharmT = Math.round((b.idolBal ? 432 : 315) * idolCCM(attacker)); // x3 (5.25s / 7.2s Ballad)
         if (b.idolRock) victim.idolMark = 1;
         idolTxt(victim, '💘 MÊ HOẶC!', '#ff7ad9', 13);
         spawnSparkParticles(victim.x + victim.w / 2, victim.y + victim.h / 2, '#ff7ad9', 14);
     },
+    edge(b, attacker) { idolHeartBoom(attacker, b, b.x + b.w / 2, b.y + b.h / 2); },
+    obstacle(b, attacker) { idolHeartBoom(attacker, b, b.x + b.w / 2, b.y + b.h / 2); },
     draw(b) { if (typeof idolDrawHeart === 'function') idolDrawHeart(b); },
 });
+// Trái Tim KHÔNG trúng trực diện -> NỔ (khi bay ngang hàng địch / chạm tường / vật cản): 0.6 st + choáng 0.75s trong bán kính
+function idolHeartBoom(p, b, x, y) {
+    if (!b || b.idolBoomed || !idolIs(p)) return;
+    b.idolBoomed = 1;
+    const e = idolEnemy(p), R = b.idolPop ? 96 : 80;
+    bodyEffects.push(new IdolRing(x, y, R, '#ff4f9a'));
+    spawnSparkParticles(x, y, '#ff7ad9', 16);
+    triggerScreenShake(4, 6);
+    idolSfx('playExplosion');
+    if (!idolAlive(e)) return;
+    const dx = (e.x + e.w / 2) - x, dy = (e.y + e.h / 2) - y;
+    if (dx * dx + dy * dy > (R + e.w / 2) * (R + e.w / 2)) return;
+    const hp0 = e.hp;
+    e.takeDamage(0.6 * idolDS(p), p, { isAoE: true });
+    idolStun(p, e, b.idolBal ? 60 : 45);
+    if (idolCC(e)) idolTxt(e, '💥 TIM NỔ · CHOÁNG!', '#ff7ad9', 12);
+    if (e.hp < hp0) idolFan(p, 1, true);
+}
+// Quét Trái Tim của Idol mỗi tick: bay qua hàng ngang của địch mà không trúng -> nổ ngay tại đó
+function idolHeartScan(p) {
+    const e = idolEnemy(p), d = idolDir(p);
+    if (!idolAlive(e) || !p.bullets) return;
+    const ey = e.y + e.h / 2;
+    for (const b of p.bullets) {
+        if (b.hook !== 'idol_heart' || b.idolBoomed) continue;
+        const by = b.y + b.h / 2;
+        if (d < 0 ? by <= ey : by >= ey) { idolHeartBoom(p, b, b.x + b.w / 2, ey); b.y = d < 0 ? -9999 : 99999; b.vy = 0; }
+    }
+}
 
 // ---------- Hook nhân vật ----------
 CharHooks.register('idol', {

@@ -803,7 +803,7 @@ const BODY_GUIDES = {
         ],
         passive: ['Trúng chiêu & thắng hiệp: +Fan', 'Evo cần đủ mốc Fan (6/12/18)'],
         evo: { e1: 'Cần 6 Fan: Show hồi nhanh', e2: 'Cần 12 Fan: +dame theo Fan', full: 'Cần 18 Fan: Show trọn cả 3' },
-        tips: ['Quyến Rũ (tim) khóa bắn địch 1.75s']
+        tips: ['Quyến Rũ (tim) khóa bắn địch 5.25s; trượt thì Tim nổ khi bay ngang hàng địch -> choáng']
     },
     dynamite: {
         tag: 'Gài bẫy thuốc nổ, nổ dây chuyền', diff: 2,
