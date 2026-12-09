@@ -11,18 +11,13 @@ function fcRgba(hex, a) {
     const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
 }
-// fcScreen: khung "màn hình" theo kích thước thế giới (code kết liễu tô kín W×H). Sân ngang = khung thế giới gốc (xoay).
-function fcScreen() { if (typeof PcLayout !== 'undefined' && PcLayout.on) PcLayout.base(); else ctx.setTransform(ctx.canvas.width / canvas.width, 0, 0, ctx.canvas.height / canvas.height, 0, 0); }
-// Khung màn hình THẬT (không xoay) + kích thước: dùng cho thanh điện ảnh / tiêu đề / huy hiệu
-function fcTrue() { if (typeof PcLayout !== 'undefined') return PcLayout.screen(); fcScreen(); return { W: canvas.width, H: canvas.height }; }
-function fcSW() { return typeof PcLayout !== 'undefined' ? PcLayout.sw() : canvas.width; }
-function fcSH() { return typeof PcLayout !== 'undefined' ? PcLayout.sh() : canvas.height; }
+function fcScreen() { ctx.setTransform(ctx.canvas.width / canvas.width, 0, 0, ctx.canvas.height / canvas.height, 0, 0); }
 // độ mở thanh letterbox theo tick: vào [a0,a1], ra [b0,b1]
 function fcBarK(t, a1, b0, b1) { return fcE(t, 0, a1) * (1 - fcE(t, b0, b1)); }
 function fcLetterbox(k, col) {
     if (k <= 0) return 0;
-    const W = fcSW(), H = fcSH(), h = Math.round(Math.min(16, H * 0.026) * fcOut(k));
-    ctx.save(); fcTrue(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
+    const W = canvas.width, H = canvas.height, h = Math.round(Math.min(16, H * 0.026) * fcOut(k));
+    ctx.save(); fcScreen(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
     ctx.fillStyle = '#020205'; ctx.fillRect(0, 0, W, h); ctx.fillRect(0, H - h, W, h);
     // bóng mờ nối tiếp thanh (không che xe ở làn sát mép)
     const sh = 34 * k, g1 = ctx.createLinearGradient(0, h, 0, h + sh), g2 = ctx.createLinearGradient(0, H - h, 0, H - h - sh);
@@ -36,8 +31,8 @@ function fcLetterbox(k, col) {
 }
 function fcVignette(a, col) {
     if (a <= 0) return;
-    const W = fcSW(), H = fcSH();
-    ctx.save(); fcTrue(); ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
+    const W = canvas.width, H = canvas.height;
+    ctx.save(); fcScreen(); ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
     const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.hypot(W, H) * 0.6);
     g.addColorStop(0, fcRgba(col || '#000000', 0)); g.addColorStop(1, fcRgba(col || '#000000', a));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -71,7 +66,7 @@ function fcZoomLines(x, y, n, r0, r1, col, a, seed, t) {
 // Huy hiệu COLLAB vàng ở góc trên trái (màn hình) + tên nhân vật
 function fcBadge(k, name, col, barH) {
     if (k <= 0) return;
-    ctx.save(); fcTrue(); ctx.globalCompositeOperation = 'source-over';
+    ctx.save(); fcScreen(); ctx.globalCompositeOperation = 'source-over';
     const e = fcOut(k), x = 10 - (1 - e) * 140, y = 3;
     ctx.globalAlpha = Math.min(1, k * 1.5);
     ctx.font = "900 9px 'Orbitron', Arial"; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
@@ -89,9 +84,9 @@ function fcBadge(k, name, col, barH) {
 // Chữ tiêu đề điện ảnh giữa màn hình. k: 0..1 xuất hiện; o: { c, c2, y, sub, size }
 function fcTitle(t1, t2, k, o) {
     if (k <= 0) return;
-    const W = fcSW(), H = fcSH(), c = o.c, c2 = o.c2 || '#ffffff';
-    const y = o.y !== undefined && !(typeof PcLayout !== 'undefined' && PcLayout.on) ? o.y : H * 0.75, e = fcOut(Math.min(1, k * 1.6));
-    ctx.save(); fcTrue(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, k * 2) * (o.alpha === undefined ? 1 : o.alpha);
+    const W = canvas.width, H = canvas.height, c = o.c, c2 = o.c2 || '#ffffff';
+    const y = o.y !== undefined ? o.y : H * 0.75, e = fcOut(Math.min(1, k * 1.6));
+    ctx.save(); fcScreen(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, k * 2) * (o.alpha === undefined ? 1 : o.alpha);
     // dải tối mờ phía sau chữ
     const bh = 78, bg = ctx.createLinearGradient(0, 0, W, 0);
     bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(0.5, `rgba(0,0,0,${0.55 * e})`); bg.addColorStop(1, 'rgba(0,0,0,0)');

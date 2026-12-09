@@ -42,10 +42,10 @@ const RoundEndFx = {
         if (!this.flashT) return;
         const k = (performance.now() - this.flashT) / 220;
         if (k >= 1) { this.flashT = 0; return; }
-        const W = PcLayout.sw(), H = PcLayout.sh();
+        const W = canvas.width, H = canvas.height;
         const m = typeof FeelOpts !== 'undefined' ? FeelOpts.motion() : 1;
         ctx.save();
-        PcLayout.screen();
+        ctx.setTransform(canvasEl.width / W, 0, 0, canvasEl.height / H, 0, 0);
         ctx.globalAlpha = 0.55 * m * (1 - k) * (1 - k);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, W, H);
@@ -56,7 +56,7 @@ const RoundEndFx = {
 // Băng rôn thắng hiệp (gọi từ renderFrame, khung màn hình — ghi đè bản cũ trong js/core/effects.js)
 function drawVictoryBanner(winnerId, timer, maxTimer) {
     const progress = Math.max(0, Math.min(1, 1 - (timer / Math.max(1, maxTimer))));
-    const W = PcLayout.sw(), H = PcLayout.sh(); // khung MÀN HÌNH (sân ngang: rộng > cao)
+    const W = canvas.width, H = canvas.height;
     const isP1 = winnerId === 1, isP2 = winnerId === 2;
     const col = isP1 ? '#00e5ff' : (isP2 ? '#ff2d6b' : '#ffd740');
     const rgb = isP1 ? '0,229,255' : (isP2 ? '255,45,107' : '255,215,64');
@@ -64,9 +64,9 @@ function drawVictoryBanner(winnerId, timer, maxTimer) {
     // Tỉ số sau hiệp này (điểm được cộng trong endRound ngay sau băng rôn)
     const s1 = (gameState.p1Score || 0) + (isP1 ? 1 : 0), s2 = (gameState.p2Score || 0) + (isP2 ? 1 : 0);
     const dual = typeof FeelOpts !== 'undefined' ? FeelOpts.dual() : false;
-    const u = PcLayout.on ? Math.max(1, Math.min(1.6, H / 420)) : Math.max(0.7, Math.min(1.2, W / 400));
+    const u = Math.max(0.7, Math.min(1.2, W / 400));
     ctx.save();
-    PcLayout.screen();
+    ctx.setTransform(canvasEl.width / W, 0, 0, canvasEl.height / H, 0, 0);
     // tối nền nhẹ để băng rôn nổi
     ctx.fillStyle = `rgba(3,6,14,${(0.35 * Math.min(1, progress * 5)).toFixed(3)})`;
     ctx.fillRect(0, 0, W, H);

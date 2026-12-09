@@ -27,10 +27,10 @@ const canvas = {
         if (!this._w || !this._h) return;
         // Kích thước hiển thị (CSS px): local = kích thước logic; online = co giãn vừa khung, giữ tỉ lệ 420x700
         let cssW = this._w, cssH = this._h;
-        const land = typeof PcLayout !== 'undefined' && PcLayout.on;
-        if (land) {
-            // Sân ngang (2 người cùng máy trên máy tính): vùng hiển thị = H × W thế giới, phóng PcLayout.k
-            cssW = Math.round(this._h * PcLayout.k); cssH = Math.round(this._w * PcLayout.k);
+        const pc = typeof PcLayout !== 'undefined' && PcLayout.on && !document.body.classList.contains('online-active');
+        if (pc) {
+            // Bố cục PC 2 người: sân dọc phóng PcLayout.k cho vừa chiều cao cửa sổ
+            cssW = Math.round(this._w * PcLayout.k); cssH = Math.round(this._h * PcLayout.k);
         } else if (document.body.classList.contains('online-active')) {
             const box = document.getElementById('gameContainer');
             const bw0 = box ? box.clientWidth : this._w, bh0 = box ? box.clientHeight : this._h;
@@ -43,9 +43,7 @@ const canvas = {
         if (canvasEl.height !== bh) canvasEl.height = bh;
         canvasEl.style.width = cssW + 'px';
         canvasEl.style.height = cssH + 'px';
-        // Sân ngang: thế giới (x, y) -> màn hình (H - y, x): P1 (dưới) sang TRÁI, P2 (trên) sang PHẢI
-        if (land) ctx.setTransform(0, bh / this._w, -bw / this._h, 0, bw, 0);
-        else ctx.setTransform(bw / this._w, 0, 0, bh / this._h, 0, 0);
+        ctx.setTransform(bw / this._w, 0, 0, bh / this._h, 0, 0);
     },
     getContext() { return ctx; },
     getBoundingClientRect() { return canvasEl.getBoundingClientRect(); },
@@ -92,12 +90,14 @@ function updateCanvasDimensions() {
         // Khung đang ẩn / co về 0 (đổi hướng màn hình, mở bảng phủ...): giữ kích thước cũ, tránh canvas 0px làm lỗi drawImage
         if (!(container.clientWidth > 0 && container.clientHeight > 0)) return;
         if (typeof PcLayout !== 'undefined' && PcLayout.on) {
-            // Sân ngang: làn (H thế giới) chạy theo bề ngang màn hình. Phóng to để sân ~820×500 px thế giới
-            // (xe / chữ to, dễ nhìn trên màn hình lớn; độ dài làn gần như điện thoại)
-            const cw = container.clientWidth, ch = container.clientHeight;
-            PcLayout.k = Math.max(1, Math.min(2.4, Math.min(cw / 820, ch / 500)));
-            canvas._w = Math.max(1, Math.floor(ch / PcLayout.k));
-            canvas.height = Math.max(1, Math.floor(cw / PcLayout.k));
+            // Bố cục PC 2 người: sân dọc giữa màn hình, cao vừa cửa sổ, rộng theo tỉ lệ điện thoại (js/core/pc-layout.js)
+            const f = PcLayout.fit(container.clientHeight);
+            PcLayout.k = f.k;
+            const cs = getComputedStyle(container);
+            const bx = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+            container.style.width = (Math.round(f.w * f.k) + bx) + 'px';
+            canvas._w = f.w;
+            canvas.height = f.h;
         } else {
             canvas.width = container.clientWidth;
             canvas.height = container.clientHeight;

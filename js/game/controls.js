@@ -133,7 +133,7 @@ function setupControls() {
         { sel: '.fullscreen-toggle', ico: '⛶', name: 'Toàn màn hình', sub: 'Ẩn thanh trình duyệt', on: v => /THOÁT/.test(v) },
         { g: 'ĐIỀU KHIỂN' },
         { sel: '.ctrl-layout-toggle', ico: '🎮', name: 'Kiểu nút', sub: 'Bố cục nút cảm ứng' },
-        { sel: '.layout2p-toggle', ico: '🖥', name: 'Bố cục 2 người', sub: 'Máy tính: sân NGANG (P1 trái · P2 phải) · Dọc như điện thoại' },
+        { sel: '.layout2p-toggle', ico: '🖥', name: 'Bố cục 2 người', sub: 'PC: sân dọc giữa + cột P1 trái · P2 phải (chữ xuôi) · Điện thoại: P2 lật 180°' },
         { sel: '.feel-vibrate-toggle', ico: '📳', name: 'Rung điện thoại', sub: 'Rung nhẹ khi bấm nút (Android)', on: v => /BẬT/.test(v) },
         { g: 'CẢM GIÁC CHƠI' },
         { sel: '.feel-countdown-toggle', ico: '⏱', name: 'Đếm ngược đầu hiệp', sub: '3 · 2 · 1 · CHIẾN! trước mỗi hiệp', on: v => /BẬT/.test(v) },
@@ -429,11 +429,6 @@ function setupControls() {
         const scaleY = canvas.height / rect.height;
         let clickX = (e.clientX - rect.left) * scaleX;
         let clickY = (e.clientY - rect.top) * scaleY;
-        // Sân ngang (2 người máy tính): màn hình xoay 90° so với thế giới
-        if (typeof PcLayout !== 'undefined' && PcLayout.on) {
-            const w = PcLayout.toWorld(e.clientX - rect.left, e.clientY - rect.top, rect);
-            clickX = w.x; clickY = w.y;
-        }
         // Guest online nhìn sân xoay 180 độ
         if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest') {
             clickX = canvas.width - clickX;
@@ -449,12 +444,12 @@ function setupControls() {
     });
 
     // Keyboard controls for PC
-    // Sân ngang 2 người (máy tính): A/D di chuyển · S/Space bắn · W skill (P1), ←/→ · ↓/Enter · ↑ (P2) - js/game/pc-layout-ui.js
-    const landKeys = (e, down) => typeof PcLayoutUI !== 'undefined' && typeof PcLayout !== 'undefined' && PcLayout.on &&
+    // Bố cục PC 2 người: A/D di chuyển · S/Space bắn · W skill (P1), ←/→ · ↓/Enter · ↑ (P2) - js/game/pc-layout-ui.js
+    const pcKeys = (e, down) => typeof PcLayoutUI !== 'undefined' && typeof PcLayout !== 'undefined' && PcLayout.on &&
         !(typeof onlineManager !== 'undefined' && onlineManager.isOnline) && (PcLayoutUI.key(e, down), true);
     window.addEventListener('keydown', (e) => {
         if (e.repeat) return; // FIX DOUBLE INPUT TỪ OS KEYBOARD AUTO-REPEAT
-        const land = landKeys(e, true);
+        const land = pcKeys(e, true);
         if (gameState.phase === 'upgrade' && !land) {
             if (e.key === 's' || e.key === 'S' || e.key === ' ') {
                 if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest') {
@@ -550,7 +545,7 @@ function setupControls() {
     });
 
     window.addEventListener('keyup', (e) => {
-        if (landKeys(e, false)) return;
+        if (pcKeys(e, false)) return;
         if (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest') {
             let changed = false;
             if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') { inputs.p2.r = false; changed = true; }

@@ -49,7 +49,7 @@
 #rkHudChip i { font-style: normal; color: #fde68a; }
 #rkHudChip span { padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .3); }
 #rkHudChip b { font-family: 'Orbitron', monospace; }
-body.pc-land #rkHudChip { top: 4px; }
+body.pc-2p #rkHudChip { top: 4px; }
 .round-pill.mm-rank-pill { background: linear-gradient(90deg, rgba(190, 24, 93, .85), rgba(14, 116, 144, .85)) !important; color: #fff !important; }
 
 /* ---------- Khung chung ---------- */

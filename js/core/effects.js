@@ -211,7 +211,7 @@ function updateAndDrawFloatingTexts() {
     const ftGuest = (typeof onlineManager !== 'undefined' && onlineManager.isOnline && onlineManager.role === 'guest');
     const ftLocal2P = !(typeof onlineManager !== 'undefined' && onlineManager.isOnline) &&
         !(typeof botAI !== 'undefined' && botAI.enabled) &&
-        !(typeof PcLayout !== 'undefined' && PcLayout.on); // sân ngang: 2 người ngồi cạnh nhau, chữ xuôi
+        !(typeof PcLayout !== 'undefined' && PcLayout.on); // bố cục PC: 2 người ngồi cạnh nhau, chữ xuôi
     const lowQ = typeof Quality !== 'undefined' && Quality.level === 'low';
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
         let ft = floatingTexts[i];
