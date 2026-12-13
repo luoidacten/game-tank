@@ -22,9 +22,9 @@ function idolStar(x, y, r, rot) {
 
 // ---------- Xe: xe sân khấu hồng-trắng, nòng micro, ngôi sao LED ----------
 registerTankArt('idol', (p, k) => {
-    const t = k.t, st = p.idolStage >= 0 && p.idolStageT > 0 ? IDOL_STAGES[p.idolStage] : null, acc = st ? st.c : IDOL_PINK;
+    const t = k.t, st = p.idolStage >= 0 && p.idolStageT > 0 ? IDOL_STAGES[p.idolStage] : null, dark = typeof idolDarkOn === 'function' && idolDarkOn(p), acc = st ? st.c : (dark ? '#c026d3' : IDOL_PINK);
     TA.treads(-13, 4, -11, 12, t, '#2a0f2a', '#7e2a6e');
-    ctx.fillStyle = TA.vgrad(-10, 12, '#ffe4f6', '#c0268f');
+    ctx.fillStyle = dark ? TA.vgrad(-10, 12, '#4a1d5e', '#14001f') : TA.vgrad(-10, 12, '#ffe4f6', '#c0268f');
     TA.rr(-9.5, -8, 19, 19, 5); ctx.fill();
     ctx.strokeStyle = k.team; ctx.lineWidth = 1.1; TA.rr(-9.5, -8, 19, 19, 5); ctx.stroke();
     // dải LED chạy viền
@@ -49,7 +49,7 @@ registerTankArt('idol', (p, k) => {
 });
 
 // ---------- Đạn ----------
-const IDOL_WAVE_COL = { '-1': [IDOL_PINK, '#ffd1f3'], 0: ['#ff5a1f', '#ffd08a'], 1: ['#22d3ee', '#cffafe'], 2: ['#a855f7', '#e9d5ff'] };
+const IDOL_WAVE_COL = { '-1': [IDOL_PINK, '#ffd1f3'], 0: ['#ff5a1f', '#ffd08a'], 1: ['#22d3ee', '#cffafe'], 2: ['#a855f7', '#e9d5ff'], 3: ['#a21caf', '#f0abfc'] };
 function idolDrawWave(b) {
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2, t = idolT(), d = b.vy < 0 ? -1 : 1;
     const [c1, c2] = IDOL_WAVE_COL[b.idolWS === undefined ? -1 : b.idolWS] || IDOL_WAVE_COL[-1];
@@ -84,7 +84,7 @@ function idolDrawHeart(b) {
 
 // ---------- Thực thể ----------
 function idolDrawBeam(o) {
-    const k = 1 - o.t / o.dur, top = Math.min(o.y0, o.y1), h = Math.abs(o.y1 - o.y0), col = o.kind === 1 ? '#ff2d55' : (o.kind === 2 ? '#c084fc' : IDOL_GOLD);
+    const k = 1 - o.t / o.dur, top = Math.min(o.y0, o.y1), h = Math.abs(o.y1 - o.y0), col = o.kind === 1 ? '#ff2d55' : (o.kind === 2 ? '#c084fc' : (o.kind === 3 ? '#f5f5f5' : IDOL_GOLD));
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const w = o.w * (0.4 + 0.6 * k);
@@ -311,9 +311,9 @@ CharHooks.register('idol', Object.assign(CharHooks.registry.idol || {}, {
         }
         // Chọn Sân Khấu: 3 biểu tượng xoay vòng trên đầu xe
         if (p.idolSel) {
-            const idx = Math.floor(p.idolSelT / IDOL_SEL_CYCLE) % 3, oy = cy + d * (p.h + 20);
-            for (let i = 0; i < 3; i++) {
-                const S = IDOL_STAGES[i], on = i === idx, x = cx + (i - 1) * 24;
+            const n = typeof idolSelN === 'function' ? idolSelN(p) : 3, idx = Math.floor(p.idolSelT / IDOL_SEL_CYCLE) % n, oy = cy + d * (p.h + 20);
+            for (let i = 0; i < n; i++) {
+                const S = i < 3 ? IDOL_STAGES[i] : { c: '#c026d3', icon: '🌗' }, on = i === idx, x = cx + (i - (n - 1) / 2) * 24;
                 ctx.globalAlpha = on ? 1 : 0.4;
                 ctx.fillStyle = 'rgba(10,4,18,0.85)'; ctx.strokeStyle = S.c; ctx.lineWidth = on ? 2.5 : 1; ctx.shadowBlur = on ? 14 : 0; ctx.shadowColor = S.c;
                 ctx.beginPath(); ctx.arc(x, oy, on ? 11 : 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -371,7 +371,8 @@ CharHooks.register('idol', Object.assign(CharHooks.registry.idol || {}, {
 
 // HUD_STATUS khai báo ở js/render/tank-hud.js (nạp sau) -> đăng ký lúc 'load'
 window.addEventListener('load', () => {
-    if (typeof HUD_STATUS !== 'undefined') HUD_STATUS.push(p => p.idolCharmT > 0 ? { g: 'heart', c: '#ff7ad9', l: 'MÊ HOẶC ' + charmFmt(p.charmMult), t: (p.idolCharmT / 60).toFixed(1) } : null);
+    if (typeof HUD_STATUS !== 'undefined') HUD_STATUS.push(p => p.idolCharmT > 0 ? { g: 'heart', c: '#ff7ad9', l: (p.idolPressT > 0 ? '📸 HỌP BÁO ' : 'MÊ HOẶC ') + charmFmt(p.charmMult), t: (p.idolCharmT / 60).toFixed(1) } : null);
+    if (typeof HUD_STATUS !== 'undefined') HUD_STATUS.push(p => p.idolRumT > 0 ? { g: 'heart', c: '#facc15', l: '📰 TIN ĐỒN ' + (p.idolRumAcc || 0).toFixed(1), t: (p.idolRumT / 60).toFixed(1) } : null);
 });
 
 // ---------- Kết liễu GRAND FINALE ----------

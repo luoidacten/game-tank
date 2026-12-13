@@ -23,7 +23,8 @@
             return origTD.call(this, amount, attacker, options);
         const src = attacker && (attacker instanceof Player ? attacker : (attacker.owner instanceof Player ? attacker.owner : null));
         const opt = options || {};
-        if (!src || src === this || opt.isDot || this.charmG > 0) return origTD.call(this, amount, attacker, options);
+        // Nộ HỌP BÁO (Idol Evo 4B): đang bị khoá -> Mê Hoặc KHÔNG VỠ (đòn ×1.5 xử lý ở js/characters/idol/logic.js)
+        if (!src || src === this || opt.isDot || this.charmG > 0 || this.idolPressT > 0) return origTD.call(this, amount, attacker, options);
         const mult = this.charmMult || 1.5;
         const hp0 = this.hp;
         const o2 = Object.assign({}, opt, { trueDmg: true, isPiercing: true, bypassShield: true, charmBreak: true });

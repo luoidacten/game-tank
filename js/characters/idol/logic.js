@@ -232,8 +232,9 @@ class IdolGift {
     draw() { if (typeof idolDrawGift === 'function') idolDrawGift(this); }
 }
 // Full Evo: Lightstick Phát Nổ rơi xuống vị trí địch (cảnh báo 0.8s, 1.0 st + chậm 30%)
+// (kind 1 = ENCORE COMBO Evo 3A: to hơn, choáng thay vì chậm)
 class IdolStick {
-    constructor(team, x, y, dmg) { this.team = team; this.x = x; this.y = y; this.dmg = dmg; this.t = 0; this.warn = 48; this.r = 48; this.active = true; }
+    constructor(team, x, y, dmg, r, kind) { this.team = team; this.x = x; this.y = y; this.dmg = dmg; this.t = 0; this.warn = 48; this.r = r || 48; this.kind = kind || 0; this.active = true; }
     update() {
         this.t++;
         if (this.t === this.warn) {
@@ -241,14 +242,42 @@ class IdolStick {
             explosions.push(new Explosion(this.x, this.y, this.r, 'rgba(255, 79, 216,', 0, o));
             spawnSparkParticles(this.x, this.y, IDOL_GOLD, 14);
             if (idolAlive(e) && Math.abs(e.x + e.w / 2 - this.x) < this.r + e.w / 2 && Math.abs(e.y + e.h / 2 - this.y) < this.r) {
-                e.takeDamage(this.dmg, o);
-                idolSlow(e, 0.7, 90);
+                e.takeDamage(this.dmg, o, { isAoE: true });
+                if (this.kind === 1) idolStun(o, e, 30); else idolSlow(e, 0.7, 90);
             }
             triggerScreenShake(3, 6); idolSfx('playExplosion');
         }
         if (this.t >= this.warn + 14) this.active = false;
     }
     draw() { if (typeof idolDrawStick === 'function') idolDrawStick(this); }
+}
+// Evo 4A FAN MEETING: Fan nhỏ đứng trước xe Idol (lệch ox), đỡ 1 viên đạn địch, cứ 72 tick ném Lightstick vào địch
+class IdolFanBot {
+    constructor(team, ox, life, phase) { this.team = team; this.ox = ox; this.x = 0; this.y = 0; this.t = 0; this.life = life; this.ph = phase || 0; this.hp = 1; this.active = true; this.hurt = 0; }
+    update() {
+        const o = this.team === 1 ? p1 : p2, e = o ? idolEnemy(o) : null;
+        if (++this.t >= this.life || !idolAlive(o) || gameState.phase !== 'playing') { this.active = false; return; }
+        const d = idolDir(o);
+        this.x = Math.max(10, Math.min(canvas.width - 10, o.x + o.w / 2 + this.ox));
+        this.y = o.y + o.h / 2 + d * 46;
+        if (this.hurt > 0) this.hurt--;
+        // đỡ đạn địch
+        if (e && e.bullets) for (let i = e.bullets.length - 1; i >= 0; i--) {
+            const b = e.bullets[i];
+            if (!b || b.unstoppable) continue;
+            if (Math.abs(b.x + (b.w || 0) / 2 - this.x) < 11 + (b.w || 0) / 2 && Math.abs(b.y + (b.h || 0) / 2 - this.y) < 12 + (b.h || 0) / 2) {
+                e.bullets.splice(i, 1);
+                spawnSparkParticles(this.x, this.y, '#ff9de6', 8);
+                if (--this.hp <= 0) { this.active = false; idolTxt(o, '🙋 FAN ĐỠ ĐẠN!', '#ff9de6', 9, 18); return; }
+            }
+        }
+        // ném Lightstick
+        if (idolAlive(e) && (this.t + this.ph) % 72 === 36) {
+            const tx = e.x + e.w / 2, ty = e.y + e.h / 2, dx = tx - this.x, dy = ty - this.y, L = Math.hypot(dx, dy) || 1, sp = C.bulletSpeed * 1.5;
+            spawnBullet(o, { x: this.x - 4, y: this.y - 4, w: 8, h: 8, vx: dx / L * sp, vy: dy / L * sp, dmg: 0.3 * idolDS(o), hook: 'idol_lstick' });
+        }
+    }
+    draw() { if (typeof idolDrawFanBot === 'function') idolDrawFanBot(this); }
 }
 // Kết liễu "BỨC MÀN NHUNG KHÉP LẠI — GRAND FINALE"
 class IdolFinisher {
@@ -299,8 +328,22 @@ function idolSpendStyle(p, i) {
     if (!idolE2(p)) p.idolCdMax = [cd, cd, cd];
     p.idolCastFx = 18;
 }
-// Evo 3B: đang ở dạng IDOL TỐI (p.idolDark do evo.js bật/tắt)
-function idolDarkOn(p) { return !!(p && p.idolDark); }
+// Evo 3/4 theo nhánh (không cần mốc Fan)
+function idolEvo(p, slot, br) {
+    if (typeof FEATURE_EVO34 === 'undefined' || !FEATURE_EVO34 || !p || typeof ownedEvos !== 'function') return false;
+    if (!ownedEvos(p).some(e => e.evoSlot === slot)) return false;
+    return !br || (typeof evoBranch === 'function' ? evoBranch(p, slot) : 'a') === br;
+}
+// Evo 3B: đang ở dạng IDOL TỐI
+function idolDarkOn(p) { return !!(p && p.idolDark) && idolEvo(p, 3, 'b'); }
+function idolSelN(p) { return idolEvo(p, 3, 'b') ? 4 : 3; }
+function idolToggleDark(p) {
+    p.idolDark = !p.idolDark; p.idolDarkFx = 30;
+    idolTxt(p, p.idolDark ? '🌑 IDOL TỐI' : '☀️ IDOL SÁNG', p.idolDark ? '#c026d3' : IDOL_GOLD, 13, 8);
+    triggerScreenShake(3, 6); idolSfx('playPowerup');
+}
+const IDOL_DARK_NAMES = ['MOONWALK', 'PAPARAZZI', 'GHEN TUÔNG'];
+function idolStyleName(p, i) { return idolDarkOn(p) ? IDOL_DARK_NAMES[i] : IDOL_STYLES[i].name; }
 function idolRose(p) { return idolLv(p, 'rose') ? 1.5 : 1; }
 // Evo 3A: ghi tick dùng Phong Cách (ENCORE COMBO khi đủ 3 trong 4s) — hook ở evo.js
 function idolMarkUse(p, i) { if (typeof idolEvoOnUse === 'function') idolEvoOnUse(p, i); }
@@ -482,8 +525,11 @@ function idolCastHeart(p, re) {
 function idolCastStyle(p) {
     const i = p.idolStyle || 0, st = IDOL_STYLES[i];
     if ((p.idolCd && p.idolCd[i] > 0) || p.ammo < st.cost || (i === 0 && p.idolLM)) { idolFireWave(p); return; }
-    if (i === 0 && !idolStartDash(p)) return;
+    const dark = idolDarkOn(p);
+    if (i === 0 && !dark && !idolStartDash(p)) return;
+    if (i === 0 && dark && p.idolMW > 0) { idolFireWave(p); return; }
     idolSpendStyle(p, i);
+    if (dark && i < 2 && typeof idolDarkCast === 'function') { idolDarkCast(p, i); return; }
     if (i === 1) idolCastLaser(p);
     if (i === 2) idolCastHeart(p);
 }
@@ -494,7 +540,7 @@ function idolSwapStyle(p) {
     if (idolPrimary(p, 1) && idolLv(p, 'glow') && !(p.idolGlowCd > 0) && p.idolCd) { p.idolCd[p.idolStyle] = 0; p.idolGlowCd = 240; idolTxt(p, '🪄 HỒI NGAY', '#a5f3fc', 9, 14); }
     if (typeof idolEvoOnSwap === 'function') idolEvoOnSwap(p);
     p.idolSwapFx = 20;
-    idolTxt(p, `${p.idolStyle + 1}. ${IDOL_STYLES[p.idolStyle].name}`, IDOL_STYLES[p.idolStyle].c, 11);
+    idolTxt(p, `${p.idolStyle + 1}. ${idolStyleName(p, p.idolStyle)}`, idolDarkOn(p) ? '#e879f9' : IDOL_STYLES[p.idolStyle].c, 11);
     idolSfx('playClick');
 }
 function idolStageCdMax(p) { return idolE1(p) ? 1320 : 1800; }
@@ -526,6 +572,9 @@ function idolTick(p, now) {
     if (p.idolStageCd > 0) p.idolStageCd--;
     if (p.idolWaveCd > 0) p.idolWaveCd--;
     ['idolSwapFx', 'idolStageFx', 'idolCastFx', 'idolRecoil', 'idolGlowCd', 'idolTourT'].forEach(k => { if (p[k] > 0) p[k]--; });
+    p.idolTk = (p.idolTk || 0) + 1;
+    if (p.idolDarkFx > 0) p.idolDarkFx--;
+    if (typeof idolEvoTick === 'function') idolEvoTick(p, e);
     // Thư Tình: Tim trượt -> 1s sau tự bắn lại
     if (p.idolLetterT > 0 && --p.idolLetterT === 0) { idolCastHeart(p, true); idolTxt(p, '💌 THƯ TÌNH', '#ff9de6', 10, 14); }
     if (p.idolLShT > 0 && --p.idolLShT === 0 && p.shield > 0) p.shield--;   // Khiên Ánh Sáng hết hạn
@@ -766,6 +815,13 @@ CharHooks.register('idol', {
         this.idolHiT = 0; this.idolDmgAcc = 0; this.idolWaveCd = 0; this.idolLShT = 0; this.idolGiftT = 300;
         this.idolLM = ''; this.idolLT = 0; this.groundLunge = false; this.idolPopShield = 0;
         this.idolSwapFx = 0; this.idolStageFx = 0; this.idolCastFx = 0; this.idolRecoil = 0;
+        // Phần 2: Sân Khấu cường hoá / cửa hàng / Evo 3-4
+        this.idolDash2 = 0; this.idolDashSt = -1; this.idolWaveN = 0; this.idolLetterT = 0; this.idolGlowCd = 0; this.idolTourT = 0; this.idolTk = 0;
+        this.idolDark = false; this.idolDarkFx = 0; this.idolMW = 0; this.idolMWd = 1; this.idolDropCd = 0; this.idolEncCd = 0; this.idolUseT = [-9999, -9999, -9999];
+        this.idolMegaT = 0; this.idolPressK = 0;
+        const en = idolEnemy(this);
+        if (en) { en.idolRumT = 0; en.idolRumAcc = 0; en.idolPressT = 0; en.idolRomT = 0; en.idolUltBy = 0; }
+        this.idolRumT = 0; this.idolPressT = 0; this.idolRomT = 0; this.idolUltBy = 0;
     },
     speed(v) {
         let m = 1 + 0.25 * idolSK(this, 1);
@@ -779,9 +835,9 @@ CharHooks.register('idol', {
         if (gameState.phase !== 'playing') return true;
         // Đang chọn Sân Khấu: nhấp mở Sân Khấu đang sáng
         if (p.idolSel && pressed && !p.idolSelHeld) {
-            const idx = Math.floor(p.idolSelT / IDOL_SEL_CYCLE) % 3;
+            const idx = Math.floor(p.idolSelT / IDOL_SEL_CYCLE) % idolSelN(p);
             p.idolSel = false; p.idolHoldUsed = true; p.idolHold = 1;
-            idolOpenStage(p, idx);
+            if (idx === 3) idolToggleDark(p); else idolOpenStage(p, idx);
             return true;
         }
         if (s) {
@@ -789,6 +845,9 @@ CharHooks.register('idol', {
             if (!p.idolHoldUsed && !p.idolSel && p.idolHold >= idolHoldStage(p) && !(p.idolStageCd > 0) && !(p.idolStageT > 0)) {
                 p.idolSel = true; p.idolSelT = 0; p.idolSelHeld = true; p.idolHoldUsed = true;
                 idolSfx('playClick');
+            } else if (!p.idolHoldUsed && !p.idolSel && p.idolHold >= idolHoldStage(p) && idolEvo(p, 3, 'b')) {
+                // Evo 3B: Sân Khấu chưa sẵn -> giữ 1s đổi Sáng ⇄ Tối
+                p.idolHoldUsed = true; idolToggleDark(p);
             }
             return true;
         }
@@ -857,6 +916,7 @@ CharHooks.register('idol', {
         if (typeof amount === 'number' && amount > 0 && enemyHit) {
             if (idolIs(this)) amount *= 1 - 0.2 * idolSK(this, 2);
             if (attacker.idolRomT > 0) amount *= 0.75;   // Vùng Lãng Mạn: kẻ trong vùng gây ít sát thương hơn
+            if (this.idolPressT > 0 && attacker.id === this.idolPressBy && idolIs(attacker)) amount *= 1.5;   // Nộ HỌP BÁO: mỗi đòn ×1.5
             if (idolIs(attacker)) {
                 const rk = idolSK(attacker, 0);
                 if (rk > 0 && this.shield > 0 && Math.random() < 0.2 * rk) opt = Object.assign({}, options || {}, { bypassShield: true });
@@ -864,7 +924,15 @@ CharHooks.register('idol', {
         }
         const hp0 = this.hp, sh0 = this.shield || 0;
         const r = origTD.call(this, amount, attacker, opt);
+        // Tuyệt Kỹ Evo 4 (MEGA CONCERT / HỌP BÁO): giữ máu địch ≥ sàn ngân sách (trừ đòn EvoA.hit có kết liễu)
+        const ub = this.idolUltBy ? (this.idolUltBy === 1 ? p1 : p2) : null;
+        if (ub && ub !== this && ub.evoPilot && ub.evoPilot.capT > 0 && !(typeof EvoA !== 'undefined' && EvoA._direct)
+            && (!attacker || attacker === ub || attacker.owner === ub)) {
+            if (this.hp > 0 && this.hp < this.idolUltFloor) this.hp = this.idolUltFloor;
+            ub.evoPilot.budget = Math.max(0, this.hp - this.idolUltFloor);
+        }
         if (idolIs(this) && gameState.phase === 'playing' && this.hp < hp0) idolFanOnHurt(this, hp0 - Math.max(0, this.hp));
+        if (this.idolRumT > 0 && enemyHit && attacker.id === this.idolRumBy && !(opt && opt.idolRumBoom) && this.hp < hp0) this.idolRumAcc = (this.idolRumAcc || 0) + (hp0 - Math.max(0, this.hp));
         if (enemyHit && idolIs(attacker) && gameState.phase === 'playing' && (this.hp < hp0 || (this.shield || 0) < sh0)) idolOnHit(attacker);
         if (enemyHit && idolIs(attacker) && hp0 > 0 && this.hp <= 0 && typeof bodyEffects !== 'undefined' && !bodyEffects.some(e => e instanceof IdolFinisher)) {
             bodyEffects.push(new IdolFinisher(attacker, this));
@@ -880,6 +948,8 @@ function idolBotPlan(bot, enemy, aligned) {
     const rnd = Math.random();
     if (bot.idolSel) return [false, false, ...Array(Math.floor(rnd * 30)).fill(false), true, true, false];
     if (!(bot.idolStageCd > 0) && !(bot.idolStageT > 0) && rnd < 0.05) return Array(idolHoldStage(bot) + 3).fill(true).concat([false, false]);
+    // Evo 3B: thỉnh thoảng đổi Sáng ⇄ Tối khi Sân Khấu chưa sẵn
+    if (idolEvo(bot, 3, 'b') && (bot.idolStageCd > 0 || bot.idolStageT > 0) && rnd < 0.012) return Array(idolHoldStage(bot) + 3).fill(true).concat([false, false]);
     const i = bot.idolStyle || 0, cd = bot.idolCd || [0, 0, 0];
     const ready = j => !(cd[j] > 0) && bot.ammo >= IDOL_STYLES[j].cost;
     const dx = Math.abs(enemy.x + enemy.w / 2 - (bot.x + bot.w / 2));

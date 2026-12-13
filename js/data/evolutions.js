@@ -920,6 +920,25 @@ function evoBranchInfo(p, slot, body = p && p.weapon) {
 // Đã chọn nhánh thật sự chưa (dùng cho HUB / chặn Sẵn Sàng)
 function evoBranchChosen(p, slot) { return !!(p && p.evoBranch && p.evoBranch[slot]); }
 
+// EVO34 idol BEGIN
+addPilotEvos('idol',
+    { id: 'evo_idol_3', name: 'Idol · Chọn Nhánh Evo 3', cost: 150, desc: 'KHÔNG cần mốc Fan. Mua xong chọn 1 trong 2 nhánh: 🎆 CONCERT BÙNG NỔ (đổi Phong Cách -> nhịp DROP; đủ 3 Phong Cách trong 4s -> ENCORE COMBO) hoặc 🌗 THẦN TƯỢNG HAI MẶT (giữ 1s đổi Idol Sáng ⇄ Idol Tối).' },
+    { id: 'evo_idol_4', name: 'Idol · Skill & Nộ', cost: 170, desc: 'KHÔNG cần mốc Fan. Mở nút Skill + Nộ. Mua xong chọn 1 trong 2 nhánh: 🌍 WORLD TOUR (Skill Fan Meeting · Nộ MEGA CONCERT) hoặc 📰 SCANDAL (Skill Tin Đồn · Nộ HỌP BÁO).',
+      skill: { name: 'Fan Meeting', cooldown: 12, ultimateName: 'MEGA CONCERT', ultimateTicks: 360, rageTime: 0.8, rageDamage: 6 } },
+    { '1+2+3+4': { legacy: true, desc: 'Huyền Thoại Sân Khấu + mọi nhánh.' } });
+if (typeof EVOLUTIONS !== 'undefined' && FEATURE_EVO34) EVO_BRANCHES.idol = {
+    3: [
+        { id: 'a', icon: '🎆', name: 'Concert Bùng Nổ', desc: 'Mỗi lần ĐỔI Phong Cách -> nhịp DROP: sóng âm rộng bay về phía địch 0.5 st (hồi 0.75s). Dùng đủ 3 Phong Cách (Vũ Đạo, Tâm Điểm, Quyến Rũ) trong 4s -> ENCORE COMBO: vòng cảnh báo 0.8s dưới chân địch rồi nổ lớn 1.5 st + choáng 0.5s (hồi 5s).' },
+        { id: 'b', icon: '🌗', name: 'Thần Tượng Hai Mặt', desc: 'GIỮ 1s khi Sân Khấu chưa sẵn (hoặc chọn 🌗 trong vòng chọn Sân Khấu) -> đổi Idol Sáng ⇄ Idol TỐI. Idol Tối: Quyến Rũ -> GHEN TUÔNG (Tim đen 1.8 st, không mê, không sóng mê) · Vũ Đạo -> MOONWALK (lướt ngang lùi xa địch 0.5s, bắn ngược 3 Sóng Âm về phía địch) · Tâm Điểm -> PAPARAZZI (đèn flash rộng cảnh báo 0.4s: 1.0 st, MÙ 2s, câm lặng 0.75s).' },
+    ],
+    4: [
+        { id: 'a', icon: '🌍', name: 'World Tour', desc: 'Skill FAN MEETING (CD 12s): 3 Fan nhỏ đứng trước xe 5s, mỗi Fan đỡ 1 viên đạn địch và cứ 1.2s ném Lightstick (0.3 st) vào địch. Nộ MEGA CONCERT (6s): sân khấu toàn sân, mỗi phách (0.75s) toả sóng mê 0.25s rộng cả sân + tung 1 Phong Cách MIỄN PHÍ (Tim -> Lazer -> Vũ Đạo...), kết thúc PHÁO HOA 1.0 st (kết liễu ≤ 15%). Trần 60% máu địch.',
+          skill: { name: 'Fan Meeting', cooldown: 12, ultimateName: 'MEGA CONCERT', ultimateTicks: 360, rageTime: 0.8, rageDamage: 6 } },
+        { id: 'b', icon: '📰', name: 'Scandal', desc: 'Skill TIN ĐỒN (CD 12s): ném tờ báo lá cải; trúng địch -> 5s Tin Đồn dồn mọi sát thương Idol gây ra, hết giờ NỔ LẠI 50% (tối đa 2.5). Nộ HỌP BÁO (4s): máy ảnh chớp liên tục KHOÁ địch 3s — Mê Hoặc KHÔNG VỠ, mỗi đòn của Idol trúng ×1.5; kết thúc TÍT BÁO đập xuống 1.2 st + choáng 0.5s (kết liễu ≤ 20%). Trần 60% máu địch.',
+          skill: { name: 'Tin Đồn', cooldown: 12, ultimateName: 'HỌP BÁO', ultimateTicks: 240, rageTime: 0.8, rageDamage: 6 } },
+    ],
+};
+// EVO34 idol END
 // EVO34 kinh_hoa BEGIN
 addPilotEvos('kinh_hoa',
     { id: 'evo_kh_3', name: 'Kính Hoa · Chọn Nhánh', cost: 150, desc: 'Mua xong chọn 1 trong 2 nhánh: 🌸 SẮC HOA NỞ RỘ (thay đạn hoa bằng combo CHÉM LƯỚT 3 đòn + Vạn Hoa Nở) hoặc 🌙 TRĂNG MỜ ẢO ẢNH (sao chép để lại bản sao Hoa Kính tự bắn).' },
