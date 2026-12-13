@@ -285,6 +285,28 @@ Object.assign(CharHooks.registry.t_zero, {
             ctx.restore();
         }
 
+        // Khiên Chống Đạn (vừa nhặt khiên): bong bóng lục giác xanh + sóng nổ nhặt khiên
+        if ((this.tzBulletImm || 0) > 0 || (this.tzCatchFx || 0) > 0) {
+            const k = Math.min(1, (this.tzBulletImm || 0) / 10), r = this.w * 0.95;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            if (k > 0) {
+                ctx.strokeStyle = `rgba(103, 232, 249, ${0.55 * k + 0.2 * Math.sin(t * 20) * k})`; ctx.lineWidth = 2;
+                ctx.shadowBlur = 12; ctx.shadowColor = '#22d3ee';
+                ctx.beginPath();
+                for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3 + t * 1.5; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+                ctx.stroke();
+                ctx.fillStyle = `rgba(34, 211, 238, ${0.10 * k})`; ctx.fill();
+            }
+            const c = (this.tzCatchFx || 0) / 24;
+            if (c > 0) {
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = `rgba(165, 243, 252, ${0.8 * c})`; ctx.lineWidth = 3 * c + 0.5;
+                ctx.beginPath(); ctx.arc(this.tzCatchX || cx, this.tzCatchY || cy, 70 * (1 - c * 0.7), 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
         // Khiên Boomerang đang bay
         const s = this.tzShield;
         if (s) {

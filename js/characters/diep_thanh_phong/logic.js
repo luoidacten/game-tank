@@ -577,6 +577,7 @@ function dtpTick(p) {
         }
     }
     if (p.dtpZoneCd > 0) p.dtpZoneCd--;
+    if (p.dtpZSpam > 0) p.dtpZSpam = Math.max(0, p.dtpZSpam - 1 / DTP_ZSPAM_DECAY);
     if (p.dtpCarryT > 0) p.dtpCarryT--;
     if (p.dtpTpT > 0) p.dtpTpT--;
     if (p.dtpBuffs && p.dtpBuffs.length) { for (const b of p.dtpBuffs) b[0]--; p.dtpBuffs = p.dtpBuffs.filter(b => b[0] > 0); }
@@ -660,7 +661,7 @@ CharHooks.register('diep_thanh_phong', {
     setup() {
         this.maxAmmo = dtpE1(this) ? 130 : 100; this.ammo = this.maxAmmo;
         this.dtpP = 50; this.dtpStance = 0; this.dtpBeats = 0; this.dtpHold = 0; this.dtpPrevS = false; this.dtpUsed = false; this.dtpValid = false;
-        this.dtpZoneCd = 0; this.dtpCarryT = 0; this.dtpCarryZ = 0; this.dtpTpT = 0; this.dtpNgT = 0; this.dtpLpT = 0;
+        this.dtpZoneCd = 0; this.dtpZSpam = 0; this.dtpCarryT = 0; this.dtpCarryZ = 0; this.dtpTpT = 0; this.dtpNgT = 0; this.dtpLpT = 0;
         this.dtpBuffs = []; this.dtpMode = 'idle'; this.dtpModeT = 0; this.dtpHomeX = this.x; this.dtpCh = ''; this.dtpChUid = 0; this.dtpChT = 0;
         this.dtpSkyX = 0; this.dtpSkyY = 0; this.dtpSkyT = 0; this.dtpStay = 0; this.dtpBigLand = false; this.dtpWarnN = 72; this.dtpMissT = 0;
         this.dtpDashT = 0; this.dtpDashDir = 1; this.dtpLastDir = 0; this.dtpBurstR = 110;

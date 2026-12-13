@@ -475,9 +475,9 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.25s', name: 'Đổi Luật', what: 'THỦ → CÔNG → THIÊN' },
             { input: '←/→', name: 'Lái Tâm (Thiên)', what: 'Trên trời lái tâm, nhấp để đáp' }
         ],
-        passive: ['Khiên trên tay phản đạn địch', 'Bay lên tốn NL gấp đôi mỗi 2.5s'],
+        passive: ['Khiên trên tay phản đạn địch', 'Nhặt lại khiên: nổ 70px, 0.5 dame + choáng nhẹ 0.4s địch gần (hồi 1.5s), chống đạn 0.5s', 'Bay lên tốn NL gấp đôi mỗi 2.5s'],
         evo: { e1: 'Hồi NL nhanh, mọi chiêu rẻ hơn', e2: 'Khiên vệt điện, đấm sóng xung kích', full: 'Tên lửa tầm nhiệt + không kích' },
-        tips: ['Đáp xuống sớm trước khi hết năng lượng']
+        tips: ['Đáp xuống sớm trước khi hết năng lượng', 'Combo: ném khiên trúng địch -> đổi CÔNG -> lao lên chụp khiên ngay cạnh địch để nổ choáng']
     },
     raven_oca: {
         tag: 'Xạ thủ + chim Oca săn mồi', diff: 3,
@@ -771,9 +771,9 @@ const BODY_GUIDES = {
             { input: '←/→', name: 'Cửu Thiên', what: 'Bay lên lái vòng, nhấp để giáng' },
             { input: 'TAP lại', name: 'Tan Bão Quạt', what: 'Đang Bão Quạt Tuyệt Vũ: nhấp để kết thúc sớm, về làn' }
         ],
-        passive: ['Khí Áp: Thuận (nhanh) / Bão Hòa / Nghịch (mạnh)', 'Xen kẽ 2 Thế -> Hợp Phong +dame', 'Bản thể lướt / đáp hụt (0.75s không có địch trong tầm) -> về làn'],
+        passive: ['Khí Áp: Thuận (nhanh) / Bão Hòa / Nghịch (mạnh)', 'Xen kẽ 2 Thế -> Hợp Phong +dame', 'Bản thể lướt / đáp hụt (0.75s không có địch trong tầm) -> về làn', 'Gió Loãng: vùng gió chỉ 55% sát thương, mỗi vùng khác đang có / vừa tạo −20% (tối thiểu 40%)'],
         evo: { e1: 'Gió 130, đổi Thế 0.18s, +Khiên', e2: 'Mỗi vùng Khí Áp mạnh hơn', full: 'Bão Hòa nhận cả 2 nội tại' },
-        tips: ['Đổi Thế liên tục, đừng lặp 1 Thế 3 lần']
+        tips: ['Đổi Thế liên tục, đừng lặp 1 Thế 3 lần', 'Đừng chỉ rải vùng gió: vùng chồng nhau bị Gió Loãng, hãy xen đòn chém / lướt']
     },
     railgun: {
         tag: 'Cầu năng lượng nạp càng lâu càng mạnh', diff: 4,
@@ -923,15 +923,15 @@ const BODY_GUIDES = {
         controls: [
             { input: 'TAP', name: 'Hồ Hỏa Châu', what: 'Cầu lửa cáo bay nhanh, trúng +18% Mê Hồn (nhả trước 0.25s)' },
             { input: 'GIỮ 0.25s → NHẢ', name: 'Phi Hồ', what: 'Lướt ~90px theo hướng đang chạy (đứng yên -> về phía địch), bất tử 0.3s, gọi THÊM 3 lửa (cộng dồn). Hồi 6s, mỗi lửa trúng −1s; chưa hồi thì nhả = bắn cầu lửa' },
-            { input: 'GIỮ 1s (Evo 3)', name: 'Hồ Biến', what: 'Đổi dạng Người ⇄ Cáo. Dạng Cáo nhấp = lướt lên quất đuôi vòng tròn (có cảnh báo) rồi lùi về' },
-            { input: 'SKILL (Evo 4)', name: 'Liên Hoa / Tam Bộ', what: 'Người: 6 lửa lần lượt lao vào địch · Cáo: 3 bóng cáo lao chéo quất đuôi' }
+            { input: 'GIỮ 1s (Evo 3)', name: 'Hồ Biến', what: 'Đổi dạng Người ⇄ Cáo. Dạng Cáo nhấp = lướt lên quất đuôi vòng tròn (có cảnh báo), hấp thu mọi Hỏa Hồ tích trữ; Phi Hồ dạng Cáo = Hỏa Khiên' },
+            { input: 'SKILL (Evo 4)', name: 'Sóng Mê Hồn / Đại Hỏa Cầu', what: 'Người: sóng rộng xuyên vật, trúng -> Tàn Hồn Dẫn (Mê Hồn +20%/s tới khi bị phá, tối đa 6s) · Cáo: lao lên phóng cầu lửa lớn nổ vòng cảnh báo' }
         ],
-        passive: ['Lửa Hồ Ly cộng dồn quanh xe (tối đa 9, nhiều vòng; +6% tốc mỗi ngọn, tối đa +18%), tự sinh thêm 3 ngọn mỗi 10s. Cứ 3s tối đa 3 ngọn dừng 0.25s (tia ngắm) rồi lao vào địch: 0.45 dame + 25% Mê Hồn + Đốt Hồ Hỏa (cộng dồn 3 tầng)',
+        passive: ['Hút Hồn (dạng Người): địch đứng trước mặt trong dải ±22px (Evo 2: ±40px) -> Mê Hồn +12%/s', 'Lửa Hồ Ly cộng dồn quanh xe (tối đa 9, nhiều vòng; +6% tốc mỗi ngọn, tối đa +18%), tự sinh thêm 3 ngọn mỗi 10s. Cứ 3s tối đa 3 ngọn dừng 0.25s (tia ngắm) rồi lao vào địch: 0.45 dame + 25% Mê Hồn + Đốt Hồ Hỏa (cộng dồn 3 tầng)',
             'Mê Hoặc: trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s (địch tự đi về phía bạn, không bắn được), rồi miễn 3s. Juggernaut kháng', 'Phá Mê: đòn đầu tiên trúng địch đang Mê Hồn Dẫn làm nó tỉnh, đòn đó ×1.4 (Evo 1/2 ×1.6, Full ×1.8, Nộ Mê Hồn Trận ×2) sát thương CHUẨN xuyên giáp/khiên; đốt không phá mê'],
         evo: { e1: 'Cửu Vĩ Sơ Khai: đợt 4 ngọn, tối đa 12 ngọn, lửa +20% dame & +30% Mê Hồn', e2: 'Hồ Hỏa Lưu Tinh: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, vệt lửa cáo 1.5s đốt đạn địch & phụt đốm lửa; Phá Mê ×1.6', full: 'Hồ Hỏa Cửu U: đợt 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn làm mới Phi Hồ, Phá Mê ×1.8',
-            e3: 'Hồ Biến: giữ 1s đổi Người ⇄ Cáo. Cáo: quất đuôi vòng tròn, tốc +30%, lửa tự bay mỗi 2s. 3 đòn thường trúng -> đòn 4 cường hoá (Hồ Mị Tiễn / Cửu Vĩ Toàn)',
-            e4: 'Skill Hồ Hỏa Liên Hoa / Hồ Ảnh Tam Bộ. Nộ: CỬU VĨ MÊ HỒN TRẬN (Người: Mê Hồn Dẫn 2s + 9 lửa, Phá Mê ×2) / CỬU VĨ THIÊN HỒ (Cáo khổng lồ 6s + cú vồ 3 dame)' },
-        tips: ['Phi Hồ né đòn lớn — vừa bất tử vừa gọi thêm lửa; lửa càng dồn nhiều, đợt phóng càng dày và địch cháy càng lâu', 'Lửa lao theo vị trí địch lúc bắn: dồn địch vào góc trước khi lửa bay', 'Địch gần đầy Mê Hồn: bắn thêm 1 phát để kéo nó vào vùng đạn của bạn', 'Evo 3: đứng thẳng hàng thì hoá Cáo quất đuôi, lệch xa thì về Người bắn cầu lửa']
+            e3: 'Hồ Biến: giữ 1s đổi Người ⇄ Cáo. Cáo: quất đuôi vòng tròn, tốc +30%, Hỏa Hồ tích trữ (+1 mỗi 2s) bị đòn quất HẤP THU: ≥3 nhanh + dame, ≥6 miễn đạn + vòng to, ≥9 vùng lửa; Phi Hồ = HỎA KHIÊN 2 lớp (vỡ -> nổ, địch +50% Mê Hồn). 3 đòn thường trúng -> đòn 4 cường hoá (Hồ Mị Tiễn / Cửu Vĩ Toàn)',
+            e4: 'Skill Sóng Mê Hồn (Tàn Hồn Dẫn) / Đại Hỏa Cầu. Nộ: CỬU VĨ MÊ HỒN TRẬN (Người: Mê Hồn Dẫn 2s + 9 lửa, Phá Mê ×2) / CỬU VĨ THIÊN HỒ (Cáo khổng lồ 6s + cú vồ 3 dame)' },
+        tips: ['Phi Hồ né đòn lớn — vừa bất tử vừa gọi thêm lửa; lửa càng dồn nhiều, đợt phóng càng dày và địch cháy càng lâu', 'Lửa lao theo vị trí địch lúc bắn: dồn địch vào góc trước khi lửa bay', 'Địch gần đầy Mê Hồn: bắn thêm 1 phát để kéo nó vào vùng đạn của bạn', 'Evo 3: đứng thẳng hàng thì hoá Cáo quất đuôi, lệch xa thì về Người bắn cầu lửa', 'Dạng Cáo: để dành 6–9 Hỏa Hồ rồi mới quất — vừa miễn đạn vừa đốt cả vùng', 'Đối đầu Hồ Ly: bị Sóng Mê Hồn trúng thì bắn ngay Tàn Hồn Dẫn trước mặt']
     }
 };
 

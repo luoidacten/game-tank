@@ -7,6 +7,7 @@
 //   dừng 0.25s (tia ngắm) rồi lao vào địch (bám nhẹ 0.5s) — 0.45 dame + 25% Mê Hồn + ĐỐT Hồ Hỏa (burnStacks chung, ≤3 tầng).
 // PHI HỒ: giữ Bắn ≥ 0.25s rồi nhả (trước 1s): lướt ~90px theo hướng đang chạy (đứng yên -> về phía địch),
 //   bất tử 0.3s, gọi THÊM 3 ngọn lửa (cộng dồn). Hồi 6s, mỗi ngọn lửa trúng −1s. Chưa hồi -> nhả nút bắn cầu lửa.
+// HÚT HỒN (nội tại dạng Người): địch đứng trước mặt trong dải ±22px (Evo 2: ±40px) -> Mê Hồn +12%/s.
 // MÊ HOẶC (nội tại): trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s
 //   (như Mê Hoặc của Idol: đi về phía Hồ Ly, không bắn được), sau đó miễn Mê Hồn 3s. Juggernaut kháng.
 //   PHÁ MÊ: đòn đầu tiên trúng nạn nhân phá Mê Hồn Dẫn, ×1.4 (Evo 1/2 ×1.6, Full ×1.8, Nộ Mê Hồn Trận ×2) st CHUẨN.
@@ -16,7 +17,8 @@
 // FULL EVO (Hồ Hỏa Cửu U): 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.
 // Evo 3 HỒ BIẾN (logic ở file này, mô tả ở js/data/evolutions.js): GIỮ Bắn 1s đổi dạng NGƯỜI ⇄ CÁO.
 //   Dạng Cáo: không bắn đạn; nhấp = cảnh báo vòng tròn -> lướt lên quất đuôi (AoE) -> lùi về; tốc +30%;
-//   cứ 2s một ngọn lửa tự bay ra. Cả 2 dạng: 3 đòn thường trúng -> đòn thứ 4 cường hoá
+//   Hỏa Hồ KHÔNG tự bay mà tích trữ (+1 mỗi 2s), đòn quất HẤP THU toàn bộ (≥3 nhanh+dame, ≥6 miễn đạn+vòng to, ≥9 vùng lửa);
+//   Phi Hồ dạng Cáo = HỎA KHIÊN (2 lớp, vỡ -> nổ + địch +50% Mê Hồn). Mất HÚT HỒN (chỉ dạng Người). Cả 2 dạng: 3 đòn thường trúng -> đòn thứ 4 cường hoá
 //   (Người: HỒ MỊ TIỄN xuyên 2× dame +40% · Cáo: CỬU VĨ TOÀN vòng lớn 2× dame, kéo địch, +40%).
 // Evo 4 (Skill + Nộ theo dạng): js/characters/ho_ly/evo.js
 // Mọi trạng thái là số / chuỗi / mảng thuần trên player hoặc thực thể dữ liệu thuần trong bodyEffects.
@@ -30,6 +32,12 @@ const HL = {
     GAP: 10, BALL_SPD: 1.7,
     W_WARN: 18, W_OUT: 9, W_HOLD: 8, W_BACK: 12, W_R: 40, W_R_POW: 62, W_DMG: 1.1, FOX_AUTO: 120,
     TRAIL: 90, AUTO: 600, AUTO_E2: 360, BURN_T: 120, BURN_MAX: 3,
+    // HÚT HỒN (dạng Người): địch đứng trước mặt trong dải ±SUCK_W px -> Mê Hồn +SUCK %/s
+    SUCK_W: 22, SUCK_W_E2: 40, SUCK: 12,
+    // HỎA KHIÊN (Phi Hồ dạng Cáo): 25% máu tối đa + (số Hỏa Hồ đã tạo trong hiệp)/3, mỗi lớp ≤ 50% máu tối đa, tối đa 2 lớp
+    SH_BASE: 0.25, SH_CAP: 0.5, SH_LAYERS: 2, SH_IDLE: 30, SH_DECAY: 0.15, SH_R: 60, SH_DMG: 0.8, SH_CHARM: 50,
+    // Cáo hấp thu Hỏa Hồ tích trữ: hệ số dame theo bậc (0 / ≥3 / ≥6 / ≥9)
+    ABS_MUL: [1, 1.3, 1.5, 1.75], ABS_R: 1.35, ABS_WARN: 10, ABS_OUT: 6, FZ_R: 42, FZ_T: 150,
 };
 const HL_C = { core: '#eef2ff', blue: '#7dd3fc', indigo: '#818cf8', violet: '#a78bfa', deep: '#6d28d9', rose: '#f472b6', petal: '#f9a8d4', ink: '#0b0a1f' };
 
@@ -95,7 +103,7 @@ function hlySummon(p, n, keep) {
     if (!p.hlyFires) p.hlyFires = [];
     if (!keep) p.hlyFires = p.hlyFires.filter(f => f.st !== 0 || f.k);
     let room = hlyFireCap(p) - hlyOrbitCount(p);
-    for (let i = 0; i < n && room > 0; i++, room--) p.hlyFires.push({ a: +(((p.hlyTick || 0) * 0.37 + i * 2.1) % 6.283).toFixed(3), rg: 0, rr: 0, t: 0, st: 0, x: 0, y: 0, k: 0, nx: 0 });
+    for (let i = 0; i < n && room > 0; i++, room--, p.hlyMade = (p.hlyMade || 0) + 1) p.hlyFires.push({ a: +(((p.hlyTick || 0) * 0.37 + i * 2.1) % 6.283).toFixed(3), rg: 0, rr: 0, t: 0, st: 0, x: 0, y: 0, k: 0, nx: 0 });
     hlyLayout(p, true);
 }
 // Sắp vòng: ngọn i thuộc vòng floor(i/4); góc đích chia đều trong vòng, trượt dần tới đích
@@ -136,12 +144,12 @@ function hlyStartAim(p, f) {
 function hlyFiresTick(p) {
     const fs = p.hlyFires || [];
     // tự sinh lửa
-    if (++p.hlyAutoT >= (hlyE2(p) ? HL.AUTO_E2 : HL.AUTO)) { p.hlyAutoT = 0; hlySummon(p, hlyFireMax(p), true); hlyText(p, '🔥 HỒ HỎA', HL_C.violet, 9); }
-    // đợt phóng 3s
-    const vol = hlyFireMax(p);
+    if (++p.hlyAutoT >= (hlyE2(p) ? HL.AUTO_E2 : HL.AUTO)) { p.hlyAutoT = 0; hlySummon(p, hlyFireMax(p), true); hlyText(p, hlyIsFox(p) ? '🔥 TÍCH HỎA HỒ' : '🔥 HỒ HỎA', HL_C.violet, 9); }
+    // đợt phóng 3s (dạng Cáo: lửa KHÔNG tự bay mà được tích trữ cho đòn quất đuôi)
+    const vol = hlyFireMax(p), fox = hlyIsFox(p);
     let orbit0 = 0;
     for (const f of fs) if (f.st === 0 && !f.k) orbit0++;
-    if (orbit0 > 0) p.hlyVolT++; else p.hlyVolT = 0;
+    if (orbit0 > 0 && !fox) p.hlyVolT++; else p.hlyVolT = 0;
     let c = 0;
     for (const f of fs) { if (f.st === 0 && !f.k) f.nx = c++ < vol && p.hlyVolT > HL.LIFE - 30 ? 1 : 0; }
     if (p.hlyVolT >= HL.LIFE) {
@@ -174,12 +182,13 @@ function hlyPhiHo(p, inp) {
     if (!dir) dir = e && hlyCx(e) < hlyCx(p) ? -1 : 1;
     p.hlyDashT = HL.DASH_T; p.hlyDashDir = dir; p.hlyInvT = HL.INV; p.hlyCd = hlyCdMax(p);
     p.hlyTrail = [];
-    hlySummon(p, hlyFireMax(p), true); // cộng dồn vào lửa đang có
+    if (hlyIsFox(p)) hlyAddShield(p); // dạng Cáo: HỎA KHIÊN thay cho gọi lửa
+    else hlySummon(p, hlyFireMax(p), true); // cộng dồn vào lửa đang có
     if (hlyE2(p)) {
         const x0 = hlyCx(p), x1 = hlyClampX(x0 + dir * HL.DASH_T * HL.DASH_V);
         bodyEffects.push(new HoLyTrail(p, Math.min(x0, x1), Math.max(x0, x1)));
     }
-    hlyText(p, '💨 PHI HỒ', HL_C.violet, 12);
+    hlyText(p, hlyIsFox(p) ? '💨 PHI HỒ · HỎA KHIÊN' : '💨 PHI HỒ', HL_C.violet, 12);
     spawnSparkParticles(hlyCx(p), hlyCy(p), HL_C.indigo, 10);
     hlyRage(p, 3);
     hlySfx('playDash');
@@ -211,8 +220,14 @@ function hlyAttack(p, now) {
     const pow = hlyPowReady(p);
     if (!ult) { p.ammo--; p.lastShot = now; }
     if (hlyIsFox(p)) {
-        const r = ult ? 70 : (pow ? HL.W_R_POW : HL.W_R);
-        p.hlyAct = { k: 'whip', t: 0, x: Math.round(hlyClampX(hlyCx(p))), x0: Math.round(hlyCx(p)), y0: p.y, ty: hlyFrontY(p, e), sy: Math.round(hlyCy(e)), r, pow: pow ? 1 : 0, ult: ult ? 1 : 0, warn: ult ? 14 : HL.W_WARN };
+        // HẤP THU: đòn quất đuôi nuốt toàn bộ Hỏa Hồ đang tích trữ -> cường hoá theo số lửa (≥3 / ≥6 / ≥9)
+        let abs = 0;
+        if (!ult) { for (const f of p.hlyFires || []) if (f.st === 0) abs++; if (abs) p.hlyFires = p.hlyFires.filter(f => f.st !== 0); }
+        const tier = abs >= 9 ? 3 : (abs >= 6 ? 2 : (abs >= 3 ? 1 : 0));
+        const r = Math.round((ult ? 70 : (pow ? HL.W_R_POW : HL.W_R)) * (tier >= 2 ? HL.ABS_R : 1));
+        p.hlyAct = { k: 'whip', t: 0, x: Math.round(hlyClampX(hlyCx(p))), x0: Math.round(hlyCx(p)), y0: p.y, ty: hlyFrontY(p, e), sy: Math.round(hlyCy(e)), r, pow: pow ? 1 : 0, ult: ult ? 1 : 0,
+            warn: ult ? 14 : (tier >= 1 ? HL.ABS_WARN : HL.W_WARN), o: tier >= 1 ? HL.ABS_OUT : HL.W_OUT, abs, tier };
+        if (abs >= 3) hlyText(p, `🔥×${abs} HẤP THU${tier >= 3 ? ' · LIỆT HỎA' : (tier >= 2 ? ' · MIỄN ĐẠN' : '')}`, tier >= 2 ? HL_C.rose : HL_C.violet, 11 + tier, 12);
         if (pow) p.hlyHits = 0;
         p.hlyGap = ult ? 6 : HL.GAP;
         return;
@@ -232,11 +247,14 @@ function hlyAttack(p, now) {
 
 // Cáo quất đuôi (cả Tuyệt Kỹ Thiên Hồ): cảnh báo -> lướt lên -> quất vòng -> lùi về
 function hlyWhipStrike(p, e, a) {
-    const D = p.damage * (a.pow ? 2 : HL.W_DMG);
+    const tier = a.tier || 0;
+    const D = p.damage * (a.pow ? 2 : HL.W_DMG) * HL.ABS_MUL[tier];
     if (hlyCircleHit(e, a.x, a.sy, a.r)) {
-        hlyDeal(p, e, D, a.pow ? hlyPowCharm(p) : HL.CH_WHIP, { isPiercing: true }, a.ult ? 'ult' : (a.pow ? 'pow' : 'hit'));
+        const land = hlyDeal(p, e, D, a.pow ? hlyPowCharm(p) : HL.CH_WHIP, { isPiercing: true }, a.ult ? 'ult' : (a.pow ? 'pow' : 'hit'));
         if (a.pow && e.hp > 0) e.kbX = Math.max(-5, Math.min(5, (a.x - hlyCx(e)) * 0.18)); // kéo nhẹ vào tâm vòng
+        if (land && tier >= 1) hlyBurn(e);
     }
+    if (tier >= 3) bodyEffects.push(new HoLyFireZone(p, a.x, a.sy));
     if (typeof hitWorldObjects === 'function') hitWorldObjects(p, a.x, a.sy, a.r, D * 0.8, 'blade');
     if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'hlyWhip', a.pow || a.ult ? 28 : 20, { x: a.x, y: a.sy, r: a.r, pow: a.pow, ult: a.ult, dir: hlyDir(p) });
     spawnSparkParticles(a.x, a.sy, HL_C.violet, a.pow ? 18 : 10);
@@ -266,8 +284,10 @@ function hlyActTick(p) {
     const e = hlyEnemy(p);
     if (!e || p.hp <= 0 || gameState.phase !== 'playing') { p.y = a.y0; p.hlyAct = null; return; }
     a.t++;
+    if (a.k === 'lunge') { hlyLungeTick(p, e, a); return; }
     if (a.k === 'whip') {
-        const W = a.warn, O = HL.W_OUT, H = HL.W_HOLD, B = HL.W_BACK;
+        const W = a.warn, O = a.o || HL.W_OUT, H = HL.W_HOLD, B = HL.W_BACK;
+        if (a.tier >= 2) hlyBlockBullets(p); // MIỄN ĐẠN trong lúc đòn diễn ra
         if (a.t <= W) return;
         if (a.t <= W + O) {
             const k = 1 - Math.pow(1 - (a.t - W) / O, 3);
@@ -283,6 +303,224 @@ function hlyActTick(p) {
         return;
     }
     if (a.k === 'pounce' && typeof hlyPounceTick === 'function') hlyPounceTick(p, e, a);
+}
+
+// ---------- Chặn đạn địch sắp chạm xe (Miễn Đạn của đòn quất đuôi hấp thu ≥6) ----------
+function hlyBlockBullets(p) {
+    const e = hlyEnemy(p);
+    if (!e || !e.bullets) return;
+    for (let i = e.bullets.length - 1; i >= 0; i--) {
+        const b = e.bullets[i];
+        if (!b || typeof b.vy !== 'number') continue;
+        const bx = b.x + (b.vx || 0) * 0.5, by = b.y + b.vy * 0.5;
+        if (bx + (b.w || 6) < p.x - 8 || bx > p.x + p.w + 8 || by + (b.h || 6) < p.y - 10 || by > p.y + p.h + 10) continue;
+        e.bullets.splice(i, 1);
+        spawnSparkParticles(b.x + (b.w || 6) / 2, b.y + (b.h || 6) / 2, HL_C.violet, 5);
+    }
+}
+
+// ---------- HÚT HỒN (dạng Người): địch đứng trước mặt trong dải hẹp -> Mê Hồn tăng dần ----------
+function hlySuckW(p) { return hlyE2(p) ? HL.SUCK_W_E2 : HL.SUCK_W; }
+function hlySuckOn(p) { return !hlyIsFox(p) && p.hp > 0 && !(p.empT > 0); }
+function hlySuckTick(p) {
+    const e = hlyEnemy(p);
+    p.hlySuckIn = 0;
+    if (!hlySuckOn(p) || !e || !(e.hp > 0) || gameState.phase !== 'playing') return;
+    if (Math.abs(hlyCx(e) - hlyCx(p)) > hlySuckW(p)) return;
+    p.hlySuckIn = 1;
+    if (e.hlyImm > 0 || e.hlyLeadT > 0) return;
+    const fx = e.hlyCharmFx || 0;
+    hlyAddCharm(p, e, HL.SUCK / 60);
+    if (e.hlyCharm < 100) e.hlyCharmFx = fx; // không nháy tim mỗi tick
+}
+
+// ---------- HỎA KHIÊN (Phi Hồ dạng Cáo) ----------
+// Mảng số thuần: p.hlySh = lượng khiên từng lớp (phần tử cuối = lớp ngoài), p.hlyShM = lượng ban đầu (để tính tốc độ phai)
+function hlyShieldAmt(p) { return Math.min(p.maxHp * HL.SH_CAP, p.maxHp * HL.SH_BASE + (p.hlyMade || 0) / 3); }
+function hlyShieldTotal(p) { let v = 0; for (const x of p.hlySh || []) v += x; return v; }
+function hlyAddShield(p) {
+    if (!p.hlySh) { p.hlySh = []; p.hlyShM = []; }
+    const v = +hlyShieldAmt(p).toFixed(3);
+    if (p.hlySh.length >= HL.SH_LAYERS) { p.hlySh[p.hlySh.length - 1] = v; p.hlyShM[p.hlyShM.length - 1] = v; } // đủ 2 lớp: làm mới lớp ngoài
+    else { p.hlySh.push(v); p.hlyShM.push(v); }
+    p.hlyShIdle = 0; p.hlyShFx = 24;
+    hlyText(p, `🛡 HỎA KHIÊN ×${p.hlySh.length} (+${v.toFixed(1)})`, HL_C.blue, 11, 14);
+}
+// Khiên hấp thu sát thương -> phần còn lại
+function hlyShieldAbsorb(p, amt) {
+    p.hlyShIdle = 0; p.hlyShHit = 10;
+    while (amt > 1e-6 && p.hlySh.length) {
+        const i = p.hlySh.length - 1, v = p.hlySh[i];
+        if (amt < v) { p.hlySh[i] = +(v - amt).toFixed(4); amt = 0; }
+        else { amt -= v; p.hlySh.pop(); p.hlyShM.pop(); hlyShieldBreak(p); }
+    }
+    return amt;
+}
+// Khiên VỠ (bị đánh hết): NỔ vùng nhỏ quanh Hồ Ly + địch +50% Mê Hồn
+function hlyShieldBreak(p) {
+    const e = hlyEnemy(p), cx = hlyCx(p), cy = hlyCy(p);
+    p.hlyShBoom = 26;
+    explosions.push(new Explosion(cx, cy, HL.SH_R, 'rgba(129,140,248,', 0, p));
+    spawnSparkParticles(cx, cy, HL_C.violet, 16);
+    spawnSparkParticles(cx, cy, HL_C.blue, 10);
+    if (e && e.hp > 0) {
+        if (Math.hypot(hlyCx(e) - cx, hlyCy(e) - cy) <= HL.SH_R + e.w * 0.4) e.takeDamage(p.damage * HL.SH_DMG, p, { isPiercing: true });
+        if (e.hp > 0) hlyAddCharm(p, e, HL.SH_CHARM);
+    }
+    if (typeof hitWorldObjects === 'function') hitWorldObjects(p, cx, cy, HL.SH_R, p.damage * HL.SH_DMG, 'fire');
+    hlyText(p, '💥 HỎA KHIÊN VỠ! +50% MÊ HỒN', HL_C.rose, 12, 24);
+    triggerScreenShake(5, 10);
+    hlySfx('playExplosion');
+}
+function hlyShieldTick(p) {
+    if (p.hlyShFx > 0) p.hlyShFx--;
+    if (p.hlyShHit > 0) p.hlyShHit--;
+    if (p.hlyShBoom > 0) p.hlyShBoom--;
+    if (!p.hlySh || !p.hlySh.length) return;
+    if (++p.hlyShIdle < HL.SH_IDLE) return;
+    // 0.5s không nhận sát thương -> mỗi lớp phai 15%/s (theo lượng ban đầu)
+    for (let i = p.hlySh.length - 1; i >= 0; i--) {
+        p.hlySh[i] = +(p.hlySh[i] - p.hlyShM[i] * HL.SH_DECAY / 60).toFixed(4);
+        if (p.hlySh[i] <= 0) { p.hlySh.splice(i, 1); p.hlyShM.splice(i, 1); }
+    }
+}
+
+// ---------- VÙNG LỬA (quất đuôi hấp thu ≥9 Hỏa Hồ) ----------
+class HoLyFireZone {
+    constructor(owner, x, y) {
+        this.team = owner.id; this.x = Math.round(x); this.y = Math.round(y); this.r = HL.FZ_R; this.t = 0; this.life = HL.FZ_T; this.active = true;
+    }
+    update() {
+        if (!this.active) return;
+        const o = this.team === 1 ? p1 : p2, e = o && hlyEnemy(o);
+        if (++this.t >= this.life || !o || gameState.phase !== 'playing') { this.active = false; return; }
+        if (this.t % 30 === 0 && e && e.hp > 0 && hlyCircleHit(e, this.x, this.y, this.r)) {
+            hlyDeal(o, e, o.damage * 0.18, 4, { isDot: true }, 'fx');
+            hlyBurn(e);
+        }
+        if (this.t % 30 === 0 && typeof hitWorldObjects === 'function') hitWorldObjects(o, this.x, this.y, this.r, o.damage * 0.18, 'fire');
+    }
+    draw() { if (typeof hlyDrawFireZone === 'function') hlyDrawFireZone(this); }
+}
+
+// ---------- SÓNG MÊ HỒN (Skill dạng Người): sóng rộng xuyên vật thể bay về làn địch ----------
+const HL_WAVE = { W: 80, W_14: 104, V: 7, DMG: 0.6, SOUL_HP: 2, SOUL_T: 360, SOUL_CH: 20 };
+class HoLyWave {
+    constructor(owner, hw) {
+        this.team = owner.id; this.x = Math.round(hlyCx(owner)); this.hw = hw;
+        this.y = Math.round(owner.id === 1 ? owner.y - 6 : owner.y + owner.h + 6); this.vy = hlyDir(owner) * HL_WAVE.V;
+        this.t = 0; this.hit = 0; this.active = true;
+    }
+    update() {
+        if (!this.active) return;
+        const o = this.team === 1 ? p1 : p2, e = o && hlyEnemy(o);
+        if (!o || !e || gameState.phase !== 'playing') { this.active = false; return; }
+        this.t++;
+        const y0 = this.y;
+        this.y += this.vy; // xuyên vật thể: không dừng ở chướng ngại / vật triệu hồi
+        const ey = hlyCy(e);
+        if (!this.hit && e.hp > 0 && (y0 - ey) * (this.y - ey) <= 0 && Math.abs(hlyCx(e) - this.x) <= this.hw + e.w / 2) {
+            this.hit = 1;
+            if (hlyDeal(o, e, o.damage * HL_WAVE.DMG, 10, { isPiercing: true }, 'fx')) hlyRage(o, 4);
+            hlySoulLink(o, e);
+        }
+        if (this.y < -30 || this.y > canvas.height + 30) this.active = false;
+    }
+    draw() { if (typeof hlyDrawWave === 'function') hlyDrawWave(this); }
+}
+// Trúng Sóng Mê Hồn: tạo TÀN HỒN DẪN gần làn địch (lệch ngang, trước mặt địch) — địch phải bắn phá nó
+function hlySoulLink(o, e) {
+    for (const f of bodyEffects) if (f instanceof HoLySoul && f.active && f.team === o.id) f.active = false; // chỉ 1 Tàn Hồn Dẫn
+    const ex = hlyCx(e), side = ex < canvas.width / 2 ? 1 : -1;
+    const x = Math.max(16, Math.min(canvas.width - 16, ex + side * 52));
+    const y = hlyCy(e) + hlyDir(e) * 72; // phía trước mặt địch (về giữa sân)
+    bodyEffects.push(new HoLySoul(o, Math.round(x), Math.round(y)));
+    addFloatingText(ex, e.y + (e.id === 1 ? -18 : e.h + 24), '👻 TÀN HỒN DẪN!', HL_C.rose, 13);
+    spawnSparkParticles(ex, hlyCy(e), HL_C.petal, 12);
+}
+// TÀN HỒN DẪN: vật có máu (2), địch bắn trúng thì mất máu; còn tồn tại -> Mê Hồn địch +20%/s (tối đa 6s)
+class HoLySoul {
+    constructor(owner, x, y) {
+        this.team = owner.id; this.w = 20; this.h = 20; this.x = x - 10; this.y = y - 10;
+        this.hp = HL_WAVE.SOUL_HP; this.maxHp = HL_WAVE.SOUL_HP; this.t = 0; this.life = HL_WAVE.SOUL_T; this.hitFx = 0; this.active = true;
+    }
+    update() {
+        if (!this.active) return;
+        const o = this.team === 1 ? p1 : p2, e = o && hlyEnemy(o);
+        if (!o || !e || e.hp <= 0 || gameState.phase !== 'playing' || ++this.t >= this.life) { this.active = false; return; }
+        if (this.hitFx > 0) this.hitFx--;
+        // trúng đạn địch
+        if (e.bullets) for (let j = e.bullets.length - 1; j >= 0; j--) {
+            const b = e.bullets[j];
+            if (!b || b.x >= this.x + this.w || b.x + (b.w || 6) <= this.x || b.y >= this.y + this.h || b.y + (b.h || 6) <= this.y) continue;
+            this.hp -= Math.max(0.25, Number(b.dmg) || 1); this.hitFx = 8;
+            if (!b.isPiercing) e.bullets.splice(j, 1);
+            spawnSparkParticles(this.x + 10, this.y + 10, HL_C.petal, 5);
+            if (this.hp <= 0) break;
+        }
+        if (this.hp <= 0) {
+            this.active = false;
+            explosions.push(new Explosion(this.x + 10, this.y + 10, 30, 'rgba(244,114,182,', 0, null));
+            addFloatingText(this.x + 10, this.y - 6, 'PHÁ TÀN HỒN!', '#e2e8f0', 11);
+            return;
+        }
+        hlyAddCharm(o, e, HL_WAVE.SOUL_CH / 60);
+        if (e.hlyCharm < 100 && (e.hlyCharmFx || 0) > 0 && this.t % 20) e.hlyCharmFx = Math.min(e.hlyCharmFx, 11);
+    }
+    draw() { if (typeof hlyDrawSoul === 'function') hlyDrawSoul(this); }
+}
+
+// ---------- ĐẠI HỎA CẦU (Skill dạng Cáo): lao lên phía trước, phóng quả cầu lửa lớn về vòng cảnh báo ----------
+const HL_ORB = { R: 72, R_14: 86, DMG: 2.2, V: 7.5, CH: 30, LUNGE: 44 };
+class HoLyOrb {
+    constructor(owner, tx, ty, r) {
+        this.team = owner.id; this.x = Math.round(hlyCx(owner)); this.y = Math.round(owner.id === 1 ? owner.y - 10 : owner.y + owner.h + 10);
+        this.tx = Math.round(tx); this.ty = Math.round(ty); this.r = r; this.t = 0; this.boom = 0; this.active = true;
+        const L = Math.hypot(this.tx - this.x, this.ty - this.y) || 1;
+        this.n = Math.max(20, Math.round(L / HL_ORB.V)); this.sx = this.x; this.sy = this.y;
+    }
+    update() {
+        if (!this.active) return;
+        const o = this.team === 1 ? p1 : p2, e = o && hlyEnemy(o);
+        if (!o || gameState.phase !== 'playing') { this.active = false; return; }
+        this.t++;
+        if (this.boom) { if (++this.boom > 22) this.active = false; return; }
+        const k = Math.min(1, this.t / this.n);
+        this.x = Math.round(this.sx + (this.tx - this.sx) * k); this.y = Math.round(this.sy + (this.ty - this.sy) * k);
+        if (k < 1) return;
+        this.boom = 1;
+        if (e && hlyCircleHit(e, this.tx, this.ty, this.r)) {
+            if (hlyDeal(o, e, o.damage * HL_ORB.DMG, HL_ORB.CH, { isPiercing: true }, 'fx')) { hlyBurn(e); hlyRage(o, 4); }
+        }
+        if (typeof hitWorldObjects === 'function') hitWorldObjects(o, this.tx, this.ty, this.r, o.damage * 1.5, 'fire');
+        explosions.push(new Explosion(this.tx, this.ty, this.r, 'rgba(167,139,250,', 0, o));
+        explosions.push(new Explosion(this.tx, this.ty, this.r * 0.55, 'rgba(244,114,182,', 0, o));
+        spawnSparkParticles(this.tx, this.ty, HL_C.violet, 24);
+        spawnSparkParticles(this.tx, this.ty, HL_C.rose, 14);
+        triggerScreenShake(10, 16);
+        hlySfx('playExplosion');
+    }
+    draw() { if (typeof hlyDrawOrb === 'function') hlyDrawOrb(this); }
+}
+// Cáo lao lên phía trước (~44px) rồi phóng Đại Hỏa Cầu, lùi về làn
+function hlyLungeTick(p, e, a) {
+    const O = 7, H = 8, B = 10;
+    if (a.t <= O) {
+        const k = 1 - Math.pow(1 - a.t / O, 2);
+        p.y = a.y0 + (a.ty - a.y0) * k;
+        if (a.t === O) {
+            bodyEffects.push(new HoLyOrb(p, a.tx, a.tyy, a.r));
+            hlyText(p, '☄ ĐẠI HỎA CẦU', HL_C.rose, 13, 10);
+            spawnSparkParticles(hlyCx(p), hlyCy(p), HL_C.rose, 14);
+            triggerScreenShake(4, 8);
+            hlySfx('playShoot');
+        }
+        return;
+    }
+    if (a.t <= O + H) return;
+    const k = Math.min(1, (a.t - O - H) / B);
+    p.y = a.ty + (a.y0 - a.ty) * k;
+    if (k >= 1) { p.y = a.y0; p.hlyAct = null; }
 }
 
 // ---------- Vệt lửa cáo (Evo 2) ----------
@@ -318,7 +556,7 @@ class HoLyTrail {
     draw() { if (typeof hlyDrawTrail === 'function') hlyDrawTrail(this); }
 }
 
-// ---------- Bóng cáo (Skill dạng Cáo "Hồ Ảnh Tam Bộ"): lao chéo vào địch, quất đuôi tròn ----------
+// ---------- Bóng cáo (Skill dạng Cáo cũ "Hồ Ảnh Tam Bộ" — không còn dùng, giữ lớp cho tương thích online) ----------
 class HoLyShade {
     constructor(owner, i, n) {
         this.team = owner.id; this.i = i; this.active = true; this.ph = 'wait'; this.t = 0;
@@ -365,6 +603,7 @@ CharHooks.register('ho_ly', {
         this.hlyCd = 0; this.hlyDashT = 0; this.hlyDashDir = 1; this.hlyInvT = 0; this.hlyTrail = [];
         this.hlyFox = 0; this.hlyFormFx = 0; this.hlyFoxAutoT = 0; this.hlyHits = 0; this.hlyAct = null;
         this.hlyMuzzle = 0; this.hlyGap = 0; this.hlyUltFox = 0; this.hlyUltGap = 0; this.hlyBlossom = 0;
+        this.hlyMade = 0; this.hlySh = []; this.hlyShM = []; this.hlyShIdle = 0; this.hlyShFx = 0; this.hlyShHit = 0; this.hlyShBoom = 0; this.hlySuckIn = 0;
         hlySummon(this, hlyFireMax(this));
         // Mê Hồn trên người địch (cả mình — trường hợp gương Hồ Ly vs Hồ Ly)
         [this, hlyEnemy(this)].forEach(v => { if (v) { v.hlyCharm = 0; v.hlyCharmIdle = 0; v.hlyImm = 0; v.hlyLeadT = 0; v.hlyCharmFx = 0; v.hlyLand = 0; v.hlyBurnT = 0; } });
@@ -396,14 +635,12 @@ CharHooks.register('ho_ly', {
             b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
         }
         hlyActTick(p);
-        // Dạng Cáo: cứ 2s một ngọn lửa tự bay ra (1+3: 1.5s)
+        hlyShieldTick(p);
+        hlySuckTick(p);
+        // Dạng Cáo: cứ 2s TÍCH TRỮ thêm 1 Hỏa Hồ quay quanh xe (1+3: 1.5s) — không tự bay ra
         if (hlyIsFox(p) && !p.hlyAct) {
             const every = hlyCombo(p, '1+3') ? 90 : HL.FOX_AUTO;
-            if (++p.hlyFoxAutoT >= every) {
-                p.hlyFoxAutoT = 0;
-                const [x, y] = hlyFirePos(p, { a: (t % 63) / 10 });
-                p.hlyFires.push({ a: 0, t: 0, st: 1, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, k: 1 });
-            }
+            if (++p.hlyFoxAutoT >= every) { p.hlyFoxAutoT = 0; hlySummon(p, 1, true); }
         }
         if (p.hlyUltFox > 0 && typeof hlyUltFoxTick === 'function') hlyUltFoxTick(p);
     },
@@ -489,6 +726,15 @@ BulletHooks.register('ho_ly', {
     // Hồ Ly đánh: ghi nhận "trúng" (máu / khiên giảm) cho hook đạn
     const origTD = Player.prototype.takeDamage;
     Player.prototype.takeDamage = function (amount, attacker, options) {
+        // HỎA KHIÊN của Hồ Ly (dạng Cáo) hấp thu trước; st chuẩn / môi trường / lúc đang bất tử bỏ qua khiên
+        if (this.weapon === 'ho_ly' && this.hlySh && this.hlySh.length && amount > 0 && this.hp > 0) {
+            const o = options || {};
+            const dodge = !o.unavoidable && ((this.invincibleTimer > 0 && !o.ignoreInvincible) || this.hlyInvT > 0 || this.hlyDashT > 0);
+            if (!o.trueDmg && !o.isEnvironmental && !dodge) {
+                amount = hlyShieldAbsorb(this, amount);
+                if (!(amount > 1e-6)) return 0;
+            }
+        }
         const src = attacker && (attacker instanceof Player ? attacker : (attacker.owner instanceof Player ? attacker.owner : null));
         const mine = src && src !== this && src.weapon === 'ho_ly';
         const hp0 = this.hp, sh0 = this.shield || 0;

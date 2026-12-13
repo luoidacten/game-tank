@@ -234,6 +234,60 @@ Object.assign(CharHooks.registry.ho_ly, {
             });
             ctx.globalAlpha = 1;
         }
+        // HÚT HỒN: vệt sáng mờ cột trước mặt (dạng Người) — sáng hơn khi địch đang trong cột
+        if (e && e.hp > 0 && typeof hlySuckOn === 'function' && hlySuckOn(p) && gameState.phase === 'playing') {
+            const W = hlySuckW(p), on = p.hlySuckIn, y0 = p.id === 1 ? p.y : p.y + p.h, y1 = hlyCy(e);
+            const pulse = 0.5 + 0.5 * Math.sin(t * 5);
+            const g = ctx.createLinearGradient(0, y0, 0, y1);
+            const a0 = on ? 0.16 + 0.06 * pulse : 0.05;
+            g.addColorStop(0, `rgba(244,114,182,${a0})`); g.addColorStop(0.6, `rgba(167,139,250,${a0 * 0.6})`); g.addColorStop(1, `rgba(167,139,250,${on ? a0 * 1.2 : 0.01})`);
+            ctx.fillStyle = g;
+            ctx.fillRect(cx - W, Math.min(y0, y1), W * 2, Math.abs(y1 - y0));
+            ctx.strokeStyle = `rgba(249,168,212,${on ? 0.35 : 0.1})`; ctx.lineWidth = 1; ctx.setLineDash([3, 7]); ctx.lineDashOffset = (p.id === 1 ? 1 : -1) * t * 30;
+            ctx.beginPath(); ctx.moveTo(cx - W, y0); ctx.lineTo(cx - W, y1); ctx.moveTo(cx + W, y0); ctx.lineTo(cx + W, y1); ctx.stroke(); ctx.setLineDash([]);
+            if (on) for (let i = 0; i < 3; i++) { // tim nhỏ trôi từ địch về Hồ Ly
+                const q = (t * 0.8 + i / 3) % 1;
+                ctx.fillStyle = `rgba(249,168,212,${0.7 * (1 - q)})`;
+                hlyHeart(hlyCx(e) + Math.sin(q * 9 + i) * W * 0.4, y1 + (y0 - y1) * q, 2.4); ctx.fill();
+            }
+        }
+        // HỎA KHIÊN (dạng Cáo): vòng lửa lam-tím quanh cáo, mỗi lớp 1 vòng + số lớp
+        if (p.hlySh && p.hlySh.length) {
+            const n = p.hlySh.length, tot = hlyShieldTotal(p), mx = Math.max(0.01, hlyShieldAmt(p) * n);
+            const hit = (p.hlyShHit || 0) / 10, born = (p.hlyShFx || 0) / 24;
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < n; i++) {
+                const r = p.w * 0.78 + i * 6 + born * 6, k = Math.min(1, p.hlySh[i] / Math.max(0.01, p.hlyShM[i]));
+                ctx.strokeStyle = `rgba(${i ? '167,139,250' : '125,211,252'},${0.35 + 0.45 * k + 0.3 * hit})`; ctx.lineWidth = 2 + hit * 2;
+                ctx.shadowColor = i ? HL_C.violet : HL_C.blue; ctx.shadowBlur = 10;
+                ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2 * k); ctx.stroke();
+                const m = 6 + i * 2;
+                for (let j = 0; j < m; j++) {
+                    const ang = j / m * Math.PI * 2 + t * (i ? -2 : 2.4);
+                    if (j / m > k) continue;
+                    hlyFlame(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 2.2 + i * 0.4, t, j + i * 7, ang, 0.85);
+                }
+            }
+            ctx.shadowBlur = 0;
+            ctx.font = 'bold 9px Orbitron, sans-serif'; ctx.fillStyle = HL_C.blue;
+            const lx = cx - p.w * 0.8 - 14 < 40 ? cx + p.w * 0.8 + 14 : cx - p.w * 0.8 - 14;
+            ctx.textAlign = lx < cx ? 'right' : 'left';
+            ctx.fillText('🛡×' + n + ' ' + tot.toFixed(1), lx, cy - 4);
+            ctx.restore();
+        }
+        if ((p.hlyShBoom || 0) > 0) { const q = 1 - p.hlyShBoom / 26; hlyRing(cx, cy, 10 + HL.SH_R * q, `rgba(129,140,248,${1 - q})`, 4 * (1 - q) + 1); }
+        // Dạng Cáo: số Hỏa Hồ đang tích trữ (bậc hấp thu 3 / 6 / 9)
+        if (hlyIsFox(p) && !(p.hlyUltFox > 0)) {
+            const n = hlyOrbitCount(p);
+            if (n > 0) {
+                const col = n >= 9 ? '#fde047' : (n >= 6 ? HL_C.rose : (n >= 3 ? HL_C.violet : '#94a3b8'));
+                ctx.save(); ctx.font = 'bold 9px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = n >= 3 ? 6 : 0;
+                const rx = cx + p.w * 0.8 + 14 > canvas.width - 60 ? cx - p.w * 0.8 - 14 : cx + p.w * 0.8 + 14;
+                ctx.textAlign = rx > cx ? 'left' : 'right';
+                ctx.fillText('🔥' + n + (n >= 9 ? ' LIỆT HỎA' : (n >= 6 ? ' MIỄN ĐẠN' : (n >= 3 ? ' CƯỜNG' : ''))), rx, cy + 9);
+                ctx.restore();
+            }
+        }
         // bất tử Phi Hồ: vòng mờ
         if (p.hlyInvT > 0) hlyRing(cx, cy, p.w * 0.75, `rgba(196,181,253,${0.4 + 0.4 * p.hlyInvT / HL.INV})`, 2);
         // Đốt Hồ Hỏa trên xe địch: lửa lam-tím liếm quanh thân
@@ -289,7 +343,14 @@ Object.assign(CharHooks.registry.ho_ly, {
         }
         // 4) Cảnh báo quất đuôi (cả 2 bên đều thấy)
         const a = p.hlyAct;
-        if (a && a.k === 'whip' && a.t <= a.warn + HL.W_OUT) {
+        if (a && a.k === 'whip' && a.tier >= 2 && a.t <= a.warn + (a.o || HL.W_OUT) + HL.W_HOLD + HL.W_BACK) {
+            // MIỄN ĐẠN: màn lửa chắn quanh cáo trong lúc đòn diễn ra
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.strokeStyle = `rgba(244,114,182,${0.5 + 0.3 * Math.sin(t * 20)})`; ctx.lineWidth = 2.5; ctx.shadowColor = HL_C.rose; ctx.shadowBlur = 12;
+            ctx.beginPath(); ctx.ellipse(cx, cy, p.w * 0.95, p.h * 0.95, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+        }
+        if (a && a.k === 'whip' && a.t <= a.warn + (a.o || HL.W_OUT)) {
             const k = Math.min(1, a.t / a.warn), col = a.pow || a.ult ? '244,114,182' : '167,139,250';
             ctx.fillStyle = `rgba(${col},${0.1 + 0.18 * k})`;
             ctx.beginPath(); ctx.arc(a.x, a.sy, a.r, 0, Math.PI * 2); ctx.fill();
@@ -396,3 +457,109 @@ window.addEventListener('load', () => {
     if (typeof registerFireStyle === 'function') registerFireStyle('ho_ly', { style: 'magic', color: HL_C.violet, muzzles: [[0, -16]] });
     if (typeof TANK_LOCOMOTION !== 'undefined') TANK_LOCOMOTION.ho_ly = 'hover';
 });
+
+// ---------- Vẽ: Vùng Lửa / Sóng Mê Hồn / Tàn Hồn Dẫn / Đại Hỏa Cầu ----------
+function hlyDrawFireZone(z) {
+    const t = z.t / 60, k = Math.min(1, z.t / 8) * Math.min(1, (z.life - z.t) / 20);
+    ctx.save(); ctx.globalAlpha = k;
+    const g = ctx.createRadialGradient(z.x, z.y, 0, z.x, z.y, z.r);
+    g.addColorStop(0, 'rgba(244,114,182,0.32)'); g.addColorStop(0.7, 'rgba(124,58,237,0.18)'); g.addColorStop(1, 'rgba(124,58,237,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(167,139,250,0.6)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -z.t * 0.6;
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++) {
+        const ang = i * 0.698 + hlyR(3, i) * 2, rr = z.r * (0.2 + 0.7 * hlyR(5, i)), fl = (t * 1.4 + hlyR(7, i)) % 1;
+        hlyFlame(z.x + Math.cos(ang) * rr, z.y + Math.sin(ang) * rr - fl * 8, 3.2 * (1 - fl * 0.5), t, i, -Math.PI / 2, 1 - fl * 0.6);
+    }
+    ctx.restore();
+}
+function hlyDrawWave(w) {
+    const t = w.t / 60, dir = w.vy > 0 ? 1 : -1;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // vệt sóng cong (lõm về phía người phóng)
+    for (let L = 0; L < 3; L++) {
+        const off = -dir * L * 9, a = 0.75 - L * 0.22;
+        const g = ctx.createLinearGradient(w.x - w.hw, 0, w.x + w.hw, 0);
+        g.addColorStop(0, 'rgba(167,139,250,0)'); g.addColorStop(0.5, `rgba(244,114,182,${a})`); g.addColorStop(1, 'rgba(167,139,250,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 6 - L * 1.5; ctx.shadowColor = HL_C.rose; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.moveTo(w.x - w.hw, w.y + off - dir * 10); ctx.quadraticCurveTo(w.x, w.y + off + dir * 10, w.x + w.hw, w.y + off - dir * 10); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    for (let i = 0; i < 7; i++) {
+        const q = i / 6 - 0.5, x = w.x + q * w.hw * 1.7, y = w.y + dir * (10 - 20 * q * q * 4 * 0.25) - dir * 4;
+        if (i % 2) hlyPetal(x, y, 3, t * 6 + i, 0.85, HL_C.petal); else { ctx.fillStyle = 'rgba(249,168,212,0.8)'; hlyHeart(x, y, 2.4); ctx.fill(); }
+    }
+    ctx.restore();
+}
+function hlyDrawSoul(s) {
+    const t = s.t / 60, cx = s.x + s.w / 2, cy = s.y + s.h / 2, fade = Math.min(1, s.t / 10) * Math.min(1, (s.life - s.t) / 20);
+    const o = s.team === 1 ? p1 : p2, e = o && hlyEnemy(o);
+    ctx.save(); ctx.globalAlpha = fade;
+    // sợi tơ hồn nối tới nạn nhân
+    if (e && e.hp > 0) {
+        ctx.strokeStyle = 'rgba(244,114,182,0.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.lineDashOffset = -s.t;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo((cx + hlyCx(e)) / 2 + Math.sin(t * 4) * 10, (cy + hlyCy(e)) / 2, hlyCx(e), hlyCy(e)); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    const bob = Math.sin(t * 4) * 2, hit = s.hitFx / 8;
+    // thân hồn: ngọn lửa ma + tim
+    hlyRing(cx, cy + bob, 13 + Math.sin(t * 6), `rgba(167,139,250,${0.6 + 0.3 * hit})`, 1.5);
+    const g = ctx.createRadialGradient(cx, cy + bob, 0, cx, cy + bob, 12);
+    g.addColorStop(0, hit > 0 ? 'rgba(255,255,255,0.95)' : 'rgba(253,242,248,0.9)'); g.addColorStop(0.5, 'rgba(244,114,182,0.6)'); g.addColorStop(1, 'rgba(124,58,237,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy + bob, 12, 0, Math.PI * 2); ctx.fill();
+    hlyFlame(cx, cy + bob - 6, 5, t, 2, -Math.PI / 2, 0.9);
+    ctx.fillStyle = HL_C.rose; hlyHeart(cx, cy + bob + 1, 3.4); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // thanh máu + thời gian còn lại
+    const hw = 13, k = Math.max(0, s.hp / s.maxHp), by = cy + 16;
+    ctx.fillStyle = 'rgba(4,8,18,0.8)'; ctx.fillRect(cx - hw, by, hw * 2, 3);
+    ctx.fillStyle = HL_C.rose; ctx.fillRect(cx - hw, by, hw * 2 * k, 3);
+    ctx.fillStyle = 'rgba(196,181,253,0.8)'; ctx.fillRect(cx - hw, by + 4, hw * 2 * (1 - s.t / s.life), 1.5);
+    ctx.font = 'bold 8px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fbcfe8';
+    ctx.fillText('TÀN HỒN', cx, s.y - 6);
+    ctx.restore();
+}
+// Vòng cảnh báo Đại Hỏa Cầu (k 0..1 = độ tụ)
+function hlyDrawOrbWarn(x, y, r, k, tt) {
+    k = Math.max(0, Math.min(1, k));
+    ctx.save();
+    ctx.fillStyle = `rgba(244,114,182,${0.08 + 0.16 * k})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(244,114,182,${0.55 + 0.4 * k})`; ctx.lineWidth = 2.2; ctx.setLineDash([8, 5]); ctx.lineDashOffset = -tt * 1.2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = `rgba(255,255,255,${0.6 * k})`; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(x, y, r * (1 - k) + 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = 'bold 11px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = HL_C.rose;
+    ctx.fillText('⚠ HỎA CẦU', x, y + 4);
+    ctx.restore();
+}
+function hlyDrawOrb(o) {
+    const t = o.t / 60;
+    if (!o.boom) {
+        hlyDrawOrbWarn(o.tx, o.ty, o.r, o.t / o.n, o.t);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const R = 15 + 2 * Math.sin(t * 12);
+        const ang = Math.atan2(o.ty - o.sy, o.tx - o.sx);
+        for (let i = 1; i <= 5; i++) { // đuôi lửa
+            const q = i * 7;
+            hlyFlame(o.x - Math.cos(ang) * q, o.y - Math.sin(ang) * q, R * (0.6 - i * 0.08), t, i, ang + Math.PI, 0.7 - i * 0.1);
+        }
+        const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, R * 1.6);
+        g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.35, 'rgba(244,114,182,0.85)'); g.addColorStop(0.7, 'rgba(124,58,237,0.5)'); g.addColorStop(1, 'rgba(76,29,149,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, R * 1.6, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 6; i++) { const a = t * 5 + i * 1.047; hlyFlame(o.x + Math.cos(a) * R, o.y + Math.sin(a) * R, 3.4, t, i, a, 0.9); }
+        ctx.restore();
+        return;
+    }
+    const q = o.boom / 22;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    hlyRing(o.tx, o.ty, o.r * (0.4 + 0.7 * q), `rgba(244,114,182,${1 - q})`, 6 * (1 - q) + 1);
+    hlyRing(o.tx, o.ty, o.r * (0.2 + 0.9 * q), `rgba(196,181,253,${0.8 * (1 - q)})`, 3);
+    for (let i = 0; i < 12; i++) {
+        const a = i * 0.5236, r = o.r * (0.2 + 0.8 * q);
+        if (i % 3 === 0) hlyPetal(o.tx + Math.cos(a) * r, o.ty + Math.sin(a) * r, 4, a + q * 6, 1 - q, HL_C.petal);
+        else hlyFlame(o.tx + Math.cos(a) * r, o.ty + Math.sin(a) * r, 4.5 * (1 - q) + 1, t, i, a, 1 - q);
+    }
+    ctx.restore();
+}

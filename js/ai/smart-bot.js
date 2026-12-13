@@ -1311,9 +1311,12 @@ window.addEventListener('load', () => {
             }
         }
         // Hồ Biến
+        // (dạng Người có Hút Hồn khi thẳng hàng -> không ở mãi dạng Cáo: Cáo tối đa ~7s rồi về Người khi vừa xả lửa tích trữ)
+        if (bot.hlyFox !== this.hlyFormPrev) { this.hlyFormPrev = bot.hlyFox; this.hlyFormT = 0; }
+        this.hlyFormT = (this.hlyFormT || 0) + 1;
         if (typeof hlyHas === 'function' && hlyHas(bot, 3) && this.t % 20 === 0 && bot.ammo >= 1) {
-            const fox = !!bot.hlyFox;
-            if ((!fox && adx < 45) || (fox && adx > 150)) { this.hlyHold = 1; this.hlyHoldN = 64; this.hlyDir = 0; inp.s = true; return; }
+            const fox = !!bot.hlyFox, ft = this.hlyFormT;
+            if ((!fox && adx < 45 && ft > 300) || (fox && (adx > 150 || (ft > 420 && hlyOrbitCount(bot) < 2)))) { this.hlyHold = 1; this.hlyHoldN = 64; this.hlyDir = 0; inp.s = true; return; }
         }
         if (bot.hlyFox) {
             if (this.tapCool > 0) { this.tapCool--; inp.s = this.tapCool > 6; return; }
@@ -1340,3 +1343,54 @@ window.addEventListener('load', () => {
         return r;
     };
 });
+
+// T-Zero: combo NÉM KHIÊN -> LAO NHẶT. Khiên đang bay thẳng vào địch -> giữ 0.25s đổi sang CÔNG; khiên vừa bật về thì
+// nhấp lao lên (khiên đứng chờ khi T-Zero lao) chụp khiên cạnh địch = nổ choáng nhẹ + chống đạn 0.5s; xong giữ ~0.75s về THỦ.
+(function () {
+    const f = SmartBot.prototype.fire;
+    SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
+        if (!bot || !enemy || bot.weapon !== 't_zero' || typeof tzCost !== 'function') return f.apply(this, arguments);
+        const st = this.tzc || (this.tzc = { ph: 0, n: 0 });
+        if (bot.tzFly) { st.ph = 0; return f.apply(this, arguments); }
+        const s = bot.tzShield;
+        if (st.ph === 1) { // giữ đổi sang CÔNG
+            st.n++; inp.s = st.n <= 17;
+            if (st.n > 18) { st.ph = bot.tzMode === 'cong' ? 2 : 0; st.n = 0; }
+            return;
+        }
+        if (st.ph === 2) { // chờ khiên bật về rồi nhấp lao
+            st.n++;
+            if (!s || st.n > 150) { st.ph = 3; st.n = 0; inp.s = false; return; }
+            { const d = s.x + s.w / 2 - (bot.x + bot.w / 2); inp.l = d < -4; inp.r = d > 4; } // đứng thẳng hàng khiên
+            if (s.ret || st.m > 0) { st.m = (st.m || 0) + 1; inp.s = st.m <= 3; if (st.m > 4) { st.m = 0; st.ph = 3; st.n = 0; } return; }
+            inp.s = false; return;
+        }
+        if (st.ph === 3) { // chờ lao xong rồi giữ 2 nấc về THỦ
+            if (bot.tzDash !== 0) { inp.s = false; return; }
+            if (!st.n) { if (bot.tzMode === 'thu') { st.ph = 0; inp.s = false; return; } st.hn = bot.tzMode === 'thien' ? 17 : 46; }
+            st.n++; inp.s = st.n <= st.hn;
+            if (st.n > 48) { st.ph = 0; st.n = 0; this.tapCool = 6; }
+            return;
+        }
+        if (this.wise && bot.tzMode === 'thu' && s && !s.ret && s.life < 40 && bot.tzDash === 0 && bot.tzEnergy >= tzCost(bot, 'punch') + 6) {
+            if (Math.abs(enemy.x + enemy.w / 2 - (s.x + s.w / 2)) < enemy.w / 2 + 4) { st.ph = 1; st.n = 0; st.m = 0; inp.s = true; return; }
+        }
+        if (bot.tzMode !== 'thu' && !bot.tzDash) { st.ph = 3; st.n = 0; inp.s = false; return; } // lạc chế độ -> về THỦ
+        return f.apply(this, arguments);
+    };
+})();
+
+// Đánh Hồ Ly: bị Sóng Mê Hồn trúng -> có TÀN HỒN DẪN (Mê Hồn tăng liên tục) -> ưu tiên chạy tới thẳng hàng và bắn phá nó.
+(function () {
+    const g = SmartBot.prototype.chooseGoal;
+    SmartBot.prototype.chooseGoal = function (bot, enemy) {
+        const r = g.apply(this, arguments);
+        if (typeof HoLySoul === 'undefined' || !bot || !enemy || enemy.weapon !== 'ho_ly' || typeof bodyEffects === 'undefined') return r;
+        for (const s of bodyEffects) {
+            if (!(s instanceof HoLySoul) || !s.active || s.team !== enemy.id) continue;
+            if (!this.wise && (this.L ? this.L.pressure || 0 : 0) < 0.5) break; // bot cấp thấp đôi khi bỏ qua
+            return { x: s.x + s.w / 2, kind: 'soul', tol: s.w / 2 - 2 };
+        }
+        return r;
+    };
+})();

@@ -167,6 +167,11 @@ function dtpDrawStorm(o) {
     const t = dtpNow(), s = o.eff(), R = o.r * s;
     const life = o.t / o.dur, fade = Math.min(1, (o.dur - o.t) / 15) * Math.min(1, o.t / 6);
     ctx.save(); ctx.globalAlpha = fade;
+    // GIÓ LOÃNG: vùng chồng / tạo liên tiếp -> hiện % sát thương còn lại
+    if (typeof DTP_ZONE_NERF !== 'undefined' && o.zm > 0 && o.zm < DTP_ZONE_NERF - 0.01) {
+        ctx.font = 'bold 9px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(203,213,225,0.85)';
+        ctx.fillText('GIÓ LOÃNG ' + Math.round(o.zm / DTP_ZONE_NERF * 100) + '%', o.x, o.y - R - 4 < 14 ? o.y + R + 11 : o.y - R - 4);
+    }
     if (o.kind === 'gale') {
         const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, R);
         g.addColorStop(0, 'rgba(134,239,172,0.28)'); g.addColorStop(1, 'rgba(134,239,172,0.04)');
