@@ -170,6 +170,9 @@ class DtpBigTornado {
     draw() { if (typeof dtpDrawBigTornado === 'function') dtpDrawBigTornado(this); }
 }
 
+// GIÓ LOÃNG (nerf vùng gió): mọi vùng gió (trừ Quét Quạt) chỉ còn 55% sát thương; thêm −20% cho mỗi vùng gió khác của mình
+// đang tồn tại hoặc mỗi vùng vừa tạo liên tiếp (bộ đếm dtpZSpam +1 mỗi vùng, giảm 1 mỗi 2s), hệ số chồng tối thiểu 40%.
+const DTP_ZONE_NERF = 0.55, DTP_ZONE_STACK = 0.2, DTP_ZONE_FLOOR = 0.4, DTP_ZSPAM_DECAY = 120, DTP_ZSPAM_MAX = 4;
 // ---------- Bão / Vùng Cuồng Phong / Múa Quạt / Ảo Ảnh Gió ----------
 // o: { kind, x, y, r, dur, dot, dotI, pull, slow, sweeps:[[t,dmg,kb]], phantomAt, pScale, phantom, body }
 class DtpStorm {
@@ -179,18 +182,32 @@ class DtpStorm {
         this.slow = o.slow || 0; this.sweeps = o.sweeps || []; this.phantomAt = o.phantomAt === undefined ? -1 : o.phantomAt;
         this.pScale = o.pScale || 1; this.phantom = !!o.phantom; this.body = !!o.body; this.sw = 0; this.swT = -99;
         this.active = true;
+        // GIÓ LOÃNG: ghi số vùng vừa tạo liên tiếp (Quét Quạt là đòn đáp tức thời, không tính)
+        const ow = dtpTeam(team);
+        this.spam = 0; this.zm = 1;
+        if (ow && this.kind !== 'sweep') { this.spam = Math.floor(ow.dtpZSpam || 0); ow.dtpZSpam = Math.min(DTP_ZSPAM_MAX, (ow.dtpZSpam || 0) + 1); }
     }
     eff() { return (this.phantomAt >= 0 && this.t >= this.phantomAt) ? this.pScale : 1; }
+    // Hệ số sát thương vùng gió: gốc ×DTP_ZONE_NERF; mỗi vùng gió KHÁC đang tồn tại (hoặc vừa tạo liên tiếp) −20%, sàn 40%
+    zoneMul() {
+        if (this.kind === 'sweep') return 1;
+        let n = 0;
+        for (const f of bodyEffects) if (f !== this && f.active && f.team === this.team && ((f instanceof DtpStorm && f.kind !== 'sweep') || f instanceof DtpSkyZone)) n++;
+        n = Math.max(n, this.spam);
+        return DTP_ZONE_NERF * Math.max(DTP_ZONE_FLOOR, 1 - DTP_ZONE_STACK * n);
+    }
     update() {
         const o = dtpTeam(this.team);
         if (!o || !dtpPlaying()) { this.active = false; return; }
         this.t++;
-        const e = dtpEnemy(o), s = this.eff(), R = this.r * s;
+        const e = dtpEnemy(o), R = this.r * this.eff();
+        this.zm = this.zoneMul();
+        const s = this.eff() * this.zm; // s: hệ số SÁT THƯƠNG (bán kính / lực hút dùng eff())
         if (this.phantomAt >= 0 && this.t === this.phantomAt) this.phantom = true;
         if (dtpAlive(e)) {
             const inside = Math.hypot(dtpCx(e) - this.x, dtpCy(e) - this.y) < R + e.w / 2;
             if (inside) {
-                if (this.pull > 0) dtpPull(e, this.x, this.pull * s);
+                if (this.pull > 0) dtpPull(e, this.x, this.pull * this.eff());
                 if (this.slow > 0) addStatusSlow(e, 1 - this.slow);
                 if (this.dot > 0 && this.t % this.dotI === 0) dtpHit(o, e, this.dot * s, {}, 0);
             }
