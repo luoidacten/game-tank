@@ -803,7 +803,7 @@ const BODY_GUIDES = {
         ],
         passive: ['Trúng chiêu & thắng hiệp: +Fan', 'Mỗi 2 sát thương nhận vào -1 Fan; thua hiệp -25% Fan (≥3)', 'Evo cần đủ mốc Fan (6/12/18)', 'Mê Hoặc dễ vỡ: đòn đầu tiên trúng địch đang Mê Hoặc phá mê, ×1.5 (Rock ×1.75, Evo 2/Full ×2) sát thương CHUẨN xuyên giáp/khiên'],
         evo: { e1: 'Cần 6 Fan: Show hồi nhanh, 3 st mới mất 1 Fan', e2: 'Cần 12 Fan: +dame theo Fan', full: 'Cần 18 Fan: Show trọn cả 3' },
-        tips: ['Sóng Mê (Tim, Tâm Điểm, vòng ngoài Vũ Đạo): Quyến Rũ 0.25s kéo địch về thẳng hàng Idol', 'Tâm Điểm tự combo: sóng mê tới trước, Lazer trúng = PHÁ MÊ sát thương chuẩn', 'Quyến Rũ (tim) khóa bắn địch 5.25s; trượt thì Tim nổ khi bay ngang hàng địch -> choáng', 'Địch Mê Hoặc: đòn đầu tiên trúng sẽ PHÁ MÊ ×1.5 (Rock ×1.75, Evo 2 ×2) sát thương chuẩn — để dành Lazer Tâm Điểm']
+        tips: ['Sóng Mê (Tim, Tâm Điểm, vòng ngoài Vũ Đạo): Quyến Rũ 0.25s kéo địch về thẳng hàng Idol', 'Tâm Điểm tự combo: sóng mê tới trước, Lazer trúng = PHÁ MÊ sát thương chuẩn', 'Quyến Rũ (tim) khóa bắn địch 1s (Ballad 1.5s) — tranh thủ ra đòn phá mê ngay; trượt thì Tim nổ khi bay ngang hàng địch -> choáng', 'Địch Mê Hoặc: đòn đầu tiên trúng sẽ PHÁ MÊ ×1.5 (Rock ×1.75, Evo 2 ×2) sát thương chuẩn — để dành Lazer Tâm Điểm']
     },
     dynamite: {
         tag: 'Gài bẫy thuốc nổ, nổ dây chuyền', diff: 2,

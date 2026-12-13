@@ -20,7 +20,7 @@ const IDOL_STAGES = [
 ];
 const IDOL_STYLES = [
     { name: 'VŨ ĐẠO', cost: 20, cd: 300, c: '#ff6ad5' },
-    { name: 'TÂM ĐIỂM', cost: 30, cd: 300, c: '#ffe066' },
+    { name: 'TÂM ĐIỂM', cost: 40, cd: 420, c: '#ffe066' },
     { name: 'QUYẾN RŨ', cost: 30, cd: 420, c: '#ff4f9a' },
 ];
 const IDOL_EVO_FANS = { evo_idol_1: 6, evo_idol_2: 12, full: 18 };
@@ -253,8 +253,8 @@ function idolFireWave(p) {
     if (p.idolWaveCd > 0) return;
     const lv = idolLv(p, 'stick'), dir = idolDir(p), cx = p.x + p.w / 2;
     const sp = C.bulletSpeed * 1.3 * (1 + 0.25 * lv) * idolBS(p);
-    spawnBullet(p, { x: cx - 8, y: dir < 0 ? p.y - 10 : p.y + p.h + 2, w: 16, h: 7, vx: 0, vy: dir * sp, dmg: (0.8 + 0.25 * lv) * idolDS(p), hook: 'idol_wave' });
-    p.idolWaveCd = 18; p.idolRecoil = 6;
+    spawnBullet(p, { x: cx - 8, y: dir < 0 ? p.y - 10 : p.y + p.h + 2, w: 16, h: 7, vx: 0, vy: dir * sp, dmg: (0.7 + 0.25 * lv) * idolDS(p), hook: 'idol_wave' });
+    p.idolWaveCd = idolE1(p) ? 18 : 24; p.idolRecoil = 6;
     idolSfx('playShoot');
 }
 // 1. Vũ Đạo Xung Kích: lướt dọc lên trước
@@ -291,7 +291,7 @@ function idolDashBoom(p) {
     const ew = e ? e.w / 2 : 0;
     if (dE >= R + ew && dE < R2 + ew) idolMiniCharm(p, e);
     if (dE < R + ew) {
-        let dmg = 1.2 * ds;
+        let dmg = 1.0 * ds;
         if (idolPrimary(p, 0)) { dmg += 0.6 * ds; if (e.shield > 0) { e.shield--; idolTxt(e, 'PHÁ KHIÊN!', '#ff8a00', 11); } }
         const hp0 = e.hp;
         e.takeDamage(dmg, p);
@@ -337,7 +337,7 @@ function idolDashTick(p) {
 // 2. Tia Lazer Tâm Điểm
 function idolCastLaser(p) {
     const x = p.x + p.w / 2, delay = idolPrimary(p, 1) ? 27 : 42;
-    const rock = idolPrimary(p, 0), dmg = (rock ? 3.0 : 2.4) * idolDS(p);
+    const rock = idolPrimary(p, 0), dmg = ((rock ? 2.2 : 1.6) + (idolE2(p) ? 0.4 : 0)) * idolDS(p);
     const pop = idolPrimary(p, 1), bal = idolPrimary(p, 2);
     scheduleHitscan(p, delay, rock ? '#ff2d55' : IDOL_GOLD, 26, () => idolLaserFire(p, x, dmg, rock, pop, bal), x);
     // Sóng Tâm Điểm: tới hàng địch IDOL_SPOT_LEAD tick trước khi Lazer bắn -> Lazer trúng lúc địch còn mê (hết 6 tick ân hạn) -> PHÁ MÊ
@@ -541,8 +541,8 @@ BulletHooks.register('idol_heart', {
         idolFan(attacker, b.idolPop ? 3 : 1, true);
         if (!idolCC(victim)) { if (victim && victim.weapon === 'juggernaut') idolTxt(victim, 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11); return; }
         b.idolBoomed = 1;
-        // 5.25s / 7.2s Ballad; Mê Hoặc vỡ khi nhận đòn -> đòn đó ×idolCharmMult thành st CHUẨN (js/game/charm-break.js)
-        charmApply(victim, attacker, Math.round((b.idolBal ? 432 : 315) * idolCCM(attacker)), idolCharmMult(attacker, b));
+        // 1s / 1.5s khi đang mở Sân Khấu Ballad; Mê Hoặc vỡ khi nhận đòn -> đòn đó ×idolCharmMult thành st CHUẨN (js/game/charm-break.js)
+        charmApply(victim, attacker, b.idolBal ? 90 : 60, idolCharmMult(attacker, b));
         idolTxt(victim, '💘 MÊ HOẶC!', '#ff7ad9', 13);
         spawnSparkParticles(victim.x + victim.w / 2, victim.y + victim.h / 2, '#ff7ad9', 14);
     },
