@@ -128,7 +128,7 @@ function idolDrawRing(o) {
         return;
     }
     ctx.globalAlpha = 1 - k; ctx.strokeStyle = o.color; ctx.shadowBlur = 14; ctx.shadowColor = o.color;
-    for (let i = 0; i < 3; i++) { ctx.lineWidth = 3 - i; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * (0.3 + k * 0.8) - i * 8, 0, Math.PI * 2); ctx.stroke(); }
+    for (let i = 0; i < 3; i++) { ctx.lineWidth = 3 - i; ctx.beginPath(); ctx.arc(o.x, o.y, Math.max(0.5, o.r * (0.3 + k * 0.8) - i * 8), 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore();
 }
 // Sóng Mê: dải sóng âm mỏng, cong về phía bay (hồng = Trái Tim, vàng = Tâm Điểm / DROP / MEGA, tím = Moonwalk Idol Tối)
