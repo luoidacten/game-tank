@@ -28,6 +28,8 @@ const IDOL_SEL_CYCLE = 20;          // 0.33s / màu
 const IDOL_SEL_TIMEOUT = 240;       // chọn Sân Khấu tối đa 4s rồi huỷ
 const IDOL_FAN_DMG = 2, IDOL_FAN_DMG_E1 = 3;   // sát thương nhận vào / 1 Fan mất
 const IDOL_LOSE_PCT = 0.25, IDOL_LOSE_MIN = 3; // thua hiệp: -25% Fan (tối thiểu 3)
+const IDOL_MINI_CHARM = 15;         // Quyến Rũ ngắn 0.25s (Sóng Mê / vòng ngoài Vũ Đạo)
+const IDOL_SPOT_LEAD = 10;          // Sóng Tâm Điểm tới địch 10 tick TRƯỚC khi Lazer bắn (> CHARM_GRACE, < IDOL_MINI_CHARM)
 
 function idolIs(p) { return !!p && p.weapon === 'idol'; }
 function idolEnemy(p) { return p === p1 ? p2 : p1; }
@@ -90,6 +92,16 @@ function idolSlow(e, mult, ticks) {
     if (!(e.idolSlowT > 0) || mult <= (e.idolSlowM || 1)) e.idolSlowM = mult;
     e.idolSlowT = Math.max(e.idolSlowT || 0, ticks);
 }
+// Quyến Rũ ngắn 0.25s (dùng chung charmApply, hệ số phá mê của Idol). soft: không ghi đè / làm ngắn Mê Hoặc dài hơn đang có.
+function idolMiniCharm(p, e) {
+    if (!idolAlive(e)) return false;
+    if (!idolCC(e)) { if (e.weapon === 'juggernaut') idolTxt(e, 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11); return false; }
+    const T = Math.round(IDOL_MINI_CHARM * idolCCM(p));
+    if (!charmApply(e, p, T, idolCharmMult(p, null), true)) return false;
+    idolTxt(e, '💗 QUYẾN RŨ', '#ff9de6', 10);
+    spawnSparkParticles(e.x + e.w / 2, e.y + e.h / 2, '#ff9de6', 8);
+    return true;
+}
 // Hit vào tướng địch (gọi từ bọc takeDamage)
 function idolOnHit(p) {
     idolGainHype(p, 12 * (1 + idolSK(p, 0)));
@@ -123,10 +135,31 @@ class IdolTrail {
     draw() { if (typeof idolDrawTrail === 'function') idolDrawTrail(this); }
 }
 // Vòng sóng âm (hình ảnh nổ Vũ Đạo)
+// r2 > 0: vòng NGOÀI (Quyến Rũ) của Vũ Đạo
 class IdolRing {
-    constructor(x, y, r, color) { this.x = x; this.y = y; this.r = r; this.color = color || IDOL_PINK; this.t = 0; this.dur = 26; this.active = true; }
+    constructor(x, y, r, color, r2) { this.x = x; this.y = y; this.r = r; this.r2 = r2 || 0; this.color = color || IDOL_PINK; this.t = 0; this.dur = r2 ? 34 : 26; this.active = true; }
     update() { if (++this.t >= this.dur) this.active = false; }
     draw() { if (typeof idolDrawRing === 'function') idolDrawRing(this); }
+}
+// SÓNG MÊ: dải sóng âm mỏng & rộng bay dọc về làn địch, chạm địch -> Quyến Rũ 0.25s (không sát thương).
+// kind 0 = Sóng của Trái Tim (bay nhanh), 1 = Sóng Tâm Điểm (tốc độ chỉnh để tới hàng địch đúng tick `arrive`).
+class IdolWave {
+    constructor(team, x, y, vy, hw, kind, life) { this.team = team; this.x = x; this.y = y; this.vy = vy; this.hw = hw; this.kind = kind || 0; this.t = 0; this.life = life || 120; this.hit = 0; this.active = true; }
+    update() {
+        this.t++;
+        const y0 = this.y;
+        this.y += this.vy;
+        if (this.t >= this.life || this.y < -40 || this.y > canvas.height + 40) { this.active = false; return; }
+        if (this.hit) return;
+        const o = this.team === 1 ? p1 : p2, e = o ? idolEnemy(o) : null;
+        if (!idolAlive(e)) return;
+        const ey = e.y + e.h / 2, ex = e.x + e.w / 2;
+        if ((y0 - ey) * (this.y - ey) > 0 && Math.abs(this.y - ey) > e.h / 2) return;   // chưa / không chạm hàng địch
+        if (Math.abs(ex - this.x) > this.hw + e.w / 2) return;
+        this.hit = 1;
+        idolMiniCharm(o, e);
+    }
+    draw() { if (typeof idolDrawSoundWave === 'function') idolDrawSoundWave(this); }
 }
 // Full Evo: Hộp Quà Fan bay về làn Idol, nhặt +0.4 HP & +20 Náo Nhiệt
 class IdolGift {
@@ -249,11 +282,15 @@ function idolTouchObj(p) {
 function idolDashBoom(p) {
     p.idolBoomed = true;
     const e = idolEnemy(p), cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-    const R = 62 * (idolPrimary(p, 2) ? 1.4 : 1), ds = idolDS(p);
-    bodyEffects.push(new IdolRing(cx, cy, R, idolPrimary(p, 0) ? '#ff5a1f' : IDOL_PINK));
+    const R = 62 * (idolPrimary(p, 2) ? 1.4 : 1), R2 = R * 1.8, ds = idolDS(p);
+    bodyEffects.push(new IdolRing(cx, cy, R, idolPrimary(p, 0) ? '#ff5a1f' : IDOL_PINK, R2));
     explosions.push(new Explosion(cx, cy, R * 0.8, idolPrimary(p, 0) ? 'rgba(255, 90, 31,' : 'rgba(255, 79, 216,', 0, p));
     triggerScreenShake(5, 8); idolSfx('playExplosion');
-    if (idolAlive(e) && Math.hypot(e.x + e.w / 2 - cx, e.y + e.h / 2 - cy) < R + e.w / 2) {
+    const dE = idolAlive(e) ? Math.hypot(e.x + e.w / 2 - cx, e.y + e.h / 2 - cy) : 1e9;
+    // Vùng 2 (vòng ngoài, không sát thương): Quyến Rũ 0.25s
+    const ew = e ? e.w / 2 : 0;
+    if (dE >= R + ew && dE < R2 + ew) idolMiniCharm(p, e);
+    if (dE < R + ew) {
         let dmg = 1.2 * ds;
         if (idolPrimary(p, 0)) { dmg += 0.6 * ds; if (e.shield > 0) { e.shield--; idolTxt(e, 'PHÁ KHIÊN!', '#ff8a00', 11); } }
         const hp0 = e.hp;
@@ -303,6 +340,13 @@ function idolCastLaser(p) {
     const rock = idolPrimary(p, 0), dmg = (rock ? 3.0 : 2.4) * idolDS(p);
     const pop = idolPrimary(p, 1), bal = idolPrimary(p, 2);
     scheduleHitscan(p, delay, rock ? '#ff2d55' : IDOL_GOLD, 26, () => idolLaserFire(p, x, dmg, rock, pop, bal), x);
+    // Sóng Tâm Điểm: tới hàng địch IDOL_SPOT_LEAD tick trước khi Lazer bắn -> Lazer trúng lúc địch còn mê (hết 6 tick ân hạn) -> PHÁ MÊ
+    const e = idolEnemy(p), d = idolDir(p), y0 = d < 0 ? p.y - 4 : p.y + p.h + 4;
+    if (idolAlive(e)) {
+        const T = Math.max(4, delay - IDOL_SPOT_LEAD), dist = e.y + e.h / 2 - y0;
+        const vy = d * Math.max(0.5, Math.abs(dist) / T);
+        bodyEffects.push(new IdolWave(p.id, x, y0, vy, 70, 1, T + 50));
+    }
 }
 function idolLaserFire(p, x, dmg, rock, pop, bal) {
     const e = idolEnemy(p), d = idolDir(p), from = d < 0 ? p.y : p.y + p.h, to = d < 0 ? 0 : canvas.height;
@@ -332,7 +376,9 @@ function idolLaserFire(p, x, dmg, rock, pop, bal) {
 // 3. Trái Tim Mê Hoặc
 function idolCastHeart(p) {
     const pop = idolPrimary(p, 1), dir = idolDir(p), cx = p.x + p.w / 2, s = pop ? 17 : 13;
-    spawnBullet(p, { x: cx - s / 2, y: dir < 0 ? p.y - s - 2 : p.y + p.h + 2, w: s, h: s, vx: 0, vy: dir * C.bulletSpeed * (pop ? 1.4 : 1.0) * idolBS(p), dmg: 1.0 * idolDS(p), hook: 'idol_heart', idolPop: pop ? 1 : 0, idolRock: idolPrimary(p, 0) ? 1 : 0, idolBal: idolPrimary(p, 2) ? 1 : 0 });
+    spawnBullet(p, { x: cx - s / 2, y: dir < 0 ? p.y - s - 2 : p.y + p.h + 2, w: s, h: s, vx: 0, vy: dir * C.bulletSpeed * (pop ? 1.75 : 1.35) * idolBS(p), dmg: 1.0 * idolDS(p), hook: 'idol_heart', idolPop: pop ? 1 : 0, idolRock: idolPrimary(p, 0) ? 1 : 0, idolBal: idolPrimary(p, 2) ? 1 : 0 });
+    // Sóng Mê toả ra cùng Trái Tim: mỏng, rộng, bay nhanh -> Quyến Rũ 0.25s
+    bodyEffects.push(new IdolWave(p.id, cx, dir < 0 ? p.y - 4 : p.y + p.h + 4, dir * C.bulletSpeed * 2.6, 64, 0, 150));
     idolSfx('playPowerup');
 }
 function idolCastStyle(p) {
@@ -417,13 +463,16 @@ const CHARM_BREAK_MIN = 0.2;
 const CHARM_GRACE = 6;
 
 // Gán Mê Hoặc + nguồn/hệ số (mọi nơi gây Mê Hoặc nên đi qua đây)
-function charmApply(victim, src, ticks, mult) {
-    if (!victim) return;
+// soft = true (Quyến Rũ ngắn): nếu đang Mê Hoặc dài hơn/bằng -> bỏ qua hoàn toàn (không đổi thời gian, hệ số, nguồn, ân hạn). Trả true nếu đã gán.
+function charmApply(victim, src, ticks, mult, soft) {
+    if (!victim) return false;
     const was = victim.idolCharmT > 0;
+    if (soft && was && victim.idolCharmT >= (ticks | 0)) return false;
     victim.idolCharmT = Math.max(victim.idolCharmT || 0, ticks | 0);
     victim.charmBy = src ? src.id : 0;
     victim.charmMult = was ? Math.max(victim.charmMult || 0, mult || 1.5) : (mult || 1.5);   // đang mê sẵn -> giữ hệ số cao hơn
     victim.charmG = CHARM_GRACE;
+    return true;
 }
 function charmFmt(m) { return '×' + (Math.round((m || 1.5) * 100) / 100); }
 
@@ -519,6 +568,19 @@ function idolHeartBoom(p, b, x, y) {
     if (idolCC(e)) idolTxt(e, '💥 TIM NỔ · CHOÁNG!', '#ff7ad9', 12);
     if (e.hp < hp0) idolFan(p, 1, true);
 }
+// AIM NHẸ: Trái Tim bẻ lái về phía địch, tối đa ±IDOL_HEART_MAXA so với đường thẳng, mỗi tick ≤ IDOL_HEART_TURN
+// (luật homing chung: gần địch < 110px không bẻ; qua giữa sân bẻ yếu — homingTurnScale)
+const IDOL_HEART_MAXA = 0.3, IDOL_HEART_TURN = 0.02;
+function idolHeartSteer(p, b, e) {
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, tx = e.x + e.w / 2, ty = e.y + e.h / 2;
+    const k = typeof homingTurnScale === 'function' ? homingTurnScale(b, p.id, tx, ty) : 1;
+    if (!(k > 0)) return;
+    const sp = Math.hypot(b.vx || 0, b.vy), sy = b.vy < 0 ? -1 : 1;
+    const a = Math.atan2(b.vx || 0, Math.abs(b.vy));
+    const want = Math.max(-IDOL_HEART_MAXA, Math.min(IDOL_HEART_MAXA, Math.atan2(tx - cx, Math.max(1, Math.abs(ty - cy)))));
+    const na = a + Math.max(-IDOL_HEART_TURN * k, Math.min(IDOL_HEART_TURN * k, want - a));
+    b.vx = sp * Math.sin(na); b.vy = sy * sp * Math.cos(na);
+}
 // Quét Trái Tim của Idol mỗi tick: bay qua hàng ngang của địch mà không trúng -> nổ ngay tại đó
 function idolHeartScan(p) {
     const e = idolEnemy(p), d = idolDir(p);
@@ -527,6 +589,7 @@ function idolHeartScan(p) {
     for (const b of p.bullets) {
         if (b.hook !== 'idol_heart' || b.idolBoomed) continue;
         const by = b.y + b.h / 2;
+        idolHeartSteer(p, b, e);
         if (d < 0 ? by <= ey : by >= ey) { idolHeartBoom(p, b, b.x + b.w / 2, ey); b.y = d < 0 ? -9999 : 99999; b.vy = 0; }
     }
 }

@@ -100,8 +100,41 @@ function idolDrawTrail(o) {
 function idolDrawRing(o) {
     const k = o.t / o.dur;
     ctx.save();
+    if (o.r2) {
+        // Vũ Đạo: vùng 1 (sát thương) tô đặc + viền đậm; vùng 2 (Quyến Rũ) vòng ngoài đứt nét hồng nhạt + tim
+        const a = Math.max(0, 1 - k), e = Math.min(1, o.t / 8);
+        ctx.globalAlpha = 0.22 * a; ctx.fillStyle = o.color;
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.12 * a; ctx.fillStyle = '#ff9de6';
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r2 * e, 0, Math.PI * 2); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2, true); ctx.fill();
+        ctx.globalAlpha = a; ctx.shadowBlur = 14; ctx.shadowColor = o.color; ctx.strokeStyle = o.color; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * (0.3 + k * 0.7), 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ffc2ef'; ctx.shadowColor = '#ff7ad9'; ctx.lineWidth = 2.2; ctx.setLineDash([10, 6]); ctx.lineDashOffset = -o.t * 1.5;
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r2 * e, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#ff7ad9';
+        for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4 + o.t * 0.04; idolHeartPath(o.x + Math.cos(an) * o.r2 * e, o.y + Math.sin(an) * o.r2 * e, 3.5); ctx.fill(); }
+        ctx.restore();
+        return;
+    }
     ctx.globalAlpha = 1 - k; ctx.strokeStyle = o.color; ctx.shadowBlur = 14; ctx.shadowColor = o.color;
     for (let i = 0; i < 3; i++) { ctx.lineWidth = 3 - i; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * (0.3 + k * 0.8) - i * 8, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+}
+// Sóng Mê: dải sóng âm mỏng, cong về phía bay (hồng = Trái Tim, vàng = Tâm Điểm)
+function idolDrawSoundWave(o) {
+    const d = o.vy < 0 ? -1 : 1, col = o.kind ? IDOL_GOLD : '#ff7ad9', fade = o.hit ? 0.55 : 1;
+    const a = Math.min(1, o.t / 4) * Math.max(0, Math.min(1, (o.life - o.t) / 12)) * fade;
+    ctx.save();
+    ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.shadowBlur = 12; ctx.shadowColor = col;
+    for (let i = 0; i < 3; i++) {
+        const yy = o.y - d * i * 7, hw = o.hw * (1 - i * 0.12);
+        ctx.globalAlpha = a * (1 - i * 0.3); ctx.strokeStyle = i ? col : '#fff4fd'; ctx.lineWidth = 2.6 - i * 0.7;
+        ctx.beginPath(); ctx.moveTo(o.x - hw, yy - d * 8);
+        ctx.quadraticCurveTo(o.x, yy + d * 8, o.x + hw, yy - d * 8); ctx.stroke();
+    }
+    ctx.globalAlpha = a; ctx.fillStyle = col; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('♪', o.x - o.hw * 0.55, o.y - d * 2); ctx.fillText(o.kind ? '★' : '♥', o.x, o.y + d * 6); ctx.fillText('♫', o.x + o.hw * 0.55, o.y - d * 2);
     ctx.restore();
 }
 function idolDrawGift(o) {

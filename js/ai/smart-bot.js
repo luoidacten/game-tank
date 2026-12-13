@@ -1138,7 +1138,7 @@ const SB_DTAP = [true, true, true, false, false, true, true, true, false, false]
         const dx = Math.abs(enemy.x + enemy.w / 2 - (bot.x + bot.w / 2));
         const swap = () => this.qSet(SB_HOLD(idolHoldSwap(bot) + 2), inp);
         const fast = typeof idolE1 === 'function' && idolE1(bot);
-        if ((enemy.idolCharmT || 0) > 0 || this.punish) {
+        if ((enemy.idolCharmT || 0) > 20 || this.punish) {   // bỏ qua Quyến Rũ ngắn 0.25s (Sóng Mê)
             if (i === 1 && ready(1)) { if (dx < enemy.w) { this.qSet(SB_TAP, inp); return; } return f.call(this, bot, enemy, aligned, inp); }
             if (i === 0 && ready(0) && dx < 60 && !(ready(1) && fast)) { this.qSet(SB_TAP, inp); return; }
             if (ready(1) && (i === 0 || fast)) { swap(); return; }
