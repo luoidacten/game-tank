@@ -152,8 +152,52 @@ function tzUpdateShield(p) {
         const tx = p.x + p.w / 2 - s.w / 2, ty = p.y + p.h / 2 - s.h / 2;
         const dx = tx - s.x, dy = ty - s.y, L = Math.hypot(dx, dy) || 1;
         const sp = tzEvo2(p) ? 11 : 9;
-        if (L <= sp + 4) { p.tzShield = null; addFloatingText(p.x + p.w / 2, p.y - 12, 'KHIÊN VỀ', '#22d3ee', 10); return; }
-        s.x += dx / L * sp; s.y += dy / L * sp;
+        if (L <= sp + 4 || rectIntersect(s.x - 4, s.y - 4, s.w + 8, s.h + 8, p.x, p.y, p.w, p.h)) { tzCatchShield(p); return; }
+        // Đang LAO (Công): khiên đứng chờ giữa không trung để T-Zero lao tới chụp (combo ném khiên -> lao nhặt)
+        if (p.tzDash === 1) { s.hover = 1; s.x += Math.max(-sp * 0.6, Math.min(sp * 0.6, dx)); } else { s.hover = 0; s.x += dx / L * sp; s.y += dy / L * sp; }
+        // Lao (CÔNG) xuyên qua khiên đang bay về -> chụp lấy ngay (combo ném khiên rồi lao tới nhặt)
+        if (p.tzDash !== 0 && rectIntersect(s.x - 6, s.y - 6, s.w + 12, s.h + 12, p.x, p.y - 10, p.w, p.h + 20)) tzCatchShield(p);
+    }
+}
+
+// NHẶT KHIÊN: nổ quanh T-Zero, choáng nhẹ địch ở gần + Khiên Chống Đạn 0.5s
+const TZ_CATCH_R = 70, TZ_CATCH_STUN = 24, TZ_CATCH_STUN_CD = 90, TZ_CATCH_IMM = 30;
+function tzCatchShield(p) {
+    const sh = p.tzShield;
+    p.tzShield = null;
+    // tâm nổ = điểm chụp khiên (giữa khiên và T-Zero)
+    const cx = sh ? (sh.x + sh.w / 2 + p.x + p.w / 2) / 2 : p.x + p.w / 2, cy = sh ? (sh.y + sh.h / 2 + p.y + p.h / 2) / 2 : p.y + p.h / 2, enemy = tzEnemy(p);
+    p.tzCatchX = Math.round(cx); p.tzCatchY = Math.round(cy);
+    p.tzBulletImm = TZ_CATCH_IMM; p.tzCatchFx = 24;
+    explosions.push(new Explosion(cx, cy, TZ_CATCH_R, 'rgba(34, 211, 238,', 0, p));
+    spawnSparkParticles(cx, cy, '#67e8f9', 14);
+    let hit = false;
+    if (enemy && enemy.hp > 0) {
+        const nx = Math.max(enemy.x, Math.min(cx, enemy.x + enemy.w)), ny = Math.max(enemy.y, Math.min(cy, enemy.y + enemy.h));
+        if (Math.hypot(nx - cx, ny - cy) <= TZ_CATCH_R) {
+            hit = true;
+            enemy.takeDamage(tzBaseDmg(p) * 0.5, p);
+            if (!(p.tzCatchStunCd > 0) && enemy.weapon !== 'juggernaut') { enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, TZ_CATCH_STUN); p.tzCatchStunCd = TZ_CATCH_STUN_CD; }
+            spawnSparkParticles(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, '#a5f3fc', 10);
+        }
+    }
+    if (typeof hitWorldObjects === 'function') hitWorldObjects(p, cx, cy, TZ_CATCH_R, tzBaseDmg(p) * 0.5, 'blast');
+    addFloatingText(cx, p.id === 1 ? p.y - 14 : p.y + p.h + 18, hit ? 'NHẶT KHIÊN · CHẤN ĐỘNG!' : 'KHIÊN VỀ · CHỐNG ĐẠN', '#22d3ee', hit ? 12 : 10);
+    triggerScreenShake(hit ? 5 : 2, 8);
+    tzSfx('playShieldBreak');
+}
+// Khiên Chống Đạn: xoá đạn địch sắp chạm T-Zero
+function tzBlockBullets(p) {
+    const enemy = tzEnemy(p);
+    if (!enemy || !enemy.bullets) return;
+    for (let i = enemy.bullets.length - 1; i >= 0; i--) {
+        const b = enemy.bullets[i];
+        if (!b || typeof b.vy !== 'number') continue;
+        const x0 = Math.min(b.x, b.x + (b.vx || 0)) - 6, y0 = Math.min(b.y, b.y + b.vy) - 6;
+        const x1 = Math.max(b.x, b.x + (b.vx || 0)) + (b.w || 6) + 6, y1 = Math.max(b.y, b.y + b.vy) + (b.h || 6) + 6;
+        if (!rectIntersect(x0, y0, x1 - x0, y1 - y0, p.x, p.y, p.w, p.h)) continue;
+        enemy.bullets.splice(i, 1);
+        spawnSparkParticles(b.x + (b.w || 6) / 2, b.y + (b.h || 6) / 2, '#a5f3fc', 6);
     }
 }
 
@@ -692,6 +736,7 @@ CharHooks.register('t_zero', {
         this.tzFly = null; this.tzFlyCd = 0; this.tzSmgTick = 0; this.tzMissileTick = 150; this.tzLowWarn = 0;
         this.tzReflectFlash = 0; this.tzWave = 0; this.tzModeFlash = 0; this.tzSmgOn = false;
         this.tzAirTick = 90; this.tzShotText = 0;
+        this.tzBulletImm = 0; this.tzCatchFx = 0; this.tzCatchStunCd = 0;
     },
 
     update(inp, effectiveInp) {
@@ -708,6 +753,9 @@ CharHooks.register('t_zero', {
         if (this.tzDash) tzUpdatePunch(this);
         if (this.tzFly) tzUpdateFly(this, effectiveInp);
         tzInterceptBullets(this);
+        if (this.tzCatchStunCd > 0) this.tzCatchStunCd--;
+        if (this.tzCatchFx > 0) this.tzCatchFx--;
+        if (this.tzBulletImm > 0) { this.tzBulletImm--; tzBlockBullets(this); }
         tzUpdateMissiles(this);
 
         // FULL EVO: tên lửa tự ngắm định kỳ (cả khi ở dưới đất)

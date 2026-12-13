@@ -475,9 +475,9 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.25s', name: 'Đổi Luật', what: 'THỦ → CÔNG → THIÊN' },
             { input: '←/→', name: 'Lái Tâm (Thiên)', what: 'Trên trời lái tâm, nhấp để đáp' }
         ],
-        passive: ['Khiên trên tay phản đạn địch', 'Bay lên tốn NL gấp đôi mỗi 2.5s'],
+        passive: ['Khiên trên tay phản đạn địch', 'Nhặt lại khiên: nổ 70px, 0.5 dame + choáng nhẹ 0.4s địch gần (hồi 1.5s), chống đạn 0.5s', 'Bay lên tốn NL gấp đôi mỗi 2.5s'],
         evo: { e1: 'Hồi NL nhanh, mọi chiêu rẻ hơn', e2: 'Khiên vệt điện, đấm sóng xung kích', full: 'Tên lửa tầm nhiệt + không kích' },
-        tips: ['Đáp xuống sớm trước khi hết năng lượng']
+        tips: ['Đáp xuống sớm trước khi hết năng lượng', 'Combo: ném khiên trúng địch -> đổi CÔNG -> lao lên chụp khiên ngay cạnh địch để nổ choáng']
     },
     raven_oca: {
         tag: 'Xạ thủ + chim Oca săn mồi', diff: 3,
