@@ -6,6 +6,8 @@
 //   giữ 0.5s rồi nhả -> đổi Phong Cách 1 Vũ Đạo -> 2 Tâm Điểm -> 3 Quyến Rũ
 //   giữ 1.0s -> 3 Sân Khấu xoay vòng trên đầu xe, nhấp ở màu nào mở Sân Khấu đó (15s, CD 30s)
 // Fan (p.idolData.fans) tồn tại suốt trận; Evo cần mốc Fan, tụt dưới mốc -> Evo tạm khoá.
+// MẤT Fan CHỈ khi bị đánh: mỗi 2 sát thương nhận (Evo 1: 3) = -1 Fan (cộng dồn phần lẻ, p.idolDmgAcc);
+// THUA hiệp: -25% Fan hiện có (làm tròn lên, tối thiểu 3).
 // Cửa Hàng Yêu Thích (💗): js/characters/idol/fan_shop.js. Vẽ: render.js.
 // Mọi trạng thái là dữ liệu thuần trên người chơi / thực thể trong bodyEffects (đồng bộ online).
 // ==========================================
@@ -24,6 +26,8 @@ const IDOL_STYLES = [
 const IDOL_EVO_FANS = { evo_idol_1: 6, evo_idol_2: 12, full: 18 };
 const IDOL_SEL_CYCLE = 20;          // 0.33s / màu
 const IDOL_SEL_TIMEOUT = 240;       // chọn Sân Khấu tối đa 4s rồi huỷ
+const IDOL_FAN_DMG = 2, IDOL_FAN_DMG_E1 = 3;   // sát thương nhận vào / 1 Fan mất
+const IDOL_LOSE_PCT = 0.25, IDOL_LOSE_MIN = 3; // thua hiệp: -25% Fan (tối thiểu 3)
 
 function idolIs(p) { return !!p && p.weapon === 'idol'; }
 function idolEnemy(p) { return p === p1 ? p2 : p1; }
@@ -89,8 +93,17 @@ function idolSlow(e, mult, ticks) {
 // Hit vào tướng địch (gọi từ bọc takeDamage)
 function idolOnHit(p) {
     idolGainHype(p, 12 * (1 + idolSK(p, 0)));
-    p.idolNoHitT = 0; p.idolLoseT = 0;
 }
+// Idol bị đánh mất dmg máu -> cộng dồn, đủ ngưỡng thì mất Fan
+function idolFanOnHurt(p, dmg) {
+    if (!(dmg > 0)) return;
+    const per = idolE1(p) ? IDOL_FAN_DMG_E1 : IDOL_FAN_DMG;
+    p.idolDmgAcc = (p.idolDmgAcc || 0) + dmg;
+    let n = 0;
+    while (p.idolDmgAcc >= per - 1e-9) { p.idolDmgAcc -= per; n++; }
+    if (n > 0 && idolFans(p) > 0) idolFan(p, -n, 'MẤT');
+}
+function idolRoundLoseFans(f) { return Math.min(f, Math.max(IDOL_LOSE_MIN, Math.ceil(f * IDOL_LOSE_PCT))); }
 
 // ---------- Thực thể (đều đồng bộ online qua NET_CLASSES) ----------
 // Tia Lazer Âm Nhạc (hình ảnh)
@@ -381,9 +394,7 @@ function idolTick(p, now) {
     idolGainHype(p, (6 * (1 + idolSK(p, 1)) + 8 * idolSK(p, 2)) / 60);
     // Fan: giữ ≥80 Náo Nhiệt 4s -> +1
     if (p.ammo >= 80) { if (++p.idolHiT >= 240) { p.idolHiT = 0; idolFan(p, 1, true); } } else p.idolHiT = 0;
-    // Mất Fan: không trúng địch 6s (Evo1: 10s) -> -1 mỗi 3s
-    p.idolNoHitT = (p.idolNoHitT || 0) + 1;
-    if (p.idolNoHitT > (idolE1(p) ? 600 : 360)) { if (++p.idolLoseT >= 180) { p.idolLoseT = 0; if (d.fans > 0) idolFan(p, -1, 'MẤT'); } } else p.idolLoseT = 0;
+    // (Mất Fan: chỉ khi bị đánh — idolFanOnHurt trong bọc takeDamage)
     // Lướt Vũ Đạo
     if (p.idolLM) idolDashTick(p);
     // Chọn Sân Khấu
@@ -528,7 +539,7 @@ CharHooks.register('idol', {
         this.idolStyle = 0; this.idolCd = [0, 0, 0]; this.idolCdMax = [300, 300, 480];
         this.idolStage = -1; this.idolStageT = 0; this.idolStageMax = 900; this.idolStageCd = 0; this.idolStageCdMax = 1800;
         this.idolHold = 0; this.idolPrevS = false; this.idolHoldUsed = false; this.idolSel = false; this.idolSelT = 0; this.idolSelHeld = false; this.idolSelRel = 0;
-        this.idolHiT = 0; this.idolNoHitT = 0; this.idolLoseT = 0; this.idolWaveCd = 0; this.idolLShT = 0; this.idolGiftT = 300;
+        this.idolHiT = 0; this.idolDmgAcc = 0; this.idolWaveCd = 0; this.idolLShT = 0; this.idolGiftT = 300;
         this.idolLM = ''; this.idolLT = 0; this.groundLunge = false; this.idolPopShield = 0;
         this.idolSwapFx = 0; this.idolStageFx = 0; this.idolCastFx = 0; this.idolRecoil = 0;
     },
@@ -572,7 +583,7 @@ CharHooks.register('idol', {
         this.idolSel = false; this.idolStage = -1; this.idolStageT = 0; this.idolCharmT = 0;
         const d = idolData(this);
         if (result === 'win') idolFan(this, 5);
-        else if (result === 'lose') idolFan(this, -4);
+        else if (result === 'lose') idolFan(this, -idolRoundLoseFans(d.fans));
         const pts = d.fans * 2;
         d.pts += pts;
         let ad = 0;
@@ -624,6 +635,7 @@ CharHooks.register('idol', {
         }
         const hp0 = this.hp, sh0 = this.shield || 0;
         const r = origTD.call(this, amount, attacker, opt);
+        if (idolIs(this) && gameState.phase === 'playing' && this.hp < hp0) idolFanOnHurt(this, hp0 - Math.max(0, this.hp));
         if (enemyHit && idolIs(attacker) && gameState.phase === 'playing' && (this.hp < hp0 || (this.shield || 0) < sh0)) idolOnHit(attacker);
         if (enemyHit && idolIs(attacker) && hp0 > 0 && this.hp <= 0 && typeof bodyEffects !== 'undefined' && !bodyEffects.some(e => e instanceof IdolFinisher)) {
             bodyEffects.push(new IdolFinisher(attacker, this));

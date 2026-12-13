@@ -801,8 +801,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.5s', name: 'Đổi Phong Cách', what: 'Giữ rồi nhả: đổi kiểu' },
             { input: 'HOLD 1s', name: 'Sân Khấu', what: 'Chọn Rock/Pop/Ballad, nhấp mở 15s' }
         ],
-        passive: ['Trúng chiêu & thắng hiệp: +Fan', 'Evo cần đủ mốc Fan (6/12/18)', 'Mê Hoặc dễ vỡ: đòn đầu tiên trúng địch đang Mê Hoặc phá mê, ×1.5 (Rock ×1.75, Evo 2/Full ×2) sát thương CHUẨN xuyên giáp/khiên'],
-        evo: { e1: 'Cần 6 Fan: Show hồi nhanh', e2: 'Cần 12 Fan: +dame theo Fan', full: 'Cần 18 Fan: Show trọn cả 3' },
+        passive: ['Trúng chiêu & thắng hiệp: +Fan', 'Mỗi 2 sát thương nhận vào -1 Fan; thua hiệp -25% Fan (≥3)', 'Evo cần đủ mốc Fan (6/12/18)', 'Mê Hoặc dễ vỡ: đòn đầu tiên trúng địch đang Mê Hoặc phá mê, ×1.5 (Rock ×1.75, Evo 2/Full ×2) sát thương CHUẨN xuyên giáp/khiên'],
+        evo: { e1: 'Cần 6 Fan: Show hồi nhanh, 3 st mới mất 1 Fan', e2: 'Cần 12 Fan: +dame theo Fan', full: 'Cần 18 Fan: Show trọn cả 3' },
         tips: ['Quyến Rũ (tim) khóa bắn địch 5.25s; trượt thì Tim nổ khi bay ngang hàng địch -> choáng', 'Địch Mê Hoặc: đòn đầu tiên trúng sẽ PHÁ MÊ ×1.5 (Rock ×1.75, Evo 2 ×2) sát thương chuẩn — để dành Lazer Tâm Điểm']
     },
     dynamite: {
