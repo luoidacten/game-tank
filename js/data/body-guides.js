@@ -802,8 +802,8 @@ const BODY_GUIDES = {
             { input: 'HOLD 1s', name: 'Sân Khấu', what: 'Chọn Rock/Pop/Ballad, nhấp mở 15s' }
         ],
         passive: ['Trúng chiêu & thắng hiệp: +Fan', 'Mỗi 2 sát thương nhận vào -1 Fan; thua hiệp -25% Fan (≥3)', 'Evo cần đủ mốc Fan (6/12/18)', 'Mê Hoặc dễ vỡ: đòn đầu tiên trúng địch đang Mê Hoặc phá mê, ×1.5 (Rock ×1.75, Evo 2/Full ×2) sát thương CHUẨN xuyên giáp/khiên'],
-        evo: { e1: 'Cần 6 Fan: Show hồi nhanh, 3 st mới mất 1 Fan', e2: 'Cần 12 Fan: +dame theo Fan', full: 'Cần 18 Fan: Show trọn cả 3' },
-        tips: ['Sóng Mê (Tim, Tâm Điểm, vòng ngoài Vũ Đạo): Quyến Rũ 0.25s kéo địch về thẳng hàng Idol', 'Tâm Điểm tự combo: sóng mê tới trước, Lazer trúng = PHÁ MÊ sát thương chuẩn', 'Quyến Rũ (tim) khóa bắn địch 1s (Ballad 1.5s) — tranh thủ ra đòn phá mê ngay; trượt thì Tim nổ khi bay ngang hàng địch -> choáng', 'Địch Mê Hoặc: đòn đầu tiên trúng sẽ PHÁ MÊ ×1.5 (Rock ×1.75, Evo 2 ×2) sát thương chuẩn — để dành Lazer Tâm Điểm']
+        evo: { e1: 'Cần 6 Fan: Show hồi nhanh, 3 st mới mất 1 Fan', e2: 'Cần 12 Fan: +dame theo Fan', e3: 'A Concert Bùng Nổ: đổi Phong Cách bắn sóng DROP, đủ 3 Phong Cách trong 4s -> ENCORE COMBO. B Thần Tượng Hai Mặt: 🌗 đổi Idol Tối (Moonwalk / Paparazzi / Tim Tối)', e4: 'A World Tour: Fan Meeting (3 Fan đỡ đạn), Nộ MEGA CONCERT + pháo hoa. B Scandal: Tin Đồn (nổ theo st đã nhận), Nộ HỌP BÁO: Mê Hoặc không vỡ, đòn ×1.5', full: 'Cần 18 Fan: Show trọn cả 3' },
+        tips: ['Sóng Mê (Tim, Tâm Điểm, vòng ngoài Vũ Đạo): Quyến Rũ 0.25s kéo địch về thẳng hàng Idol', 'Tâm Điểm tự combo: sóng mê tới trước, Lazer trúng = PHÁ MÊ sát thương chuẩn', 'Quyến Rũ (tim) khóa bắn địch 1s (Ballad 1.5s) — tranh thủ ra đòn phá mê ngay; trượt thì Tim nổ khi bay ngang hàng địch -> choáng', 'Địch Mê Hoặc: đòn đầu tiên trúng sẽ PHÁ MÊ ×1.5 (Rock ×1.75, Evo 2 ×2) sát thương chuẩn — để dành Lazer Tâm Điểm', 'Mỗi Sân Khấu cường hoá cả 4 chiêu: Rock dồn sát thương, Pop cơ động & né, Ballad khống chế lâu', 'Cửa Hàng Yêu Thích ngẫu nhiên — ĐỔI HÀNG 2💗 để tìm món hợp Sân Khấu']
     },
     dynamite: {
         tag: 'Gài bẫy thuốc nổ, nổ dây chuyền', diff: 2,

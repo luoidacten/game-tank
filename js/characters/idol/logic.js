@@ -153,7 +153,7 @@ class IdolRing {
 }
 // SÓNG MÊ: dải sóng âm mỏng & rộng bay dọc về làn địch, chạm địch -> Quyến Rũ 0.25s (không sát thương).
 // kind 0 = Sóng của Trái Tim (bay nhanh), 1 = Sóng Tâm Điểm (tốc độ chỉnh để tới hàng địch đúng tick `arrive`),
-// 2 = nhịp DROP (Evo 3A: gây dmg thay vì mê), 3 = nhịp MEGA CONCERT (Nộ 4A). ct = số tick mê (0 -> 0.25s).
+// 2 = nhịp DROP (Evo 3A: gây dmg thay vì mê), 3 = nhịp MEGA CONCERT (Nộ 4A), 4 = Sóng Tối Moonwalk (Evo 3B, gây dmg). ct = số tick mê (0 -> 0.25s).
 class IdolWave {
     constructor(team, x, y, vy, hw, kind, life, ct, dmg) { this.team = team; this.x = x; this.y = y; this.vy = vy; this.hw = hw; this.kind = kind || 0; this.t = 0; this.life = life || 120; this.hit = 0; this.ct = ct || 0; this.dmg = dmg || 0; this.active = true; }
     update() {
@@ -338,10 +338,17 @@ function idolEvo(p, slot, br) {
 function idolDarkOn(p) { return !!(p && p.idolDark) && idolEvo(p, 3, 'b'); }
 function idolSelN(p) { return idolEvo(p, 3, 'b') ? 4 : 3; }
 function idolToggleDark(p) {
-    p.idolDark = !p.idolDark; p.idolDarkFx = 30;
+    p.idolDark = !p.idolDark; p.idolDarkFx = 30; p.idolDarkT = p.idolDark ? IDOL_DARK_T : 0;
     idolTxt(p, p.idolDark ? '🌑 IDOL TỐI' : '☀️ IDOL SÁNG', p.idolDark ? '#c026d3' : IDOL_GOLD, 13, 8);
+    // ĐỔI MẶT: mọi Phong Cách hồi xong ngay + 20 Náo Nhiệt (mỗi 6s 1 lần)
+    if (!(p.idolFaceCd > 0)) {
+        p.idolFaceCd = 360; p.idolCd = [0, 0, 0];
+        p.ammo = Math.min(p.maxAmmo || 100, (p.ammo || 0) + 20);
+        idolTxt(p, '🎭 ĐỔI MẶT: HỒI CHIÊU', '#e879f9', 9, 22);
+    }
     triggerScreenShake(3, 6); idolSfx('playPowerup');
 }
+const IDOL_DARK_T = 360;   // Idol Tối kéo dài 6s rồi tự về Sáng
 const IDOL_DARK_NAMES = ['MOONWALK', 'PAPARAZZI', 'GHEN TUÔNG'];
 function idolStyleName(p, i) { return idolDarkOn(p) ? IDOL_DARK_NAMES[i] : IDOL_STYLES[i].name; }
 function idolRose(p) { return idolLv(p, 'rose') ? 1.5 : 1; }
@@ -354,7 +361,7 @@ function idolFireWave(p) {
     const lv = idolLv(p, 'stick'), dir = idolDir(p), cx = p.x + p.w / 2;
     const rock = idolPrimary(p, 0), pop = idolPrimary(p, 1), bal = idolPrimary(p, 2);
     const sp = C.bulletSpeed * 1.3 * (1 + 0.2 * lv) * idolBS(p) * (pop ? 1.4 : 1);
-    const dmg = (0.7 + 0.2 * lv) * idolDS(p), w = pop ? 26 : 16, y = dir < 0 ? p.y - 10 : p.y + p.h + 2;
+    const dmg = (0.6 + 0.2 * lv) * idolDS(p) * (idolDarkOn(p) ? 1.3 : 1), w = pop ? 26 : 16, y = dir < 0 ? p.y - 10 : p.y + p.h + 2;
     p.idolWaveN = (p.idolWaveN || 0) + 1;
     const boom = rock && idolLv(p, 'guitar') && p.idolWaveN % 4 === 0 ? 1 : 0;
     const base = { y, w, h: pop ? 9 : 7, hook: 'idol_wave', idolWS: rock ? 0 : (pop ? 1 : (bal ? 2 : -1)), idolWB: boom };
@@ -397,7 +404,7 @@ function idolDashBoom(p) {
     explosions.push(new Explosion(cx, cy, R * 0.8, rock ? 'rgba(255, 90, 31,' : 'rgba(255, 79, 216,', 0, p));
     triggerScreenShake(rock ? 9 : 5, rock ? 12 : 8); idolSfx('playExplosion');
     // Rock: nhảy ĐẬP xuống để lại VÒNG LỬA cháy 2s
-    if (rock) bodyEffects.push(new IdolZone(p.id, 'fire', cx, cy, R * 0.9, 120, 0.15 * ds));
+    if (rock) bodyEffects.push(new IdolZone(p.id, 'fire', cx, cy, R * 0.9, 120, 0.12 * ds));
     // Giày Nhảy: vệt sao (chậm) tại điểm nổ
     if (idolLv(p, 'shoes')) bodyEffects.push(new IdolTrail(p.id, cx, cy));
     const dE = idolAlive(e) ? Math.hypot(e.x + e.w / 2 - cx, e.y + e.h / 2 - cy) : 1e9;
@@ -457,7 +464,7 @@ function idolDashTick(p) {
 // (ẢO ẢNH đứng bắn tại chỗ) · 💜 Ballad sóng mê nhanh/rộng/lâu hơn, lazer gây CHOÁNG + CÂM LẶNG 0.5s.
 function idolCastLaser(p, free) {
     const x = p.x + p.w / 2, pop = idolPrimary(p, 1), delay = pop ? 27 : 42;
-    const rock = idolPrimary(p, 0), dmg = ((rock ? 2.2 : 1.6) + (idolE2(p) ? 0.4 : 0)) * idolDS(p);
+    const rock = idolPrimary(p, 0), dmg = ((rock ? 1.9 : 1.5) + (idolE2(p) ? 0.4 : 0)) * idolDS(p);
     const bal = idolPrimary(p, 2);
     // Pop: người bắn là ẢO ẢNH (dữ liệu thuần) -> xe thật không bị khoá đứng yên
     const shooter = pop ? { id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, hp: 1, owner: p, idolGhost: 1 } : p;
@@ -467,7 +474,7 @@ function idolCastLaser(p, free) {
         bodyEffects.push(new IdolZone(p.id, 'ghost', p.x + p.w / 2, p.y + p.h / 2, 0, delay + 14, 0));
         if (idolAlive(e)) {
             const tx = e.x + e.w / 2, ty = e.y + e.h / 2, W = canvas.width;
-            for (const sx of [-30, W + 30]) bodyEffects.push(new IdolZone(p.id, 'xbeam', sx, ty - d * 230, 0, delay + 16, 0.6 * idolDS(p), { x2: tx, y2: ty, fire: delay }));
+            for (const sx of [-30, W + 30]) bodyEffects.push(new IdolZone(p.id, 'xbeam', sx, ty - d * 230, 0, delay + 16, 0.45 * idolDS(p), { x2: tx, y2: ty, fire: delay }));
         }
     }
     // Sóng Tâm Điểm: tới hàng địch IDOL_SPOT_LEAD tick trước khi Lazer bắn -> Lazer trúng lúc địch còn mê (hết 6 tick ân hạn) -> PHÁ MÊ
@@ -493,7 +500,7 @@ function idolLaserFire(p, x, dmg, rock, pop, bal) {
         }
     }
     // Rock: vệt lửa ngang trên làn địch tại cột lazer
-    if (rock && e) bodyEffects.push(new IdolZone(p.id, 'flame', x, e.y + e.h / 2, 16, 150, 0.15 * idolDS(p), { hw: 46 }));
+    if (rock && e) bodyEffects.push(new IdolZone(p.id, 'flame', x, e.y + e.h / 2, 16, 150, 0.12 * idolDS(p), { hw: 46 }));
     // Đèn Sân Khấu Kép: +1 tia nhỏ lệch về phía địch
     if (idolLv(p, 'spot2') && e) {
         const sx = x + ((e.x + e.w / 2) >= x ? 1 : -1) * 28;
@@ -517,9 +524,10 @@ function idolLaserFire(p, x, dmg, rock, pop, bal) {
 // · 💜 Ballad Tim TO bay chậm, trúng / nổ để lại VÙNG LÃNG MẠN. re = Thư Tình (bắn lại miễn phí).
 function idolCastHeart(p, re) {
     const pop = idolPrimary(p, 1), bal = idolPrimary(p, 2), dir = idolDir(p), cx = p.x + p.w / 2, s = bal ? 22 : (pop ? 17 : 13);
-    spawnBullet(p, { x: cx - s / 2, y: dir < 0 ? p.y - s - 2 : p.y + p.h + 2, w: s, h: s, vx: 0, vy: dir * C.bulletSpeed * (bal ? 0.95 : (pop ? 1.75 : 1.35)) * idolBS(p), dmg: (idolDarkOn(p) ? 1.8 : 1.0) * idolDS(p), hook: 'idol_heart', idolPop: pop ? 1 : 0, idolRock: idolPrimary(p, 0) ? 1 : 0, idolBal: bal ? 1 : 0, idolRe: re ? 1 : 0, idolDark: idolDarkOn(p) ? 1 : 0 });
+    const dk = idolDarkOn(p), s2 = dk ? s + 6 : s;
+    spawnBullet(p, { x: cx - s2 / 2, y: dir < 0 ? p.y - s2 - 2 : p.y + p.h + 2, w: s2, h: s2, vx: 0, vy: dir * C.bulletSpeed * (bal ? 0.95 : (pop ? 1.75 : 1.35)) * (dk ? 1.25 : 1) * idolBS(p), dmg: (idolDarkOn(p) ? 2.0 : 1.0) * idolDS(p), hook: 'idol_heart', idolPop: pop ? 1 : 0, idolRock: idolPrimary(p, 0) ? 1 : 0, idolBal: bal ? 1 : 0, idolRe: re ? 1 : 0, idolDark: idolDarkOn(p) ? 1 : 0 });
     // Sóng Mê toả ra cùng Trái Tim: mỏng, rộng, bay nhanh -> Quyến Rũ 0.25s (Tim Tối: không có)
-    if (!idolDarkOn(p)) bodyEffects.push(new IdolWave(p.id, cx, dir < 0 ? p.y - 4 : p.y + p.h + 4, dir * C.bulletSpeed * 2.6, 64, 0, 150));
+    bodyEffects.push(new IdolWave(p.id, cx, dir < 0 ? p.y - 4 : p.y + p.h + 4, dir * C.bulletSpeed * 2.6, 64, 0, 150));
     idolSfx('playPowerup');
 }
 function idolCastStyle(p) {
@@ -772,7 +780,7 @@ function idolHeartScan(p) {
             const sp = Math.hypot(b.vx || 0, b.vy), a0 = Math.atan2(b.vx || 0, Math.abs(b.vy));
             for (const k of [-1, 0, 1]) {
                 const a = a0 + k * 0.28;
-                add.push({ x: b.x + b.w / 2 - 5, y: by - 5, w: 10, h: 10, vx: sp * Math.sin(a), vy: d * sp * Math.cos(a), dmg: 0.45 * idolDS(p), hook: 'idol_heart', idolMini: 1, idolRock: 1 });
+                add.push({ x: b.x + b.w / 2 - 5, y: by - 5, w: 10, h: 10, vx: sp * Math.sin(a), vy: d * sp * Math.cos(a), dmg: 0.35 * idolDS(p), hook: 'idol_heart', idolMini: 1, idolRock: 1 });
             }
             explosions.push(new Explosion(b.x + b.w / 2, by, 26, 'rgba(255, 90, 31,', 0, p));
             b.idolBoomed = 1; b.y = d < 0 ? -9999 : 99999; b.vy = 0;
@@ -809,6 +817,7 @@ CharHooks.register('idol', {
     setup() {
         idolData(this);
         this.maxAmmo = 100; this.ammo = 50; this.idolInit = false;
+        if (idolEvo(this, 3, 'b')) this.maxHp += 1;   // Evo 3B Thần Tượng Hai Mặt: bù +1 Max HP
         this.idolStyle = 0; this.idolCd = [0, 0, 0]; this.idolCdMax = [300, 300, 480];
         this.idolStage = -1; this.idolStageT = 0; this.idolStageMax = 900; this.idolStageCd = 0; this.idolStageCdMax = 1800;
         this.idolHold = 0; this.idolPrevS = false; this.idolHoldUsed = false; this.idolSel = false; this.idolSelT = 0; this.idolSelHeld = false; this.idolSelRel = 0;
@@ -817,7 +826,7 @@ CharHooks.register('idol', {
         this.idolSwapFx = 0; this.idolStageFx = 0; this.idolCastFx = 0; this.idolRecoil = 0;
         // Phần 2: Sân Khấu cường hoá / cửa hàng / Evo 3-4
         this.idolDash2 = 0; this.idolDashSt = -1; this.idolWaveN = 0; this.idolLetterT = 0; this.idolGlowCd = 0; this.idolTourT = 0; this.idolTk = 0;
-        this.idolDark = false; this.idolDarkFx = 0; this.idolMW = 0; this.idolMWd = 1; this.idolDropCd = 0; this.idolEncCd = 0; this.idolUseT = [-9999, -9999, -9999];
+        this.idolDark = false; this.idolDarkFx = 0; this.idolFaceCd = 0; this.idolDarkT = 0; this.idolMW = 0; this.idolMWd = 1; this.idolDropCd = 0; this.idolEncCd = 0; this.idolUseT = [-9999, -9999, -9999];
         this.idolMegaT = 0; this.idolPressK = 0;
         const en = idolEnemy(this);
         if (en) { en.idolRumT = 0; en.idolRumAcc = 0; en.idolPressT = 0; en.idolRomT = 0; en.idolUltBy = 0; }

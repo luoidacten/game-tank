@@ -1,8 +1,8 @@
 // ==========================================
 // IDOL — Evo 3 / Evo 4 có LỰA CHỌN NHÁNH (EVO_BRANCHES.idol, js/data/evolutions.js). KHÔNG cần mốc Fan.
 // ------------------------------------------
-// Evo 3A CONCERT BÙNG NỔ: đổi Phong Cách -> nhịp DROP (IdolWave kind 2, 0.5 st, hồi 45 tick);
-//   dùng đủ 3 Phong Cách trong 240 tick -> ENCORE COMBO (IdolStick kind 1: cảnh báo 0.8s, 1.5 st + choáng 0.5s, hồi 300 tick).
+// Evo 3A CONCERT BÙNG NỔ: đổi Phong Cách -> nhịp DROP (IdolWave kind 2, 0.25 st, hồi 90 tick);
+//   dùng đủ 3 Phong Cách trong 240 tick -> ENCORE COMBO (IdolStick kind 1: cảnh báo 0.8s, 1.0 st + choáng 0.5s, hồi 300 tick).
 // Evo 3B THẦN TƯỢNG HAI MẶT: p.idolDark (đổi bằng giữ 1s khi Sân Khấu chưa sẵn / ô 🌗 trong vòng chọn — logic.js).
 //   Idol Tối: Quyến Rũ = GHEN TUÔNG (logic.js idolCastHeart) · Vũ Đạo = MOONWALK (p.idolMW) · Tâm Điểm = PAPARAZZI.
 // Evo 4A WORLD TOUR: Skill FAN MEETING (3 IdolFanBot) · Nộ MEGA CONCERT (p.idolMegaT, 8 phách).
@@ -15,10 +15,10 @@ const IDOL_MEGA_T = 360, IDOL_BEAT = 45, IDOL_PRESS_T = 180;
 function idolEvoOnSwap(p) {
     if (!idolEvo(p, 3, 'a') || p.idolDropCd > 0) return;
     const d = idolDir(p), cx = p.x + p.w / 2;
-    bodyEffects.push(new IdolWave(p.id, cx, d < 0 ? p.y - 4 : p.y + p.h + 4, d * C.bulletSpeed * 2.4, 95, 2, 150, 0, 0.5 * idolDS(p)));
+    bodyEffects.push(new IdolWave(p.id, cx, d < 0 ? p.y - 4 : p.y + p.h + 4, d * C.bulletSpeed * 2.4, 95, 2, 150, 0, 0.25 * idolDS(p)));
     bodyEffects.push(new IdolRing(cx, p.y + p.h / 2, 46, IDOL_GOLD));
     idolTxt(p, '🎆 DROP!', IDOL_GOLD, 11, 20);
-    p.idolDropCd = 45;
+    p.idolDropCd = 90;
     idolSfx('playExplosion');
 }
 function idolEvoOnUse(p, i) {
@@ -28,7 +28,7 @@ function idolEvoOnUse(p, i) {
     const now = p.idolTk || 0, e = idolEnemy(p);
     if (p.idolEncCd > 0 || !idolAlive(e) || !p.idolUseT.every(t => now - t <= 240)) return;
     p.idolUseT = [-9999, -9999, -9999]; p.idolEncCd = 300;
-    bodyEffects.push(new IdolStick(p.id, e.x + e.w / 2, e.y + e.h / 2, 1.5 * idolDS(p), 80, 1));
+    bodyEffects.push(new IdolStick(p.id, e.x + e.w / 2, e.y + e.h / 2, 1.0 * idolDS(p), 80, 1));
     idolTxt(p, '🎆 ENCORE COMBO!', IDOL_GOLD, 14, 26);
     triggerScreenShake(4, 8);
     if (typeof EvoSystem !== 'undefined') EvoSystem.gain(p, 'combo', 10);
@@ -37,7 +37,7 @@ function idolEvoOnUse(p, i) {
 // ---------- Evo 3B: Idol Tối ----------
 function idolDarkCast(p, i) {
     const e = idolEnemy(p);
-    if (i === 0) {   // MOONWALK: lướt ngang lùi xa địch, bắn ngược 3 Sóng Âm
+    if (i === 0) {   // MOONWALK: lướt ngang lùi xa địch, bắn ngược 4 Sóng Âm
         const W = canvas.width, cx = p.x + p.w / 2;
         let dir = e && e.x + e.w / 2 > cx ? -1 : 1;
         if ((dir < 0 && p.x < 60) || (dir > 0 && p.x > W - p.w - 60)) dir = -dir;
@@ -48,14 +48,15 @@ function idolDarkCast(p, i) {
     }
     // PAPARAZZI: đèn flash rộng, cảnh báo 0.4s
     const x = p.x + p.w / 2;
-    scheduleHitscan(p, 24, '#f5f5f5', 70, () => {
+    scheduleHitscan(p, 16, '#f5f5f5', 100, () => {
         const en = idolEnemy(p), d = idolDir(p), from = d < 0 ? p.y : p.y + p.h, to = d < 0 ? 0 : canvas.height;
         bodyEffects.push(new IdolBeam(p.id, x, from, to, 40, 3));
         if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'idolFlash', 26, { x, y: idolAlive(en) ? en.y + en.h / 2 : to });
-        if (idolAlive(en) && Math.abs(en.x + en.w / 2 - x) < en.w / 2 + 35) {
-            en.takeDamage(1.0 * idolDS(p), p, { isPiercing: true });
+        if (idolAlive(en) && Math.abs(en.x + en.w / 2 - x) < en.w / 2 + 50) {
+            en.takeDamage(1.6 * idolDS(p), p, { isPiercing: true });
             en.blindTimer = Math.max(en.blindTimer || 0, 120);
             if (idolCC(en)) en.silenceTimer = Math.max(en.silenceTimer || 0, 45);
+            idolStun(p, en, 18);
             idolTxt(en, '📸 PAPARAZZI! MÙ', '#f5f5f5', 12);
         }
         triggerScreenShake(4, 6); idolSfx('playLaser');
@@ -64,19 +65,19 @@ function idolDarkCast(p, i) {
 function idolMoonwalkTick(p, e) {
     const W = canvas.width;
     p.x = Math.max(0, Math.min(W - p.w, p.x + p.idolMWd * 4.5));
-    if (p.idolMW === 28 || p.idolMW === 18 || p.idolMW === 8) {
-        const cx = p.x + p.w / 2, d = idolDir(p), y = d < 0 ? p.y - 10 : p.y + p.h + 2;
-        let vx = 0, vy = d * C.bulletSpeed * 1.4;
-        if (idolAlive(e)) { const dx = e.x + e.w / 2 - cx, dy = e.y + e.h / 2 - y, L = Math.hypot(dx, dy) || 1, sp = C.bulletSpeed * 1.4; vx = dx / L * sp; vy = dy / L * sp; }
-        spawnBullet(p, { x: cx - 8, y, w: 16, h: 7, vx, vy, dmg: 0.7 * idolDS(p), hook: 'idol_wave', idolWS: 3 });
+    if (p.idolMW === 28 || p.idolMW === 21 || p.idolMW === 14 || p.idolMW === 7) {
+        // Sóng Âm Tối dạng dải ngang rộng 110px, bay thẳng về làn địch (khó né hơn đạn)
+        const cx = p.x + p.w / 2, d = idolDir(p), y = d < 0 ? p.y - 6 : p.y + p.h + 6;
+        bodyEffects.push(new IdolWave(p.id, cx, y, d * C.bulletSpeed * 1.8, 55, 4, 150, 0, 0.7 * idolDS(p)));
         idolSfx('playShoot');
     }
 }
 
 // ---------- Tick Evo (gọi từ idolTick) ----------
 function idolEvoTick(p, e) {
-    ['idolDropCd', 'idolEncCd'].forEach(k => { if (p[k] > 0) p[k]--; });
+    ['idolDropCd', 'idolEncCd', 'idolFaceCd'].forEach(k => { if (p[k] > 0) p[k]--; });
     if (p.idolMW > 0) { idolMoonwalkTick(p, e); p.idolMW--; }
+    if (p.idolDark && p.idolDarkT > 0 && --p.idolDarkT === 0) idolToggleDark(p);   // hết 6s -> tự về Idol Sáng
     // Tin Đồn trên địch
     if (e && e.idolRumT > 0 && e.idolRumBy === p.id && --e.idolRumT === 0) idolRumorBurst(p, e);
     if (e && e.idolPressT > 0 && e.idolPressBy === p.id) e.idolPressT--;

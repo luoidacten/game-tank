@@ -184,7 +184,7 @@ function idolDrawRumor(b) {
             ctx.strokeStyle = `rgba(192,38,211,${0.5 + 0.3 * Math.sin(t * 4)})`; ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.arc(cx, cy, p.w * 0.8, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
             ctx.font = "bold 7px 'Orbitron', Arial"; ctx.textAlign = 'center'; ctx.fillStyle = '#f0abfc';
-            ctx.fillText('🌑 TỐI', cx, p.id === 1 ? p.y + p.h + 18 : p.y - 10);
+            ctx.fillText(p.idolDarkT > 0 ? `🌑 TỐI ${Math.ceil(p.idolDarkT / 60)}s` : '🌑 TỐI', cx, p.id === 1 ? p.y + p.h + 18 : p.y - 10);
         }
         if (p.idolDarkFx > 0) {
             const k = 1 - p.idolDarkFx / 30;
