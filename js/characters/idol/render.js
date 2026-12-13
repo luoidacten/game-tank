@@ -49,10 +49,14 @@ registerTankArt('idol', (p, k) => {
 });
 
 // ---------- Đạn ----------
+const IDOL_WAVE_COL = { '-1': [IDOL_PINK, '#ffd1f3'], 0: ['#ff5a1f', '#ffd08a'], 1: ['#22d3ee', '#cffafe'], 2: ['#a855f7', '#e9d5ff'] };
 function idolDrawWave(b) {
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2, t = idolT(), d = b.vy < 0 ? -1 : 1;
+    const [c1, c2] = IDOL_WAVE_COL[b.idolWS === undefined ? -1 : b.idolWS] || IDOL_WAVE_COL[-1];
     ctx.save();
-    ctx.shadowBlur = 10; ctx.shadowColor = IDOL_PINK; ctx.strokeStyle = '#ffd1f3'; ctx.lineCap = 'round';
+    if (b.vx) { ctx.translate(cx, cy); ctx.rotate(Math.atan2(b.vx, Math.abs(b.vy)) * -d); ctx.translate(-cx, -cy); }
+    if (b.idolWB) { ctx.fillStyle = 'rgba(255,90,31,0.35)'; ctx.beginPath(); ctx.arc(cx, cy, b.w * 0.8 + Math.sin(t * 20) * 2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.shadowBlur = 10; ctx.shadowColor = c1; ctx.strokeStyle = c2; ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) {
         ctx.globalAlpha = 1 - i * 0.28; ctx.lineWidth = 2.4 - i * 0.6;
         ctx.beginPath(); ctx.arc(cx, cy - d * (i * 5 - 6), b.w / 2 + i * 2, d < 0 ? Math.PI * 1.15 : Math.PI * 0.15, d < 0 ? Math.PI * 1.85 : Math.PI * 0.85); ctx.stroke();
@@ -64,17 +68,23 @@ function idolDrawWave(b) {
 function idolDrawHeart(b) {
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2, t = idolT(), r = b.w * 0.55 * (1 + 0.1 * Math.sin(t * 14));
     ctx.save();
-    ctx.shadowBlur = 16; ctx.shadowColor = '#ff4f9a';
+    const dark = b.idolDark, rock = b.idolRock, bal = b.idolBal, pop = b.idolPop;
+    const cMid = dark ? '#7e22ce' : (rock ? '#ff8a3d' : (bal ? '#c084fc' : (pop ? '#67e8f9' : '#ff9de6'))), cEnd = dark ? '#1e0030' : (rock ? '#dc2626' : (bal ? '#7c3aed' : '#e11d74'));
+    ctx.shadowBlur = 16; ctx.shadowColor = dark ? '#a21caf' : (rock ? '#ff5a1f' : (bal ? '#a855f7' : '#ff4f9a'));
+    if (b.idolBounce) { ctx.globalAlpha = 0.5; ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - (b.vx || 0) * 3, cy - (b.vy || 0) * 3); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (bal && !b.idolMini) { ctx.globalAlpha = 0.25; ctx.fillStyle = '#e9d5ff'; ctx.beginPath(); ctx.arc(cx, cy, r * 1.9, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
     const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r * 1.4);
-    g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#ff9de6'); g.addColorStop(1, '#e11d74');
+    g.addColorStop(0, dark ? '#f0abfc' : '#fff'); g.addColorStop(0.35, cMid); g.addColorStop(1, cEnd);
     ctx.fillStyle = g; idolHeartPath(cx, cy, r); ctx.fill();
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = '#ffd1f3'; ctx.lineWidth = 1; idolHeartPath(cx, cy - (b.vy < 0 ? -8 : 8), r * 0.6); ctx.stroke();
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = dark ? '#f0abfc' : '#ffd1f3'; ctx.lineWidth = 1; idolHeartPath(cx, cy - (b.vy < 0 ? -8 : 8), r * 0.6); ctx.stroke();
+    if (dark) { ctx.globalAlpha = 0.9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx - r * 0.1, cy - r * 0.5); ctx.lineTo(cx + r * 0.15, cy - r * 0.1); ctx.lineTo(cx - r * 0.1, cy + r * 0.2); ctx.lineTo(cx + r * 0.1, cy + r * 0.6); ctx.stroke(); }
+    if (rock && !b.idolMini) { ctx.globalAlpha = 0.8; ctx.fillStyle = '#ffd08a'; for (let i = 0; i < 3; i++) { const a = t * 9 + i * 2.1; ctx.fillRect(cx + Math.cos(a) * r * 1.3 - 1, cy + Math.sin(a) * r * 1.3 - 1, 2, 2); } }
     ctx.restore();
 }
 
 // ---------- Thực thể ----------
 function idolDrawBeam(o) {
-    const k = 1 - o.t / o.dur, top = Math.min(o.y0, o.y1), h = Math.abs(o.y1 - o.y0), col = o.kind ? '#ff2d55' : IDOL_GOLD;
+    const k = 1 - o.t / o.dur, top = Math.min(o.y0, o.y1), h = Math.abs(o.y1 - o.y0), col = o.kind === 1 ? '#ff2d55' : (o.kind === 2 ? '#c084fc' : IDOL_GOLD);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const w = o.w * (0.4 + 0.6 * k);
@@ -164,6 +174,66 @@ function idolDrawStick(o) {
     ctx.restore();
 }
 
+// Vùng: vòng lửa / vệt lửa (Rock), Vùng Lãng Mạn (Ballad), Ảo Ảnh + tia ngoài màn hình (Pop)
+function idolDrawZone(o) {
+    const t = o.t, a = Math.min(1, t / 8) * Math.min(1, (o.life - t) / 20);
+    ctx.save();
+    if (o.kind === 'fire' || o.kind === 'flame') {
+        const fl = o.kind === 'flame';
+        ctx.globalCompositeOperation = 'lighter';
+        const g = fl ? ctx.createLinearGradient(o.x - o.hw, 0, o.x + o.hw, 0) : ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        if (fl) { g.addColorStop(0, 'rgba(255,90,31,0)'); g.addColorStop(0.5, `rgba(255,120,40,${0.45 * a})`); g.addColorStop(1, 'rgba(255,90,31,0)'); }
+        else { g.addColorStop(0, `rgba(255,200,80,${0.12 * a})`); g.addColorStop(0.7, `rgba(255,90,31,${0.2 * a})`); g.addColorStop(1, `rgba(220,38,38,${0.35 * a})`); }
+        ctx.fillStyle = g;
+        if (fl) ctx.fillRect(o.x - o.hw, o.y - o.r, o.hw * 2, o.r * 2); else { ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); }
+        // lưỡi lửa
+        const n = fl ? 9 : 14;
+        for (let i = 0; i < n; i++) {
+            const ph = idolRand(i + o.x) * 6.28, hh = 8 + 6 * Math.sin(t * 0.3 + ph);
+            const x = fl ? o.x - o.hw + (i + 0.5) * (o.hw * 2 / n) : o.x + Math.cos(i / n * 6.28) * o.r * 0.92;
+            const y = fl ? o.y + 4 : o.y + Math.sin(i / n * 6.28) * o.r * 0.92;
+            const fg = ctx.createLinearGradient(x, y, x, y - hh);
+            fg.addColorStop(0, `rgba(255,90,31,${0.8 * a})`); fg.addColorStop(1, 'rgba(255,220,120,0)');
+            ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.quadraticCurveTo(x, y - hh * 1.4, x + 4, y); ctx.fill();
+        }
+        if (!fl) { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = `rgba(255,138,0,${0.7 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.stroke(); }
+    } else if (o.kind === 'romance') {
+        const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        g.addColorStop(0, `rgba(244,114,182,${0.28 * a})`); g.addColorStop(1, `rgba(168,85,247,${0.12 * a})`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(232,121,249,${0.8 * a})`; ctx.lineWidth = 1.6; ctx.setLineDash([4, 5]); ctx.lineDashOffset = -t * 0.6;
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = `rgba(255,157,230,${0.85 * a})`;
+        for (let i = 0; i < 7; i++) {
+            const ph = i * 0.9, rr = o.r * (0.25 + 0.6 * idolRand(i + 3)), an = ph + t * 0.02;
+            const yy = o.y + Math.sin(an) * rr - ((t * 0.6 + i * 13) % 30);
+            idolHeartPath(o.x + Math.cos(an) * rr, yy, 3); ctx.fill();
+        }
+        ctx.font = "bold 8px 'Orbitron', Arial"; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,209,243,${0.7 * a})`;
+        ctx.fillText('LÃNG MẠN', o.x, o.y + 3);
+    } else if (o.kind === 'ghost') {
+        ctx.globalAlpha = 0.45 * a * (0.8 + 0.2 * Math.sin(t * 0.6));
+        ctx.fillStyle = '#67e8f9'; ctx.shadowBlur = 14; ctx.shadowColor = '#22d3ee';
+        if (typeof TA !== 'undefined' && TA.rr) { TA.rr(o.x - 10, o.y - 10, 20, 20, 5); ctx.fill(); } else ctx.fillRect(o.x - 10, o.y - 10, 20, 20);
+        ctx.fillStyle = '#fff'; idolStar(o.x, o.y, 5, t * 0.1); ctx.fill();
+        ctx.font = "bold 7px 'Orbitron', Arial"; ctx.textAlign = 'center'; ctx.fillText('ẢO ẢNH', o.x, o.y + 22);
+    } else if (o.kind === 'xbeam') {
+        const dx = o.x2 - o.x, dy = o.y2 - o.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, far = 1400;
+        if (t < o.fire) {
+            const k = t / o.fire;
+            ctx.strokeStyle = `rgba(34,211,238,${0.25 + 0.5 * k})`; ctx.lineWidth = 1 + 3 * k; ctx.setLineDash([10, 6]); ctx.lineDashOffset = -t * 2;
+            ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + ux * far, o.y + uy * far); ctx.stroke(); ctx.setLineDash([]);
+        } else {
+            const k = 1 - (t - o.fire) / Math.max(1, o.life - o.fire);
+            ctx.globalCompositeOperation = 'lighter'; ctx.shadowBlur = 20; ctx.shadowColor = '#22d3ee';
+            ctx.strokeStyle = `rgba(34,211,238,${0.6 * k})`; ctx.lineWidth = 14 * k + 2;
+            ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + ux * far, o.y + uy * far); ctx.stroke();
+            ctx.strokeStyle = `rgba(255,255,255,${0.9 * k})`; ctx.lineWidth = 4 * k + 1; ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+
 // ---------- Nền sân: Sân Khấu nhuộm màu + đèn spotlight (vẽ ngay sau sàn) ----------
 function idolFxUnder() {
     if (typeof p1 === 'undefined' || !p1 || !p2) return;
@@ -216,8 +286,14 @@ CharHooks.register('idol', Object.assign(CharHooks.registry.idol || {}, {
         ctx.save();
         // Lướt Vũ Đạo: vệt nốt nhạc
         if (p.idolLM) {
-            ctx.globalAlpha = 0.6; ctx.fillStyle = IDOL_PINK; ctx.shadowBlur = 10; ctx.shadowColor = IDOL_PINK;
+            const st = p.idolDashSt, col = st === 0 ? '#ff5a1f' : (st === 1 ? '#22d3ee' : (st === 2 ? '#a855f7' : IDOL_PINK));
+            ctx.globalAlpha = 0.6; ctx.fillStyle = col; ctx.shadowBlur = 10; ctx.shadowColor = col;
             for (let i = 1; i <= 3; i++) { ctx.globalAlpha = 0.5 - i * 0.12; ctx.fillRect(p.x + 2, p.y - d * i * 12, p.w - 4, p.h); }
+            if (st === 0 && p.idolLM === 'go') {   // Rock: bóng nhảy đập — vệt lửa + bóng đổ
+                ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffb347';
+                for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(cx + Math.sin(t * 30 + i) * 8, cy - d * (10 + i * 7), 4 - i * 0.5, 0, Math.PI * 2); ctx.fill(); }
+            }
+            if (st === 1) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#cffafe'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, p.w * 0.85, 0, Math.PI * 2); ctx.stroke(); ctx.font = "bold 7px 'Orbitron', Arial"; ctx.textAlign = 'center'; ctx.fillStyle = '#cffafe'; ctx.fillText('BẤT TỬ', cx, cy - d * -(p.h)); }
             ctx.globalAlpha = 1;
         }
         // Mở Sân Khấu / đổi Phong Cách
