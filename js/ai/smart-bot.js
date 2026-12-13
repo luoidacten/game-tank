@@ -1311,9 +1311,12 @@ window.addEventListener('load', () => {
             }
         }
         // Hồ Biến
+        // (dạng Người có Hút Hồn khi thẳng hàng -> không ở mãi dạng Cáo: Cáo tối đa ~7s rồi về Người khi vừa xả lửa tích trữ)
+        if (bot.hlyFox !== this.hlyFormPrev) { this.hlyFormPrev = bot.hlyFox; this.hlyFormT = 0; }
+        this.hlyFormT = (this.hlyFormT || 0) + 1;
         if (typeof hlyHas === 'function' && hlyHas(bot, 3) && this.t % 20 === 0 && bot.ammo >= 1) {
-            const fox = !!bot.hlyFox;
-            if ((!fox && adx < 45) || (fox && adx > 150)) { this.hlyHold = 1; this.hlyHoldN = 64; this.hlyDir = 0; inp.s = true; return; }
+            const fox = !!bot.hlyFox, ft = this.hlyFormT;
+            if ((!fox && adx < 45 && ft > 300) || (fox && (adx > 150 || (ft > 420 && hlyOrbitCount(bot) < 2)))) { this.hlyHold = 1; this.hlyHoldN = 64; this.hlyDir = 0; inp.s = true; return; }
         }
         if (bot.hlyFox) {
             if (this.tapCool > 0) { this.tapCool--; inp.s = this.tapCool > 6; return; }
@@ -1374,5 +1377,20 @@ window.addEventListener('load', () => {
         }
         if (bot.tzMode !== 'thu' && !bot.tzDash) { st.ph = 3; st.n = 0; inp.s = false; return; } // lạc chế độ -> về THỦ
         return f.apply(this, arguments);
+    };
+})();
+
+// Đánh Hồ Ly: bị Sóng Mê Hồn trúng -> có TÀN HỒN DẪN (Mê Hồn tăng liên tục) -> ưu tiên chạy tới thẳng hàng và bắn phá nó.
+(function () {
+    const g = SmartBot.prototype.chooseGoal;
+    SmartBot.prototype.chooseGoal = function (bot, enemy) {
+        const r = g.apply(this, arguments);
+        if (typeof HoLySoul === 'undefined' || !bot || !enemy || enemy.weapon !== 'ho_ly' || typeof bodyEffects === 'undefined') return r;
+        for (const s of bodyEffects) {
+            if (!(s instanceof HoLySoul) || !s.active || s.team !== enemy.id) continue;
+            if (!this.wise && (this.L ? this.L.pressure || 0 : 0) < 0.5) break; // bot cấp thấp đôi khi bỏ qua
+            return { x: s.x + s.w / 2, kind: 'soul', tol: s.w / 2 - 2 };
+        }
+        return r;
     };
 })();

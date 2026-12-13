@@ -2,8 +2,10 @@
 // HỒ LY (ho_ly) — Evo 4: SKILL + NỘ theo dạng đang dùng (Evo 3 Hồ Biến ở logic.js)
 // ------------------------------------------
 // Skill (CD 12s):
-//   Người: HỒ HỎA LIÊN HOA — gọi 6 ngọn lửa, cứ 0.25s một ngọn tự lao vào địch (1+4: 8 ngọn).
-//   Cáo:   HỒ ẢNH TAM BỘ — 3 bóng cáo lao chéo vào địch (mỗi bóng có vòng cảnh báo), quất đuôi tròn.
+//   Người: SÓNG MÊ HỒN — sóng rộng (±80px, 1+4: ±104) XUYÊN vật thể; trúng địch 0.6 dame + tạo TÀN HỒN DẪN (2 máu, trước mặt
+//          địch lệch ngang, địch bắn phá được): còn tồn tại thì Mê Hồn địch +20%/s, tối đa 6s (HoLyWave / HoLySoul ở logic.js).
+//   Cáo:   ĐẠI HỎA CẦU — cáo lao lên ~44px, phóng quả cầu lửa lớn về vòng cảnh báo (khoá vị trí địch lúc phóng),
+//          nổ bán kính 72 (1+4: 86): 2.2 dame + 30% Mê Hồn + Đốt (HoLyOrb ở logic.js).
 // Nộ: +2 mỗi lửa trúng, +3 mỗi đòn thường trúng, +10 mỗi lần Mê Hồn Dẫn, +3 mỗi Phi Hồ, thời gian 0.8/s.
 // Tuyệt Kỹ:
 //   Người: CỬU VĨ MÊ HỒN TRẬN — 9 đuôi xoè, mưa cánh hoa lửa toàn sân, địch MÊ HỒN DẪN ngay 2s,
@@ -220,6 +222,7 @@ function hlyDrawShade(f) {
     h.draw = function () {
         if (old) old.apply(this, arguments);
         const a = this.hlyAct;
+        if (a && a.k === 'lunge' && typeof hlyDrawOrbWarn === 'function') hlyDrawOrbWarn(a.tx, a.tyy, a.r, a.t / 7, a.t);
         if (!a || a.k !== 'pounce') return;
         const P = HL_POUNCE, k = Math.min(1, a.t / P.W), t = (this.hlyTick || 0) / 60;
         if (a.t > P.W + P.O) return;
@@ -247,14 +250,14 @@ if (FEATURE_EVO34) (function () {
         skill(p) {
             const e = K.enemy(p);
             if (!e || e.hp <= 0 || p.hlyAct) return false;
+            const big = K.combo(p, '1+4');
             if (hlyIsFox(p)) {
-                for (let i = 0; i < 3; i++) bodyEffects.push(new HoLyShade(p, i, 3));
-                hlyText(p, '🦊 HỒ ẢNH TAM BỘ', HL_C.violet, 13, 10);
+                if (p.hlyDashT > 0) return false;
+                p.hlyAct = { k: 'lunge', t: 0, y0: p.y, ty: p.y + hlyDir(p) * HL_ORB.LUNGE, tx: Math.round(hlyClampX(hlyCx(e))), tyy: Math.round(hlyCy(e)), r: big ? HL_ORB.R_14 : HL_ORB.R };
+                hlyText(p, '🦊 HỎA CẦU · CẢNH BÁO', HL_C.violet, 12, 10);
             } else {
-                const n = K.combo(p, '1+4') ? 8 : 6;
-                if (!p.hlyFires) p.hlyFires = [];
-                for (let i = 0; i < n; i++) p.hlyFires.push({ a: +((i * Math.PI * 2) / n).toFixed(3), t: HL.LIFE - 10 - i * 15, st: 0, x: 0, y: 0, k: 1 });
-                hlyText(p, '🔥 HỒ HỎA LIÊN HOA', HL_C.violet, 13, 10);
+                bodyEffects.push(new HoLyWave(p, big ? HL_WAVE.W_14 : HL_WAVE.W));
+                hlyText(p, '🌊 SÓNG MÊ HỒN', HL_C.rose, 13, 10);
             }
             spawnSparkParticles(hlyCx(p), hlyCy(p), HL_C.violet, 14);
             hlySfx('playPowerup');
@@ -283,7 +286,11 @@ if (FEATURE_EVO34) (function () {
             triggerScreenShake(6, 12);
             hlySfx('playPowerup');
         },
-        botSkill(p, e) { return hlyIsFox(p) ? Math.abs(hlyCx(e) - hlyCx(p)) < 90 : e.hp > 0; },
+        botSkill(p, e) {
+            const adx = Math.abs(hlyCx(e) - hlyCx(p));
+            if (p.hlyAct || e.hlyLeadT > 0) return false;
+            return hlyIsFox(p) ? adx < 120 : adx < HL_WAVE.W * 0.7 && !(e.hlyImm > 0);
+        },
     });
 })();
 

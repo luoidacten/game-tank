@@ -31,7 +31,7 @@ const WH_FX_TICKS = { acid: 54, fire: 30, poison: 36, shock: 22, ice: 30 };
 
 // Class trong bodyEffects được coi là vật thể nhận sát thương (ngoài khối đá isStone)
 const WH_BFX_CLASSES = ['StoneBlock', 'TsClone', 'TsWall', 'ClClone', 'TadClone', 'ArSpiderling', 'JkPhantom',
-    'TlWhite', 'TlBlack', 'GearSupportDrone', 'GearBarrierWall', 'GearFieldDevice'];
+    'TlWhite', 'TlBlack', 'GearSupportDrone', 'GearBarrierWall', 'GearFieldDevice', 'HoLySoul'];
 
 function whPlayerOf(a) {
     for (let i = 0; a && i < 5; i++) {
