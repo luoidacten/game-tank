@@ -387,6 +387,10 @@ const EVOLUTIONS = {
         { id: 'evo_hl_1', name: 'Cửu Vĩ Sơ Khai', desc: 'Lửa Hồ Ly: mỗi đợt gọi / phóng 4 ngọn (thay vì 3), giữ tối đa 12 ngọn (thay vì 9). Lửa +20% sát thương, mỗi ngọn trúng +30% Mê Hồn (thay vì 25%). Phá Mê ×1.6 (thay vì ×1.4). Xe mọc thêm 2 đuôi cáo.', cost: 150, type: 'evo' },
         { id: 'evo_hl_2', name: 'Hồ Hỏa Lưu Tinh', desc: 'Phi Hồ hồi 5s (thay vì 6s). Lửa Hồ Ly tự xuất hiện mỗi 6s (thay vì 10s). HÚT HỒN rộng hơn: dải ±40px (thay vì ±22px). Lướt để lại VỆT LỬA CÁO 1.5s trên làn: đốt tối đa 4 viên đạn thường của địch bay qua, mỗi viên đốt phụt lại 1 đốm lửa nhỏ (0.25 dame + 5% Mê Hồn); địch chạm vệt lửa bị bỏng nhẹ. Phá Mê ×1.6 (thay vì ×1.4). FULL EVO (Hồ Hỏa Cửu U): mỗi đợt 5 ngọn lửa, Mê Hồn Dẫn kéo dài 2s, Phá Mê ×1.8, mỗi lần Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.', cost: 230, type: 'evo' },
     ],
+    ninja: [
+        { id: 'evo_nja_1', name: 'Ảnh Bộ', desc: 'Chuỗi phi tiêu 4 chiếc (thay vì 3). Tập Trung kéo dài 5s (thay vì 4s). Chém đôi đạn khi Tập Trung chỉ nhận 10% sát thương (thay vì 25%). Khăn choàng dài hơn, giáp vai gai bạc.', cost: 150, type: 'evo' },
+        { id: 'evo_nja_2', name: 'Tâm Kiếm', desc: 'Rút Kiếm hồi 8s (thay vì 10s); mỗi viên đạn chém đôi trong Tập Trung giảm 0.5s hồi lần sau (tối đa −4s). Nhát chém lao XUYÊN qua địch (lướt ra sau lưng), vùng chém rộng hơn và xuyên khiên. Mang song kiếm. FULL EVO: MIỄN sát thương khi chém đạn trong Tập Trung.', cost: 260, type: 'evo' },
+    ],
 };
 
 // ==========================================
@@ -967,3 +971,20 @@ addPilotEvos('ho_ly',
       '1+4': { desc: 'Sóng Mê Hồn rộng ±104px; Đại Hỏa Cầu nổ bán kính 86.' }, '2+4': { desc: 'Mỗi lần Mê Hồn Dẫn: Skill hồi nhanh 3s.' },
       '3+4': { desc: 'Mỗi lần Hồ Biến đổi dạng: +8 Nộ.' }, '1+2+3+4': { desc: 'Mê Hồn Trận 12 ngọn lửa; Thiên Hồ kéo dài 8s.' } });
 // EVO34 ho_ly END
+// EVO34 ninja BEGIN
+addPilotEvos('ninja',
+    { id: 'evo_nja_3', name: 'Tật Phong Trảm', cost: 150, desc: 'Nhát chém lao (Tập Trung / Chấp Đạo đòn 3) làm địch còn dưới 30% máu -> HỒI NGAY Rút Kiếm. Phi tiêu thứ 3 của mỗi chuỗi bay XIÊN về phía địch và nảy tường 1 lần.' },
+    { id: 'evo_nja_4', name: 'Rút Kiếm · Skill & Nộ', cost: 180, desc: 'Mở nút Skill + Nộ. Mua xong chọn 1 trong 2 nhánh: 🗡 CHẤP ĐẠO BẤT CƯƠNG (Skill Chấp Đạo: chém rộng & kiếm khí, đòn 3 cường hoá · Nộ NHẤT KIẾM: Katana thật, phản ×3, kết thúc DIỆT LONG TRẢM) hoặc 🌫 ẢNH PHÂN THÂN (Skill Thế Thân Thuật · Nộ BÁCH ẢNH PHI TIÊU).',
+      skill: { name: 'Chấp Đạo', cooldown: 12, ultimateName: 'NHẤT KIẾM', ultimateTicks: 360, rageTime: 0.8, rageDamage: 6 } },
+    { '1+3': { desc: 'Phi tiêu xiên nảy tường 2 lần.' }, '2+3': { desc: 'Tật Phong Trảm kích hoạt khi địch dưới 35% máu.' },
+      '1+4': { desc: 'Ảnh Bộ + nhánh Evo 4: sức mạnh như mô tả nhánh.' }, '2+4': { desc: 'Tâm Kiếm + nhánh Evo 4: sức mạnh như mô tả nhánh.' },
+      '3+4': { desc: 'Tật Phong Trảm + nhánh Evo 4.' }, '1+2+3+4': { desc: 'Full Evo nguyên bản + mọi nhánh.' } });
+if (typeof EVOLUTIONS !== 'undefined' && FEATURE_EVO34) EVO_BRANCHES.ninja = {
+    4: [
+        { id: 'a', icon: '🗡', name: 'Chấp Đạo Bất Cương', desc: 'Skill CHẤP ĐẠO (CD 12s): 6s — nhấp Bắn = lao CHÉM RỘNG (±54px, 1.25× dame, tốn 1 đạn); bấm Skill lần nữa = KIẾM KHÍ xuyên (0.85× dame). LẦN DÙNG THỨ 3 (bất kể 2 lần trước): đòn thường -> CHÉM NHANH 2.4× dame · Skill -> 3 nhát: 2 kiếm khí nhỏ + 1 kiếm khí LỚN. Nộ NHẤT KIẾM (6s, rút Katana thật): luôn Tập Trung; chém đạn -> GỬI TRẢ ×3 dame; cận chiến -> địch CHOÁNG KHỰNG, bạn lướt qua với trăm nhát chém; laser -> PHẢN TIA về kẻ bắn & cường hoá nhát chém kế; bấm Skill = kiếm khí lớn xuyên. Kết thúc DIỆT LONG TRẢM: nhảy lên gọi 2 rồng năng lượng lao vào địch.',
+          skill: { name: 'Chấp Đạo', cooldown: 12, ultimateName: 'NHẤT KIẾM', ultimateTicks: 360, rageTime: 0.8, rageDamage: 6 } },
+        { id: 'b', icon: '🌫', name: 'Ảnh Phân Thân', desc: 'Skill THẾ THÂN THUẬT (CD 12s): bom khói, lướt ngang 80px, TÀNG HÌNH 1.5s (đạn lướt qua), để lại KHÚC GỖ thế thân hút 1 viên đạn rồi nổ tung 4 phi tiêu về địch. Nộ BÁCH ẢNH PHI TIÊU (6s): 2 phân thân ném phi tiêu cùng bạn, nhấp Bắn = QUẠT 5 phi tiêu (không tốn đạn); kết thúc: PHI TIÊU KHỔNG LỒ xoay cắt ngang cả làn địch.',
+          skill: { name: 'Thế Thân Thuật', cooldown: 12, ultimateName: 'BÁCH ẢNH PHI TIÊU', ultimateTicks: 360, rageTime: 0.8, rageDamage: 6 } },
+    ],
+};
+// EVO34 ninja END

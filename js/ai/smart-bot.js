@@ -34,6 +34,7 @@ BOT_FIRE_STYLE.anh_kiem = 'tap'; // Ảnh Kiếm: nhấp (rút kiếm 0.25s)
 BOT_FIRE_STYLE.kinh_hoa = 'tap'; // Kính Hoa Thủy Nguyệt: nhấp (giữ 1s = Trăng Trong Nước, xử lý ở IIFE cuối file)
 BOT_FIRE_STYLE.lazer_beam = 'stream'; // Tia Lazer: giữ liên tục khi thẳng hàng
 BOT_FIRE_STYLE.tat_sat = 'hold:40'; // Tất Sát: tụ tới 1 trong 3 mốc (tatBotHoldN) rồi nhả
+BOT_FIRE_STYLE.ninja = 'tap'; // Rút Kiếm Ra!: nhấp ném phi tiêu; giữ 0.5s Rút Kiếm / nhấp chém xử lý ở IIFE cuối file
 BOT_FIRE_STYLE.ho_ly = 'tap'; // Hồ Ly: nhấp (nhả trước 0.25s); Phi Hồ / Hồ Biến xử lý ở IIFE cuối file
 
 const BOT_CRATE_VALUE = { coin: 0.7, hp: 0.6, ammo: 0.45, shield: 0.85, dmg: 0.75, gear: 0.5, boom: -2, bullets: -0.4 };
@@ -1394,3 +1395,49 @@ window.addEventListener('load', () => {
         return r;
     };
 })();
+
+// Rút Kiếm Ra! (ninja): đạn địch sắp tới & Rút Kiếm đã hồi -> giữ 0.5s rút kiếm (Tập Trung chém đôi đạn);
+// đang Tập Trung -> áp sát thẳng hàng rồi nhấp lao chém (ưu tiên khi sắp hết Tập Trung / địch yếu);
+// Chấp Đạo -> áp sát nhấp chém rộng; Bách Ảnh -> nhấp quạt phi tiêu liên tục. Còn lại: nhấp ném phi tiêu (mặc định).
+(function () {
+    const f = SmartBot.prototype.fire;
+    SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
+        if (!bot || !enemy || bot.weapon !== 'ninja' || typeof njaCx !== 'function') return f.apply(this, arguments);
+        const st = this.njaSt || (this.njaSt = { hold: 0, gap: 0 });
+        if (bot.njaAct || bot.silenceTimer > 0) { inp.s = false; st.hold = 0; return; }
+        if (st.hold > 0) { st.hold++; inp.s = st.hold <= NJA.HOLD + 2; if (!inp.s) st.hold = 0; return; }
+        if (st.gap > 0) { st.gap--; inp.s = false; return; }
+        const ex = njaCx(enemy), cx = njaCx(bot), adx = Math.abs(ex - cx);
+        const tap = () => { inp.s = true; st.gap = 3; };
+        const chase = () => { inp.l = ex - cx < -3; inp.r = ex - cx > 3; };
+        if (bot.njaUltB > 0) { if (!(bot.njaFanGap > 0) && adx < 140) tap(); else inp.s = false; return; }
+        if (njaFocused(bot)) {
+            chase();
+            const left = bot.njaUltA > 0 ? 999 : bot.njaFocus;
+            if (adx < enemy.w / 2 + 12 && (bot.njaUltA > 0 || left < 100 || enemy.hp < enemy.maxHp * 0.45 || Math.random() < 0.05)) tap();
+            else inp.s = false;
+            return;
+        }
+        if (bot.njaCdo > 0) { chase(); if (adx < 46 && bot.ammo >= 1) tap(); else inp.s = false; return; }
+        if (njaCanDraw(bot) && this.t % 2 === 0) {
+            const threat = (enemy.bullets || []).some(b => {
+                const towards = bot.id === 1 ? (b.vy || 0) > 0 : (b.vy || 0) < 0;
+                return towards && b.dmg > 0 && Math.abs(b.x + (b.w || 0) / 2 - cx) < bot.w + (b.w || 0) / 2 && Math.abs(b.y + (b.h || 0) / 2 - njaCy(bot)) < 220;
+            });
+            if ((threat && Math.random() < 0.3 + 0.5 * (this.L ? this.L.dodge || 0.5 : 0.5)) || (adx < 30 && this.t % 120 === 0)) { st.hold = 1; inp.s = true; return; }
+        }
+        return f.apply(this, arguments);
+    };
+})();
+// Rút Kiếm Ra! Evo 4: bấm Skill lần nữa khi Chấp Đạo / Nộ Nhất Kiếm = kiếm khí (đăng ký lúc 'load' để không bị khung Skill ghi đè)
+window.addEventListener('load', () => {
+    const f = SmartBot.prototype.fire;
+    SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
+        const r = f.apply(this, arguments);
+        if (bot && enemy && bot.weapon === 'ninja' && (bot.njaCdo > 0 || bot.njaUltA > 0) && (bot.skillCd > 0 || bot.ultActiveTicks > 0)) {
+            const adx = Math.abs(enemy.x + enemy.w / 2 - (bot.x + bot.w / 2));
+            inp.k = adx < 40 && this.t % 20 === 0 && !(bot.njaQiCd > 0);
+        }
+        return r;
+    };
+});

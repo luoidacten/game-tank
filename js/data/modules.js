@@ -586,6 +586,14 @@ const MODULES = {
             size: { w: 26, h: 26 },
             stats: { hp: 4, dmg: 0.9, ammo: 3, speedMult: 1.1429 }
         },
+        {
+            id: 'ninja',
+            name: 'Rút Kiếm Ra!',
+            desc: '"Rút kiếm ra — một nhát là đủ." (Ninja) HP:4 | Dame:0.9 | Đạn:3 | Tốc: Rất nhanh (4.2). NHẤP: ném chuỗi 3 PHI TIÊU liên tiếp (mỗi chiếc 0.35 dame). Nội tại RÚT KIẾM: GIỮ Bắn 0.5s -> rút kiếm vào TẬP TRUNG 4s, tốc +25%, vẫn chạy được. Khi Tập Trung: đạn bay tới bị CHÉM ĐÔI (huỷ, chỉ nhận 25% sát thương viên đó, vẫn Tập Trung); đòn CẬN CHIẾN bị PHẢN lại kẻ tấn công (bạn nhận 50%, vẫn Tập Trung); LASER / tia / đòn tầm xa khác -> ném BOM KHÓI dịch chuyển ngang né hẳn rồi thoát Tập Trung. NHẤP Bắn khi Tập Trung: thoát và LAO LÊN chém 1 nhát mạnh (1.8 dame, bất tử khi lao) rồi về làn. Rút Kiếm hồi 10s tính từ lúc kết thúc; đang hồi thì nhấn Bắn là ném phi tiêu ngay. Evo 3 Tật Phong Trảm: chém địch dưới 30% máu -> hồi Rút Kiếm ngay, phi tiêu thứ 3 bay xiên nảy tường. Evo 4 (2 nhánh): Chấp Đạo Bất Cương / Nộ NHẤT KIẾM (Diệt Long Trảm) hoặc Thế Thân Thuật / Nộ BÁCH ẢNH PHI TIÊU.',
+            type: 'body', role: ['Cơ Động', 'Đối Đầu'],
+            size: { w: 26, h: 26 },
+            stats: { hp: 4, dmg: 0.9, ammo: 3, speedMult: 1.2 }
+        },
     ],
     FEET: [
         { id: 'speed', name: 'Động Cơ', desc: 'Tăng tốc độ di chuyển. Tối đa 3 lần.', type: 'feet', cost: 35 },
