@@ -13,8 +13,8 @@
 //   charmEcho / charmEchoMult / charmEchoBy: số thuần trên player (snapshot). Vẽ vòng tim mờ dần: js/characters/idol/render.js.
 // Trạng thái trên nạn nhân (số thuần, nằm trong player -> snapshot/online tự đồng bộ):
 //   charmBy (id xe gây mê), charmMult (hệ số), charmG (tick miễn phá ngay sau khi trúng).
-// Hệ số: Idol ×1.5 · Trái Tim sân khấu Rock ×1.75 · Idol Evo 2 / Full ×2 ;
-//        Hồ Ly ×1.4 · Evo 1/2 ×1.6 · Full ×1.8 · Nộ CỬU VĨ MÊ HỒN TRẬN ×2.
+// Hệ số: Idol ×1.25 · Trái Tim sân khấu Rock ×1.5 · Idol Evo 2 / Full ×2 ;
+//        Hồ Ly ×1.4 · Evo 1/2 ×1.45 · Full ×1.65 · Nộ CỬU VĨ MÊ HỒN TRẬN ×2.
 // Wrapper nạp SAU mọi body (trước rollback/sim-hooks) nên là lớp takeDamage ngoài cùng.
 // ==========================================
 // (charmApply / charmFmt / CharmShatter / CHARM_* nằm ở js/characters/idol/logic.js để NET_CLASSES thấy được)

@@ -10,7 +10,7 @@
 // HÚT HỒN (nội tại dạng Người): địch đứng trước mặt trong dải ±22px (Evo 2: ±40px) -> Mê Hồn +12%/s.
 // MÊ HOẶC (nội tại): trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 2.5s
 //   (như Mê Hoặc của Idol: đi về phía Hồ Ly, không bắn được), sau đó miễn Mê Hồn 3s. Juggernaut kháng.
-//   PHÁ MÊ: đòn đầu tiên trúng nạn nhân phá Mê Hồn Dẫn, ×1.4 (Evo 1/2 ×1.6, Full ×1.8, Nộ Mê Hồn Trận ×2) st CHUẨN.
+//   PHÁ MÊ: đòn đầu tiên trúng nạn nhân phá Mê Hồn Dẫn, ×1.4 (Evo 1/2 ×1.45, Full ×1.65, Nộ Mê Hồn Trận ×2) st CHUẨN.
 // Evo 1 CỬU VĨ SƠ KHAI: đợt 4 ngọn, tối đa 12, lửa +20% dame, +30% Mê Hồn.
 // Evo 2 HỒ HỎA LƯU TINH: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, lướt để lại VỆT LỬA CÁO 1.5s (đốt đạn thường của địch bay qua, mỗi viên
 //   đốt phụt lại 1 đốm lửa nhỏ).
@@ -76,8 +76,8 @@ function hlyAddCharm(p, e, amt) {
     if (e.hlyCharm >= 100) hlyLead(p, e, hlyLeadT(p));
 }
 // MÊ HỒN DẪN: dùng chung cơ chế Mê Hoặc của Idol (idolCharmT: đi về phía đối thủ, không bắn)
-// Hệ số Phá Mê: ×1.4 · Evo 1/2 ×1.6 · Full ×1.8 · Nộ Cửu Vĩ Mê Hồn Trận ×2
-function hlyCharmMult(p, ult) { return ult ? 2 : (hlyFull(p) ? 1.8 : ((hlyE1(p) || hlyE2(p)) ? 1.6 : 1.4)); }
+// Hệ số Phá Mê: ×1.4 · Evo 1/2 ×1.45 · Full ×1.65 · Nộ Cửu Vĩ Mê Hồn Trận ×2
+function hlyCharmMult(p, ult) { return ult ? 2 : (hlyFull(p) ? 1.65 : ((hlyE1(p) || hlyE2(p)) ? 1.45 : 1.4)); }
 function hlyLead(p, e, T, force) {
     e.hlyCharm = 0;
     if (e.weapon === 'juggernaut') {

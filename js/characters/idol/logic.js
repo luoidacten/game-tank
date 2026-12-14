@@ -685,8 +685,8 @@ class CharmShatter {
     }
 }
 
-// Hệ số Phá Mê: ×1.5 · Trái Tim sân khấu Rock ×1.75 · Evo 2 / Full ×2
-function idolCharmMult(p, b) { return (idolE2(p) || idolFull(p)) ? 2 : (b && b.idolRock ? 1.75 : 1.5); }
+// Hệ số Phá Mê: ×1.25 · Trái Tim sân khấu Rock ×1.5 · Evo 2 / Full ×2
+function idolCharmMult(p, b) { return (idolE2(p) || idolFull(p)) ? 2 : (b && b.idolRock ? 1.5 : 1.25); }
 function idolCharmInput(v, raw) {
     const o = idolEnemy(v);
     const dx = o ? (o.x + o.w / 2) - (v.x + v.w / 2) : 0, sp = Math.max(1.5, v.speed || 3);
