@@ -1,23 +1,23 @@
 // ==========================================
 // RÚT KIẾM RA! (ninja) — Cơ Động · Đối Đầu — cyber-ninja lục neon & bạc
 // ------------------------------------------
-// NHẤP: ném chuỗi 3 PHI TIÊU liên tiếp (cách nhau 5 tick), mỗi phi tiêu 0.35 dame (theo dame xe /0.9).
-// RÚT KIẾM (giữ Bắn 0.5s, khi đã hồi): vào TẬP TRUNG 4s (Evo 1: 5s), tốc +25%, vẫn chạy được:
+// NHẤP: ném chuỗi 3 PHI TIÊU liên tiếp (cách nhau 5 tick), mỗi phi tiêu 0.32 dame (theo dame xe /0.9).
+// RÚT KIẾM (giữ Bắn 0.5s, khi đã hồi): vào TẬP TRUNG 1s (Evo 1: 2s); chém đạn / phản đòn làm mới về đủ thời lượng, tốc +25%, vẫn chạy được:
 //   • Đạn bay tới: CHÉM ĐÔI viên đạn (huỷ) — vẫn Tập Trung, chỉ nhận 25% sát thương viên đó (Evo 1: 10%, Full: 0%).
 //   • Cận chiến (kẻ tấn công ở gần): PHẢN lại toàn bộ đòn về kẻ tấn công, mình nhận 50%, vẫn Tập Trung.
 //   • Laser / hitscan / đòn tầm xa không phải đạn: ném BOM KHÓI dịch chuyển ngang né hẳn, thoát Tập Trung.
-//   • Nhấp Bắn khi Tập Trung: thoát & LAO LÊN chém 1 nhát mạnh (1.8 dame) rồi về làn (bất tử khi lao).
-//   Hồi 10s (Evo 2: 8s) tính từ khi kết thúc. Giữ khi chưa hồi = chỉ ném phi tiêu (nhấn là ném ngay).
-// Evo 1 ẢNH BỘ: nhận 10% khi chém đạn, chuỗi 4 phi tiêu, Tập Trung +1s.
-// Evo 2 TÂM KIẾM: hồi 8s, mỗi viên đạn chém đôi −0.5s hồi lần sau (tối đa −4s), nhát chém lao XUYÊN qua địch (rộng hơn, xuyên khiên).
+//   • Nhấp Bắn khi Tập Trung: thoát & LAO LÊN chém 1 nhát mạnh (1.5 dame) rồi về làn (bất tử khi lao).
+//   Hồi 10s (Evo 2: 9s) tính từ khi kết thúc. Giữ khi chưa hồi = chỉ ném phi tiêu (nhấn là ném ngay).
+// Evo 1 ẢNH BỘ: nhận 10% khi chém đạn, chuỗi 4 phi tiêu, Tập Trung 2s (thay vì 1s).
+// Evo 2 TÂM KIẾM: hồi 9s, mỗi viên đạn chém đôi −0.33s hồi lần sau (tối đa −4s), nhát chém lao XUYÊN qua địch (rộng hơn, xuyên khiên).
 //   FULL EVO: miễn sát thương khi chém đạn trong Tập Trung.
 // Evo 3 TẬT PHONG TRẢM: nhát chém lao làm địch < 30% máu -> hồi Rút Kiếm ngay; phi tiêu thứ 3 bay xiên & nảy tường.
 // Evo 4 (2 nhánh, js/characters/ninja/evo.js): A Chấp Đạo Bất Cương / Nộ NHẤT KIẾM · B Thế Thân Thuật / Nộ BÁCH ẢNH PHI TIÊU.
 // Mọi trạng thái: số / chuỗi / object thuần trên người chơi, hoặc thực thể dữ liệu thuần (NET_CLASSES).
 // ==========================================
 const NJA = {
-    HOLD: 30, FOCUS: 240, FOCUS_E1: 300, CD: 600, CD_E2: 480, CUT: 30, CUT_MAX: 240,
-    GAP: 5, SHUR: 0.35 / 0.9, SPD: 1.32, SLASH: 2.0, SLASH_W: 30, SLASH_W_E2: 42,
+    HOLD: 30, FOCUS: 60, FOCUS_E1: 120, CD: 600, CD_E2: 540, CUT: 20, CUT_MAX: 240,
+    GAP: 5, SHUR: 0.32 / 0.9, SPD: 1.32, SLASH: 1.7, SLASH_W: 30, SLASH_W_E2: 42,
     RES: 0.25, RES_E1: 0.10, MELEE: 0.5, FSPD: 1.25,
     D_OUT: 7, D_HIT: 6, D_BACK: 9, INV: 10, EXEC: 0.3,
     // Chấp Đạo (Evo 4A)
@@ -43,6 +43,8 @@ function njaAlive(e) { return !!e && e.hp > 0; }
 function njaClampX(p, x) { return Math.max(0, Math.min(canvas.width - p.w, x)); }
 function njaFocusDur(p) { return njaE1(p) ? NJA.FOCUS_E1 : NJA.FOCUS; }
 function njaCdBase(p) { return njaE2(p) ? NJA.CD_E2 : NJA.CD; }
+// Chém đạn / phản đòn thành công -> làm mới Tập Trung về đủ thời lượng
+function njaRefresh(p) { if (p.njaFocus > 0) { p.njaFocus = njaFocusDur(p); p.njaFocusMax = p.njaFocus; } }
 function njaVolleyN(p) { return njaE1(p) ? 4 : 3; }
 // Đang Tập Trung (kể cả Nộ NHẤT KIẾM luôn Tập Trung)
 function njaFocused(p) { return p.njaFocus > 0 || p.njaUltA > 0; }
@@ -134,6 +136,7 @@ function njaChopBullet(p, enemy, b, idx) {
         njaRage(p, 0);
         return;
     }
+    njaRefresh(p);
     if (njaE2(p)) p.njaCut = Math.min(NJA.CUT_MAX, (p.njaCut || 0) + NJA.CUT);
     p.njaChops = (p.njaChops || 0) + 1;
     njaRage(p, 4);
@@ -468,6 +471,7 @@ CharHooks.register('ninja', {
             const b = o.gearBullet, e = njaEnemy(p);
             njaFx(p, 'njaChop', 16, { x: Math.round(b.x + (b.w || 6) / 2), y: Math.round(b.y + (b.h || 6) / 2), ang: 0.6, big: ult ? 1 : 0 });
             if (ult) return true;
+            njaRefresh(p);
             if (njaE2(p)) p.njaCut = Math.min(NJA.CUT_MAX, (p.njaCut || 0) + NJA.CUT);
             njaRage(p, 4);
             const res = njaResidual(p) * amount;
@@ -479,7 +483,7 @@ CharHooks.register('ninja', {
         // 2) Cận chiến: phản đòn
         if (near && !hs) {
             if (!(p.njaRefT > 0)) {
-                p.njaRefT = 10;
+                p.njaRefT = 10; njaRefresh(p);
                 src.takeDamage(amount * (ult ? 1.5 : 1), p, { njaPass: true, isPiercing: true });
                 njaFx(p, 'njaParry', 22, { x: Math.round((njaCx(src) + njaCx(p)) / 2), y: Math.round((njaCy(src) + njaCy(p)) / 2), big: ult ? 1 : 0 });
                 njaText(p, ult ? '⚔ NHẤT KIẾM · PHẢN!' : '⚔ PHẢN ĐÒN!', NJA_C.neon, 13);

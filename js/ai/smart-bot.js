@@ -1414,7 +1414,7 @@ window.addEventListener('load', () => {
         if (njaFocused(bot)) {
             chase();
             const left = bot.njaUltA > 0 ? 999 : bot.njaFocus;
-            if (adx < enemy.w / 2 + 12 && (bot.njaUltA > 0 || left < 100 || enemy.hp < enemy.maxHp * 0.45 || Math.random() < 0.05)) tap();
+            if (adx < enemy.w / 2 + 12 && (bot.njaUltA > 0 || left < 22 || enemy.hp < enemy.maxHp * 0.45 || Math.random() < 0.05)) tap();
             else inp.s = false;
             return;
         }
@@ -1422,9 +1422,12 @@ window.addEventListener('load', () => {
         if (njaCanDraw(bot) && this.t % 2 === 0) {
             const threat = (enemy.bullets || []).some(b => {
                 const towards = bot.id === 1 ? (b.vy || 0) > 0 : (b.vy || 0) < 0;
-                return towards && b.dmg > 0 && Math.abs(b.x + (b.w || 0) / 2 - cx) < bot.w + (b.w || 0) / 2 && Math.abs(b.y + (b.h || 0) / 2 - njaCy(bot)) < 220;
+                if (!towards || !(b.dmg > 0) || Math.abs(b.x + (b.w || 0) / 2 - cx) > bot.w + (b.w || 0) / 2) return false;
+                // Tập Trung chỉ 1s: rút kiếm sao cho đạn tới đúng lúc đang Tập Trung (ETA ~ 0.4s–1.2s)
+                const eta = Math.abs(b.y + (b.h || 0) / 2 - njaCy(bot)) / Math.max(1, Math.abs(b.vy || 0));
+                return eta > NJA.HOLD - 12 && eta < NJA.HOLD + 45;
             });
-            if ((threat && Math.random() < 0.3 + 0.5 * (this.L ? this.L.dodge || 0.5 : 0.5)) || (adx < 30 && this.t % 120 === 0)) { st.hold = 1; inp.s = true; return; }
+            if ((threat && Math.random() < 0.25 + 0.5 * (this.L ? this.L.dodge || 0.5 : 0.5)) || (adx < 30 && this.t % 120 === 0)) { st.hold = 1; inp.s = true; return; }
         }
         return f.apply(this, arguments);
     };

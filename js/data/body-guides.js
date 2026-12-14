@@ -936,14 +936,14 @@ const BODY_GUIDES = {
     ninja: {
         tag: 'Ném phi tiêu, rút kiếm chém đôi đạn rồi lao lên một nhát kết liễu', diff: 4,
         controls: [
-            { input: 'TAP', name: 'Phi Tiêu', what: 'Ném chuỗi 3 phi tiêu liên tiếp (Evo 1: 4), mỗi chiếc 0.35 dame. Rút Kiếm đang hồi -> nhấn là ném ngay' },
-            { input: 'GIỮ 0.5s', name: 'Rút Kiếm', what: 'Vào TẬP TRUNG 4s (Evo 1: 5s), tốc +25%: chém đôi đạn (nhận 25%), phản cận chiến (nhận 50%), laser -> bom khói né & thoát. Hồi 10s (Evo 2: 8s) từ lúc kết thúc' },
-            { input: 'TAP khi Tập Trung', name: 'Nhất Trảm', what: 'Thoát Tập Trung, lao lên chém 1 nhát 1.8 dame (bất tử khi lao) rồi về làn. Evo 2: lao xuyên qua địch, xuyên khiên' },
+            { input: 'TAP', name: 'Phi Tiêu', what: 'Ném chuỗi 3 phi tiêu liên tiếp (Evo 1: 4), mỗi chiếc 0.32 dame. Rút Kiếm đang hồi -> nhấn là ném ngay' },
+            { input: 'GIỮ 0.5s', name: 'Rút Kiếm', what: 'Vào TẬP TRUNG 1s (Evo 1: 2s), tốc +25%: chém đôi đạn (nhận 25%), phản cận chiến (nhận 50%), laser -> bom khói né & thoát. Mỗi lần chém đạn / phản đòn LÀM MỚI Tập Trung về đủ thời lượng. Hồi 10s (Evo 2: 9s) từ lúc kết thúc' },
+            { input: 'TAP khi Tập Trung', name: 'Nhất Trảm', what: 'Thoát Tập Trung, lao lên chém 1 nhát 1.5 dame (bất tử khi lao) rồi về làn. Evo 2: lao xuyên qua địch, xuyên khiên' },
             { input: 'SKILL (Evo 4)', name: 'Chấp Đạo / Thế Thân Thuật', what: 'A: 6s chém rộng + kiếm khí, lần dùng thứ 3 cường hoá · B: bom khói, tàng hình 1.5s, khúc gỗ thế thân hút 1 đạn rồi nổ phi tiêu' }
         ],
         passive: ['Tập Trung: đạn bay tới bị chém đôi (huỷ) — chỉ nhận 25% sát thương viên đó (Evo 1: 10%, Full Evo: 0%), vẫn giữ Tập Trung',
-            'Cận chiến (kẻ địch áp sát): phản nguyên đòn về kẻ tấn công, bạn nhận 50%', 'Laser / tia / đòn tầm xa không phải đạn: ném bom khói dịch chuyển ngang né hẳn, thoát Tập Trung'],
-        evo: { e1: 'Ảnh Bộ: chuỗi 4 phi tiêu, Tập Trung 5s, chém đạn chỉ nhận 10%', e2: 'Tâm Kiếm: hồi 8s, mỗi đạn chém đôi −0.5s hồi lần sau; nhát chém lao xuyên qua địch, rộng hơn, xuyên khiên', full: 'Miễn sát thương khi chém đạn trong Tập Trung',
+            'Cận chiến (kẻ địch áp sát): phản nguyên đòn về kẻ tấn công, bạn nhận 50%', 'Mỗi lần chém đôi đạn hoặc phản đòn thành công: Tập Trung được làm mới về đủ 1s (Evo 1: 2s) — canh đúng lúc đạn tới mà rút', 'Laser / tia / đòn tầm xa không phải đạn: ném bom khói dịch chuyển ngang né hẳn, thoát Tập Trung'],
+        evo: { e1: 'Ảnh Bộ: chuỗi 4 phi tiêu, Tập Trung 2s, chém đạn chỉ nhận 10%', e2: 'Tâm Kiếm: hồi 9s, mỗi đạn chém đôi −0.33s hồi lần sau; nhát chém lao xuyên qua địch, rộng hơn, xuyên khiên', full: 'Miễn sát thương khi chém đạn trong Tập Trung',
             e3: 'Tật Phong Trảm: nhát chém làm địch dưới 30% máu -> hồi Rút Kiếm ngay; phi tiêu thứ 3 bay xiên & nảy tường',
             e4: 'Chọn nhánh — A Chấp Đạo Bất Cương: chém rộng / kiếm khí, đòn 3 cường hoá; Nộ NHẤT KIẾM (phản ×3, trăm nhát chém, phản tia, DIỆT LONG TRẢM 2 rồng) · B Ảnh Phân Thân: Thế Thân Thuật; Nộ BÁCH ẢNH PHI TIÊU (2 phân thân, quạt phi tiêu, phi tiêu khổng lồ)' },
         tips: ['Đừng rút kiếm sớm: chờ địch xả đạn rồi mới giữ 0.5s — mỗi viên chém đôi là một viên phí', 'Gặp body laser: Tập Trung vẫn né được tia bằng bom khói, nhưng sẽ mất Tập Trung — rút kiếm khi địch dùng đạn thường', 'Nhát chém lao cần thẳng hàng: chạy tới ngay dưới/trên địch rồi mới nhấp', 'Evo 3: giữ nhát chém cho lúc địch gần 30% máu để hồi kiếm ngay và rút lần nữa', 'Đối đầu Ninja: dùng laser / tia hoặc chờ hết Tập Trung rồi mới bắn']
