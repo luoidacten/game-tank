@@ -125,8 +125,8 @@ function swDrawBullet(b) {
         ctx.fillStyle = g; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h + 18);
         if (b.swVoid > 0) { ctx.strokeStyle = 'rgba(192,132,252,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 8 + Math.sin(t * 20) * 2, 0, Math.PI * 2); ctx.stroke(); }
     } else if (b.swT === 'troc') {
-        const lock = !!b.swLock;
-        TA.glow('#22d3ee', lock ? 14 : 5); ctx.strokeStyle = lock ? '#ecfeff' : '#67e8f9'; ctx.lineWidth = 2;
+        const lock = !!b.swLock, lost = b.swLock === 2;   // 2 = hết bám / mất dấu: nanh mờ đi
+        TA.glow(lost ? '#64748b' : '#22d3ee', lock && !lost ? 14 : 5); ctx.strokeStyle = lost ? '#94a3b8' : (lock ? '#ecfeff' : '#67e8f9'); ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, b.h / 2); ctx.lineTo(0, -b.h / 2); ctx.quadraticCurveTo((b.swSide || 1) * 5, -b.h / 2 - 1, (b.swSide || 1) * 4, -b.h / 2 + 4); ctx.stroke();
         if (!lock) { ctx.globalAlpha = 0.4 + 0.3 * Math.sin(t * 12); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.stroke(); }
         else { ctx.globalAlpha = 0.5; ctx.fillStyle = '#22d3ee'; ctx.fillRect(-1, b.h / 2, 2, 12); }

@@ -140,20 +140,30 @@ function swFire(p, now) {
 function swBulletTick(p, e) {
     const dir = p.id === 1 ? -1 : 1;
     const moving = e && Math.abs(e._vx || 0) > 0.4;
+    // Địch Lướt / dịch chuyển trong tick này -> nanh mất dấu (bay thẳng tiếp)
+    const eDash = e && typeof e.swPx === 'number' && Math.hypot(e.x - e.swPx, e.y - e.swPy) > (e.speed || 3.5) * 1.6 + 3;
     for (const b of p.bullets) {
         if (b.hook !== 'skinwalker') continue;
         if (b.swT === 'troc') {
             b.swAge = (b.swAge || 0) + 1;
             if (!b.swLock && b.swAge <= 120) {
                 b.vx *= 0.94; b.vy = dir * 1.3;
-                if (moving && b.swAge > 6) { b.swLock = 1; spawnSparkParticles(b.x + 3, b.y + 4, '#22d3ee', 4); }
+                if (moving && b.swAge > 6) { b.swLock = 1; b.swLockT = 0; spawnSparkParticles(b.x + 3, b.y + 4, '#22d3ee', 4); }
             } else if (!b.swLock && b.swAge === 121) { b.vx = 0; b.vy = dir * C.bulletSpeed * 1.1; }
-            if (b.swLock && swAlive(e)) {
-                const v = aimVelocity(b.x + b.w / 2, b.y + b.h / 2, e, C.bulletSpeed * 1.35, true);
-                const sc = homingTurnScale(b, p.id, e.x + e.w / 2, e.y + e.h / 2) > 0 ? 0.2 : 0.04;
-                b.vx += (v.vx - b.vx) * sc; b.vy += (v.vy - b.vy) * sc;
-                if (b.vy * dir < 1.5) b.vy = dir * 1.5;
+            if (b.swLock === 1 && swAlive(e)) {
+                b.swLockT = (b.swLockT || 0) + 1;
+                // Bám tối đa ~0.75s (Evo1 ~0.9s); địch Lướt -> mất bám
+                if (eDash || b.swLockT > (swE1(p) ? 60 : 45)) {
+                    b.swLock = 2;
+                    if (eDash) spawnSparkParticles(b.x + 3, b.y + 4, '#94a3b8', 5);
+                } else {
+                    const v = aimVelocity(b.x + b.w / 2, b.y + b.h / 2, e, C.bulletSpeed * 1.1, true);
+                    const sc = homingTurnScale(b, p.id, e.x + e.w / 2, e.y + e.h / 2) > 0 ? 0.07 : 0.015;
+                    b.vx += (v.vx - b.vx) * sc; b.vy += (v.vy - b.vy) * sc;
+                    b.vx = Math.max(-2.6, Math.min(2.6, b.vx));
+                }
             }
+            if (b.swLock && b.vy * dir < 1.5) b.vy = dir * 1.5;
         } else if (b.swHome > 0 && moving && swAlive(e)) {
             const dx = e.x + e.w / 2 - (b.x + b.w / 2);
             const sc = homingTurnScale(b, p.id, e.x + e.w / 2, e.y + e.h / 2);
@@ -180,10 +190,10 @@ BulletHooks.register('skinwalker', {
         if (!swIs(o) || !v || (v !== p1 && v !== p2) || v === o) return;
         const kt = swK(o, 'troc');
         if (kt > 0) {
-            v.swMarkT = 150;
-            v.swMarkSlow = Math.min(0.6, swV(o, 'troc', 0.3));
-            v.swMarkDmg = swV(o, 'troc', 1.0, 1.5);
-            v.swMarkRoot = o.swForm === 'troc' ? (swE1(o) ? 60 : 45) : 0;
+            v.swMarkT = 120;
+            v.swMarkSlow = Math.min(0.6, swV(o, 'troc', 0.2));
+            v.swMarkDmg = swV(o, 'troc', 0.7, 1.2);
+            v.swMarkRoot = o.swForm === 'troc' ? (swE1(o) ? 45 : 30) : 0;
         }
         const kd = swK(o, 'doc');
         if (kd > 0) {
