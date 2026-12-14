@@ -15,11 +15,12 @@ const TZ_HOLD_TICKS = 15;          // giữ ~0.25s để đổi chế độ
 const TZ_HOLD_REPEAT = 28;         // giữ tiếp -> đổi tiếp
 const TZ_REGEN_LOCK = 60;          // khóa hồi NL 1 giây sau mỗi lần tiêu hao
 const TZ_DASH_SPEED = 16, TZ_DASH_BACK = 11;
-const TZ_FLY_CD = 150;             // đáp đất xong phải chờ 2.5s mới được cất cánh lại
+const TZ_FLY_CD = 240;             // [NERF] đáp đất xong phải chờ 4s mới được cất cánh lại
 const TZ_LOCK_TICKS = 30;          // LUẬT 11: tâm ngắm khóa 0.5s rồi mới đáp xuống
 const TZ_DIVE_TICKS = 12;          // 12 tick cuối của thời gian khóa là pha lao xuống
 const TZ_MISSILE_SPEED = 1.8, TZ_MISSILE_MAX = 2.7, TZ_MISSILE_TURN = 0.028; // [ĐỔI] bay chậm hơn nữa
-const TZ_AIRSTRIKE_EVERY = 210;    // FULL EVO: chu kỳ tên lửa không kích (dưới đất)
+const TZ_AIRSTRIKE_EVERY = 420;    // FULL EVO: chu kỳ tên lửa không kích (dưới đất) [NERF 3.5s -> 7s]
+const TZ_MISSILE_EVERY = 380;      // FULL EVO: chu kỳ tên lửa tầm nhiệt dưới đất [NERF 2.8s -> 6.3s]
 
 function tzEvo1(p) { return p.hasUpgrade('evo_tzero_1'); }
 function tzEvo2(p) { return p.hasUpgrade('evo_tzero_2'); }
@@ -34,8 +35,8 @@ function tzCost(p, key, bulletDmg = 1) {
     switch (key) {
         case 'shield': return e1 ? 3 : 5;
         case 'reflect': return e1 ? 10 + bulletDmg * 7 : 15 + bulletDmg * 10;
-        case 'punch': return e1 ? 7 : 10;
-        case 'fly': return e1 ? 18 : 25;
+        case 'punch': return e1 ? 9 : 12;
+        case 'fly': return e1 ? 22 : 28;
         case 'flyDrain': return tzFlyDrainPerSec(p) / 60;
         case 'smg': return 1 / 60;
     }
@@ -125,7 +126,7 @@ function tzUpdateShield(p) {
     if (!s) return;
     const enemy = tzEnemy(p);
     s.life++; s.spin += 0.35;
-    const dmg = tzBaseDmg(p) * (tzEvo2(p) ? 1.25 : 1);
+    const dmg = tzBaseDmg(p) * 0.85 * (tzEvo2(p) ? 1.15 : 1); // [NERF] khiên 0.85 (Evo 2 x1.15)
     if (!s.ret) {
         s.y += s.vy;
         let bounce = false;
@@ -161,7 +162,7 @@ function tzUpdateShield(p) {
 }
 
 // NHẶT KHIÊN: nổ quanh T-Zero, choáng nhẹ địch ở gần + Khiên Chống Đạn 0.5s
-const TZ_CATCH_R = 70, TZ_CATCH_STUN = 24, TZ_CATCH_STUN_CD = 90, TZ_CATCH_IMM = 30;
+const TZ_CATCH_R = 70, TZ_CATCH_STUN = 24, TZ_CATCH_STUN_CD = 150, TZ_CATCH_IMM = 30, TZ_CATCH_DMG = 0.35;
 function tzCatchShield(p) {
     const sh = p.tzShield;
     p.tzShield = null;
@@ -176,12 +177,12 @@ function tzCatchShield(p) {
         const nx = Math.max(enemy.x, Math.min(cx, enemy.x + enemy.w)), ny = Math.max(enemy.y, Math.min(cy, enemy.y + enemy.h));
         if (Math.hypot(nx - cx, ny - cy) <= TZ_CATCH_R) {
             hit = true;
-            enemy.takeDamage(tzBaseDmg(p) * 0.5, p);
+            enemy.takeDamage(tzBaseDmg(p) * TZ_CATCH_DMG, p);
             if (!(p.tzCatchStunCd > 0) && enemy.weapon !== 'juggernaut') { enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, TZ_CATCH_STUN); p.tzCatchStunCd = TZ_CATCH_STUN_CD; }
             spawnSparkParticles(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, '#a5f3fc', 10);
         }
     }
-    if (typeof hitWorldObjects === 'function') hitWorldObjects(p, cx, cy, TZ_CATCH_R, tzBaseDmg(p) * 0.5, 'blast');
+    if (typeof hitWorldObjects === 'function') hitWorldObjects(p, cx, cy, TZ_CATCH_R, tzBaseDmg(p) * TZ_CATCH_DMG, 'blast');
     addFloatingText(cx, p.id === 1 ? p.y - 14 : p.y + p.h + 18, hit ? 'NHẶT KHIÊN · CHẤN ĐỘNG!' : 'KHIÊN VỀ · CHỐNG ĐẠN', '#22d3ee', hit ? 12 : 10);
     triggerScreenShake(hit ? 5 : 2, 8);
     tzSfx('playShieldBreak');
@@ -257,18 +258,8 @@ function tzUpdatePunch(p) {
         p.y += TZ_DASH_SPEED * dir;
         const fist = { x: p.x - 2, y: dir < 0 ? p.y - 12 : p.y + p.h - 2, w: p.w + 4, h: 14 };
         const body = { x: p.x, y: Math.min(p.y, fist.y), w: p.w, h: p.h + 14 };
-        // Evo 2: phá đạn địch trên đường lao
-        if (tzEvo2(p) && enemy && enemy.bullets) {
-            for (let i = enemy.bullets.length - 1; i >= 0; i--) {
-                const b = enemy.bullets[i];
-                if (b && rectIntersect(body.x - 8, body.y - 8, body.w + 16, body.h + 16, b.x, b.y, b.w || 6, b.h || 6)) {
-                    enemy.bullets.splice(i, 1);
-                    spawnSparkParticles(b.x, b.y, '#ff4d6d', 5);
-                }
-            }
-        }
         let hit = null;
-        const dmg = tzBaseDmg(p) * 0.8 * 1.3; // cú đấm 0.8x, Thế Công +30% sát thương
+        const dmg = tzBaseDmg(p) * 0.6 * 1.3; // [NERF] cú đấm 0.6x, Thế Công +30% sát thương
         if (!p.tzDashHit && enemy && enemy.hp > 0 && rectIntersect(body.x, body.y, body.w, body.h, enemy.x, enemy.y, enemy.w, enemy.h)) {
             p.tzDashHit = true;
             enemy.takeDamage(dmg, p);
@@ -285,7 +276,7 @@ function tzUpdatePunch(p) {
             if (hit) { addFloatingText(hx, hy + dir * 14, 'THIẾT QUYỀN!', '#ff4d6d', 13); tzSfx('playHit'); }
             if (tzEvo2(p)) {
                 // Sóng xung kích nổ lan phía trước
-                explosions.push(new Explosion(hx, hy + dir * 30, 62, 'rgba(255, 120, 60,', tzBaseDmg(p) * 0.6, p));
+                explosions.push(new Explosion(hx, hy + dir * 30, 50, 'rgba(255, 120, 60,', tzBaseDmg(p) * 0.35, p));
                 p.tzWave = 18;
             }
             p.tzDash = 2;
@@ -293,7 +284,7 @@ function tzUpdatePunch(p) {
     } else if (p.tzDash === 2) {
         p.y -= TZ_DASH_BACK * dir;
         if ((dir < 0 && p.y >= p.tzLaneY) || (dir > 0 && p.y <= p.tzLaneY)) {
-            p.y = p.tzLaneY; p.tzDash = 0; p.tzPunchCd = 40;
+            p.y = p.tzLaneY; p.tzDash = 0; p.tzPunchCd = 70;
         }
     }
 }
@@ -336,14 +327,14 @@ function tzUpdateFly(p, inp) {
         // Pháo kích tự động
         const evo2 = tzEvo2(p), full = tzFull(p);
         if (--f.mortar <= 0 && enemy && enemy.hp > 0) {
-            f.mortar = full ? 55 : (evo2 ? 75 : 110);
-            const n = full ? 2 : 1;
+            f.mortar = full ? 85 : (evo2 ? 90 : 130);
+            const n = 1;
             for (let k = 0; k < n; k++) {
                 const pt = laneTargetPoint(enemy, k === 0 ? 40 : 90);
-                bodyEffects.push(new TzMortar(pt.x, pt.y, p, tzBaseDmg(p) * 0.5, 40, 54));
+                bodyEffects.push(new TzMortar(pt.x, pt.y, p, tzBaseDmg(p) * 0.35, 40, 54));
             }
         }
-        if (full && --f.missile <= 0) { f.missile = 60; tzFireMissiles(p, 2, true); }
+        if (full && --f.missile <= 0) { f.missile = 110; tzFireMissiles(p, 2, true); }
         if (p.tzEnergy <= 0) tzStartSlam(p, true);
     } else if (f.phase === 'lock') {
         // LUẬT 11: tâm ngắm đứng yên (không nhận trái/phải), đỏ rực & vòng co dần
@@ -369,19 +360,19 @@ function tzSlamImpact(p) {
     const f = p.tzFly;
     const enemy = tzEnemy(p);
     const R = tzSlamRadius(p);
-    const dmg = tzBaseDmg(p) * 1.25;
+    const dmg = tzBaseDmg(p) * 0.9; // [NERF] 1.25 -> 0.9
     explosions.push(new Explosion(f.cx, f.cy, R, 'rgba(250, 204, 21,', 0, p));
     explosions.push(new Explosion(f.cx, f.cy, R * 0.6, 'rgba(255, 255, 255,', 0, p));
     if (enemy && enemy.hp > 0 && Math.abs(enemy.x + enemy.w / 2 - f.cx) < R + enemy.w / 2 && Math.abs(enemy.y + enemy.h / 2 - f.cy) < R * 0.75 + enemy.h / 2) {
         const d = enemy.takeDamage(dmg, p);
         if (d > 0 || enemy.hp > 0) {
-            enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, tzEvo2(p) ? 60 : 45);
+            enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, tzEvo2(p) ? 36 : 30);
             addFloatingText(enemy.x + enemy.w / 2, enemy.y - 18, 'CHẤN ĐỘNG! 💫', '#facc15', 15);
         }
     }
     // Phá vật thể quanh điểm đáp
     tzHitObjects(p, { x: f.cx - R * 0.6, y: f.cy - R * 0.45, w: R * 1.2, h: R * 0.9 }, dmg);
-    if (tzEvo2(p)) bodyEffects.push(new TzZone(f.cx, f.cy, 46, 'magnet', p, 240));
+    if (tzEvo2(p)) bodyEffects.push(new TzZone(f.cx, f.cy, 46, 'magnet', p, 150));
     triggerScreenShake(10, 14);
     tzSfx('playShieldBreak');
     f.phase = 'back'; f.anim = 0;
@@ -401,7 +392,7 @@ function tzFireMissiles(p, n, fromSky) {
         const a = Math.atan2(dir, 0) + side * 0.7;
         spawnBullet(p, {
             x: sx - 3, y: sy - 3, w: 7, h: 7, vx: Math.cos(a) * TZ_MISSILE_SPEED, vy: Math.sin(a) * TZ_MISSILE_SPEED,
-            dmg: tzBaseDmg(p) * 0.4, hook: 'tz_missile', tzLife: 0, tzHp: 1,
+            dmg: tzBaseDmg(p) * 0.25, hook: 'tz_missile', tzLife: 0, tzHp: 1,
         });
     }
     tzSfx('playShoot');
@@ -452,7 +443,7 @@ function tzUpdateMissiles(p) {
 function tzLaunchAirStrike(p) {
     const enemy = tzEnemy(p);
     if (!enemy || enemy.hp <= 0) return;
-    bodyEffects.push(new TzAirStrike(p, tzBaseDmg(p) * 0.9));
+    bodyEffects.push(new TzAirStrike(p, tzBaseDmg(p) * 0.5));
     tzSfx('playShoot');
 }
 
@@ -760,7 +751,7 @@ CharHooks.register('t_zero', {
 
         // FULL EVO: tên lửa tự ngắm định kỳ (cả khi ở dưới đất)
         if (tzFull(this) && !this.tzFly && --this.tzMissileTick <= 0) {
-            this.tzMissileTick = 170;
+            this.tzMissileTick = TZ_MISSILE_EVERY;
             tzFireMissiles(this, 2, false);
         }
         // FULL EVO: tên lửa không kích định kỳ (dưới đất)
@@ -773,7 +764,7 @@ CharHooks.register('t_zero', {
         if (tzFull(this) && this.tzMode === 'thu' && this.tzShield && this.tzDash === 0 && !this.tzFly && this.silenceTimer <= 0) {
             if (tzSpend(this, tzCost(this, 'smg'))) {
                 this.tzSmgOn = true;
-                if (++this.tzSmgTick >= 7) {
+                if (++this.tzSmgTick >= 10) {
                     this.tzSmgTick = 0;
                     const dir = tzDir(this);
                     const sx = this.x + this.w / 2 + (Math.random() - 0.5) * 6;
@@ -784,7 +775,7 @@ CharHooks.register('t_zero', {
 
         // Hồi năng lượng sau 1 giây không tiêu hao
         if (this.tzRegenLock > 0) this.tzRegenLock--;
-        else this.tzEnergy = Math.min(100, this.tzEnergy + (tzEvo1(this) ? 22 : 12) / 60);
+        else this.tzEnergy = Math.min(100, this.tzEnergy + (tzEvo1(this) ? 15 : 12) / 60);
     },
 
     speed(s) {
@@ -794,7 +785,8 @@ CharHooks.register('t_zero', {
 
     beforeDamage(amount, attacker, options) {
         // Đang trên không: đòn dưới mặt đất không chạm tới
-        if (this.tzFly) {
+        // [NERF] lúc cất cánh (up) & lúc hạ về làn (back) vẫn trúng đòn được
+        if (this.tzFly && this.tzFly.phase !== 'up' && this.tzFly.phase !== 'back') {
             if (!(this.tzMissText > 0)) { this.tzMissText = 30; addFloatingText(this.x + this.w / 2, this.y - 10, 'TRÊN KHÔNG', '#facc15', 11); }
             return true;
         }

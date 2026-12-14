@@ -475,7 +475,7 @@ const BODY_GUIDES = {
             { input: 'HOLD 0.25s', name: 'Đổi Luật', what: 'THỦ → CÔNG → THIÊN' },
             { input: '←/→', name: 'Lái Tâm (Thiên)', what: 'Trên trời lái tâm, nhấp để đáp' }
         ],
-        passive: ['Khiên trên tay phản đạn địch', 'Nhặt lại khiên: nổ 70px, 0.5 dame + choáng nhẹ 0.4s địch gần (hồi 1.5s), chống đạn 0.5s', 'Bay lên tốn NL gấp đôi mỗi 2.5s'],
+        passive: ['Khiên trên tay phản đạn địch', 'Nhặt lại khiên: nổ 70px, 0.35 dame + choáng nhẹ 0.4s địch gần (hồi 2.5s), chống đạn 0.5s', 'Bay lên tốn NL gấp đôi mỗi 2.5s; lúc cất cánh & hạ về làn vẫn trúng đòn'],
         evo: { e1: 'Hồi NL nhanh, mọi chiêu rẻ hơn', e2: 'Khiên vệt điện, đấm sóng xung kích', full: 'Tên lửa tầm nhiệt + không kích' },
         tips: ['Đáp xuống sớm trước khi hết năng lượng', 'Combo: ném khiên trúng địch -> đổi CÔNG -> lao lên chụp khiên ngay cạnh địch để nổ choáng']
     },
@@ -772,7 +772,7 @@ const BODY_GUIDES = {
             { input: 'TAP lại', name: 'Tan Bão Quạt', what: 'Đang Bão Quạt Tuyệt Vũ: nhấp để kết thúc sớm, về làn' }
         ],
         passive: ['Khí Áp: Thuận (nhanh) / Bão Hòa / Nghịch (mạnh)', 'Xen kẽ 2 Thế -> Hợp Phong +dame', 'Bản thể lướt / đáp hụt (0.75s không có địch trong tầm) -> về làn', 'Gió Loãng: vùng gió chỉ 55% sát thương, mỗi vùng khác đang có / vừa tạo −20% (tối thiểu 40%)'],
-        evo: { e1: 'Gió 130, đổi Thế 0.18s, +Khiên', e2: 'Mỗi vùng Khí Áp mạnh hơn', full: 'Bão Hòa nhận cả 2 nội tại' },
+        evo: { e1: 'Gió 130, đổi Thế 0.18s, +Khiên', e2: 'Mỗi vùng Khí Áp mạnh hơn', full: 'Bão Hòa nhận thêm 30% 2 nội tại kia' },
         tips: ['Đổi Thế liên tục, đừng lặp 1 Thế 3 lần', 'Đừng chỉ rải vùng gió: vùng chồng nhau bị Gió Loãng, hãy xen đòn chém / lướt']
     },
     railgun: {

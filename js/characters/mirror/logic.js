@@ -38,7 +38,7 @@ Object.assign(Player.prototype, {
                     if (d.active) {
                         for (let i = this.bullets.length - 1; i >= 0; i--) {
                             const b = this.bullets[i];
-                            if (b._dynHit || !rectIntersect(b.x, b.y, b.w, b.h, d.x, d.y, d.w, d.h)) continue;
+                            if (!b || b._dynHit || !rectIntersect(b.x, b.y, b.w, b.h, d.x, d.y, d.w, d.h)) continue; // takeDamage có thể xoá đạn (Khiên Gió...)
                             if (rectIntersect(b.x, b.y, b.w, b.h, foe.x, foe.y, foe.w, foe.h)) continue; // trúng bản thể thì để combat xử lý
                             b._dynHit = true;
                             foe.takeDamage((b.dmg || 1) * 1.5, this);
