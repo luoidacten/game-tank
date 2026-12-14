@@ -12,7 +12,7 @@
 //          9 ngọn lửa lần lượt đâm vào (ngân sách ≤ 60% máu tối đa địch).
 //   Cáo:   CỬU VĨ THIÊN HỒ — hoá cáo 9 đuôi khổng lồ 6s: mỗi nhấp quất vòng đuôi lớn (không tốn đạn),
 //          kết thúc bằng CÚ VỒ có vòng cảnh báo 0.6s (3 dame; tổng ≤ 60% máu tối đa địch).
-// Hiệu ứng: EvoPilotFx (đã có trong NET_CLASSES) với kind 'hlyWhip' | 'hlyBloom' | 'hlyUltH' | 'hlyUltF' | 'hlyPounce'.
+// Hiệu ứng: EvoPilotFx (đã có trong NET_CLASSES) với kind 'hlyWhip' | 'hlyWhipX' | 'hlyAbsorb' | 'hlyBloom' | 'hlyUltH' | 'hlyUltF' | 'hlyPounce'.
 // ==========================================
 const HL_ULT_H = 210, HL_ULT_F = 360, HL_POUNCE = { W: 36, O: 12, H: 10, B: 16, R: 80 };
 
@@ -111,6 +111,9 @@ function hlyDrawShade(f) {
 // ---------- Hiệu ứng ----------
 (function () {
     const E = EvoBodyKit.effects;
+    // Hấp thu Hỏa Hồ (dạng Cáo) + quất đuôi cường hoá (bậc ≥3 / ≥6 / ≥9) — vẽ ở render.js
+    E.hlyAbsorb = { draw(f) { if (typeof hlyDrawAbsorb === 'function') hlyDrawAbsorb(f); } };
+    E.hlyWhipX = { draw(f) { if (typeof hlyDrawWhipX === 'function') hlyDrawWhipX(f); } };
     // Vòng quất đuôi: đuôi lửa quét một vòng tròn + vòng sóng
     E.hlyWhip = {
         draw(f) {

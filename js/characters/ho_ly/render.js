@@ -341,28 +341,9 @@ Object.assign(CharHooks.registry.ho_ly, {
                 ctx.fillText(evo3 && H > HL.TAP + 10 ? (p.hlyFox ? '→ NGƯỜI' : '→ CÁO') : 'PHI HỒ', cx, p.id === 1 ? p.y + p.h + 22 : p.y - 14);
             }
         }
-        // 4) Cảnh báo quất đuôi (cả 2 bên đều thấy)
+        // 4) Cảnh báo quất đuôi (cả 2 bên đều thấy) — bán kính = phạm vi thật (đã cộng phần hấp thu Hỏa Hồ)
         const a = p.hlyAct;
-        if (a && a.k === 'whip' && a.tier >= 2 && a.t <= a.warn + (a.o || HL.W_OUT) + HL.W_HOLD + HL.W_BACK) {
-            // MIỄN ĐẠN: màn lửa chắn quanh cáo trong lúc đòn diễn ra
-            ctx.save(); ctx.globalCompositeOperation = 'lighter';
-            ctx.strokeStyle = `rgba(244,114,182,${0.5 + 0.3 * Math.sin(t * 20)})`; ctx.lineWidth = 2.5; ctx.shadowColor = HL_C.rose; ctx.shadowBlur = 12;
-            ctx.beginPath(); ctx.ellipse(cx, cy, p.w * 0.95, p.h * 0.95, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
-        }
-        if (a && a.k === 'whip' && a.t <= a.warn + (a.o || HL.W_OUT)) {
-            const k = Math.min(1, a.t / a.warn), col = a.pow || a.ult ? '244,114,182' : '167,139,250';
-            ctx.fillStyle = `rgba(${col},${0.1 + 0.18 * k})`;
-            ctx.beginPath(); ctx.arc(a.x, a.sy, a.r, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = `rgba(${col},${0.55 + 0.4 * k})`; ctx.lineWidth = 2;
-            ctx.setLineDash([6, 4]); ctx.lineDashOffset = -a.t;
-            ctx.beginPath(); ctx.arc(a.x, a.sy, a.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-            ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(255,255,255,${0.6 * k})`;
-            ctx.beginPath(); ctx.arc(a.x, a.sy, a.r * (1 - k) + 4, 0, Math.PI * 2); ctx.stroke();
-            // đường lao
-            ctx.strokeStyle = `rgba(${col},0.35)`; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(a.x0, a.y0 + p.h / 2); ctx.lineTo(a.x, a.sy); ctx.stroke();
-        }
+        if (a && a.k === 'whip') hlyDrawWhipAct(p, a, t);
         // 5) Hiệu ứng biến hình: xoáy cánh hoa + lửa
         if (p.hlyFormFx > 0) {
             const q = 1 - p.hlyFormFx / 34;
@@ -436,6 +417,80 @@ Object.assign(CharHooks.registry.ho_ly, {
         }
     },
 });
+// Đòn quất đuôi đang diễn: cảnh báo vòng (màu theo bậc, vòng mờ = phạm vi gốc), đuôi rực + vệt lao, khiên MIỄN ĐẠN
+function hlyDrawWhipAct(p, a, t) {
+    const W = a.warn, O = a.o || HL.W_OUT, END = W + O + HL.W_HOLD + HL.W_BACK, cx = hlyCx(p), cy = hlyCy(p);
+    const tier = a.tier || 0, abs = a.abs || 0, rgb = a.ult ? '244,114,182' : (tier ? hlyTierRgb(tier) : (a.pow ? '244,114,182' : '167,139,250'));
+    ctx.save();
+    // Đuôi rực sáng + vệt lửa khi lao (đã hấp thu)
+    if (abs > 0 && a.t <= END) {
+        const [tx, ty] = hlyTailPt(p), life = a.t <= W + O ? 1 : Math.max(0, 1 - (a.t - W - O) / (HL.W_HOLD + HL.W_BACK));
+        const pulse = 0.75 + 0.25 * Math.sin(t * 22), R = (9 + tier * 4 + Math.min(12, abs)) * pulse;
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(tx, ty, 0, tx, ty, R);
+        g.addColorStop(0, `rgba(255,255,255,${0.55 * life})`); g.addColorStop(0.4, `rgba(${rgb},${0.5 * life})`); g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, R, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < Math.min(9, abs); i++) { // các lưỡi lửa liếm quanh đuôi
+            const ang = i / Math.min(9, abs) * Math.PI * 2 + t * 6, r = 6 + tier * 2;
+            hlyFlame(tx + Math.cos(ang) * r, ty + Math.sin(ang) * r * 0.7, 2.2 + tier * 0.35, t, i, ang, 0.8 * life);
+        }
+        if (a.t > W && a.t <= W + O + 2) { // vệt lửa dọc đường lao
+            const k = Math.min(1, (a.t - W) / O), y1 = cy, y0 = a.y0 + p.h / 2;
+            const gl = ctx.createLinearGradient(a.x0, y0, cx, y1);
+            gl.addColorStop(0, `rgba(${rgb},0)`); gl.addColorStop(1, `rgba(${rgb},0.4)`);
+            ctx.fillStyle = gl; // vệt thon dần về điểm xuất phát
+            const L = Math.hypot(cx - a.x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (cx - a.x0) / L, hw = p.w * 0.32;
+            ctx.beginPath(); ctx.moveTo(a.x0, y0); ctx.lineTo(cx + nx * hw, y1 + ny * hw); ctx.lineTo(cx - nx * hw, y1 - ny * hw); ctx.closePath(); ctx.fill();
+            for (let i = 1; i <= 3; i++) { const q = Math.max(0, k - i * 0.22); hlyFlame(a.x0 + (cx - a.x0) * q, y0 + (y1 - y0) * q, 3 + tier * 0.5, t, i, Math.atan2(y0 - y1, a.x0 - cx), 0.7 - i * 0.15); }
+        }
+        ctx.globalCompositeOperation = 'source-over';
+    }
+    // MIỄN ĐẠN (≥6): khiên lửa lục giác xoay quanh cáo, loé khi chặn đạn
+    if (tier >= 2 && a.t <= END) {
+        const blk = (p.hlyBlkFx || 0) / 10, born = Math.min(1, a.t / 6), R = p.w * (0.8 + 0.2 * (1 - born)) + 4;
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R + 4);
+        g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.85, `rgba(${rgb},${0.12 + 0.25 * blk})`); g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R + 4, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = `rgb(${rgb})`; ctx.shadowBlur = 10 + 10 * blk;
+        for (let L = 0; L < 2; L++) {
+            const rr = R + L * 4, rot = t * (L ? -1.6 : 2.2);
+            ctx.strokeStyle = `rgba(${L ? '125,211,252' : rgb},${(0.55 + 0.35 * blk) * born})`; ctx.lineWidth = (L ? 1.2 : 2.2) + blk * 1.5;
+            ctx.beginPath();
+            for (let i = 0; i <= 6; i++) { const ang = rot + i * Math.PI / 3, x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+            ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+        for (let i = 0; i < 6; i++) { const ang = t * 2.2 + i * Math.PI / 3; hlyFlame(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R, 2.4 + blk, t, i, ang, 0.85 * born); }
+        if (blk > 0) hlyRing(cx, cy, R + 8 * (1 - blk), `rgba(255,255,255,${0.7 * blk})`, 2);
+        ctx.globalCompositeOperation = 'source-over';
+    }
+    // Vòng cảnh báo
+    if (a.t <= W + O) {
+        const k = Math.min(1, a.t / W);
+        ctx.fillStyle = `rgba(${rgb},${0.1 + 0.18 * k})`;
+        ctx.beginPath(); ctx.arc(a.x, a.sy, a.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(${rgb},${0.55 + 0.4 * k})`; ctx.lineWidth = 2 + (tier >= 2 ? 1 : 0);
+        ctx.setLineDash([6, 4]); ctx.lineDashOffset = -a.t;
+        ctx.beginPath(); ctx.arc(a.x, a.sy, a.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(255,255,255,${0.6 * k})`;
+        ctx.beginPath(); ctx.arc(a.x, a.sy, a.r * (1 - k) + 4, 0, Math.PI * 2); ctx.stroke();
+        if (abs > 0 && !a.ult) { // phạm vi gốc (mờ) -> thấy rõ vòng đã nở ra nhờ hấp thu
+            const r0 = a.r / hlyAbsRange(abs);
+            ctx.strokeStyle = 'rgba(226,232,240,0.28)'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+            ctx.beginPath(); ctx.arc(a.x, a.sy, r0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+            for (let i = 0; i < 9; i++) { // ngọn lửa nhỏ chạy trên viền cảnh báo
+                if (i >= Math.min(9, abs)) break;
+                const ang = i * Math.PI * 2 / Math.min(9, abs) + t * 3 * (p.id === 1 ? 1 : -1);
+                hlyFlame(a.x + Math.cos(ang) * a.r, a.sy + Math.sin(ang) * a.r, 2.2 + tier * 0.3, t, i, ang, 0.5 + 0.5 * k);
+            }
+        }
+        // đường lao
+        ctx.strokeStyle = `rgba(${rgb},0.35)`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(a.x0, a.y0 + p.h / 2); ctx.lineTo(a.x, a.sy); ctx.stroke();
+    }
+    ctx.restore();
+}
 function hlyRing(x, y, r, col, lw) {
     ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.shadowColor = col; ctx.shadowBlur = 8;
     ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -460,18 +515,40 @@ window.addEventListener('load', () => {
 
 // ---------- Vẽ: Vùng Lửa / Sóng Mê Hồn / Tàn Hồn Dẫn / Đại Hỏa Cầu ----------
 function hlyDrawFireZone(z) {
-    const t = z.t / 60, k = Math.min(1, z.t / 8) * Math.min(1, (z.life - z.t) / 20);
+    const t = z.t / 60, k = Math.min(1, z.t / 8) * Math.min(1, (z.life - z.t) / 20), R = z.r, TAU = Math.PI * 2;
+    const tick = (z.t % 30) / 30, pulse = Math.max(0, 1 - tick * 4); // nhịp đốt mỗi 0.5s
     ctx.save(); ctx.globalAlpha = k;
-    const g = ctx.createRadialGradient(z.x, z.y, 0, z.x, z.y, z.r);
-    g.addColorStop(0, 'rgba(244,114,182,0.32)'); g.addColorStop(0.7, 'rgba(124,58,237,0.18)'); g.addColorStop(1, 'rgba(124,58,237,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(167,139,250,0.6)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -z.t * 0.6;
-    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    // nền cháy sém
+    const g0 = ctx.createRadialGradient(z.x, z.y, R * 0.2, z.x, z.y, R * 1.05);
+    g0.addColorStop(0, 'rgba(30,10,60,0.35)'); g0.addColorStop(0.8, 'rgba(46,16,101,0.25)'); g0.addColorStop(1, 'rgba(46,16,101,0)');
+    ctx.fillStyle = g0; ctx.beginPath(); ctx.arc(z.x, z.y, R * 1.05, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'lighter';
+    // lõi rực (đập theo nhịp đốt)
+    const g = ctx.createRadialGradient(z.x, z.y, 0, z.x, z.y, R);
+    g.addColorStop(0, `rgba(253,224,71,${0.18 + 0.2 * pulse})`); g.addColorStop(0.35, `rgba(244,114,182,${0.26 + 0.12 * pulse})`);
+    g.addColorStop(0.75, 'rgba(124,58,237,0.2)'); g.addColorStop(1, 'rgba(124,58,237,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, R, 0, TAU); ctx.fill();
+    // trận đồ: 2 vòng + sao 9 cánh xoay
+    ctx.strokeStyle = 'rgba(196,181,253,0.65)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -z.t * 0.6;
+    ctx.beginPath(); ctx.arc(z.x, z.y, R, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = `rgba(244,114,182,${0.35 + 0.4 * pulse})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(z.x, z.y, R * 0.72, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(253,224,71,0.35)'; ctx.beginPath();
+    for (let i = 0; i <= 9; i++) { const a = t * 0.8 + i * TAU * 4 / 9, x = z.x + Math.cos(a) * R * 0.72, y = z.y + Math.sin(a) * R * 0.72; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+    // 9 ngọn lửa cáo canh trên viền, xoay chậm
+    for (let i = 0; i < 9; i++) { const a = -t * 0.9 + i * TAU / 9; hlyFlame(z.x + Math.cos(a) * R, z.y + Math.sin(a) * R, 2.6 + pulse, t, i, -Math.PI / 2, 0.85); }
+    // lửa bốc bên trong + tàn lửa bay lên
     for (let i = 0; i < 9; i++) {
-        const ang = i * 0.698 + hlyR(3, i) * 2, rr = z.r * (0.2 + 0.7 * hlyR(5, i)), fl = (t * 1.4 + hlyR(7, i)) % 1;
-        hlyFlame(z.x + Math.cos(ang) * rr, z.y + Math.sin(ang) * rr - fl * 8, 3.2 * (1 - fl * 0.5), t, i, -Math.PI / 2, 1 - fl * 0.6);
+        const ang = i * 0.698 + hlyR(3, i) * 2, rr = R * (0.15 + 0.6 * hlyR(5, i)), fl = (t * 1.4 + hlyR(7, i)) % 1;
+        hlyFlame(z.x + Math.cos(ang) * rr, z.y + Math.sin(ang) * rr - fl * 10, 3.6 * (1 - fl * 0.5), t, i, -Math.PI / 2, 1 - fl * 0.6);
     }
+    for (let i = 0; i < 10; i++) {
+        const q = (t * 0.9 + hlyR(11, i)) % 1, x = z.x + (hlyR(13, i) - 0.5) * R * 1.5 + Math.sin(t * 3 + i) * 3, y = z.y + R * 0.4 - q * R * 1.1;
+        ctx.fillStyle = `rgba(${i % 2 ? '253,224,71' : '196,181,253'},${0.8 * (1 - q)})`;
+        ctx.beginPath(); ctx.arc(x, y, 1.3 + (i % 3) * 0.4, 0, TAU); ctx.fill();
+    }
+    if (pulse > 0 && z.t > 10) hlyRing(z.x, z.y, R * (0.5 + 0.5 * (1 - pulse)), `rgba(244,114,182,${0.6 * pulse})`, 2);
     ctx.restore();
 }
 function hlyDrawWave(w) {
@@ -562,4 +639,170 @@ function hlyDrawOrb(o) {
         else hlyFlame(o.tx + Math.cos(a) * r, o.ty + Math.sin(a) * r, 4.5 * (1 - q) + 1, t, i, a, 1 - q);
     }
     ctx.restore();
+}
+
+// ---------- HẤP THU HỎA HỒ + QUẤT ĐUÔI CƯỜNG HOÁ (dạng Cáo) ----------
+// Màu theo bậc hấp thu: <3 chàm · ≥3 tím · ≥6 hồng · ≥9 vàng kim
+function hlyTierRgb(tier) { return ['129,140,248', '167,139,250', '244,114,182', '255,196,92'][Math.max(0, Math.min(3, tier || 0))]; }
+// Gốc đuôi cáo (phía sau xe)
+function hlyTailPt(p) { return [hlyCx(p), hlyCy(p) - hlyDir(p) * p.h * 0.38]; }
+// Chữ đứng xuôi với người xem của p (2 người chung 1 máy: P2 xoay 180°)
+function hlyUprightText(p, s, x, y, font, fill, stroke) {
+    const flip = typeof hudTextFlip === 'function' && hudTextFlip(p);
+    ctx.save(); ctx.translate(x, y); if (flip) ctx.rotate(Math.PI);
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = stroke || 'rgba(8,6,24,0.9)'; ctx.strokeText(s, 0, 0);
+    ctx.fillStyle = fill; ctx.fillText(s, 0, 0);
+    ctx.restore();
+}
+// Hiệu ứng HẤP THU: các ngọn lửa đang quay bị hút xoáy vào đuôi, vệt sáng, loé khi chạm, đuôi rực + "×N"
+function hlyDrawAbsorb(f) {
+    const p = f.side === 1 ? p1 : p2;
+    if (!p) return;
+    const age = f.maxLife - f.life, t = age / 60, tier = f.tier || 0, rgb = hlyTierRgb(tier), n = f.n || 0;
+    const [tx, ty] = hlyTailPt(p), cx = hlyCx(p), cy = hlyCy(p), pts = f.pts || [];
+    const FLY = 9, GAP = n > 1 ? Math.min(0.6, 5 / n) : 0; // hút xong trước khi quất (cảnh báo 10 + lao 6 tick)
+    let arrived = 0;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // xoáy hút: vòng xoắn co dần về đuôi
+    const vq = Math.min(1, age / (FLY + n * GAP));
+    if (vq < 1) {
+        const R0 = p.w * 0.5 + 16;
+        for (let L = 0; L < 2; L++) {
+            ctx.strokeStyle = `rgba(${L ? '125,211,252' : rgb},${0.55 * (1 - vq)})`; ctx.lineWidth = 2 - L * 0.6;
+            ctx.beginPath();
+            for (let j = 0; j <= 28; j++) {
+                const q = j / 28, a = q * Math.PI * 3 + age * 0.35 + L * Math.PI, r = R0 * (1 - vq * 0.8) * (1 - q * 0.75);
+                const x = tx + Math.cos(a) * r, y = ty + Math.sin(a) * r * 0.85;
+                if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+            }
+            ctx.stroke();
+        }
+    }
+    for (let i = 0; i < n; i++) {
+        const sx = cx + (pts[i * 2] || 0), sy = cy + (pts[i * 2 + 1] || 0);
+        const r0 = Math.hypot(sx - tx, sy - ty), a0 = Math.atan2(sy - ty, sx - tx), spin = (i % 2 ? -1 : 1) * (2.2 + tier * 0.4);
+        const at = q => { const e = q * q * (3 - 2 * q), r = r0 * (1 - e), a = a0 + spin * e; return [tx + Math.cos(a) * r, ty + Math.sin(a) * r]; };
+        const q = (age - i * GAP) / FLY;
+        if (q >= 1) { // đã chạm đuôi: loé
+            arrived++;
+            const fl = (age - i * GAP - FLY) / 7;
+            if (fl < 1) {
+                hlyRing(tx, ty, 3 + 11 * fl, `rgba(${rgb},${0.95 * (1 - fl)})`, 2.4 * (1 - fl) + 0.6);
+                ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - fl)})`; ctx.beginPath(); ctx.arc(tx, ty, 5 * (1 - fl) + 1, 0, Math.PI * 2); ctx.fill();
+            }
+            continue;
+        }
+        const qq = Math.max(0, q), [x, y] = at(qq);
+        // vệt sáng cong phía sau ngọn lửa
+        if (qq > 0) {
+            ctx.lineCap = 'round';
+            for (let j = 1; j <= 5; j++) {
+                const [x0, y0] = at(Math.max(0, qq - j * 0.06)), [x1, y1] = at(Math.max(0, qq - (j - 1) * 0.06));
+                ctx.strokeStyle = `rgba(${j < 2 ? '238,242,255' : rgb},${0.75 * (1 - j / 6)})`; ctx.lineWidth = 4 - j * 0.55;
+                ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            }
+        }
+        const [px, py] = at(Math.max(0, qq - 0.05));
+        hlyFlame(x, y, 4.6 * (1 - 0.3 * qq), t, i * 1.7, Math.atan2(py - y, px - x), 1);
+    }
+    // đuôi rực sáng theo số ngọn đã nuốt
+    const glow = Math.min(1, arrived / Math.max(1, n)) * Math.min(1, f.life / 8);
+    if (glow > 0) {
+        const R = 10 + 4 * tier + 6 * glow;
+        const g = ctx.createRadialGradient(tx, ty, 0, tx, ty, R);
+        g.addColorStop(0, `rgba(255,255,255,${0.75 * glow})`); g.addColorStop(0.35, `rgba(${rgb},${0.6 * glow})`); g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, R, 0, Math.PI * 2); ctx.fill();
+    }
+    // nuốt xong: vòng bùng quanh cáo (mốc càng cao càng mạnh)
+    const done = n * GAP + FLY;
+    if (age >= done && n >= 3) {
+        const b = Math.min(1, (age - done) / 10);
+        hlyRing(cx, cy, p.w * (0.6 + 0.6 * b + 0.15 * tier), `rgba(${rgb},${(1 - b) * (0.6 + 0.13 * tier)})`, (2 + tier) * (1 - b) + 0.8);
+        if (tier >= 3) for (let i = 0; i < 9; i++) {
+            const a = i * 0.698 + t * 3, r = p.w * (0.5 + 0.9 * b);
+            hlyFlame(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3.2, t, i, a, 1 - b);
+        }
+    }
+    ctx.restore();
+    // số "×N" nổi lên cạnh đuôi
+    if (arrived > 0) {
+        const off = p.w * 0.5 + 20, side = cx - off < 18 ? 1 : -1; // bên trái màn (bên phải xe có biểu tượng HUD)
+        const pop = Math.max(0, 1 - (age - (arrived - 1) * GAP - FLY) / 6), rise = age * 0.4;
+        const x = cx + side * off, y = cy + hlyDir(p) * rise;
+        const a = Math.min(1, f.life / 8);
+        ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = `rgb(${rgb})`; ctx.shadowBlur = 6 + tier * 3;
+        hlyUprightText(p, '×' + arrived, x, y, `900 ${Math.round((11 + tier * 2) * (1 + 0.35 * pop))}px Orbitron, Arial`, tier >= 3 ? '#fef9c3' : `rgb(${rgb})`);
+        ctx.restore();
+    }
+}
+// QUẤT ĐUÔI CƯỜNG HOÁ: cung lửa nhiều lớp, 9 vệt đuôi mờ, tia lửa bắn ra, sóng xung kích
+function hlyDrawWhipX(f) {
+    const age = f.maxLife - f.life, k = age / f.maxLife, t = age / 60, tier = f.tier || 1, rgb = hlyTierRgb(tier);
+    const R = f.r, x = f.x, y = f.y, TAU = Math.PI * 2, fade = 1 - k;
+    const sweep = Math.min(1, k * 2.4), ease = 1 - Math.pow(1 - sweep, 3), a0 = -Math.PI / 2 * f.dir;
+    ctx.save();
+    // loé nền vùng đánh
+    if (k < 0.3) {
+        const q = k / 0.3, g = ctx.createRadialGradient(x, y, 0, x, y, R);
+        g.addColorStop(0, `rgba(255,255,255,${0.35 * (1 - q)})`); g.addColorStop(0.5, `rgba(${rgb},${0.28 * (1 - q)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    // sóng xung kích (bậc ≥6 thêm vòng thứ hai trễ)
+    for (let w = 0; w < (tier >= 2 ? 2 : 1); w++) {
+        const q = Math.max(0, Math.min(1, (k - w * 0.15) / 0.75));
+        if (q <= 0 || q >= 1) continue;
+        ctx.strokeStyle = `rgba(${w ? '238,242,255' : rgb},${0.85 * (1 - q)})`; ctx.lineWidth = (5 + tier * 1.5) * (1 - q) + 1;
+        ctx.shadowColor = `rgb(${rgb})`; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(x, y, R * (0.45 + 0.8 * q), 0, TAU); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = 'lighter';
+    // 9 vệt đuôi mờ xoè theo vòng quét
+    for (let i = 0; i < 9; i++) {
+        const ang = a0 - ease * TAU * f.dir + i * TAU / 9, L = R * (0.75 + 0.2 * Math.sin(i * 1.7)), bend = 0.55;
+        const ex = x + Math.cos(ang) * L, ey = y + Math.sin(ang) * L, mx = x + Math.cos(ang - bend) * L * 0.6, my = y + Math.sin(ang - bend) * L * 0.6;
+        const g = ctx.createLinearGradient(x, y, ex, ey);
+        g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.6, `rgba(124,58,237,${0.22 * fade})`); g.addColorStop(1, `rgba(221,214,254,${0.4 * fade})`);
+        ctx.strokeStyle = g; ctx.lineCap = 'round'; ctx.lineWidth = 6 + tier;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+    }
+    // cung lửa nhiều lớp (đầu cung sáng trắng + ngọn lửa)
+    ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = `rgb(${rgb})`; ctx.shadowBlur = 8;
+    const layers = 2 + tier;
+    for (let L = 0; L < layers; L++) {
+        const rr = R * (1 - L * 0.14), sg = (L % 2 ? 1 : -1) * f.dir, off = L * 0.7;
+        const head = a0 + sg * ease * TAU + off, len = Math.min(ease * TAU, TAU * 0.85);
+        const N = 18;
+        for (let j = 0; j < N; j++) {
+            const q = j / N, a1 = head - sg * len * (1 - q), a2 = head - sg * len * (1 - (j + 1) / N);
+            ctx.strokeStyle = `rgba(${q > 0.85 ? '255,255,255' : (L % 2 ? '125,211,252' : rgb)},${(0.1 + 0.8 * q) * fade})`;
+            ctx.lineWidth = (2 + 5 * q) * (1 + tier * 0.18) * (1 - L * 0.15);
+            ctx.beginPath(); ctx.arc(x, y, rr, Math.min(a1, a2), Math.max(a1, a2)); ctx.stroke();
+        }
+        if (fade > 0.15) hlyFlame(x + Math.cos(head) * rr, y + Math.sin(head) * rr, 3.4 + tier * 0.6, t, L, head + Math.PI / 2 * sg, fade);
+    }
+    ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter';
+    // tia lửa bắn ra
+    const ns = 8 + tier * 6, seed = (x * 7 + y * 3) % 97;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < ns; i++) {
+        const ang = hlyR(seed, i) * TAU, sp = 0.5 + hlyR(seed, i + 40) * 0.8, d0 = R * (0.3 + 0.9 * sp * Math.sqrt(k)), d1 = d0 + 4 + 6 * sp;
+        const a = fade * (0.6 + 0.4 * hlyR(seed, i + 80));
+        ctx.strokeStyle = `rgba(${i % 3 ? rgb : '238,242,255'},${a})`; ctx.lineWidth = 1.6 + (i % 2);
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(ang) * d0, y + Math.sin(ang) * d0); ctx.lineTo(x + Math.cos(ang) * d1, y + Math.sin(ang) * d1); ctx.stroke();
+    }
+    // lửa + cánh hoa văng
+    for (let i = 0; i < 6 + tier * 2; i++) {
+        const ang = i * TAU / (6 + tier * 2) + seed, r = R * (0.35 + k * 0.85);
+        if (i % 3 === 1) hlyPetal(x + Math.cos(ang) * r, y + Math.sin(ang) * r, 3.2, ang + k * 6, fade, HL_C.petal);
+        else hlyFlame(x + Math.cos(ang) * r, y + Math.sin(ang) * r, 3 + tier * 0.4, t, i, ang, fade);
+    }
+    ctx.restore();
+    // nhãn bậc ở tâm (chữ ngắn, mờ dần)
+    if (k < 0.55 && f.n >= 3) {
+        const o = f.side === 1 ? p1 : p2;
+        if (o) { ctx.save(); ctx.globalAlpha = 1 - k / 0.55; ctx.shadowColor = `rgb(${rgb})`; ctx.shadowBlur = 8; hlyUprightText(o, '🔥×' + f.n, x, y, `900 ${12 + tier * 2}px Orbitron, Arial`, tier >= 3 ? '#fef9c3' : `rgb(${rgb})`); ctx.restore(); }
+    }
 }

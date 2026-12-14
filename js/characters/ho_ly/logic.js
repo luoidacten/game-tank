@@ -17,7 +17,9 @@
 // FULL EVO (Hồ Hỏa Cửu U): 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.
 // Evo 3 HỒ BIẾN (logic ở file này, mô tả ở js/data/evolutions.js): GIỮ Bắn 1s đổi dạng NGƯỜI ⇄ CÁO.
 //   Dạng Cáo: không bắn đạn; nhấp = cảnh báo vòng tròn -> lướt lên quất đuôi (AoE) -> lùi về; tốc +30%;
-//   Hỏa Hồ KHÔNG tự bay mà tích trữ (+1 mỗi 2s), đòn quất HẤP THU toàn bộ (≥3 nhanh+dame, ≥6 miễn đạn+vòng to, ≥9 vùng lửa);
+//   Hỏa Hồ KHÔNG tự bay mà tích trữ (+1 mỗi 2s), đòn quất HẤP THU toàn bộ (≥3 nhanh+dame, ≥6 miễn đạn, ≥9 vùng lửa);
+//   PHẠM VI quất tăng theo TỪNG ngọn hấp thu: +6% bán kính/ngọn, mốc ≥6 thêm +8%, mốc ≥9 thêm +10% (tối đa ×1.9)
+//   -> vòng thường 40px: ×3 = 47 · ×6 = 58 · ×9 = 69 · ×12 = 76 (cường hoá 62px: 73 / 89 / 107 / 118).
 //   Phi Hồ dạng Cáo = HỎA KHIÊN (2 lớp, vỡ -> nổ + địch +50% Mê Hồn). Mất HÚT HỒN (chỉ dạng Người). Cả 2 dạng: 3 đòn thường trúng -> đòn thứ 4 cường hoá
 //   (Người: HỒ MỊ TIỄN xuyên 2× dame +40% · Cáo: CỬU VĨ TOÀN vòng lớn 2× dame, kéo địch, +40%).
 // Evo 4 (Skill + Nộ theo dạng): js/characters/ho_ly/evo.js
@@ -37,7 +39,9 @@ const HL = {
     // HỎA KHIÊN (Phi Hồ dạng Cáo): 25% máu tối đa + (số Hỏa Hồ đã tạo trong hiệp)/3, mỗi lớp ≤ 50% máu tối đa, tối đa 2 lớp
     SH_BASE: 0.25, SH_CAP: 0.5, SH_LAYERS: 2, SH_IDLE: 30, SH_DECAY: 0.15, SH_R: 60, SH_DMG: 0.8, SH_CHARM: 50,
     // Cáo hấp thu Hỏa Hồ tích trữ: hệ số dame theo bậc (0 / ≥3 / ≥6 / ≥9)
-    ABS_MUL: [1, 1.3, 1.5, 1.75], ABS_R: 1.35, ABS_WARN: 10, ABS_OUT: 6, FZ_R: 42, FZ_T: 150,
+    ABS_MUL: [1, 1.3, 1.5, 1.75], ABS_WARN: 10, ABS_OUT: 6, FZ_R: 42, FZ_T: 150,
+    // Phạm vi quất theo số Hỏa Hồ hấp thu: +ABS_RP mỗi ngọn, +ABS_R6 ở mốc ≥6, +ABS_R9 ở mốc ≥9, trần ABS_RMAX
+    ABS_RP: 0.06, ABS_R6: 0.08, ABS_R9: 0.10, ABS_RMAX: 1.9, ABS_FX: 26,
 };
 const HL_C = { core: '#eef2ff', blue: '#7dd3fc', indigo: '#818cf8', violet: '#a78bfa', deep: '#6d28d9', rose: '#f472b6', petal: '#f9a8d4', ink: '#0b0a1f' };
 
@@ -222,12 +226,18 @@ function hlyAttack(p, now) {
     if (hlyIsFox(p)) {
         // HẤP THU: đòn quất đuôi nuốt toàn bộ Hỏa Hồ đang tích trữ -> cường hoá theo số lửa (≥3 / ≥6 / ≥9)
         let abs = 0;
-        if (!ult) { for (const f of p.hlyFires || []) if (f.st === 0) abs++; if (abs) p.hlyFires = p.hlyFires.filter(f => f.st !== 0); }
+        const pts = []; // vị trí (tương đối tâm xe) các ngọn bị hút — chỉ để vẽ hiệu ứng hấp thu
+        if (!ult) {
+            for (const f of p.hlyFires || []) if (f.st === 0) { abs++; const [fx, fy] = hlyFirePos(p, f); pts.push(Math.round(fx - hlyCx(p)), Math.round(fy - hlyCy(p))); }
+            if (abs) p.hlyFires = p.hlyFires.filter(f => f.st !== 0);
+        }
         const tier = abs >= 9 ? 3 : (abs >= 6 ? 2 : (abs >= 3 ? 1 : 0));
-        const r = Math.round((ult ? 70 : (pow ? HL.W_R_POW : HL.W_R)) * (tier >= 2 ? HL.ABS_R : 1));
+        const r = Math.round((ult ? 70 : (pow ? HL.W_R_POW : HL.W_R)) * hlyAbsRange(abs));
         p.hlyAct = { k: 'whip', t: 0, x: Math.round(hlyClampX(hlyCx(p))), x0: Math.round(hlyCx(p)), y0: p.y, ty: hlyFrontY(p, e), sy: Math.round(hlyCy(e)), r, pow: pow ? 1 : 0, ult: ult ? 1 : 0,
             warn: ult ? 14 : (tier >= 1 ? HL.ABS_WARN : HL.W_WARN), o: tier >= 1 ? HL.ABS_OUT : HL.W_OUT, abs, tier };
-        if (abs >= 3) hlyText(p, `🔥×${abs} HẤP THU${tier >= 3 ? ' · LIỆT HỎA' : (tier >= 2 ? ' · MIỄN ĐẠN' : '')}`, tier >= 2 ? HL_C.rose : HL_C.violet, 11 + tier, 12);
+        if (abs >= 3) hlyText(p, `🔥×${abs} HẤP THU${tier >= 3 ? ' · LIỆT HỎA' : (tier >= 2 ? ' · MIỄN ĐẠN' : '')}`, tier >= 3 ? '#fde047' : (tier >= 2 ? HL_C.rose : HL_C.violet), 11 + tier, 12);
+        if (abs && typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'hlyAbsorb', HL.ABS_FX, { n: abs, tier, pts });
+        if (abs) hlyAbsorbSfx(tier);
         if (pow) p.hlyHits = 0;
         p.hlyGap = ult ? 6 : HL.GAP;
         return;
@@ -245,6 +255,28 @@ function hlyAttack(p, now) {
     hlySfx('playShoot');
 }
 
+// Hệ số bán kính quất đuôi theo số Hỏa Hồ hấp thu (tăng theo từng ngọn, mốc 6 / 9 cộng thêm)
+function hlyAbsRange(n) {
+    if (!(n > 0)) return 1;
+    return Math.min(HL.ABS_RMAX, 1 + HL.ABS_RP * n + (n >= 6 ? HL.ABS_R6 : 0) + (n >= 9 ? HL.ABS_R9 : 0));
+}
+// Âm thanh hấp thu: hợp âm lên cao dần theo bậc (chỉ âm thanh — Sim khử trùng khi mô phỏng lại)
+function hlyAbsorbSfx(tier) {
+    if (typeof soundSystem === 'undefined' || !soundSystem || soundSystem.muted || typeof soundSystem.playTone !== 'function') return;
+    const f0 = [392, 440, 523, 659][tier] || 392;
+    soundSystem.playTone(f0, 'triangle', 0.22, 0.12, 0.01);
+    soundSystem.playTone(f0 * 1.5, 'sine', 0.3 + tier * 0.06, 0.08 + tier * 0.02, 0.01);
+    if (tier >= 2) soundSystem.playTone(f0 * 2, 'sine', 0.42, 0.07, 0.01);
+}
+// Âm thanh quất đuôi cường hoá: tiếng vút + nổ trầm (bậc cao thêm ngân)
+function hlyWhipSfx(tier) {
+    hlySfx('playExplosion');
+    if (typeof soundSystem === 'undefined' || !soundSystem || soundSystem.muted || typeof soundSystem.playTone !== 'function') return;
+    soundSystem.playTone(140 - tier * 15, 'sawtooth', 0.22 + tier * 0.05, 0.16, 0.01);
+    if (tier >= 2) soundSystem.playTone(880, 'triangle', 0.35, 0.08, 0.01);
+    if (tier >= 3) soundSystem.playTone(1175, 'sine', 0.5, 0.07, 0.01);
+}
+
 // Cáo quất đuôi (cả Tuyệt Kỹ Thiên Hồ): cảnh báo -> lướt lên -> quất vòng -> lùi về
 function hlyWhipStrike(p, e, a) {
     const tier = a.tier || 0;
@@ -256,10 +288,14 @@ function hlyWhipStrike(p, e, a) {
     }
     if (tier >= 3) bodyEffects.push(new HoLyFireZone(p, a.x, a.sy));
     if (typeof hitWorldObjects === 'function') hitWorldObjects(p, a.x, a.sy, a.r, D * 0.8, 'blade');
-    if (typeof EvoBodyKit !== 'undefined') EvoBodyKit.fx(p, 'hlyWhip', a.pow || a.ult ? 28 : 20, { x: a.x, y: a.sy, r: a.r, pow: a.pow, ult: a.ult, dir: hlyDir(p) });
-    spawnSparkParticles(a.x, a.sy, HL_C.violet, a.pow ? 18 : 10);
-    triggerScreenShake(a.pow || a.ult ? 6 : 3, 8);
-    hlySfx(a.pow || a.ult ? 'playExplosion' : 'playShoot');
+    if (typeof EvoBodyKit !== 'undefined') {
+        if (tier >= 1) EvoBodyKit.fx(p, 'hlyWhipX', 34 + tier * 6, { x: a.x, y: a.sy, r: a.r, pow: a.pow, ult: a.ult, dir: hlyDir(p), tier, n: a.abs || 0 });
+        else EvoBodyKit.fx(p, 'hlyWhip', a.pow || a.ult ? 28 : 20, { x: a.x, y: a.sy, r: a.r, pow: a.pow, ult: a.ult, dir: hlyDir(p) });
+    }
+    spawnSparkParticles(a.x, a.sy, tier >= 3 ? '#fde047' : (tier >= 2 ? HL_C.rose : HL_C.violet), (a.pow ? 18 : 10) + tier * 6);
+    if (tier >= 1) spawnSparkParticles(a.x, a.sy, HL_C.blue, 6 + tier * 3);
+    triggerScreenShake((a.pow || a.ult ? 6 : 3) + tier * 1.5, 8 + tier * 2);
+    if (tier >= 1) hlyWhipSfx(tier); else hlySfx(a.pow || a.ult ? 'playExplosion' : 'playShoot');
 }
 // Gây sát thương trực tiếp + Mê Hồn + đếm đòn. kind: 'hit' (đòn thường) | 'pow' | 'ult' | 'fx'
 function hlyDeal(p, e, dmg, charm, opts, kind) {
@@ -315,6 +351,7 @@ function hlyBlockBullets(p) {
         const bx = b.x + (b.vx || 0) * 0.5, by = b.y + b.vy * 0.5;
         if (bx + (b.w || 6) < p.x - 8 || bx > p.x + p.w + 8 || by + (b.h || 6) < p.y - 10 || by > p.y + p.h + 10) continue;
         e.bullets.splice(i, 1);
+        p.hlyBlkFx = 10; // loé khiên chặn đạn (chỉ để vẽ, số thuần)
         spawnSparkParticles(b.x + (b.w || 6) / 2, b.y + (b.h || 6) / 2, HL_C.violet, 5);
     }
 }
@@ -603,7 +640,7 @@ CharHooks.register('ho_ly', {
         this.hlyCd = 0; this.hlyDashT = 0; this.hlyDashDir = 1; this.hlyInvT = 0; this.hlyTrail = [];
         this.hlyFox = 0; this.hlyFormFx = 0; this.hlyFoxAutoT = 0; this.hlyHits = 0; this.hlyAct = null;
         this.hlyMuzzle = 0; this.hlyGap = 0; this.hlyUltFox = 0; this.hlyUltGap = 0; this.hlyBlossom = 0;
-        this.hlyMade = 0; this.hlySh = []; this.hlyShM = []; this.hlyShIdle = 0; this.hlyShFx = 0; this.hlyShHit = 0; this.hlyShBoom = 0; this.hlySuckIn = 0;
+        this.hlyMade = 0; this.hlySh = []; this.hlyShM = []; this.hlyShIdle = 0; this.hlyShFx = 0; this.hlyShHit = 0; this.hlyShBoom = 0; this.hlySuckIn = 0; this.hlyBlkFx = 0;
         hlySummon(this, hlyFireMax(this));
         // Mê Hồn trên người địch (cả mình — trường hợp gương Hồ Ly vs Hồ Ly)
         [this, hlyEnemy(this)].forEach(v => { if (v) { v.hlyCharm = 0; v.hlyCharmIdle = 0; v.hlyImm = 0; v.hlyLeadT = 0; v.hlyCharmFx = 0; v.hlyLand = 0; v.hlyBurnT = 0; } });
@@ -613,6 +650,7 @@ CharHooks.register('ho_ly', {
         if (p.hlyMuzzle > 0) p.hlyMuzzle--;
         if (p.hlyGap > 0) p.hlyGap--;
         if (p.hlyFormFx > 0) p.hlyFormFx--;
+        if (p.hlyBlkFx > 0) p.hlyBlkFx--;
         if (p.hlyInvT > 0) p.hlyInvT--;
         if (p.hlyCd > 0) p.hlyCd--;
         // Phi Hồ: lướt ngang
