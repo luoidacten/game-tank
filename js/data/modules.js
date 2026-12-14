@@ -233,11 +233,11 @@ const MODULES = {
         {
             id: 't_zero',
             name: 'T-Zero',
-            desc: 'HP:6 (+2 xe lớn) | Dame:1 | Năng Lượng | Tốc: 0.9x. "Hệ Thống KÍCH HOẠT: T-ZERO ON". Giữ nhẹ Bắn 0.25s đổi Thiết Luật: THỦ (ném Khiên Boomerang 5% NL; khiên trên tay phản đạn địch 15%+dame×10% NL; NHẶT LẠI KHIÊN -> nổ bán kính 70: 0.5 dame + CHOÁNG NHẸ 0.4s địch ở gần (hồi 1.5s) và nhận KHIÊN CHỐNG ĐẠN 0.5s; đang LAO (Công) chạm khiên bay về là chụp lấy ngay -> combo ném khiên rồi lao tới nhặt) -> CÔNG (tăng tốc & dame, lao đấm như Xe TANK 10% NL) -> THIÊN LUẬT THỨC (bay lên 25% NL, duy trì 9%/s và GẤP ĐÔI mỗi 2.5s bay, không thể bị bắn, tự dội pháo; nhấp lần nữa -> tâm ngắm KHÓA 0.5s rồi đáp xuống nổ choáng; đáp xong chờ 2.5s mới bay lại). Mỗi lần tiêu hao khóa hồi NL 1s.',
+            desc: 'HP:4.5 (+2 xe lớn) | Dame:1 | Năng Lượng | Tốc: 0.9x. "Hệ Thống KÍCH HOẠT: T-ZERO ON". Giữ nhẹ Bắn 0.25s đổi Thiết Luật: THỦ (ném Khiên Boomerang 5% NL, 0.85 dame; khiên trên tay phản đạn địch 15%+dame×10% NL; NHẶT LẠI KHIÊN -> nổ bán kính 70: 0.35 dame + CHOÁNG NHẸ 0.4s địch ở gần (hồi 2.5s) và nhận KHIÊN CHỐNG ĐẠN 0.5s; đang LAO (Công) chạm khiên bay về là chụp lấy ngay -> combo ném khiên rồi lao tới nhặt) -> CÔNG (tăng tốc & dame, lao đấm như Xe TANK 12% NL, 0.78 dame, hồi 1.2s) -> THIÊN LUẬT THỨC (bay lên 28% NL, duy trì 9%/s và GẤP ĐÔI mỗi 2.5s bay, trên cao không thể bị bắn (lúc cất cánh & lúc hạ về làn vẫn trúng đòn), tự dội pháo 0.35; nhấp lần nữa -> tâm ngắm KHÓA 0.5s rồi đáp xuống nổ 0.9 dame + choáng 0.5s; đáp xong chờ 4s mới bay lại). Mỗi lần tiêu hao khóa hồi NL 1s.',
             type: 'body',
             role: ['Sinh Tồn', 'Đối Đầu', 'Kiểm Soát'],
             size: { w: 34, h: 34 },
-            stats: { hp: 6, dmg: 1, ammo: 0, speedMult: 0.9 }
+            stats: { hp: 4.5, dmg: 1, ammo: 0, speedMult: 0.9 }
         },
         {
             id: 'raven_oca',
