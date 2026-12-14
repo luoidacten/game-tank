@@ -8,7 +8,7 @@
 //          nổ bán kính 72 (1+4: 86): 2.2 dame + 30% Mê Hồn + Đốt (HoLyOrb ở logic.js).
 // Nộ: +2 mỗi lửa trúng, +3 mỗi đòn thường trúng, +10 mỗi lần Mê Hồn Dẫn, +3 mỗi Phi Hồ, thời gian 0.8/s.
 // Tuyệt Kỹ:
-//   Người: CỬU VĨ MÊ HỒN TRẬN — 9 đuôi xoè, mưa cánh hoa lửa toàn sân, địch MÊ HỒN DẪN ngay 2s,
+//   Người: CỬU VĨ MÊ HỒN TRẬN — 9 đuôi xoè, mưa cánh hoa lửa toàn sân, địch MÊ HỒN DẪN ngay 3s,
 //          9 ngọn lửa lần lượt đâm vào (ngân sách ≤ 60% máu tối đa địch).
 //   Cáo:   CỬU VĨ THIÊN HỒ — hoá cáo 9 đuôi khổng lồ 6s: mỗi nhấp quất vòng đuôi lớn (không tốn đạn),
 //          kết thúc bằng CÚ VỒ có vòng cảnh báo 0.6s (3 dame; tổng ≤ 60% máu tối đa địch).
@@ -280,7 +280,7 @@ if (FEATURE_EVO34) (function () {
             } else {
                 const n = big ? 12 : 9;
                 EvoA.cap(p, HL_ULT_H + 60);
-                hlyLead(p, e, 120, true);
+                hlyLead(p, e, 180, true);
                 if (!p.hlyFires) p.hlyFires = [];
                 for (let i = 0; i < n; i++) p.hlyFires.push({ a: +((i * Math.PI * 2) / n).toFixed(3), t: HL.LIFE - 30 - i * 12, st: 0, x: 0, y: 0, k: 2 });
                 K.fx(p, 'hlyUltH', HL_ULT_H, { seed: 1 + (p.hlyTick || 0) % 89 });

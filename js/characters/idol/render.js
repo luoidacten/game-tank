@@ -772,6 +772,19 @@ function idolDrawVictimFx(v) {
             }
         }
     }
+    if (v.charmEcho > 0 && !(v.idolCharmT > 0) && typeof CHARM_ECHO !== 'undefined') {
+        // DƯ ÂM: vòng tim mờ dần nở rộng quanh xe (còn Phá Mê được thêm 0.75s)
+        const k = v.charmEcho / CHARM_ECHO, R = v.w * (0.7 + 0.35 * (1 - k)), n = 6;
+        ctx.globalAlpha = 0.25 * k; ctx.strokeStyle = '#ff7ad9'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#ff9de6'; ctx.shadowBlur = 8; ctx.shadowColor = '#ff4f9a';
+        for (let i = 0; i < n; i++) {
+            const an = -t * 1.5 + i * Math.PI * 2 / n;
+            ctx.globalAlpha = 0.75 * k * (0.6 + 0.4 * Math.sin(t * 6 + i));
+            idolHeartPath(cx + Math.cos(an) * R, cy + Math.sin(an) * R * 0.55, 3.4); ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+    }
     if (v.idolRumT > 0) {
         // dấu ? / ! bay quanh + bong bóng tin
         ctx.font = "900 10px 'Orbitron', Arial"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -792,7 +805,7 @@ function idolDrawVictimFx(v) {
     const base = Player.prototype.draw;
     Player.prototype.draw = function () {
         const r = base.apply(this, arguments);
-        if ((this.idolCharmT > 0 || this.idolRumT > 0) && typeof gameState !== 'undefined') { try { idolDrawVictimFx(this); } catch (err) { console.error(err); } }
+        if ((this.idolCharmT > 0 || this.charmEcho > 0 || this.idolRumT > 0) && typeof gameState !== 'undefined') { try { idolDrawVictimFx(this); } catch (err) { console.error(err); } }
         return r;
     };
 })();

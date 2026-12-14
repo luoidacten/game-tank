@@ -28,7 +28,7 @@ const IDOL_SEL_CYCLE = 20;          // 0.33s / màu
 const IDOL_SEL_TIMEOUT = 240;       // chọn Sân Khấu tối đa 4s rồi huỷ
 const IDOL_FAN_DMG = 2, IDOL_FAN_DMG_E1 = 3;   // sát thương nhận vào / 1 Fan mất
 const IDOL_LOSE_PCT = 0.25, IDOL_LOSE_MIN = 3; // thua hiệp: -25% Fan (tối thiểu 3)
-const IDOL_MINI_CHARM = 15;         // Quyến Rũ ngắn 0.25s (Sóng Mê / vòng ngoài Vũ Đạo)
+const IDOL_MINI_CHARM = 30;         // Quyến Rũ ngắn 0.5s (Sóng Mê / vòng ngoài Vũ Đạo)
 const IDOL_SPOT_LEAD = 10;          // Sóng Tâm Điểm tới địch 10 tick TRƯỚC khi Lazer bắn (> CHARM_GRACE, < IDOL_MINI_CHARM)
 
 function idolIs(p) { return !!p && p.weapon === 'idol'; }
@@ -92,7 +92,7 @@ function idolSlow(e, mult, ticks) {
     if (!(e.idolSlowT > 0) || mult <= (e.idolSlowM || 1)) e.idolSlowM = mult;
     e.idolSlowT = Math.max(e.idolSlowT || 0, ticks);
 }
-// Quyến Rũ ngắn 0.25s (dùng chung charmApply, hệ số phá mê của Idol). soft: không ghi đè / làm ngắn Mê Hoặc dài hơn đang có.
+// Quyến Rũ ngắn 0.5s (dùng chung charmApply, hệ số phá mê của Idol). soft: không ghi đè / làm ngắn Mê Hoặc dài hơn đang có.
 function idolMiniCharm(p, e, ticks, quiet) {
     if (!idolAlive(e)) return false;
     if (!idolCC(e)) { if (e.weapon === 'juggernaut' && !quiet) idolTxt(e, 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11); return false; }
@@ -151,9 +151,9 @@ class IdolRing {
     update() { if (++this.t >= this.dur) this.active = false; }
     draw() { if (typeof idolDrawRing === 'function') idolDrawRing(this); }
 }
-// SÓNG MÊ: dải sóng âm mỏng & rộng bay dọc về làn địch, chạm địch -> Quyến Rũ 0.25s (không sát thương).
+// SÓNG MÊ: dải sóng âm mỏng & rộng bay dọc về làn địch, chạm địch -> Quyến Rũ 0.5s (không sát thương).
 // kind 0 = Sóng của Trái Tim (bay nhanh), 1 = Sóng Tâm Điểm (tốc độ chỉnh để tới hàng địch đúng tick `arrive`),
-// 2 = nhịp DROP (Evo 3A: gây dmg thay vì mê), 3 = nhịp MEGA CONCERT (Nộ 4A), 4 = Sóng Tối Moonwalk (Evo 3B, gây dmg). ct = số tick mê (0 -> 0.25s).
+// 2 = nhịp DROP (Evo 3A: gây dmg thay vì mê), 3 = nhịp MEGA CONCERT (Nộ 4A), 4 = Sóng Tối Moonwalk (Evo 3B, gây dmg). ct = số tick mê (0 -> 0.5s).
 class IdolWave {
     constructor(team, x, y, vy, hw, kind, life, ct, dmg) { this.team = team; this.x = x; this.y = y; this.vy = vy; this.hw = hw; this.kind = kind || 0; this.t = 0; this.life = life || 120; this.hit = 0; this.ct = ct || 0; this.dmg = dmg || 0; this.active = true; }
     update() {
@@ -355,7 +355,7 @@ function idolRose(p) { return idolLv(p, 'rose') ? 1.5 : 1; }
 // Evo 3A: ghi tick dùng Phong Cách (ENCORE COMBO khi đủ 3 trong 4s) — hook ở evo.js
 function idolMarkUse(p, i) { if (typeof idolEvoOnUse === 'function') idolEvoOnUse(p, i); }
 // Đạn Sóng Âm (khi Phong Cách đang CD). Sân Khấu: 🔥 Rock 3 tia toả (hợp âm) · 💎 Pop nốt to & nhanh, trúng giảm 0.5s hồi
-// Phong Cách · 💜 Ballad trúng làm chậm + Quyến Rũ 0.125s. Đàn Điện (Rock): mỗi Sóng Âm thứ 4 nổ.
+// Phong Cách · 💜 Ballad trúng làm chậm + Quyến Rũ 0.3s. Đàn Điện (Rock): mỗi Sóng Âm thứ 4 nổ.
 function idolFireWave(p) {
     if (p.idolWaveCd > 0) return;
     const lv = idolLv(p, 'stick'), dir = idolDir(p), cx = p.x + p.w / 2;
@@ -408,9 +408,9 @@ function idolDashBoom(p) {
     // Giày Nhảy: vệt sao (chậm) tại điểm nổ
     if (idolLv(p, 'shoes')) bodyEffects.push(new IdolTrail(p.id, cx, cy));
     const dE = idolAlive(e) ? Math.hypot(e.x + e.w / 2 - cx, e.y + e.h / 2 - cy) : 1e9;
-    // Vùng 2 (vòng ngoài, không sát thương): Quyến Rũ 0.25s (Ballad 0.5s)
+    // Vùng 2 (vòng ngoài, không sát thương): Quyến Rũ 0.5s (Ballad 0.8s)
     const ew = e ? e.w / 2 : 0;
-    if (dE >= R + ew && dE < R2 + ew) idolMiniCharm(p, e, bal ? 30 : 0);
+    if (dE >= R + ew && dE < R2 + ew) idolMiniCharm(p, e, bal ? 48 : 0);
     if (dE < R + ew) {
         let dmg = 1.0 * ds;
         if (idolPrimary(p, 0)) { dmg += 0.6 * ds; if (e.shield > 0) { e.shield--; idolTxt(e, 'PHÁ KHIÊN!', '#ff8a00', 11); } }
@@ -482,7 +482,7 @@ function idolCastLaser(p, free) {
         const lead = bal ? 18 : IDOL_SPOT_LEAD;
         const T = Math.max(4, delay - lead), dist = e.y + e.h / 2 - y0;
         const vy = d * Math.max(0.5, Math.abs(dist) / T);
-        bodyEffects.push(new IdolWave(p.id, x, y0, vy, bal ? 110 : 70, 1, T + 50, bal ? 30 : 0));
+        bodyEffects.push(new IdolWave(p.id, x, y0, vy, bal ? 110 : 70, 1, T + 50, bal ? 48 : 0));
     }
 }
 function idolLaserFire(p, x, dmg, rock, pop, bal) {
@@ -526,7 +526,7 @@ function idolCastHeart(p, re) {
     const pop = idolPrimary(p, 1), bal = idolPrimary(p, 2), dir = idolDir(p), cx = p.x + p.w / 2, s = bal ? 22 : (pop ? 17 : 13);
     const dk = idolDarkOn(p), s2 = dk ? s + 6 : s;
     spawnBullet(p, { x: cx - s2 / 2, y: dir < 0 ? p.y - s2 - 2 : p.y + p.h + 2, w: s2, h: s2, vx: 0, vy: dir * C.bulletSpeed * (bal ? 0.95 : (pop ? 1.75 : 1.35)) * (dk ? 1.25 : 1) * idolBS(p), dmg: (idolDarkOn(p) ? 2.0 : 1.0) * idolDS(p), hook: 'idol_heart', idolPop: pop ? 1 : 0, idolRock: idolPrimary(p, 0) ? 1 : 0, idolBal: bal ? 1 : 0, idolRe: re ? 1 : 0, idolDark: idolDarkOn(p) ? 1 : 0 });
-    // Sóng Mê toả ra cùng Trái Tim: mỏng, rộng, bay nhanh -> Quyến Rũ 0.25s (Tim Tối: không có)
+    // Sóng Mê toả ra cùng Trái Tim: mỏng, rộng, bay nhanh -> Quyến Rũ 0.5s (Tim Tối: không có)
     bodyEffects.push(new IdolWave(p.id, cx, dir < 0 ? p.y - 4 : p.y + p.h + 4, dir * C.bulletSpeed * 2.6, 64, 0, 150));
     idolSfx('playPowerup');
 }
@@ -559,7 +559,7 @@ function idolOpenStage(p, s) {
     if (idolLv(p, 'guard')) {
         p.shield = (p.shield || 0) + 1;
         p.freezeTimer = 0; p.slowTimer = 0; p.silenceTimer = 0; p.burnTimer = 0; p.burnStacks = 0; p.bleedTimer = 0; p.acidBurnTimer = 0;
-        p.groundedTimer = 0; p.blindTimer = 0; p.confusionStacks = 0; p.idolCharmT = 0; p.idolSlowT = 0;
+        p.groundedTimer = 0; p.blindTimer = 0; p.confusionStacks = 0; p.idolCharmT = 0; p.charmEcho = 0; p.idolSlowT = 0;
     }
     if (idolLv(p, 'live')) idolFan(p, 3, '📱 LIVESTREAM');
     p.idolTourT = idolLv(p, 'tour') ? 300 : 0;
@@ -623,6 +623,7 @@ function idolTickVictim(v) {
 // ---------- MÊ HOẶC dùng chung (Idol, Hồ Ly) — Phá Mê: js/game/charm-break.js ----------
 const CHARM_BREAK_MIN = 0.2;
 const CHARM_GRACE = 6;
+const CHARM_ECHO = 45;              // DƯ ÂM: 0.75s sau khi Mê Hoặc hết tự nhiên, đòn đầu tiên vẫn Phá Mê (js/game/charm-break.js)
 
 // Gán Mê Hoặc + nguồn/hệ số (mọi nơi gây Mê Hoặc nên đi qua đây)
 // soft = true (Quyến Rũ ngắn): nếu đang Mê Hoặc dài hơn/bằng -> bỏ qua hoàn toàn (không đổi thời gian, hệ số, nguồn, ân hạn). Trả true nếu đã gán.
@@ -698,7 +699,7 @@ BulletHooks.register('idol_wave', {
         idolGainHype(attacker, -4 * (1 + idolSK(attacker, 0)));   // Sóng Âm: +8 thay vì +12
         if (!victim) return;
         if (b.idolWS === 1 && attacker.idolCd) attacker.idolCd = attacker.idolCd.map(v => Math.max(0, v - 30));   // Pop: -0.5s hồi Phong Cách
-        if (b.idolWS === 2 && idolAlive(victim)) { idolSlow(victim, 0.7, 60); idolMiniCharm(attacker, victim, 8, true); }   // Ballad: chậm + Quyến Rũ 0.125s
+        if (b.idolWS === 2 && idolAlive(victim)) { idolSlow(victim, 0.7, 60); idolMiniCharm(attacker, victim, 18, true); }   // Ballad: chậm + Quyến Rũ 0.3s
         if (b.idolWB && idolAlive(victim)) {   // Đàn Điện: nổ
             const x = victim.x + victim.w / 2, y = victim.y + victim.h / 2;
             explosions.push(new Explosion(x, y, 44, 'rgba(255, 90, 31,', 0, attacker));
@@ -717,8 +718,8 @@ BulletHooks.register('idol_heart', {
         if (!b.idolMini && !b.idolBounce) idolFan(attacker, b.idolPop ? 3 : 1, true);
         if (!idolCC(victim)) { if (victim && victim.weapon === 'juggernaut') idolTxt(victim, 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11); return; }
         b.idolBoomed = 1;
-        // 1s / 1.5s khi đang mở Sân Khấu Ballad (Tim nhỏ Rock 0.6s, Pha Lê +0.5s); Mê Hoặc vỡ khi nhận đòn -> đòn đó ×idolCharmMult thành st CHUẨN (js/game/charm-break.js)
-        charmApply(victim, attacker, (b.idolMini ? 36 : (b.idolBal ? 90 : 60)) + (idolLv(attacker, 'crystal') ? 30 : 0), idolCharmMult(attacker, b));
+        // 1.75s / 2.5s khi đang mở Sân Khấu Ballad (Tim nhỏ Rock 1s, Pha Lê +0.8s); Mê Hoặc vỡ khi nhận đòn -> đòn đó ×idolCharmMult thành st CHUẨN (js/game/charm-break.js)
+        charmApply(victim, attacker, (b.idolMini ? 60 : (b.idolBal ? 150 : 105)) + (idolLv(attacker, 'crystal') ? 48 : 0), idolCharmMult(attacker, b));
         if (typeof EvoSystem !== 'undefined') EvoSystem.gain(attacker, 'charm', 8);
         idolTxt(victim, '💘 MÊ HOẶC!', '#ff7ad9', 13);
         spawnSparkParticles(victim.x + victim.w / 2, victim.y + victim.h / 2, '#ff7ad9', 14);
@@ -872,7 +873,7 @@ CharHooks.register('idol', {
     },
     roundEnd(result) {
         idolEndDash(this);
-        this.idolSel = false; this.idolStage = -1; this.idolStageT = 0; this.idolCharmT = 0;
+        this.idolSel = false; this.idolStage = -1; this.idolStageT = 0; this.idolCharmT = 0; this.charmEcho = 0;
         const d = idolData(this);
         if (result === 'win') idolFan(this, 5);
         else if (result === 'lose') idolLoseFans(this, idolRoundLoseFans(d.fans), 'THUA');
@@ -902,10 +903,13 @@ CharHooks.register('idol', {
             if (this.idolSlowT > 0) idolTickVictim(this);
             if (this.charmG > 0) this.charmG--;
             if (this.idolRomT > 0) this.idolRomT--;
+            if (this.charmEcho > 0 && (--this.charmEcho === 0 || gameState.phase !== 'playing' || !(this.hp > 0) || this.idolCharmT > 0)) this.charmEcho = 0;
             if (this.idolCharmT > 0) {
                 if (gameState.phase !== 'playing' || this.weapon === 'juggernaut' || !(this.hp > 0)) this.idolCharmT = 0;
                 else {
                     this.idolCharmT--;
+                    // Hết tự nhiên (không bị phá) -> DƯ ÂM 0.75s: đòn đầu tiên vẫn Phá Mê (trừ HỌP BÁO: khoá không vỡ)
+                    if (this.idolCharmT === 0 && !(this.idolPressT > 0)) { this.charmEcho = CHARM_ECHO; this.charmEchoMult = this.charmMult || 1.5; this.charmEchoBy = this.charmBy || 0; }
                     const key = this.id === 1 ? 'p1' : 'p2';
                     if (typeof inputs !== 'undefined' && inputs[key]) { swapped = { key, v: inputs[key] }; inputs[key] = idolCharmInput(this, inputs[key]); }
                 }

@@ -8,13 +8,13 @@
 // PHI HỒ: giữ Bắn ≥ 0.25s rồi nhả (trước 1s): lướt ~90px theo hướng đang chạy (đứng yên -> về phía địch),
 //   bất tử 0.3s, gọi THÊM 3 ngọn lửa (cộng dồn). Hồi 6s, mỗi ngọn lửa trúng −1s. Chưa hồi -> nhả nút bắn cầu lửa.
 // HÚT HỒN (nội tại dạng Người): địch đứng trước mặt trong dải ±22px (Evo 2: ±40px) -> Mê Hồn +12%/s.
-// MÊ HOẶC (nội tại): trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 1.5s
+// MÊ HOẶC (nội tại): trúng đòn tích MÊ HỒN trên đầu địch; 3s không bị đánh -> −5%/s. Đủ 100% -> MÊ HỒN DẪN 2.5s
 //   (như Mê Hoặc của Idol: đi về phía Hồ Ly, không bắn được), sau đó miễn Mê Hồn 3s. Juggernaut kháng.
 //   PHÁ MÊ: đòn đầu tiên trúng nạn nhân phá Mê Hồn Dẫn, ×1.4 (Evo 1/2 ×1.6, Full ×1.8, Nộ Mê Hồn Trận ×2) st CHUẨN.
 // Evo 1 CỬU VĨ SƠ KHAI: đợt 4 ngọn, tối đa 12, lửa +20% dame, +30% Mê Hồn.
 // Evo 2 HỒ HỎA LƯU TINH: Phi Hồ hồi 5s, lửa tự sinh mỗi 6s, lướt để lại VỆT LỬA CÁO 1.5s (đốt đạn thường của địch bay qua, mỗi viên
 //   đốt phụt lại 1 đốm lửa nhỏ).
-// FULL EVO (Hồ Hỏa Cửu U): 5 ngọn lửa, Mê Hồn Dẫn 2s, Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.
+// FULL EVO (Hồ Hỏa Cửu U): 5 ngọn lửa, Mê Hồn Dẫn 3s, Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.
 // Evo 3 HỒ BIẾN (logic ở file này, mô tả ở js/data/evolutions.js): GIỮ Bắn 1s đổi dạng NGƯỜI ⇄ CÁO.
 //   Dạng Cáo: không bắn đạn; nhấp = cảnh báo vòng tròn -> lướt lên quất đuôi (AoE) -> lùi về; tốc +30%;
 //   Hỏa Hồ KHÔNG tự bay mà tích trữ (+1 mỗi 2s), đòn quất HẤP THU toàn bộ (≥3 nhanh+dame, ≥6 miễn đạn, ≥9 vùng lửa);
@@ -27,7 +27,7 @@
 // ==========================================
 const HL = {
     CH_BALL: 18, CH_FIRE: 25, CH_FIRE_E1: 30, CH_POW: 40, CH_WHIP: 12, CH_EMBER: 5,
-    IDLE: 180, DECAY: 5, LEAD: 90, LEAD_FULL: 120, IMM: 180,
+    IDLE: 180, DECAY: 5, LEAD: 150, LEAD_FULL: 180, IMM: 180,
     LIFE: 180, AIM: 15, FSPD: 9, FDMG: 0.45 / 0.9,
     TAP: 15, HOLD_MAX: 60, FORM: 60,
     DASH_T: 9, DASH_V: 10, INV: 18, CD: 360, CD_E2: 300, CD_HIT: 60,

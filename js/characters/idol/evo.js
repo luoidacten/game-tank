@@ -9,7 +9,7 @@
 // Evo 4B SCANDAL: Skill TIN ĐỒN (đạn 'idol_rumor' -> địch idolRumT/idolRumAcc) · Nộ HỌP BÁO (địch idolPressT, p.idolPressK).
 // Mọi trạng thái là số thuần trên người chơi / thực thể trong NET_CLASSES / EvoPilotFx (kind 'idol*').
 // ==========================================
-const IDOL_MEGA_T = 360, IDOL_BEAT = 45, IDOL_PRESS_T = 180;
+const IDOL_MEGA_T = 360, IDOL_BEAT = 45, IDOL_PRESS_T = 288;
 
 // ---------- Evo 3A ----------
 function idolEvoOnSwap(p) {
@@ -114,7 +114,7 @@ function idolRumorBurst(p, e) {
 }
 function idolMegaBeat(p, n) {
     const d = idolDir(p), cx = p.x + p.w / 2, W = canvas.width;
-    bodyEffects.push(new IdolWave(p.id, W / 2, d < 0 ? p.y - 4 : p.y + p.h + 4, d * C.bulletSpeed * 2.6, W / 2 + 20, 3, 150, 15));
+    bodyEffects.push(new IdolWave(p.id, W / 2, d < 0 ? p.y - 4 : p.y + p.h + 4, d * C.bulletSpeed * 2.6, W / 2 + 20, 3, 150, 30));
     bodyEffects.push(new IdolRing(cx, p.y + p.h / 2, 70, n % 2 ? '#22d3ee' : IDOL_PINK));
     const k = n % 3;
     if (k === 0) idolCastHeart(p, true);
@@ -174,7 +174,7 @@ if (FEATURE_EVO34) (function () {
             if (idolEvo(p, 4, 'b')) {
                 EvoA.cap(p, IDOL_PRESS_T + 70);
                 e.idolPressT = IDOL_PRESS_T; e.idolPressBy = p.id;
-                if (idolCC(e)) charmApply(e, p, IDOL_PRESS_T, idolCharmMult(p, null));
+                if (idolCC(e)) charmApply(e, p, IDOL_PRESS_T - 2, idolCharmMult(p, null));   // hết trước khoá 2 tick -> không sinh DƯ ÂM
                 else idolTxt(e, 'KHÁNG KHỐNG CHẾ!', '#ff6f00', 11);
                 p.idolPressK = 1;
                 K.fx(p, 'idolPress', IDOL_PRESS_T, { seed: 1 + (p.idolTk || 0) % 91 });

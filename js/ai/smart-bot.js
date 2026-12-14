@@ -1139,7 +1139,7 @@ const SB_DTAP = [true, true, true, false, false, true, true, true, false, false]
         const dx = Math.abs(enemy.x + enemy.w / 2 - (bot.x + bot.w / 2));
         const swap = () => this.qSet(SB_HOLD(idolHoldSwap(bot) + 2), inp);
         const fast = typeof idolE1 === 'function' && idolE1(bot);
-        if ((enemy.idolCharmT || 0) > 20 || this.punish) {   // bỏ qua Quyến Rũ ngắn 0.25s (Sóng Mê)
+        if ((enemy.idolCharmT || 0) > 33 || this.punish) {   // bỏ qua Quyến Rũ ngắn 0.5s (Sóng Mê) -> ngưỡng 0.55s
             if (i === 1 && ready(1)) { if (dx < enemy.w) { this.qSet(SB_TAP, inp); return; } return f.call(this, bot, enemy, aligned, inp); }
             if (i === 0 && ready(0) && dx < 60 && !(ready(1) && fast)) { this.qSet(SB_TAP, inp); return; }
             if (ready(1) && (i === 0 || fast)) { swap(); return; }
@@ -1328,14 +1328,15 @@ window.addEventListener('load', () => {
     };
 })();
 
-// PHÁ MÊ (js/game/charm-break.js): địch đang Mê Hoặc do chính bot gây ra -> đòn đầu tiên trúng ×hệ số sát thương chuẩn,
+// PHÁ MÊ (js/game/charm-break.js): địch đang Mê Hoặc (hoặc DƯ ÂM 0.75s sau đó) do chính bot gây ra -> đòn đầu tiên trúng ×hệ số sát thương chuẩn,
 // nên tung đòn mạnh nhất: Skill / Nộ (Evo 4) nếu sẵn và thẳng hàng. (Idol: IIFE "combo Mê Hoặc" ở trên đã đổi sang Lazer Tâm Điểm.)
 // Đăng ký lúc 'load' sau EvoBodyKit để không bị ghi đè inp.k.
 window.addEventListener('load', () => {
     const f = SmartBot.prototype.fire;
     SmartBot.prototype.fire = function (bot, enemy, aligned, inp) {
         const r = f.apply(this, arguments);
-        if (!this.wise || !bot || !enemy || !(enemy.idolCharmT > 0) || enemy.charmBy !== bot.id || enemy.charmG > 0) return r;
+        const charmed = enemy && ((enemy.idolCharmT > 0 && enemy.charmBy === bot.id && !(enemy.charmG > 0)) || (enemy.charmEcho > 0 && enemy.charmEchoBy === bot.id));
+        if (!this.wise || !bot || !charmed) return r;
         const dx = Math.abs(enemy.x + enemy.w / 2 - (bot.x + bot.w / 2));
         if (typeof EvoSystem !== 'undefined' && EvoSystem.config(bot) && dx < enemy.w) {
             const ult = (bot.rage || 0) >= 100;

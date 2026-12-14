@@ -17,7 +17,7 @@ const IDOL_FAN_SHOP = [
     { k: 'shoes', r: 'c', name: 'Giày Nhảy', icon: '👟', cost: 9, max: 1, desc: () => 'Vũ Đạo lướt nhanh/xa hơn (+20%) & để lại VỆT SAO làm chậm 40% tại điểm nổ' },
     { k: 'spot2', r: 'r', name: 'Đèn Sân Khấu Kép', icon: '🔦', cost: 13, max: 1, desc: () => 'Tâm Điểm bắn thêm 1 tia nhỏ (0.6 st) lệch về phía địch' },
     { k: 'letter', r: 'r', name: 'Thư Tình', icon: '💌', cost: 12, max: 1, desc: () => 'Trái Tim trượt (nổ) -> 1s sau tự bắn lại 1 Tim miễn phí' },
-    { k: 'crystal', r: 'r', name: 'Trái Tim Pha Lê', icon: '💎', cost: 12, max: 1, desc: () => 'Mê Hoặc của Trái Tim +0.5s' },
+    { k: 'crystal', r: 'r', name: 'Trái Tim Pha Lê', icon: '💎', cost: 12, max: 1, desc: () => 'Mê Hoặc của Trái Tim +0.8s' },
     { k: 'stick', r: 'c', name: 'Lightstick Cổ Vũ', icon: '🪄', cost: 8, max: 3, desc: lv => `Đạn Sóng Âm +0.2 st & nhanh +20% (Lv ${lv}/3)` },
     { k: 'hype', r: 'c', name: 'Fan Cổ Vũ', icon: '📣', cost: 8, max: 2, desc: lv => `Náo Nhiệt hồi +2/s (Lv ${lv}/2)` },
     // --- Theo Sân Khấu ---
