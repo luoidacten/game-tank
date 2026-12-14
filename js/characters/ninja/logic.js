@@ -2,13 +2,13 @@
 // RÚT KIẾM RA! (ninja) — Cơ Động · Đối Đầu — cyber-ninja lục neon & bạc
 // ------------------------------------------
 // NHẤP: ném chuỗi 3 PHI TIÊU liên tiếp (cách nhau 5 tick), mỗi phi tiêu 0.32 dame (theo dame xe /0.9).
-// RÚT KIẾM (giữ Bắn 0.5s, khi đã hồi): vào TẬP TRUNG 1s (Evo 1: 2s); chém đạn / phản đòn làm mới về đủ thời lượng, tốc +25%, vẫn chạy được:
+// RÚT KIẾM (giữ Bắn 0.5s, khi đã hồi): vào TẬP TRUNG 2s (Evo 1: 4s); chém đạn / phản đòn làm mới về đủ thời lượng, tốc +25%, vẫn chạy được:
 //   • Đạn bay tới: CHÉM ĐÔI viên đạn (huỷ) — vẫn Tập Trung, chỉ nhận 25% sát thương viên đó (Evo 1: 10%, Full: 0%).
 //   • Cận chiến (kẻ tấn công ở gần): PHẢN lại toàn bộ đòn về kẻ tấn công, mình nhận 50%, vẫn Tập Trung.
 //   • Laser / hitscan / đòn tầm xa không phải đạn: ném BOM KHÓI dịch chuyển ngang né hẳn, thoát Tập Trung.
-//   • Nhấp Bắn khi Tập Trung: thoát & LAO LÊN chém 1 nhát mạnh (1.5 dame) rồi về làn (bất tử khi lao).
+//   • Nhấp Bắn khi Tập Trung: thoát & LAO LÊN chém 1 nhát mạnh (1.2 dame (Evo 1: 1.5)) rồi về làn (bất tử khi lao).
 //   Hồi 10s (Evo 2: 9s) tính từ khi kết thúc. Giữ khi chưa hồi = chỉ ném phi tiêu (nhấn là ném ngay).
-// Evo 1 ẢNH BỘ: nhận 10% khi chém đạn, chuỗi 4 phi tiêu, Tập Trung 2s (thay vì 1s).
+// Evo 1 ẢNH BỘ: nhận 10% khi chém đạn, chuỗi 4 phi tiêu, Tập Trung 4s (thay vì 2s).
 // Evo 2 TÂM KIẾM: hồi 9s, mỗi viên đạn chém đôi −0.33s hồi lần sau (tối đa −4s), nhát chém lao XUYÊN qua địch (rộng hơn, xuyên khiên).
 //   FULL EVO: miễn sát thương khi chém đạn trong Tập Trung.
 // Evo 3 TẬT PHONG TRẢM: nhát chém lao làm địch < 30% máu -> hồi Rút Kiếm ngay; phi tiêu thứ 3 bay xiên & nảy tường.
@@ -16,8 +16,8 @@
 // Mọi trạng thái: số / chuỗi / object thuần trên người chơi, hoặc thực thể dữ liệu thuần (NET_CLASSES).
 // ==========================================
 const NJA = {
-    HOLD: 30, FOCUS: 60, FOCUS_E1: 120, CD: 600, CD_E2: 540, CUT: 20, CUT_MAX: 240,
-    GAP: 5, SHUR: 0.32 / 0.9, SPD: 1.32, SLASH: 1.7, SLASH_W: 30, SLASH_W_E2: 42,
+    HOLD: 30, FOCUS: 120, FOCUS_E1: 240, CD: 600, CD_E2: 540, CUT: 20, CUT_MAX: 240,
+    GAP: 5, SHUR: 0.32 / 0.9, SPD: 1.32, SLASH: 1.35, SLASH_E: 1.7, SLASH_W: 30, SLASH_W_E2: 42,
     RES: 0.25, RES_E1: 0.10, MELEE: 0.5, FSPD: 1.25,
     D_OUT: 7, D_HIT: 6, D_BACK: 9, INV: 10, EXEC: 0.3,
     // Chấp Đạo (Evo 4A)
@@ -203,7 +203,7 @@ function njaStartSlash(p, kind) {
     const through = njaE2(p) || kind === 'ult';
     const fast = kind === 'cdo3';
     const sc = p.damage / 0.9;
-    let dmg = NJA.SLASH * p.damage, w = njaE2(p) ? NJA.SLASH_W_E2 : NJA.SLASH_W;
+    let dmg = (njaE1(p) ? NJA.SLASH_E : NJA.SLASH) * p.damage, w = njaE2(p) ? NJA.SLASH_W_E2 : NJA.SLASH_W;
     if (kind === 'cdo') { dmg = NJA.CDO_DMG * p.damage; w = NJA.CDO_W; }
     if (kind === 'cdo3') { dmg = NJA.CDO_3 * p.damage; w = NJA.CDO_W; }
     if (kind === 'ult') { dmg = 1.6 * sc; w = NJA.SLASH_W_E2; }

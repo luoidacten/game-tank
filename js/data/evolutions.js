@@ -388,7 +388,7 @@ const EVOLUTIONS = {
         { id: 'evo_hl_2', name: 'Hồ Hỏa Lưu Tinh', desc: 'Phi Hồ hồi 5s (thay vì 6s). Lửa Hồ Ly tự xuất hiện mỗi 6s (thay vì 10s). HÚT HỒN rộng hơn: dải ±40px (thay vì ±22px). Lướt để lại VỆT LỬA CÁO 1.5s trên làn: đốt tối đa 4 viên đạn thường của địch bay qua, mỗi viên đốt phụt lại 1 đốm lửa nhỏ (0.25 dame + 5% Mê Hồn); địch chạm vệt lửa bị bỏng nhẹ. Phá Mê ×1.6 (thay vì ×1.4). FULL EVO (Hồ Hỏa Cửu U): mỗi đợt 5 ngọn lửa, Mê Hồn Dẫn kéo dài 2s, Phá Mê ×1.8, mỗi lần Mê Hồn Dẫn kích hoạt -> Phi Hồ hồi ngay.', cost: 230, type: 'evo' },
     ],
     ninja: [
-        { id: 'evo_nja_1', name: 'Ảnh Bộ', desc: 'Chuỗi phi tiêu 4 chiếc (thay vì 3). Tập Trung kéo dài 2s (thay vì 1s). Chém đôi đạn khi Tập Trung chỉ nhận 10% sát thương (thay vì 25%). Khăn choàng dài hơn, giáp vai gai bạc.', cost: 150, type: 'evo' },
+        { id: 'evo_nja_1', name: 'Ảnh Bộ', desc: 'Chuỗi phi tiêu 4 chiếc (thay vì 3). Tập Trung kéo dài 4s (thay vì 2s). Nhát chém lao 1.5 dame (thay vì 1.2). Chém đôi đạn khi Tập Trung chỉ nhận 10% sát thương (thay vì 25%). Khăn choàng dài hơn, giáp vai gai bạc.', cost: 150, type: 'evo' },
         { id: 'evo_nja_2', name: 'Tâm Kiếm', desc: 'Rút Kiếm hồi 9s (thay vì 10s); mỗi viên đạn chém đôi trong Tập Trung giảm 0.33s hồi lần sau (tối đa −4s). Nhát chém lao XUYÊN qua địch (lướt ra sau lưng), vùng chém rộng hơn và xuyên khiên. Mang song kiếm. FULL EVO: MIỄN sát thương khi chém đạn trong Tập Trung.', cost: 260, type: 'evo' },
     ],
 };
