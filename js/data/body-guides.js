@@ -772,7 +772,7 @@ const BODY_GUIDES = {
             { input: 'TAP lại', name: 'Tan Bão Quạt', what: 'Đang Bão Quạt Tuyệt Vũ: nhấp để kết thúc sớm, về làn' }
         ],
         passive: ['Khí Áp: Thuận (nhanh) / Bão Hòa / Nghịch (mạnh)', 'Xen kẽ 2 Thế -> Hợp Phong +dame', 'Bản thể lướt / đáp hụt (0.75s không có địch trong tầm) -> về làn', 'Gió Loãng: vùng gió chỉ 55% sát thương, mỗi vùng khác đang có / vừa tạo −20% (tối thiểu 40%)'],
-        evo: { e1: 'Gió 130, đổi Thế 0.18s, +Khiên', e2: 'Mỗi vùng Khí Áp mạnh hơn', full: 'Bão Hòa nhận cả 2 nội tại' },
+        evo: { e1: 'Gió 130, đổi Thế 0.18s, +Khiên', e2: 'Mỗi vùng Khí Áp mạnh hơn', full: 'Bão Hòa nhận thêm 30% 2 nội tại kia' },
         tips: ['Đổi Thế liên tục, đừng lặp 1 Thế 3 lần', 'Đừng chỉ rải vùng gió: vùng chồng nhau bị Gió Loãng, hãy xen đòn chém / lướt']
     },
     railgun: {

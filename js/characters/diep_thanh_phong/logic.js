@@ -45,7 +45,7 @@ function dtpZone(p) { const v = p.dtpP || 0; return v < 33.5 ? 0 : (v < 66.5 ? 1
 // Trọng số hiệu ứng vùng: vùng hiện tại 1; Full Evo ở Bão Hòa +50% hai vùng kia; giữ buff vùng cũ 4s khi Đổi Khí Áp
 function dtpW(p) {
     const z = dtpZone(p), w = [0, 0, 0]; w[z] = 1;
-    if (dtpFull(p) && z === 1) { w[0] = 0.5; w[2] = 0.5; }
+    if (dtpFull(p) && z === 1) { w[0] = 0.3; w[2] = 0.3; } // [NERF] 50% -> 30%
     if (p.dtpCarryT > 0) w[p.dtpCarryZ || 0] = 1;
     return w;
 }
@@ -240,10 +240,10 @@ function dtpWindBurst(p) {
     explosions.push(new Explosion(cx, cy, r, 'rgba(52, 211, 153,', 0, null));
     dtpTxt(p, 'KHIÊN GIÓ!' + (n ? ' -' + n + ' ĐẠN' : ''), DTP_JADE, 12, 14);
     if (dtpFull(p)) {
-        p.ammo = Math.min(p.maxAmmo, p.ammo + 25);
-        for (let i = 0; i < 4; i++) {
-            const vx = (i - 1.5) * 2.2;
-            spawnBullet(p, { x: cx - 6, y: dtpMuzzle(p, 12), w: 12, h: 12, vx, vy: dtpDir(p) * 6, dmg: 0.4 * p.damage * dtpDmgMul(p), hook: 'dtp', dtpK: 'mini', dtpHome: true });
+        p.ammo = Math.min(p.maxAmmo, p.ammo + 15);   // [NERF] 4 Lốc 0.4 + 25 Gió -> 3 Lốc 0.3 + 15 Gió
+        for (let i = 0; i < 3; i++) {
+            const vx = (i - 1) * 2.6;
+            spawnBullet(p, { x: cx - 6, y: dtpMuzzle(p, 12), w: 12, h: 12, vx, vy: dtpDir(p) * 6, dmg: 0.3 * p.damage * dtpDmgMul(p), hook: 'dtp', dtpK: 'mini', dtpHome: true });
         }
     }
     triggerScreenShake(4, 8);
@@ -258,7 +258,7 @@ function dtpLoanPhong(p) {
 }
 function dtpZoneSwitch(p) {
     const zo = dtpZone(p), zn = (zo + 1) % 3;
-    if (dtpFull(p)) { p.dtpCarryZ = zo; p.dtpCarryT = 240; }
+    if (dtpFull(p)) { p.dtpCarryZ = zo; p.dtpCarryT = 150; } // [NERF] giữ buff vùng cũ 4s -> 2.5s
     p.dtpP = [17, 50, 83][zn];
     p.ammo = Math.min(p.maxAmmo, p.ammo + 20);
     p.dtpZoneCd = dtpZoneCdMax(p);
@@ -601,7 +601,7 @@ function dtpTick(p) {
     const wasTP = dtpTP(p);
     if (w[2] > 0) p.dtpNgT = (p.dtpNgT || 0) + w[2]; else p.dtpNgT = 0;
     if (!wasTP && dtpTP(p)) { dtpTxt(p, '⛈ TOÀN PHONG SÂN ĐẤU!', DTP_STORM, 14, 14); triggerScreenShake(4, 8); }
-    if (w[1] > 0) { p.dtpLpT = (p.dtpLpT || 0) + w[1]; if (p.dtpLpT >= (dtpE2(p) ? 480 : 720)) { p.dtpLpT = 0; dtpLoanPhong(p); } }
+    if (w[1] > 0) { p.dtpLpT = (p.dtpLpT || 0) + w[1]; if (p.dtpLpT >= (dtpE2(p) ? 600 : 720)) { p.dtpLpT = 0; dtpLoanPhong(p); } }
     const e = dtpEnemy(p);
     if (dtpAlive(e)) {
         if (dtpTP(p)) { addStatusSlow(e, 0.8); addStatusVuln(e, 0.15); }
